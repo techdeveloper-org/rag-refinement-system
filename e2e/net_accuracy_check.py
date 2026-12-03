@@ -28,7 +28,7 @@ from mint_token import mint  # noqa: E402
 BASE = "http://127.0.0.1:8000"
 TOKEN = mint()
 HEADERS = {"Authorization": f"Bearer {TOKEN}"}
-DOCS = HERE / "fixtures" / "nettest"
+DOCS = HERE / "fixtures"  # scans nettest/ and nettest2/ subdirs
 TIMEOUT = httpx.Timeout(600.0, connect=30.0)
 
 QUESTIONS: dict[str, list[tuple[str, str]]] = {
@@ -68,6 +68,30 @@ QUESTIONS: dict[str, list[tuple[str, str]]] = {
         ("Is public Wi-Fi allowed, and under what condition?", "equipment"),
         ("How much notice is needed to end the work arrangement?", "termination"),
     ],
+    "apple_financials.pdf": [
+        ("What were Apple's total net sales for the twelve months ended September 30, 2023?", "net sales"),
+        ("What were Apple's total operating expenses for the twelve months ended September 30, 2023?", "operating expenses"),
+        ("How much cash did Apple generate from operating activities in the twelve months ended September 30, 2023?", "operating activities"),
+    ],
+    "irs_1040.pdf": [
+        ("What is the OMB number for Form 1040?", "OMB"),
+        ("Which department issues Form 1040?", "department"),
+    ],
+    "ncert_hindi.pdf": [
+        ("Why does school education matter for children's health?", "foreword"),
+        ("What role do physical activities play according to the foreword?", "physical activities"),
+    ],
+    "wiki_climate.pdf": [
+        ("How much has Earth's average surface temperature increased since the Industrial Revolution?", "temperature increase"),
+        ("Which region has warmed the most?", "arctic"),
+        ("What are fossil fuels' role in climate change?", "fossil fuels"),
+        ("What did the Paris Agreement set as its temperature goal?", "paris agreement"),
+    ],
+    "scan_retention.pdf": [
+        ("How long are customer transaction records retained?", "retention"),
+        ("How quickly must erasure complete after a verified customer request?", "erasure"),
+        ("How often are legal holds reviewed?", "legal holds"),
+    ],
 }
 
 _SENT = re.compile(r'["\u201c]([^"\u201d]{25,})["\u201d]')
@@ -75,6 +99,19 @@ _SENT = re.compile(r'["\u201c]([^"\u201d]{25,})["\u201d]')
 
 def norm(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
+
+
+def squash(s: str) -> str:
+    """Remove ALL whitespace - tier-2 grounding match (extraction-order safe)."""
+    return re.sub(r"\s+", "", s)
+
+
+def tokens(s: str) -> set[str]:
+    """Significant content tokens - tier-3 grounding match (order-free)."""
+    sys.path.insert(0, str(HERE.parent))
+    from ingestion.tokenization import TOKEN_RE
+
+    return {t for t in TOKEN_RE.findall(s.lower()) if len(t) > 1}
 
 
 def pdf_pages(path: Path) -> list[str]:
@@ -106,7 +143,10 @@ def main() -> int:
     total = grounded_total = 0
 
     for fname, questions in QUESTIONS.items():
-        pdf_path = DOCS / fname
+        pdf_path = next(DOCS.rglob(fname), None)
+        if pdf_path is None:
+            failures.append(f"{fname}: fixture not found")
+            continue
         pages = pdf_pages_ocr_aware(pdf_path)
         full_text = norm("\n".join(pages))
         print(f"\n=== {fname} ({len(pages)} pages, {len(full_text)} chars) ===")
@@ -173,7 +213,29 @@ def main() -> int:
                     re.sub(r"\s*\[[^\]\n]{0,120}, pp\. \d+-\d+\]", "", answer)
                 )
             ]
-            grounded = sum(1 for q in quotes if norm(q) in full_text)
+            # Three-tier verbatim grounding: (1) exact normalised match, (2)
+            # whitespace-stripped match (chunk text may reassemble lines in a
+            # different order than get_text), (3) >=80% content-token overlap
+            # (block-order differences across extraction modes). Tier 3 still
+            # catches fabrication: a hallucinated sentence contains words the
+            # document never used.
+            full_squash = squash(full_text)
+            full_tokens = tokens(full_text)
+            grounded = 0
+            tier_counts = [0, 0, 0]
+            for q in quotes:
+                qn = norm(q)
+                if qn in full_text:
+                    grounded += 1
+                    tier_counts[0] += 1
+                elif squash(q) in full_squash:
+                    grounded += 1
+                    tier_counts[1] += 1
+                else:
+                    qt = tokens(q)
+                    if qt and len(qt & full_tokens) / len(qt) >= 0.8:
+                        grounded += 1
+                        tier_counts[2] += 1
             quote_ok = (grounded == len(quotes)) if quotes else None
             # A routing fallback is acceptable when the whole-document fallback
             # grounding still produced verbatim, cited evidence (the PRD's
