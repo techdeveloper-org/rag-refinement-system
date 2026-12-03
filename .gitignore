@@ -89,3 +89,14 @@ docker-compose.override.yml
 
 # TypeScript incremental build cache
 *.tsbuildinfo
+
+# Local E2E harness runtime artifacts (logs, pids, SQLite + embedded Qdrant data).
+e2e/.local/
+e2e/api.log
+e2e/api.pid
+e2e/web.log
+e2e/docker_build.log
+
+# Real-PDF evaluation corpus: fetched on demand and hash-verified rather than
+# committed, so third-party papers are not redistributed (see e2e/fetch_fixtures.py).
+e2e/fixtures/real/*.pdf
