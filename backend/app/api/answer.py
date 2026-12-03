@@ -14,6 +14,7 @@ problem+json response **before** the stream opens.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import io
 import json
 import logging
@@ -88,6 +89,12 @@ def retrieve_scoped_context(
     matching chunk) leaves the section list unchanged, so the answer falls back to
     routing-scope-only behaviour rather than failing the request (NFR-013).
 
+    When the router itself fell back (no section cleared the threshold), the PRD
+    promises that "the caller falls back to full-document retrieval automatically"
+    - and this endpoint IS that caller, so the whole document (still tenant- and
+    doc-scoped, the OAQ-5 IDOR rule) is retrieved and grounded instead of
+    returning a non-committal shrug.
+
     Args:
         retriever: The targeted-retrieval collaborator.
         principal_tenant: Caller tenant (IDOR guard, never optional).
@@ -100,7 +107,9 @@ def retrieve_scoped_context(
     """
     scope = decision.scope_sections or list(decision.relevant_sections)
     if not scope:
-        return list(decision.relevant_sections), None
+        return _retrieve_whole_document(
+            retriever, principal_tenant, query, decision, document_id, rerank=rerank
+        )
     section_ids = [section.section_id for section in scope]
     section_titles = {section.section_id: section.title for section in scope}
     diagnostics: dict[str, object] | None = None
@@ -158,6 +167,89 @@ def retrieve_scoped_context(
             )
         )
     return enriched, diagnostics
+
+
+_FALLBACK_SECTION_TITLE = "Whole document (router fallback)"
+"""Synthetic section title shown in citations when routing fell back."""
+
+
+def _retrieve_whole_document(
+    retriever: Retriever,
+    principal_tenant: str,
+    query: str,
+    decision: RouterDecision,
+    document_id: str,
+    *,
+    rerank: bool = False,
+) -> tuple[list[RoutedSection], dict[str, object] | None]:
+    """Ground the answer on the whole document after a routing fallback (PRD).
+
+    The router reported ``fallback=True``: no section cleared the confidence
+    threshold. Rather than answering "no section met the threshold", retrieve the
+    best passages across the requested document (never the tenant corpus - the
+    OAQ-5 IDOR rule) and attach them to one synthetic whole-document section so
+    generation and citations keep working unchanged.
+
+    Args:
+        retriever: The targeted-retrieval collaborator.
+        principal_tenant: Caller tenant (IDOR guard).
+        query: The user's question.
+        decision: The fallback router decision.
+        document_id: The document to retrieve from.
+        rerank: Apply the configured reranker.
+
+    Returns:
+        A one-element section list carrying the whole-document context (or the
+        unchanged empty scope when nothing could be retrieved).
+    """
+    diagnostics: dict[str, object] | None = None
+    try:
+        if hasattr(retriever, "retrieve_with_diagnostics"):
+            passages, diag = retriever.retrieve_with_diagnostics(
+                tenant_id=principal_tenant,
+                query=query,
+                section_ids=[],
+                doc_ids=[document_id],
+                top_k=_RETRIEVAL_TOP_K,
+                rerank=rerank,
+            )
+            diagnostics = diag.as_dict()
+        else:
+            passages = retriever.retrieve(
+                tenant_id=principal_tenant,
+                query=query,
+                section_ids=[],
+                doc_ids=[document_id],
+                top_k=_RETRIEVAL_TOP_K,
+                rerank=rerank,
+            )
+    except Exception:  # noqa: BLE001 - retrieval degradation must never 500 the answer
+        _logger.warning(
+            "whole-document fallback retrieval failed; answering from routing scope only",
+            exc_info=True,
+            extra={"document_id": document_id},
+        )
+        return list(decision.relevant_sections), None
+    if not passages:
+        return list(decision.relevant_sections), diagnostics
+    context = "\n\n".join(passage.text.strip() for passage in passages)[
+        :_MAX_CONTEXT_CHARS_PER_SECTION
+    ]
+    pages = [passage.page for passage in passages if passage.page]
+    # Synthetic id must satisfy the wire schema's ``^sec_[A-Za-z0-9]{6,}$``
+    # pattern (Citation/TokenEvent validation), so derive a stable pseudo-section
+    # id from the document id instead of embedding the raw doc id.
+    synthetic_id = "sec_wholedoc" + hashlib.sha256(document_id.encode()).hexdigest()[:12]
+    synthetic = RoutedSection(
+        section_id=synthetic_id,
+        title=_FALLBACK_SECTION_TITLE,
+        page_start=min(pages) if pages else 1,
+        page_end=max(pages) if pages else 1,
+        confidence=0.0,
+        document_id=document_id,
+        context=context,
+    )
+    return [synthetic], diagnostics
 
 
 def _rerank_default() -> bool:
