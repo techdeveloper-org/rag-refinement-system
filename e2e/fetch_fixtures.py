@@ -58,8 +58,11 @@ def verify(path: Path, expected: str) -> bool:
 def download(filename: str, arxiv_id: str, expected: str, destination: Path) -> bool:
     """Download one paper and verify it. Returns True on success."""
     url = ARXIV_URL.format(arxiv_id=arxiv_id)
-    request = urllib.request.Request(url, headers={"User-Agent": "rag-refinement-system-e2e/1.0"})
-    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+    request = urllib.request.Request(  # noqa: S310 - url is built from a pinned id
+        url, headers={"User-Agent": "rag-refinement-system-e2e/1.0"}
+    )
+    # The URL is built from the pinned arXiv id above, never from user input.
+    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # noqa: S310
         payload = response.read()
     actual = hashlib.sha256(payload).hexdigest()
     if actual != expected:
@@ -100,7 +103,10 @@ def main(argv: list[str] | None = None) -> int:
             failures += 1
 
     if failures:
-        print(f"\n{failures} fixture(s) unusable — run without --verify to re-fetch.", file=sys.stderr)
+        print(
+            f"\n{failures} fixture(s) unusable - re-run without --verify to re-fetch.",
+            file=sys.stderr,
+        )
         return 1
     print(f"\nCorpus ready in {FIXTURE_DIR}")
     return 0
