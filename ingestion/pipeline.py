@@ -32,7 +32,12 @@ from typing import Any, Protocol, runtime_checkable
 
 from ingestion.chunker import Chunk, chunk_document, section_page_texts
 from ingestion.embedder import EMBEDDING_DIM, Embedder, EmbedderDimensionError
-from ingestion.ids import doc_id_for, section_id_for
+from ingestion.ids import (
+    WHOLE_DOCUMENT_SECTION_TITLE,
+    doc_id_for,
+    section_id_for,
+    whole_document_section_id,
+)
 from ingestion.ocr import OcrProvider, apply_ocr
 from ingestion.parser import ParsedDocument, Parser, content_hash
 from ingestion.toc_extractor import LlmRefiner, TocEntry, extract_toc
@@ -783,15 +788,42 @@ def ingest_document(
         else ("fallback_only" if fallback_only_flag else "indexed")
     )
 
-    if not doc.no_retention and not fallback_only_flag:
-        body_texts = _section_texts(parsed, toc.entries)
-        pairs = _build_section_rows(
-            doc_id,
-            doc.tenant_id,
-            toc.entries,
-            section_texts=body_texts,
-            keyword_texts=body_texts,
-        )
+    if not doc.no_retention:
+        if fallback_only_flag:
+            # Option B: a structureless document still gets ONE synthetic
+            # whole-document section, so its chunks land in the vector store and
+            # whole-document retrieval can ground answers on it. Without this the
+            # vector store held nothing for the document and the answer path could
+            # only report that no passage text was retrieved.
+            synthetic_id = whole_document_section_id(doc_id)
+            synthetic_entry = TocEntry(
+                level=1,
+                title=WHOLE_DOCUMENT_SECTION_TITLE,
+                page_start=1,
+                page_end=parsed.page_count,
+            )
+            pairs = [(
+                SectionRow(
+                    section_id=synthetic_id,
+                    doc_id=doc_id,
+                    tenant_id=doc.tenant_id,
+                    title=WHOLE_DOCUMENT_SECTION_TITLE,
+                    level=1,
+                    page_start=1,
+                    page_end=parsed.page_count,
+                    summary=None,
+                ),
+                synthetic_entry,
+            )]
+        else:
+            body_texts = _section_texts(parsed, toc.entries)
+            pairs = _build_section_rows(
+                doc_id,
+                doc.tenant_id,
+                toc.entries,
+                section_texts=body_texts,
+                keyword_texts=body_texts,
+            )
         # Postgres is committed BEFORE Qdrant upsert so that the document row
         # (including residency_region) is durable before any vectors land in
         # Qdrant. This eliminates the DPDP split-brain window described in
@@ -806,7 +838,7 @@ def ingest_document(
             total_pages=parsed.page_count,
             content_hash_value=hash_value,
             ingest_status=ingest_status,
-            fallback_only=False,
+            fallback_only=fallback_only_flag,
             rows=[row for row, _ in pairs],
             residency_region=doc.residency_region,
         )

@@ -15,6 +15,7 @@ from __future__ import annotations
 import re
 
 from ingestion import doc_id_for, section_id_for
+from ingestion.ids import WHOLE_DOCUMENT_SECTION_TITLE
 from ingestion.parser import ParsedDocument
 from ingestion.pipeline import IngestInput, ingest_document
 from ingestion.tests.conftest import (
@@ -90,17 +91,26 @@ def test_scenario_b_routing_writes_sections(scenario_b_doc: ParsedDocument) -> N
     assert result["chunks_upserted"] > 0
 
 
-def test_scenario_c_returns_fallback_only_no_sections(
+def test_scenario_c_persists_whole_document_chunks(
     scenario_c_doc: ParsedDocument,
 ) -> None:
-    """Scenario C returns fallback_only with no sections or chunk points."""
+    """Scenario C persists ONE synthetic whole-document section + its chunks.
+
+    Option B: a structureless document must stay answerable. The synthetic
+    section carries the whole body into the vector store so whole-document
+    retrieval can ground answers; the document row keeps ``fallback_only=True``
+    so clients still know no section-level routing is available. (The old
+    contract persisted nothing, which left such documents unusable for Q&A.)
+    """
     result, section_store, vector_store = _ingest(scenario_c_doc, data=b"PDF-C")
 
     assert result["fallback_only"] is True
-    assert result["section_rows_written"] == 0
-    assert result["chunks_upserted"] == 0
-    assert section_store.sections == {}
-    assert vector_store.points == {}
+    assert result["section_rows_written"] == 1
+    assert result["chunks_upserted"] > 0
+    stored = list(section_store.sections.values())
+    assert len(stored) == 1
+    assert stored[0][0].title == WHOLE_DOCUMENT_SECTION_TITLE
+    assert vector_store.points, "whole-document chunks must be upserted"
 
 
 def test_idempotent_on_content_hash_reuses_doc_id_no_duplicate_points(

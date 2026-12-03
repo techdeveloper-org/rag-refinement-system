@@ -63,3 +63,29 @@ def section_id_for(doc_id: str, ordinal: int) -> str:
     """
     digest = uuid.uuid5(_ID_NAMESPACE, f"{doc_id}:section:{ordinal}").hex
     return f"{SECTION_ID_PREFIX}{digest}"
+
+
+WHOLE_DOCUMENT_SECTION_TITLE = "Whole document"
+"""Title of the synthetic section that carries a structureless document's body.
+
+A document indexed without a TOC (Scenario C / fallback_only) gets exactly one
+synthetic section spanning every page, so its chunks land in the vector store
+and whole-document retrieval can ground answers on it.
+"""
+
+
+def whole_document_section_id(doc_id: str) -> str:
+    """Derive the canonical section id of a document's synthetic whole-document
+    section.
+
+    Same id on the ingestion side (chunk payloads) and the answer side
+    (synthetic routed section), so retrieval filters and citations agree.
+
+    Args:
+        doc_id: Owning document id.
+
+    Returns:
+        A canonical section id of the form ``sec_wholedoc<12 hex chars>``.
+    """
+    digest = uuid.uuid5(_ID_NAMESPACE, f"{doc_id}:section:whole-document").hex[:12]
+    return f"{SECTION_ID_PREFIX}wholedoc{digest}"
