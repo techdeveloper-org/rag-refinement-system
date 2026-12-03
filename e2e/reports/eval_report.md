@@ -1,6 +1,6 @@
 # Retrieval Quality Evaluation — real PDFs
 
-**Verdict: PASS** (9/9 gates, 14 questions over 3 real papers, 3.59s)
+**Verdict: PASS** (9/9 gates, 14 questions over 3 real papers, 12.97s)
 
 Ground truth is machine-verified against the parsed PDF text before every run (`e2e/fixtures/real/ground_truth.json`), and answer grounding is checked against an independent parse of the source PDF - not against the API's own output.
 
@@ -24,23 +24,23 @@ Ground truth is machine-verified against the parsed PDF text before every run (`
 |--------|-------|
 | routing recall@1 | 0.7143 |
 | routing recall@3 | 1.0 |
-| nDCG@3 | 0.8777 |
+| nDCG@3 | 0.8742 |
 | answer accuracy (fact present) | 0.8571 |
 | retrieval recall@k | 1.0 |
 | verbatim grounding rate | 1.0 |
 | router fallback rate | 0.0 |
-| route cold start | 40.65 ms |
-| route p50 / p95 | 70.98 / 85.44 ms |
-| answer p50 / p95 | 97.72 / 212.45 ms |
+| route cold start | 89.17 ms |
+| route p50 / p95 | 92.25 / 235.62 ms |
+| answer p50 / p95 | 206.19 / 229.38 ms |
 | median token savings | 81.7% |
 
 ## Per document
 
 | Document | Pages | Sections | recall@1 | recall@3 | nDCG@3 | fact | ev.recall | grounding | fallback | p95 | savings |
 |----------|-------|----------|----------|----------|--------|------|-----------|-----------|----------|-----|---------|
-| Attention Is All You Need | 15 | 22 | 0.8 | 1.0 | 0.8839 | 1.0 | 1.0 | 1.0 | 0.0 | 33.58 ms | 91.2% |
-| Retrieval-Augmented Generation for Knowled | 19 | 29 | 0.8 | 1.0 | 0.9221 | 0.8 | 1.0 | 1.0 | 0.0 | 78.36 ms | 79.5% |
-| Lost in the Middle: How Language Models Us | 18 | 27 (heuristic) | 0.5 | 1.0 | 0.8145 | 0.75 | 1.0 | 1.0 | 0.0 | 85.44 ms | 81.7% |
+| Attention Is All You Need | 15 | 22 | 0.8 | 1.0 | 0.8839 | 1.0 | 1.0 | 1.0 | 0.0 | 65.69 ms | 91.2% |
+| Retrieval-Augmented Generation for Knowled | 19 | 29 | 0.8 | 1.0 | 0.9124 | 0.8 | 1.0 | 1.0 | 0.0 | 235.62 ms | 79.5% |
+| Lost in the Middle: How Language Models Us | 18 | 27 (heuristic) | 0.5 | 1.0 | 0.8145 | 0.75 | 1.0 | 1.0 | 0.0 | 207.42 ms | 81.7% |
 
 ## Per question
 
@@ -88,9 +88,9 @@ Based on the routed sections, the document states: "The positional encodings hav
 
 | Question | Expected | Routed | Rank | nDCG@3 | Fact | Evidence p. | Grounded | Savings |
 |----------|----------|--------|------|--------|------|-------------|----------|---------|
-| What are the two RAG formulations? | 2 Methods | 2 Methods, 3.3 Jeopardy Question Generation, | 1 | 1.0 | False | [2, 3, 4, 5] | 1.0 | 73.8% |
-| What retrieval component does RAG use? | 2.2 Retriever: DPR | 2.2 Retriever: DPR, 2 Methods, 4.4 Fact Veri | 1 | 1.0 | True | [2, 3, 6] | 1.0 | 81.0% |
-| How does decoding work for RAG-Token? | 2.5 Decoding | 2.5 Decoding, 4.5 Additional Results, 4.3 Je | 1 | 1.0 | True | [4, 6, 7] | 1.0 | 79.4% |
+| What are the two RAG formulations? | 2 Methods | 2 Methods, 3.3 Jeopardy Question Generation, | 1 | 1.0 | True | [2, 3, 4, 5, 6] | 1.0 | 67.2% |
+| What retrieval component does RAG use? | 2.2 Retriever: DPR | 2.2 Retriever: DPR, 2 Methods, 2.3 Generator | 1 | 0.9514 | True | [2, 3] | 1.0 | 87.6% |
+| How does decoding work for RAG-Token? | 2.5 Decoding | 2.5 Decoding, 4.5 Additional Results, 4.3 Je | 1 | 1.0 | False | [4, 6, 7] | 1.0 | 79.4% |
 | How does RAG perform on Jeopardy question generation? | 3.3 Jeopardy Question Gene | 3.3 Jeopardy Question Generation, 4.3 Jeopar | 1 | 0.9514 | True | [5, 6] | 1.0 | 86.4% |
 | What results are reported for abstractive question answeri | 4.2 Abstractive Question A | 3.2 Abstractive Question Answering, 4.2 Abst | 2 | 0.659 | True | [4, 5, 6] | 1.0 | 79.5% |
 
@@ -103,13 +103,13 @@ Based on the routed sections, the document states: "As shown in Figure 1, our mo
 **Q:** What retrieval component does RAG use?
 
 ```text
-Based on the routed sections, the document states: "2.2 Retriever: DPR The retrieval component pη(z|x) is based on DPR [26]." [2.2 Retriever: DPR, pp. 3-3] "2 Methods We explore RAG models, which use the input sequence x to retrieve text documents z and use them as additional context when generating the target sequence y." [2 Methods, pp. 2-2] "For 3-way classiﬁcation, RAG scores are within 4.3% o
+Based on the routed sections, the document states: "2.2 Retriever: DPR The retrieval component pη(z|x) is based on DPR [26]." [2.2 Retriever: DPR, pp. 3-3] "2 Methods We explore RAG models, which use the input sequence x to retrieve text documents z and use them as additional context when generating the target sequence y." [2 Methods, pp. 2-2] "2.3 Generator: BART The generator component pθ(yi|x, 
 ```
 
 **Q:** How does decoding work for RAG-Token?
 
 ```text
-Based on the routed sections, the document states: "2.5 Decoding At test time, RAG-Sequence and RAG-Token require different ways to approximate arg maxy p(y|x)." [2.5 Decoding, pp. 4-4] "Table 5 shows that RAG-Sequence’s generations are more diverse than RAG-Token’s, and both are signiﬁcantly more diverse than BART without needing any diversity-promoting decoding." [4.5 Additional Results, pp. 7-7
+Based on the routed sections, the document states: "2.5 Decoding At test time, RAG-Sequence and RAG-Token require different ways to approximate arg maxy p(y|x)." [2.5 Decoding, pp. 4-4] "Following recent work on diversity-promoting decoding [33, 59, 39], we also investigate generation diversity by calculating the ratio of distinct ngrams to total ngrams generated by different models." [4.5 Additio
 ```
 
 **Q:** How does RAG perform on Jeopardy question generation?
@@ -154,5 +154,5 @@ Based on the routed sections, the document states: "5 Is More Context Is Always 
 **Q:** How does instruction fine-tuning affect robustness?
 
 ```text
-Based on the routed sections, the document states: "4.3 Effect of Instruction Fine-Tuning The models we evaluated are all instruction fine- tuned—after their initial pre-training, they undergo supervised fine-tuning on a dataset of instructions and responses." [4.3 Effect of Instruction Fine-Tuning, pp. 8-8] "The task specification and/or in- struction is commonly placed at the beginning of the in
+Based on the routed sections, the document states: "4.3 Effect of Instruction Fine-Tuning The models we evaluated are all instruction fine- tuned—after their initial pre-training, they undergo supervised fine-tuning on a dataset of instructions and responses." [4.3 Effect of Instruction Fine-Tuning, pp. 8-8] "To better understand the potential effects of instruction fine-tuning on how language mod
 ```
