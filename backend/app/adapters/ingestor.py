@@ -188,6 +188,7 @@ class PipelineIngestor:
         no_retention: bool,
         residency_region: str,
         ocr: bool,
+        force_reingest: bool = False,
     ) -> IngestOutcome:
         """Run the real ingestion pipeline and map its result to IngestOutcome.
 
@@ -215,6 +216,7 @@ class PipelineIngestor:
             domain=domain,
             no_retention=no_retention,
             residency_region=residency_region,
+            force_reingest=force_reingest,
         )
         try:
             result, deduplicated = await anyio.to_thread.run_sync(self._run_pipeline, doc)

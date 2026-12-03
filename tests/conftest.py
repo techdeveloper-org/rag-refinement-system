@@ -193,6 +193,7 @@ class FakeIngestor:
         no_retention: bool,
         residency_region: str,
         ocr: bool,
+        force_reingest: bool = False,
     ) -> IngestOutcome:
         """Return a deterministic ingest outcome."""
         return IngestOutcome(

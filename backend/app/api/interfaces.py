@@ -260,6 +260,7 @@ class Ingestor(Protocol):
         no_retention: bool,
         residency_region: str,
         ocr: bool,
+        force_reingest: bool = False,
     ) -> IngestOutcome:
         """Run parse -> TOC -> chunk -> embed -> upsert; idempotent on hash."""
         ...

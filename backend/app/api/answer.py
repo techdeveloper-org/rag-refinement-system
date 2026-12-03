@@ -14,7 +14,6 @@ problem+json response **before** the stream opens.
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import io
 import json
 import logging
@@ -52,10 +51,10 @@ from backend.app.errors import (
     document_not_found,
     internal_error,
     service_unavailable,
-    validation_error,
 )
 from backend.app.security.auth import Principal
 from backend.app.security.rate_limit import rate_limit
+from ingestion.ids import whole_document_section_id
 
 _logger = logging.getLogger(__name__)
 
@@ -239,7 +238,7 @@ def _retrieve_whole_document(
     # Synthetic id must satisfy the wire schema's ``^sec_[A-Za-z0-9]{6,}$``
     # pattern (Citation/TokenEvent validation), so derive a stable pseudo-section
     # id from the document id instead of embedding the raw doc id.
-    synthetic_id = "sec_wholedoc" + hashlib.sha256(document_id.encode()).hexdigest()[:12]
+    synthetic_id = whole_document_section_id(document_id)
     synthetic = RoutedSection(
         section_id=synthetic_id,
         title=_FALLBACK_SECTION_TITLE,
@@ -454,18 +453,52 @@ async def answer_query(
         raise document_not_found()
 
     if document.fallback_only:
-        # TODO: product owner to confirm - Option B (whole-document RAG) may replace this
-        raise validation_error(
-            detail=(
-                "This document does not support section-level routing."
-                " Use full-document retrieval instead."
+        # Option B (whole-document RAG): a document with no detectable structure
+        # has no TOC to route over, so routing is skipped and the answer is
+        # grounded on the best passages across the requested document (still
+        # tenant- and doc-scoped, the OAQ-5 IDOR rule). This replaces the old 422
+        # "does not support section-level routing" rejection, which left scanned
+        # and unstructured documents unusable for Q&A.
+        grounded_sections, retrieval_diagnostics = await asyncio.to_thread(
+            _retrieve_whole_document,
+            retriever,
+            principal.tenant_id,
+            body.query,
+            RouterDecision(
+                relevant_sections=[],
+                fallback=True,
+                routing_time_ms=0,
+                rationale="Document indexed without structure; answering from the whole document.",
             ),
-            errors=[
-                {
-                    "field": "document_id",
-                    "message": "document does not support section-level routing",
-                }
-            ],
+            body.document_id,
+            rerank=body.rerank or _rerank_default(),
+        )
+        query_id = new_query_id()
+        response_headers = {
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        }
+        if body.no_retention:
+            response_headers["X-No-Retention"] = "true"
+        return StreamingResponse(
+            _answer_stream(
+                query_id,
+                body.query,
+                RouterDecision(
+                    relevant_sections=grounded_sections,
+                    fallback=True,
+                    routing_time_ms=0,
+                    rationale=(
+                        "Document indexed without structure; "
+                        "answering from the whole document."
+                    ),
+                ),
+                generator,
+                retrieval_diagnostics,
+            ),
+            media_type=_SSE_MEDIA_TYPE,
+            headers=response_headers,
         )
 
     try:
@@ -500,7 +533,7 @@ async def answer_query(
         rationale=decision.rationale,
     )
 
-    response_headers: dict[str, str] = {
+    response_headers = {
         "Cache-Control": "no-cache",
         "Connection": "keep-alive",
         "X-Accel-Buffering": "no",

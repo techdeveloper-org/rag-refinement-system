@@ -172,6 +172,7 @@ async def ingest_document(
     no_retention: bool = Form(default=False),
     residency_region: str = Form(default="GLOBAL"),
     ocr: bool = Form(default=False),
+    force_reingest: bool = Form(default=False),
     principal: Principal = Depends(rate_limit()),
     ingestor: Ingestor = Depends(get_ingestor),
 ) -> IngestResponse:
@@ -226,6 +227,7 @@ async def ingest_document(
             no_retention=no_retention,
             residency_region=residency_region,
             ocr=ocr,
+            force_reingest=force_reingest,
         )
     except DependencyUnavailable as exc:
         raise service_unavailable(str(exc) or "Ingestion dependency unavailable.") from exc
