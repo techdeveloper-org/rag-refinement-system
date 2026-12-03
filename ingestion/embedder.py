@@ -14,11 +14,12 @@ import hashlib
 import logging
 import math
 import os
-import re
 import threading
 from typing import Protocol, runtime_checkable
 
 from db.qdrant_bootstrap import VECTOR_SIZE
+
+from ingestion.tokenization import TOKEN_RE as _TOKEN_RE
 
 logger = logging.getLogger(__name__)
 """Module logger; fallback activation is logged here at WARNING for auditability."""
@@ -43,7 +44,6 @@ class EmbedderDimensionError(ValueError):
     """
 
 
-_TOKEN_RE = re.compile(r"[a-z0-9_]+")
 """Tokenizer for the deterministic offline embedder (lower-cased word chars)."""
 
 

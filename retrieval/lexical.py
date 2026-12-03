@@ -19,13 +19,15 @@ so no extra store or synced copy of the corpus is required.
 from __future__ import annotations
 
 import math
-import re
 import threading
 import time
 from collections import Counter
 from dataclasses import dataclass, field
 
-_TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9._\-/]*")
+from retrieval.stemmer import porter_stem
+
+from ingestion.tokenization import TOKEN_RE as _TOKEN_RE
+
 """Token pattern: keeps decimals/identifiers like ``0.42``, ``iso-26262``, ``/v1``."""
 
 STOPWORDS = frozenset(
@@ -45,59 +47,25 @@ BM25_PLUS_DELTA = 0.5
 """BM25+ lower bound (Lv & Zhai 2011) so a term present once still scores."""
 
 
-_STEM_RULES: tuple[tuple[str, str], ...] = (
-    ("ations", "at"),
-    ("ation", "at"),
-    ("ements", "ement"),
-    ("ements", ""),
-    ("ingly", ""),
-    ("ously", ""),
-    ("ising", "ise"),
-    ("izing", "ize"),
-    ("ised", "ise"),
-    ("ized", "ize"),
-    ("ives", "ive"),
-    ("ities", "ity"),
-    ("ions", ""),
-    ("ion", ""),
-    ("ings", ""),
-    ("ing", ""),
-    ("ers", "er"),
-    ("est", ""),
-    ("ies", "y"),
-    ("ied", "y"),
-    ("ed", ""),
-    ("ly", ""),
-    ("es", ""),
-    ("s", ""),
-)
-"""Conservative suffix rules: enough to collapse inflections (formulations ->
-formulat) without a full Porter implementation or a new dependency."""
-
-_STEM_MIN_LENGTH = 4
-"""Terms shorter than this are never stemmed (avoids mangling acronyms/ids)."""
-
-
 def stem(token: str) -> str:
-    """Return a conservative stem for a token.
+    """Return the Porter stem of a token.
 
-    Inflection is the dominant cause of lexical false-negatives in routing and
-    BM25: ``"formulations"`` never matches ``"formulation"`` under exact matching.
-    A short, ordered suffix-stripping pass (Porter-lite) collapses plurals and
-    common derivations while leaving identifiers, decimals and acronyms intact.
+    Inflection and derivation are the dominant cause of lexical false-negatives in
+    routing and BM25: ``"retrieval"``, ``"retriever"`` and ``"retrieve"`` are one
+    concept but three exact-match tokens, and ``"discussion"`` never matches
+    ``"discussed"``. Porter's measure-gated suffix stripping collapses those without
+    mangling short words or identifiers (see :mod:`retrieval.stemmer`).
+
+    The SAME function feeds index construction and query tokenisation, so stemming
+    can never create an index/query asymmetry.
 
     Args:
         token: A lower-cased content token.
 
     Returns:
-        The stemmed token (unchanged when no rule applies).
+        The stemmed token (unchanged for numbers and 1-2 character tokens).
     """
-    if len(token) < _STEM_MIN_LENGTH or any(ch.isdigit() for ch in token):
-        return token
-    for suffix, replacement in _STEM_RULES:
-        if token.endswith(suffix) and len(token) - len(suffix) >= 3:
-            return token[: len(token) - len(suffix)] + replacement
-    return token
+    return porter_stem(token)
 
 
 def tokenize(text: str) -> list[str]:
@@ -187,7 +155,9 @@ class BM25Index:
         self._df = document_frequency
 
     @classmethod
-    def from_chunks(cls, chunks: list[dict[str, object]], k1: float = K1, b: float = B) -> BM25Index:
+    def from_chunks(
+        cls, chunks: list[dict[str, object]], k1: float = K1, b: float = B
+    ) -> BM25Index:
         """Build an index from raw chunk payloads.
 
         Args:

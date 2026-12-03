@@ -34,8 +34,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import Protocol, runtime_checkable
 
-from backend.app.api.interfaces import RetrievedPassage
 from retrieval.lexical import tokenize
+
+from backend.app.api.interfaces import RetrievedPassage
 
 _logger = logging.getLogger(__name__)
 

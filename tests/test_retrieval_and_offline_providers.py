@@ -188,6 +188,58 @@ class TestHeuristicRouterLLM:
         assert "strongest match" in reply["rationale"]
         assert "shared term(s): none" not in reply["rationale"]
 
+    def test_front_matter_does_not_outrank_the_results_section(self) -> None:
+        """A long "Abstract" that restates the paper must not beat the real section.
+
+        Front/back-matter sections share vocabulary with almost every question, so
+        without damping they took the top slots and cleared the 0.7 confidence gate,
+        pushing the results section out of the retrieval scope entirely.
+        """
+        toc = [
+            {"section_id": "sec_abs", "level": 1, "title": "Abstract", "page_start": 1,
+             "page_end": 1, "summary": "performance degrades middle relevant information"},
+            {"section_id": "sec_intro", "level": 1, "title": "1 Introduction",
+             "page_start": 1, "page_end": 2,
+             "summary": "performance degrades when relevant information is in the middle"},
+            {"section_id": "sec_res", "level": 2, "title": "2.3 Results and Discussion",
+             "page_start": 5, "page_end": 5,
+             "summary": "performance degrades in the middle of the context"},
+        ]
+        system, messages = build_router_messages(
+            "Does performance degrade when relevant information is in the middle?",
+            toc,
+            [entry["section_id"] for entry in toc],
+            json.dumps(toc),
+        )
+        import asyncio
+
+        reply = json.loads(asyncio.run(HeuristicRouterLLM().complete(system, messages)))
+        ranked = [item["section_id"] for item in reply["ranked_sections"]]
+        assert ranked[0] == "sec_res"
+        confidences = {item["section_id"]: item["confidence"] for item in reply["ranked_sections"]}
+        assert confidences["sec_res"] > confidences["sec_abs"]
+
+    def test_title_hit_beats_a_long_body_match(self) -> None:
+        """A section that NAMES the asked-for thing outranks one that mentions it."""
+        toc = [
+            {"section_id": "sec_app", "level": 1, "title": "H Retrieval Collapse",
+             "page_start": 19, "page_end": 19,
+             "summary": "retrieval component retrieval component retriever component"},
+            {"section_id": "sec_dpr", "level": 2, "title": "2.2 Retriever: DPR",
+             "page_start": 3, "page_end": 3,
+             "summary": "the retrieval component is a dense retriever"},
+        ]
+        system, messages = build_router_messages(
+            "What retrieval component does RAG use?",
+            toc,
+            [entry["section_id"] for entry in toc],
+            json.dumps(toc),
+        )
+        import asyncio
+
+        reply = json.loads(asyncio.run(HeuristicRouterLLM().complete(system, messages)))
+        assert reply["ranked_sections"][0]["section_id"] == "sec_dpr"
+
     def test_never_emits_an_id_outside_the_allow_list(self) -> None:
         reply = _routing_reply(HeuristicRouterLLM(), "expense policy annual leave")
         allowed = {entry["section_id"] for entry in TOC}
@@ -527,3 +579,181 @@ class TestProviderSelection:
         finally:
             get_settings.cache_clear()
             deps._retriever_cache = None
+
+
+class TestLexicalSectionScope:
+    """BM25 is document-wide; the routed section scope must still be honoured."""
+
+    @staticmethod
+    def _retriever(chunks: list[dict[str, object]]) -> object:
+        """Build a retriever whose BM25 index is pre-seeded with *chunks*.
+
+        Args:
+            chunks: Chunk payloads (chunk_id, section_id, doc_id, page, text).
+
+        Returns:
+            A HybridRetriever with a stub client and a primed lexical cache.
+        """
+        from retrieval.lexical import LexicalIndexCache
+
+        from backend.app.adapters.retrieval import HybridRetriever
+
+        retriever = HybridRetriever(
+            _StubEmbedder(), client=_FakeQdrant(), lexical_cache=LexicalIndexCache()
+        )
+
+        def _document_chunks(_tenant: str, _doc_ids: list[str]) -> list[dict[str, object]]:
+            return chunks
+
+        retriever._document_chunks = _document_chunks  # type: ignore[method-assign]
+        return retriever
+
+    def test_out_of_scope_sections_are_not_returned(self) -> None:
+        chunks = [
+            {"chunk_id": "c1", "section_id": "sec_in", "doc_id": "doc_1", "page": 4,
+             "text": "beam search decoding for RAG-Token"},
+            {"chunk_id": "c2", "section_id": "sec_out", "doc_id": "doc_1", "page": 19,
+             "text": "beam search decoding appears in the appendix too"},
+        ]
+        retriever = self._retriever(chunks)
+
+        in_scope = retriever._lexical_hits(  # type: ignore[attr-defined]
+            "tenant", "beam search decoding", ["doc_1"], 5, section_ids=["sec_in"]
+        )
+        assert [passage.section_id for passage in in_scope] == ["sec_in"]
+
+        unscoped = retriever._lexical_hits(  # type: ignore[attr-defined]
+            "tenant", "beam search decoding", ["doc_1"], 5
+        )
+        assert {passage.section_id for passage in unscoped} == {"sec_in", "sec_out"}
+
+    def test_scope_filter_never_starves_the_result_set(self) -> None:
+        """In-scope hits are collected even when out-of-scope chunks score higher."""
+        chunks = [
+            {"chunk_id": f"out{i}", "section_id": "sec_out", "doc_id": "doc_1",
+             "page": 19, "text": "beam search beam search beam search"}
+            for i in range(6)
+        ] + [
+            {"chunk_id": "in1", "section_id": "sec_in", "doc_id": "doc_1", "page": 4,
+             "text": "beam search decoding"},
+        ]
+        retriever = self._retriever(chunks)
+
+        in_scope = retriever._lexical_hits(  # type: ignore[attr-defined]
+            "tenant", "beam search", ["doc_1"], 3, section_ids=["sec_in"]
+        )
+        assert [passage.chunk_id for passage in in_scope] == ["in1"]
+
+
+class TestRoutedSubtreeScope:
+    """Routing to a parent heading must widen retrieval to its subsections."""
+
+    @staticmethod
+    def _sections() -> list[object]:
+        """Build a small hierarchical TOC.
+
+        Returns:
+            Section records: a parent with two children plus an unrelated sibling.
+        """
+        from backend.app.api.interfaces import SectionRecord
+
+        return [
+            SectionRecord("sec_p", "t", "2 Methods", 1, 2, 2),
+            SectionRecord("sec_c1", "t", "2.1 Models", 2, 3, 3),
+            SectionRecord("sec_c2", "t", "2.5 Decoding", 2, 4, 4),
+            SectionRecord("sec_next", "t", "3 Experiments", 1, 5, 5),
+        ]
+
+    def test_children_are_added_to_the_retrieval_scope(self) -> None:
+        from backend.app.adapters.router import _subtree_scope
+        from backend.app.api.interfaces import RoutedSection
+
+        sections = self._sections()
+        routed = [
+            RoutedSection(
+                section_id="sec_p",
+                title="2 Methods",
+                page_start=2,
+                page_end=2,
+                confidence=0.9,
+                document_id="doc_1",
+            )
+        ]
+
+        scope = _subtree_scope(sections, routed)
+
+        assert [section.section_id for section in scope] == ["sec_p", "sec_c1", "sec_c2"]
+        assert {section.confidence for section in scope} == {0.9}
+        assert all(section.document_id == "doc_1" for section in scope)
+
+    def test_flat_toc_returns_the_routed_sections_unchanged(self) -> None:
+        from backend.app.adapters.router import _subtree_scope
+        from backend.app.api.interfaces import RoutedSection
+
+        sections = [record for record in self._sections() if record.level == 1]
+        routed = [
+            RoutedSection(
+                section_id="sec_p",
+                title="2 Methods",
+                page_start=2,
+                page_end=2,
+                confidence=0.8,
+                document_id="doc_1",
+            )
+        ]
+
+        assert _subtree_scope(sections, routed) == routed
+
+
+class TestStemmingAndTokenisation:
+    """Lexical matching is only as good as the token conflation underneath it."""
+
+    def test_derivations_collapse_to_one_term(self) -> None:
+        from retrieval.lexical import stem
+
+        assert stem("retrieve") == stem("retriever") == stem("retrieval")
+        assert stem("discussion") == stem("discussed") == stem("discussions")
+        assert stem("optimization") == stem("optimize")
+
+    def test_porter_reference_vectors(self) -> None:
+        """Porter (1980) published test pairs; a regression here breaks BM25 recall."""
+        from retrieval.stemmer import porter_stem
+
+        vectors = {
+            "caresses": "caress",
+            "ponies": "poni",
+            "relational": "relat",
+            "conditional": "condit",
+            "vietnamization": "vietnam",
+            "sensibiliti": "sensibl",
+            "triplicate": "triplic",
+            "probate": "probat",
+            "controll": "control",
+        }
+        for word, expected in vectors.items():
+            assert porter_stem(word) == expected, word
+
+    def test_identifiers_survive_tokenisation(self) -> None:
+        from retrieval.lexical import tokenize
+
+        tokens = tokenize("rate 0.42 iso26262 RAG-Token under section 4.2")
+        assert "0.42" in tokens
+        assert "iso26262" in tokens
+        assert "rag-token" in tokens
+        assert "4.2" in tokens
+
+    def test_indic_scripts_produce_tokens_with_combining_marks(self) -> None:
+        from retrieval.lexical import tokenize
+
+        tokens = tokenize("डेटा प्रिंसिपल के अधिकार")
+        assert "डेटा" in tokens, tokens
+        assert "प्रिंसिपल" in tokens, tokens
+        assert all(len(token) > 1 for token in tokens)
+
+    def test_mixed_script_query_tokenises_both_halves(self) -> None:
+        from retrieval.lexical import tokenize
+
+        tokens = tokenize("Data Fiduciary की obligations")
+        assert "data" in tokens
+        assert "की" in tokens
+        assert "oblig" in tokens
