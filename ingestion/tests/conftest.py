@@ -138,8 +138,12 @@ class FakeSectionStore:
         Returns:
             ``(section_rows, total_pages)``.
         """
-        document = self.documents.get((tenant_id, doc_id)) or {}
-        return list(self.sections.get((tenant_id, doc_id), [])), int(
+        # Keyed by doc_id (as upsert_document/replace_sections do); guard the
+        # tenant so a cross-tenant doc_id collision can never leak structure.
+        document = self.documents.get(doc_id) or {}
+        if document.get("tenant_id") != tenant_id:
+            return [], 0
+        return list(self.sections.get(doc_id, [])), int(
             document.get("total_pages", 0) or 0
         )
 

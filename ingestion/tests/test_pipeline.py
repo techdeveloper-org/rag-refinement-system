@@ -126,6 +126,32 @@ def test_idempotent_on_content_hash_reuses_doc_id_no_duplicate_points(
     assert len(vectors.points) == point_count_after_first
 
 
+def test_idempotent_reupload_returns_stored_toc_and_page_count(
+    scenario_a_doc: ParsedDocument,
+) -> None:
+    """Re-uploading identical bytes returns the SAME structure as the first ingest.
+
+    Regression guard: the in-memory fake's ``load_toc`` used to look its dicts up
+    by ``(tenant_id, doc_id)`` tuple keys while everything else keyed by plain
+    ``doc_id``, so every re-upload silently returned an empty TOC and 0 pages -
+    exactly the failure mode the pipeline contract calls out (a 200 with no
+    routable sections).
+    """
+    store = FakeSectionStore()
+
+    first, _, _ = _ingest(scenario_a_doc, data=b"SAME-BYTES", section_store=store)
+    second, _, _ = _ingest(scenario_a_doc, data=b"SAME-BYTES", section_store=store)
+
+    assert second["pre_existing"] is True
+    assert second["toc"] == first["toc"], "re-upload must reuse the stored TOC"
+    assert second["total_pages"] == first["total_pages"] > 0
+    # Cross-tenant upload of the same bytes must NOT see the other tenant's TOC.
+    other, _, _ = _ingest(
+        scenario_a_doc, data=b"SAME-BYTES", tenant_id="tenant-2", section_store=store
+    )
+    assert other["toc"] != first["toc"] or other["doc_id"] != first["doc_id"]
+
+
 def test_tenant_id_present_on_every_chunk_payload(
     scenario_a_doc: ParsedDocument,
 ) -> None:
