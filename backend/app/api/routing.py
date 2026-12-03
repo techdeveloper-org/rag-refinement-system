@@ -14,14 +14,21 @@ import asyncio as _asyncio
 import logging
 
 from fastapi import APIRouter, Depends
+from retrieval.section_rerank import rerank_sections
 
-from backend.app.api.dependencies import get_document_store, get_router
+from backend.app.api.dependencies import (
+    get_document_store,
+    get_retriever,
+    get_router,
+)
 from backend.app.api.helpers import estimate_token_reduction, new_query_id
 from backend.app.api.interfaces import (
     DependencyUnavailable,
     DocumentRecord,
     DocumentStore,
+    Retriever,
     Router,
+    RouterDecision,
 )
 from backend.app.api.schemas import (
     RelevantSection,
@@ -67,6 +74,7 @@ async def route_query(
     principal: Principal = Depends(rate_limit()),
     store: DocumentStore = Depends(get_document_store),
     routing: Router = Depends(get_router),
+    retriever: Retriever = Depends(get_retriever),
 ) -> RouteResponse:
     """Route a query to relevant sections without generating an answer.
 
@@ -75,6 +83,8 @@ async def route_query(
         principal: The authenticated, rate-limited caller.
         store: Tenant-scoped document store for ownership/IDOR checks.
         routing: The in-process router (never invokes generation).
+        retriever: Retrieval collaborator used only when ``rerank`` is requested;
+            it consults the evidence index (never a generation model).
 
     Returns:
         A :class:`RouteResponse` with routed sections, confidences, fallback
@@ -82,18 +92,9 @@ async def route_query(
 
     Raises:
         ProblemException: 404 when a target document is not owned by the
-            caller (IDOR guard); 422 when rerank is requested; 503 when a
-            dependency is unreachable.
+            caller (IDOR guard); 503 when a dependency is unreachable.
     """
     document_ids = list(dict.fromkeys(_target_document_ids(body)))
-
-    # Fix #262: rerank=True is not supported - reject with 422 instead of
-    # silently downgrading and returning HTTP 200.
-    if body.rerank:
-        raise validation_error(
-            detail="Reranking is not yet supported. Set 'rerank: false' or omit the field.",
-            errors=[{"field": "rerank", "message": "FEATURE_UNAVAILABLE"}],
-        )
 
     async def _fetch_doc(doc_id: str) -> DocumentRecord | None:
         try:
@@ -177,6 +178,26 @@ async def route_query(
     # so it can be included in the error detail if Pydantic validation fails.
     query_id = new_query_id()
 
+    # FR-016: optional post-reroute reranking. Consults the evidence index only
+    # (never a generation model), so /v1/route stays routing-only.
+    rerank_applied = False
+    if body.rerank:
+        reranked_sections, rerank_applied = rerank_sections(
+            retriever,
+            tenant_id=principal.tenant_id,
+            query=body.query,
+            sections=decision.relevant_sections,
+            doc_ids=document_ids,
+        )
+        if rerank_applied:
+            decision = RouterDecision(
+                relevant_sections=reranked_sections,
+                fallback=decision.fallback,
+                routing_time_ms=decision.routing_time_ms,
+                rationale=(decision.rationale or "")
+                + " Reranked by retrieval evidence (FR-016).",
+            )
+
     try:
         relevant_sections = [
             RelevantSection(
@@ -215,7 +236,7 @@ async def route_query(
         page_ranges=page_ranges,
         confidence=confidences,
         fallback=decision.fallback,
-        rerank_applied=False,
+        rerank_applied=rerank_applied,
         routing_time_ms=decision.routing_time_ms,
         rationale=decision.rationale,
         estimated_token_reduction=estimate_token_reduction(

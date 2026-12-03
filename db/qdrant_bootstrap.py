@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import logging
 import os
+import threading
 from dataclasses import dataclass
 
 from qdrant_client import QdrantClient
@@ -75,23 +76,67 @@ def vectors_config() -> qm.VectorParams:
     return qm.VectorParams(size=VECTOR_SIZE, distance=DISTANCE)
 
 
-def get_client(url: str | None = None) -> QdrantClient:
-    """Build a Qdrant client from an explicit URL or the ``QDRANT_URL`` env var.
+_LOCAL_CLIENTS: dict[str, QdrantClient] = {}
+"""Process-wide embedded-Qdrant clients, keyed by storage folder (single lock)."""
+
+_LOCAL_CLIENT_LOCK = threading.Lock()
+"""Guards ``_LOCAL_CLIENTS`` so concurrent first-use cannot open two clients."""
+
+
+def reset_local_clients() -> None:
+    """Close and forget every cached embedded Qdrant client (test/CLI hook)."""
+    with _LOCAL_CLIENT_LOCK:
+        for client in _LOCAL_CLIENTS.values():
+            try:
+                client.close()
+            except Exception:  # noqa: BLE001 - best-effort cleanup
+                logger.debug("failed to close embedded Qdrant client", exc_info=True)
+        _LOCAL_CLIENTS.clear()
+
+
+def get_client(url: str | None = None, path: str | None = None) -> QdrantClient:
+    """Build a Qdrant client for a remote server or an embedded local store.
+
+    Two deployment shapes are supported:
+
+    * **Server mode** (default, production): an explicit ``url`` or the
+      ``QDRANT_URL`` environment variable points at a Qdrant server.
+    * **Embedded mode** (zero-dependency development/CI): ``path`` or the
+      ``QDRANT_LOCAL_PATH`` environment variable points at a local directory; the
+      client then runs Qdrant in-process with on-disk storage, so the whole stack
+      works with no Docker and no external service.
+
+    Payload indexes are a server-only feature; ``ensure_payload_indexes`` already
+    degrades gracefully in local mode.
 
     Args:
-        url: Optional explicit Qdrant endpoint. When omitted, ``QDRANT_URL`` is
-            read from the environment (12-factor; no hardcoded credentials).
+        url: Optional explicit Qdrant server endpoint.
+        path: Optional explicit embedded-storage directory.
 
     Returns:
         A configured QdrantClient.
 
     Raises:
-        RuntimeError: When neither ``url`` nor ``QDRANT_URL`` is provided.
+        RuntimeError: When neither a URL nor a path (nor their env vars) is set.
     """
+    local_path = path or os.environ.get("QDRANT_LOCAL_PATH")
+    if local_path:
+        # Embedded Qdrant takes an exclusive lock on its storage folder, so every
+        # collaborator in this process (ingestion vector store, retrieval client)
+        # must share ONE client instance per folder. Without this cache the second
+        # client raises "Storage folder ... is already accessed by another instance"
+        # and targeted retrieval silently degrades to scope-only answers.
+        with _LOCAL_CLIENT_LOCK:
+            cached = _LOCAL_CLIENTS.get(local_path)
+            if cached is None:
+                cached = QdrantClient(path=local_path)
+                _LOCAL_CLIENTS[local_path] = cached
+            return cached
     resolved = url or os.environ.get("QDRANT_URL")
     if not resolved:
         raise RuntimeError(
-            "QDRANT_URL is not set; provide a url argument or the env var."
+            "QDRANT_URL is not set; provide a url argument, "
+            "QDRANT_LOCAL_PATH, or the env var."
         )
     return QdrantClient(url=resolved)
 

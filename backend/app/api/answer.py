@@ -25,6 +25,7 @@ from fastapi.responses import StreamingResponse
 from backend.app.api.dependencies import (
     get_document_store,
     get_generation_llm,
+    get_retriever,
     get_router,
 )
 from backend.app.api.helpers import new_query_id
@@ -32,6 +33,9 @@ from backend.app.api.interfaces import (
     DependencyUnavailable,
     DocumentStore,
     GenerationLLM,
+    RetrievedPassage,
+    Retriever,
+    RoutedSection,
     Router,
     RouterDecision,
 )
@@ -39,6 +43,7 @@ from backend.app.api.schemas import (
     AnswerFinalEvent,
     AnswerRequest,
     Citation,
+    Passage,
     RoutingSummary,
     TokenEvent,
 )
@@ -56,6 +61,118 @@ _logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/v1", tags=["Answers"])
 
 _SSE_MEDIA_TYPE = "text/event-stream"
+
+_RETRIEVAL_TOP_K = 6
+"""Fallback chunk budget when settings cannot be read (FR-006)."""
+
+_MAX_CONTEXT_CHARS_PER_SECTION = 2000
+"""Cap on retrieved evidence text attached per section (token-budget guard)."""
+
+
+def retrieve_scoped_context(
+    retriever: Retriever,
+    principal_tenant: str,
+    query: str,
+    decision: RouterDecision,
+    document_id: str,
+    *,
+    rerank: bool = False,
+) -> tuple[list[RoutedSection], dict[str, object] | None]:
+    """Attach retrieved passage text to each routed section (FR-006/FR-013).
+
+    Runs hybrid retrieval inside ``tenant_id`` + the routed section scope
+    and joins the returned passages back onto the sections that admitted them, so
+    the answer is generated from real document text instead of section titles.
+
+    Degradation: any retrieval failure (vector store down, missing embedder, no
+    matching chunk) leaves the section list unchanged, so the answer falls back to
+    routing-scope-only behaviour rather than failing the request (NFR-013).
+
+    Args:
+        retriever: The targeted-retrieval collaborator.
+        principal_tenant: Caller tenant (IDOR guard, never optional).
+        query: The user's question, embedded to search the chunk space.
+        decision: The router decision defining the section scope.
+        document_id: The requested document (used only when the router fell back).
+
+    Returns:
+        The routed sections, each optionally carrying retrieved ``context``.
+    """
+    if not decision.relevant_sections:
+        return list(decision.relevant_sections), None
+    section_ids = [section.section_id for section in decision.relevant_sections]
+    section_titles = {
+        section.section_id: section.title for section in decision.relevant_sections
+    }
+    diagnostics: dict[str, object] | None = None
+    try:
+        if hasattr(retriever, "retrieve_with_diagnostics"):
+            passages, diag = retriever.retrieve_with_diagnostics(  # type: ignore[attr-defined]
+                tenant_id=principal_tenant,
+                query=query,
+                section_ids=section_ids,
+                doc_ids=[document_id],
+                top_k=_RETRIEVAL_TOP_K,
+                rerank=rerank,
+                section_titles=section_titles,
+            )
+            diagnostics = diag.as_dict()
+        else:
+            passages = retriever.retrieve(
+                tenant_id=principal_tenant,
+                query=query,
+                section_ids=section_ids,
+                doc_ids=[document_id],
+                top_k=_RETRIEVAL_TOP_K,
+                rerank=rerank,
+                section_titles=section_titles,
+            )
+    except Exception:  # noqa: BLE001 - retrieval degradation must never 500 the answer
+        _logger.warning(
+            "targeted retrieval failed; answering from routing scope only",
+            exc_info=True,
+            extra={"document_id": document_id, "sections": section_ids},
+        )
+        return list(decision.relevant_sections), diagnostics
+
+    by_section: dict[str, list[RetrievedPassage]] = {}
+    for passage in passages:
+        by_section.setdefault(passage.section_id, []).append(passage)
+
+    enriched: list[RoutedSection] = []
+    for section in decision.relevant_sections:
+        candidates = sorted(
+            by_section.get(section.section_id, []), key=lambda item: -item.score
+        )
+        context = "\n\n".join(
+            passage.text.strip() for passage in candidates
+        )[:_MAX_CONTEXT_CHARS_PER_SECTION]
+        enriched.append(
+            RoutedSection(
+                section_id=section.section_id,
+                title=section.title,
+                page_start=section.page_start,
+                page_end=section.page_end,
+                confidence=section.confidence,
+                document_id=section.document_id,
+                context=context,
+            )
+        )
+    return enriched, diagnostics
+
+
+def _rerank_default() -> bool:
+    """Return the configured default reranking behaviour (RERANK_DEFAULT).
+
+    Returns:
+        True when reranking should be applied even if the request omits it.
+    """
+    try:
+        from backend.app.settings import get_settings
+
+        return get_settings().rerank_default
+    except Exception:  # noqa: BLE001 - settings must never break the answer path
+        return False
 
 
 def _sse_event(event: str, data: dict[str, object]) -> str:
@@ -108,11 +225,39 @@ def _build_citations(decision: RouterDecision) -> list[Citation]:
     ]
 
 
+def _build_passages(decision: RouterDecision) -> list[Passage] | None:
+    """Project the retrieved section context into the final-event passages (FR-006).
+
+    Args:
+        decision: The grounded router decision.
+
+    Returns:
+        The evidence passages, or None when no section carried retrieved text so
+        the field stays absent (backwards-compatible final-event shape).
+    """
+    passages: list[Passage] = []
+    for section in decision.relevant_sections:
+        context = (section.context or "").strip()
+        if not context:
+            continue
+        passages.append(
+            Passage(
+                chunk_id=f"{section.section_id}:context",
+                section_id=section.section_id,
+                section_title=section.title,
+                page=section.page_start,
+                text=context,
+            )
+        )
+    return passages or None
+
+
 async def _answer_stream(
     query_id: str,
     query: str,
     decision: RouterDecision,
     generator: GenerationLLM,
+    retrieval_diagnostics: dict[str, object] | None = None,
 ) -> AsyncIterator[str]:
     """Yield the SSE frames for one answer: tokens, then final (or error).
 
@@ -141,6 +286,8 @@ async def _answer_stream(
             answer=answer_buf.getvalue(),
             citations=_build_citations(decision),
             routing=_build_routing_summary(decision),
+            passages=_build_passages(decision),
+            retrieval=retrieval_diagnostics,
         )
         yield _sse_event("final", final.model_dump(exclude_none=True))
     except DependencyUnavailable as exc:
@@ -173,6 +320,7 @@ async def answer_query(
     store: DocumentStore = Depends(get_document_store),
     routing: Router = Depends(get_router),
     generator: GenerationLLM = Depends(get_generation_llm),
+    retriever: Retriever = Depends(get_retriever),
 ) -> StreamingResponse:
     """Stream a generated, cited answer over Server-Sent Events.
 
@@ -186,6 +334,8 @@ async def answer_query(
         store: Tenant-scoped document store (IDOR guard).
         routing: The in-process router.
         generator: The streaming generation LLM.
+        retriever: Targeted-retrieval collaborator used to ground the answer
+            inside the routed section scope (FR-006).
 
     Returns:
         A :class:`StreamingResponse` of ``text/event-stream`` frames.
@@ -194,11 +344,6 @@ async def answer_query(
         ProblemException: 404 when the document is not owned by the caller;
             503 when routing is unreachable (pre-stream).
     """
-    if body.rerank:
-        _logger.warning(
-            "rerank=True on /v1/answer is not yet implemented; proceeding without reranking"
-        )
-
     # Fix #166: log no_retention so downstream consumers can observe it.
     # TODO: forward no_retention to routing.route() and generator.stream_answer()
     # once those interfaces are updated to accept it (DPDP FR-027 enforcement).
@@ -244,6 +389,26 @@ async def answer_query(
         raise service_unavailable(str(exc) or "Routing dependency unavailable.") from exc
 
     query_id = new_query_id()
+
+    # FR-006: perform targeted retrieval inside the router-approved section scope
+    # so the answer is grounded on real passage text. Degrades to routing scope
+    # only when retrieval is unavailable (NFR-013).
+    grounded_sections, retrieval_diagnostics = await asyncio.to_thread(
+        retrieve_scoped_context,
+        retriever,
+        principal.tenant_id,
+        body.query,
+        decision,
+        body.document_id,
+        rerank=body.rerank or _rerank_default(),
+    )
+    grounded_decision = RouterDecision(
+        relevant_sections=grounded_sections,
+        fallback=decision.fallback,
+        routing_time_ms=decision.routing_time_ms,
+        rationale=decision.rationale,
+    )
+
     response_headers: dict[str, str] = {
         "Cache-Control": "no-cache",
         "Connection": "keep-alive",
@@ -252,7 +417,9 @@ async def answer_query(
     if body.no_retention:
         response_headers["X-No-Retention"] = "true"
     return StreamingResponse(
-        _answer_stream(query_id, body.query, decision, generator),
+        _answer_stream(
+            query_id, body.query, grounded_decision, generator, retrieval_diagnostics
+        ),
         media_type=_SSE_MEDIA_TYPE,
         headers=response_headers,
     )

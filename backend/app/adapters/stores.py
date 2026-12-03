@@ -16,6 +16,7 @@ is actually invoked, so importing this module requires no live services.
 from __future__ import annotations
 
 import threading
+import uuid
 from typing import Any
 
 from db.models import Document, Section
@@ -23,9 +24,35 @@ from sqlalchemy import create_engine, delete, insert, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
-from backend.app.api.interfaces import DependencyUnavailable
+from backend.app.api.interfaces import DependencyUnavailable, RetrievedPassage
 from backend.app.errors import ProblemException
 from ingestion.pipeline import SectionRow
+
+
+def _point_uuid(chunk_id: str) -> str:
+    """Map a canonical chunk id to the UUID Qdrant requires for point ids.
+
+    Chunk ids are 64-character SHA-256 hex digests (``ingestion.chunker._chunk_id``),
+    which Qdrant does NOT accept as point ids: the server only allows UUID or
+    unsigned-integer ids and rejects anything else with HTTP 400, so the whole
+    ingestion -> Qdrant path failed against a real server even though the fake
+    stores used in unit tests accepted the raw string. The mapping is a
+    deterministic UUIDv5 of the chunk id, so re-ingesting identical content
+
+    reproduces identical point ids (idempotent upsert) and the canonical
+    ``chunk_id`` continues to be carried in the payload exactly as before.
+
+    Args:
+        chunk_id: The canonical chunk id (any string).
+
+    Returns:
+        A UUID string suitable as a Qdrant point id.
+    """
+    return str(uuid.uuid5(_POINT_ID_NAMESPACE, chunk_id))
+
+
+_POINT_ID_NAMESPACE = uuid.UUID("1d6f6c2a-3c4b-4f2e-9a67-5b8f0d2e7c31")
+"""Stable namespace for the deterministic chunk-id -> point-id mapping."""
 
 
 class SqlAlchemySectionStore:
@@ -86,6 +113,53 @@ class SqlAlchemySectionStore:
                 return session.execute(stmt).scalar_one_or_none()
         except SQLAlchemyError as exc:
             raise DependencyUnavailable("structure store unreachable") from exc
+
+    def load_toc(self, tenant_id: str, doc_id: str) -> tuple[list[SectionRow], int]:
+        """Load the persisted TOC + page count for an existing document.
+
+        Restores the structure on the idempotent re-upload (dedup) path so a 200
+        response carries the same ``toc``/``total_pages`` as the original ingest
+        instead of an empty structure.
+
+        Args:
+            tenant_id: Owning tenant (IDOR guard).
+            doc_id: The existing document id.
+
+        Returns:
+            ``(section_rows_in_page_order, total_pages)``; ``([], 0)`` when the
+            tenant does not own the document.
+        """
+        doc_stmt = select(Document.total_pages).where(
+            Document.doc_id == doc_id,
+            Document.tenant_id == tenant_id,
+            Document.tombstoned_at.is_(None),
+        )
+        rows_stmt = (
+            select(Section)
+            .where(Section.doc_id == doc_id, Section.tenant_id == tenant_id)
+            .order_by(Section.page_start, Section.page_end, Section.section_id)
+        )
+        try:
+            with self._session_factory() as session:
+                total_pages = session.execute(doc_stmt).scalar_one_or_none()
+                if total_pages is None:
+                    return [], 0
+                rows = [
+                    SectionRow(
+                        section_id=section.section_id,
+                        doc_id=section.doc_id,
+                        tenant_id=section.tenant_id,
+                        title=section.title,
+                        level=section.level,
+                        page_start=section.page_start,
+                        page_end=section.page_end,
+                        summary=getattr(section, "summary", None),
+                    )
+                    for section in session.execute(rows_stmt).scalars()
+                ]
+        except SQLAlchemyError as exc:
+            raise DependencyUnavailable("structure store unreachable") from exc
+        return rows, int(total_pages)
 
     def upsert_document(
         self,
@@ -272,7 +346,11 @@ class SqlAlchemySectionStore:
                                 "level": row.level,
                                 "page_start": row.page_start,
                                 "page_end": row.page_end,
-                                "summary": None,
+                                # Deterministic extractive summary derived at
+                                # ingest (FR-005/FR-012): the router's TOC digest
+                                # needs section text to match paraphrased queries
+                                # like "two RAG formulations" -> "2 Methods".
+                                "summary": getattr(row, "summary", None),
                                 "pii_flags": {},
                             }
                             for row in rows
@@ -318,14 +396,27 @@ class QdrantVectorStore:
     lazily from ``QDRANT_URL`` so importing this module needs no live Qdrant.
     """
 
-    def __init__(self, client: object | None = None) -> None:
+    def __init__(
+        self,
+        client: object | None = None,
+        url: str | None = None,
+        local_path: str | None = None,
+    ) -> None:
         """Initialize the vector store.
 
         Args:
             client: Optional pre-built ``qdrant_client.QdrantClient``; constructed
-                lazily from ``QDRANT_URL`` when omitted.
+                lazily when omitted.
+            url: Explicit Qdrant endpoint. Passed by the composition root from
+                application settings so a ``QDRANT_URL`` supplied only through the
+                ``.env`` file (not the process environment) still reaches the
+                client - otherwise ingestion fails with "QDRANT_URL is not set"
+                on a correctly configured stack.
+            local_path: Explicit embedded-storage directory (zero-dependency mode).
         """
         self._client = client
+        self._url = url
+        self._local_path = local_path
         self._client_lock = threading.Lock()
 
     def _ensure_client(self) -> object:
@@ -342,7 +433,7 @@ class QdrantVectorStore:
                 if self._client is None:
                     from db.qdrant_bootstrap import get_client
 
-                    self._client = get_client()
+                    self._client = get_client(self._url, self._local_path)
         return self._client
 
     def upsert_points(self, points: list[dict[str, Any]]) -> int:
@@ -361,7 +452,11 @@ class QdrantVectorStore:
 
         client = self._ensure_client()
         structs = [
-            qm.PointStruct(id=point["id"], vector=point["vector"], payload=point["payload"])
+            qm.PointStruct(
+                id=_point_uuid(str(point["id"])),
+                vector=point["vector"],
+                payload=point["payload"],
+            )
             for point in points
         ]
         result = client.upsert(collection_name=COLLECTION_NAME, points=structs)  # type: ignore[attr-defined]
@@ -394,3 +489,196 @@ class QdrantVectorStore:
                 )
             ),
         )
+
+
+class NullRetriever:
+    """Retriever that returns no passages (graceful degradation, NFR-013).
+
+    Used when no vector store is configured (e.g. unit-test runs, or a deployment
+    that only consumes the routing-only ``POST /v1/route`` contract). The answer
+    path then falls back to routing-scope-only generation instead of failing.
+    """
+
+    def retrieve(
+        self,
+        *,
+        tenant_id: str,
+        query: str,
+        section_ids: list[str],
+        doc_ids: list[str],
+        top_k: int = 6,
+        rerank: bool = False,
+        section_titles: dict[str, str] | None = None,
+    ) -> list[RetrievedPassage]:
+        """Return an empty passage list; the scope is unavailable, not an error."""
+        return []
+
+
+class QdrantChunkRetriever:
+    """Targeted retrieval over Qdrant chunks (FR-006).
+
+    Scopes every ANN search to ``tenant_id = caller`` AND the router-selected
+    ``section_id`` set, which is the whole point of the product: retrieval runs
+    only inside the section scope the router approved. When the router returns no
+    sections (its documented fallback), the scope degrades to the requested
+    document ids - full-document RAG for that document only (NFR-013) - and never
+    to the tenant corpus (the OAQ-5 IDOR rule). A request with neither sections
+    nor documents returns no passages.
+    """
+
+    def __init__(
+        self,
+        embedder: object,
+        client: object | None = None,
+        url: str | None = None,
+        local_path: str | None = None,
+    ) -> None:
+        """Initialize the retriever.
+
+        Args:
+            embedder: Any object exposing ``embed(texts) -> list[list[float]]``
+                (the same adapter the ingestion pipeline used, so query and
+                chunk vectors share a space).
+            client: Optional pre-built Qdrant client; built lazily when omitted.
+            url: Explicit Qdrant endpoint from application settings.
+            local_path: Explicit embedded-storage directory (zero-dependency mode).
+        """
+        self._embedder = embedder
+        self._client = client
+        self._url = url
+        self._local_path = local_path
+        self._client_lock = threading.Lock()
+
+    def _ensure_client(self) -> object:
+        """Lazily construct the Qdrant client from ``QDRANT_URL`` (thread-safe).
+
+        Returns:
+            The Qdrant client instance.
+        """
+        if self._client is None:
+            with self._client_lock:
+                if self._client is None:
+                    from db.qdrant_bootstrap import get_client
+
+                    self._client = get_client(self._url, self._local_path)
+        return self._client
+
+    @staticmethod
+    def _scope_filter(
+        tenant_id: str, section_ids: list[str], doc_ids: list[str]
+    ) -> object | None:
+        """Build the tenant + scope filter, or None when there is no safe scope.
+
+        Args:
+            tenant_id: Caller tenant (mandatory IDOR guard).
+            section_ids: Router-selected sections (may be empty on fallback).
+            doc_ids: Requested documents (used when no sections routed).
+
+        Returns:
+            A Qdrant ``Filter``, or ``None`` when the request has no usable scope.
+        """
+        from qdrant_client import models as qm
+
+        if not tenant_id or not tenant_id.strip():
+            raise ValueError("tenant_id is mandatory and must not be blank (IDOR guard).")
+        must: list[object] = [
+            qm.FieldCondition(key="tenant_id", match=qm.MatchValue(value=tenant_id))
+        ]
+        if section_ids:
+            must.append(
+                qm.FieldCondition(
+                    key="section_id", match=qm.MatchAny(any=list(section_ids))
+                )
+            )
+        elif doc_ids:
+            must.append(
+                qm.FieldCondition(key="doc_id", match=qm.MatchAny(any=list(doc_ids)))
+            )
+        else:
+            return None
+        return qm.Filter(must=must)
+
+    def retrieve(
+        self,
+        *,
+        tenant_id: str,
+        query: str,
+        section_ids: list[str],
+        doc_ids: list[str],
+        top_k: int = 6,
+        rerank: bool = False,
+        section_titles: dict[str, str] | None = None,
+    ) -> list[RetrievedPassage]:
+        """Return the highest-scoring chunks inside the routed scope.
+
+        Note: this dense-only adapter predates hybrid retrieval; production uses
+        :class:`backend.app.adapters.retrieval.HybridRetriever`, which honours
+        ``rerank``/``section_titles``. The kwargs are accepted here for Protocol
+        compatibility and ignored.
+
+        Args:
+            tenant_id: Caller tenant (IDOR guard; never optional).
+            query: The user's question, embedded with the ingestion embedder.
+            section_ids: Router-selected sections to scope the search to.
+            doc_ids: Requested documents (fallback scope when no section routed).
+            top_k: Maximum number of passages to return.
+
+        Returns:
+            Passages ordered by descending similarity; empty when there is no
+            safe scope or nothing matched.
+
+        Raises:
+            ValueError: When ``tenant_id`` is blank.
+            DependencyUnavailable: When Qdrant cannot be reached.
+        """
+        query_filter = self._scope_filter(tenant_id, section_ids, doc_ids)
+        if query_filter is None or top_k <= 0:
+            return []
+        vector = self._embedder.embed([query])[0]  # type: ignore[attr-defined]
+        from db.qdrant_bootstrap import COLLECTION_NAME
+
+        client = self._ensure_client()
+        try:
+            if hasattr(client, "query_points"):
+                response = client.query_points(  # type: ignore[attr-defined]
+                    collection_name=COLLECTION_NAME,
+                    query=vector,
+                    query_filter=query_filter,
+                    limit=top_k,
+                    with_payload=True,
+                )
+                hits = list(getattr(response, "points", []) or [])
+            else:  # pragma: no cover - legacy client API
+                hits = list(
+                    client.search(  # type: ignore[attr-defined]
+                        collection_name=COLLECTION_NAME,
+                        query_vector=vector,
+                        query_filter=query_filter,
+                        limit=top_k,
+                        with_payload=True,
+                    )
+                )
+        except Exception as exc:  # noqa: BLE001 - normalized to the port's error type
+            raise DependencyUnavailable(
+                f"vector store unreachable: {type(exc).__name__}"
+            ) from exc
+
+        passages: list[RetrievedPassage] = []
+        for hit in hits:
+            payload = dict(getattr(hit, "payload", None) or {})
+            text = payload.get("text")
+            if not isinstance(text, str) or not text.strip():
+                # Legacy points ingested before the payload carried text cannot
+                # ground an answer; skip them rather than emitting empty evidence.
+                continue
+            passages.append(
+                RetrievedPassage(
+                    chunk_id=str(payload.get("chunk_id", getattr(hit, "id", ""))),
+                    section_id=str(payload.get("section_id", "")),
+                    doc_id=str(payload.get("doc_id", "")),
+                    page=int(payload.get("page", 0) or 0),
+                    text=text,
+                    score=float(getattr(hit, "score", 0.0) or 0.0),
+                )
+            )
+        return passages

@@ -34,6 +34,9 @@ class RoutedSection:
         page_end: Inclusive last page.
         confidence: Router confidence in [0, 1].
         document_id: Owning document (multi-document routing, FR-014).
+        context: Retrieved passage text scoped to this section (FR-006). Empty
+            when targeted retrieval is unavailable, which degrades the answer to
+            routing-scope-only behaviour (NFR-013).
     """
 
     section_id: str
@@ -42,6 +45,7 @@ class RoutedSection:
     page_end: int
     confidence: float
     document_id: str | None = None
+    context: str = ""
 
 
 @dataclass(frozen=True)
@@ -132,6 +136,56 @@ class IngestOutcome:
     toc: list[SectionRecord]
     ingest_status: str
     deduplicated: bool
+
+
+@dataclass(frozen=True)
+class RetrievedPassage:
+    """One chunk returned by targeted retrieval (FR-006).
+
+    Attributes:
+        chunk_id: Deterministic chunk id (the Qdrant point id).
+        section_id: Owning section (the routing scope that admitted it).
+        doc_id: Owning document.
+        page: One-based page the chunk starts on.
+        text: The chunk text used as generation evidence.
+        score: Similarity score from the vector search (higher is closer).
+    """
+
+    chunk_id: str
+    section_id: str
+    doc_id: str
+    page: int
+    text: str
+    score: float = 0.0
+
+
+@runtime_checkable
+class Retriever(Protocol):
+    """Targeted retrieval interface (FR-006; data-engineer-owned).
+
+    Every implementation MUST apply the tenant guard and the routed section
+    scope. A caller with an empty section scope (router fallback) MUST receive
+    results scoped to the requested documents only - never the tenant corpus
+    (the OAQ-5 IDOR rule).
+    """
+
+    def retrieve(
+        self,
+        *,
+        tenant_id: str,
+        query: str,
+        section_ids: list[str],
+        doc_ids: list[str],
+        top_k: int = 6,
+        rerank: bool = False,
+        section_titles: dict[str, str] | None = None,
+    ) -> list[RetrievedPassage]:
+        """Return the best chunks inside the tenant and the routed scope.
+
+        ``rerank`` requests post-retrieval reranking (FR-016) and
+        ``section_titles`` supplies the routing signal used by rerankers.
+        """
+        ...
 
 
 @runtime_checkable

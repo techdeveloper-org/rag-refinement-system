@@ -42,6 +42,7 @@ from sqlalchemy import (
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.orm import (
     DeclarativeBase,
     Mapped,
@@ -64,6 +65,33 @@ ERASURE_STATUS_VALUES: tuple[str, ...] = ("pending", "done", "error")
 
 class Base(DeclarativeBase):
     """Declarative base for all structure-store models."""
+
+
+# ---------------------------------------------------------------------------
+# SQLite portability shims.
+#
+# PostgreSQL is the production structure store (ADR-10), and the models use
+# Postgres-native ``JSONB`` plus ``BIGINT IDENTITY`` primary keys. Registering
+# dialect-specific compilation for SQLite lets the exact same models run against
+# a local SQLite file, which is what the zero-dependency development mode
+# (``DATABASE_URL=sqlite+aiosqlite:///...``) and the end-to-end harness use. These
+# shims only affect DDL rendering for the SQLite dialect; Postgres DDL is
+# unchanged.
+# ---------------------------------------------------------------------------
+@compiles(JSONB, "sqlite")
+def _compile_jsonb_as_json(
+    type_: object, compiler: object, **kw: object
+) -> str:
+    """Render the Postgres ``JSONB`` type as ``JSON`` for SQLite DDL."""
+    return "JSON"
+
+
+@compiles(BigInteger, "sqlite")
+def _compile_bigint_as_integer(
+    type_: object, compiler: object, **kw: object
+) -> str:
+    """Render ``BIGINT`` as ``INTEGER`` so a SQLite primary key autoincrements."""
+    return "INTEGER"
 
 
 class Document(Base):

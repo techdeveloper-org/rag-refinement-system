@@ -31,6 +31,7 @@ import anyio
 from backend.app.api.interfaces import DependencyUnavailable, IngestOutcome, SectionRecord
 from ingestion import section_id_for
 from ingestion.embedder import EmbedderDimensionError
+from ingestion.ocr import OcrUnavailableError
 from ingestion.parser import ParseError, Parser
 from ingestion.pipeline import (
     IngestInput,
@@ -122,6 +123,8 @@ class PipelineIngestor:
         vector_store: VectorStore,
         ingest: IngestCallable,
         llm_refiner: LlmRefiner | None = None,
+        ocr_provider: object | None = None,
+        warmer: object | None = None,
     ) -> None:
         """Bind the adapter to the pipeline and its collaborators.
 
@@ -132,12 +135,19 @@ class PipelineIngestor:
             vector_store: Injected Qdrant-facing vector store (Protocol).
             ingest: The ``ingestion.ingest_document`` callable.
             llm_refiner: Optional Scenario-B header refiner hook.
+            ocr_provider: Optional OCR provider used for scanned PDFs (FR-017).
+            warmer: Optional callable ``(tenant_id, doc_id) -> bool`` run after a
+                successful ingest to precompute the retrieval index, so the first
+                query does not pay the cold-start build (NFR-001).
         """
         self._parser = parser
         self._embedder = embedder
         self._section_store = section_store
         self._vector_store = vector_store
         self._ingest = ingest
+        self._ocr_provider = ocr_provider
+        self._warmer = warmer
+        self._force_ocr = False
         self._llm_refiner = llm_refiner
 
     def _run_pipeline(self, doc: IngestInput) -> tuple[dict[str, Any], bool]:
@@ -162,6 +172,8 @@ class PipelineIngestor:
             section_store=self._section_store,
             vector_store=self._vector_store,
             llm_refiner=self._llm_refiner,
+            ocr_provider=self._ocr_provider,
+            force_ocr=self._force_ocr,
         )
         deduplicated = bool(result.get("pre_existing", False))
         return result, deduplicated
@@ -195,6 +207,7 @@ class PipelineIngestor:
         # Pass residency_region into IngestInput so the pipeline persists it
         # atomically inside the Postgres transaction that runs before Qdrant
         # upsert, eliminating the DPDP split-brain window (issue #205).
+        self._force_ocr = bool(ocr)
         doc = IngestInput(
             data=content,
             tenant_id=tenant_id,
@@ -213,6 +226,14 @@ class PipelineIngestor:
                 status_code=500,
                 code="EMBEDDER_MISCONFIGURATION",
                 title="Embedder misconfiguration",
+                detail=str(exc),
+            ) from exc
+        except OcrUnavailableError as exc:
+            from backend.app.errors import ProblemException
+            raise ProblemException(
+                status_code=422,
+                code="OCR_UNAVAILABLE",
+                title="Unprocessable Content",
                 detail=str(exc),
             ) from exc
         except ParseError as exc:
@@ -247,6 +268,24 @@ class PipelineIngestor:
         toc = list(result.get("toc") or [])
         fallback_only = bool(result.get("fallback_only", False))
         extracted_title = result.get("title") or title
+
+        # Warm the hybrid-retrieval index for this document (NFR-001). Best-effort:
+        # a warm-up failure must never fail the ingest - the first query simply
+        # pays the index build instead.
+        if (
+            self._warmer is not None
+            and not deduplicated
+            and not no_retention
+            and not fallback_only
+        ):
+            try:
+                await anyio.to_thread.run_sync(self._warmer, tenant_id, doc_id_str)
+            except Exception:  # noqa: BLE001 - warm-up is an optimization only
+                _logger.warning(
+                    "retrieval warm-up failed; first query will build the index",
+                    exc_info=True,
+                    extra={"doc_id": doc_id_str},
+                )
 
         return IngestOutcome(
             doc_id=doc_id_str,

@@ -108,6 +108,52 @@ async def _never_ready() -> bool:
     return False
 
 
+def _check_sqlite(database_url: str) -> bool:
+    """Check a SQLite structure store by running a real query against the file.
+
+    Local zero-dependency mode uses SQLite instead of PostgreSQL, so the readiness
+    probe must understand it rather than reporting the store as down simply because
+    no PostgreSQL driver is involved.
+
+    Args:
+        database_url: A ``sqlite://`` or ``sqlite+aiosqlite://`` DSN.
+
+    Returns:
+        True when the schema is reachable and ``SELECT 1`` succeeds.
+    """
+    import sqlite3
+
+    raw = database_url.split(":///", 1)[-1]
+    if raw in {"", ":memory:"}:
+        # An in-memory database is per-connection; treat it as reachable.
+        return True
+    try:
+        with sqlite3.connect(raw, timeout=2) as connection:
+            connection.execute("SELECT 1").fetchone()
+        return True
+    except Exception:  # noqa: BLE001 - any failure means "not ready"
+        return False
+
+
+def _check_embedded_qdrant(local_path: str) -> bool:
+    """Check embedded (in-process) Qdrant storage by listing its collections.
+
+    Args:
+        local_path: The Qdrant embedded storage directory.
+
+    Returns:
+        True when a client can open the folder and list collections.
+    """
+    from db.qdrant_bootstrap import get_client
+
+    try:
+        client = get_client(path=local_path)
+        client.get_collections()
+        return True
+    except Exception:  # noqa: BLE001 - locked/corrupt/missing storage is "down"
+        return False
+
+
 async def evaluate_readiness(settings: Settings) -> ReadinessStatus:
     """Probe all configured dependencies and build a readiness report.
 
@@ -124,16 +170,20 @@ async def evaluate_readiness(settings: Settings) -> ReadinessStatus:
     timeout_seconds = settings.readiness_timeout_seconds
     dependencies: dict[str, str] = {}
 
-    postgres_coro = (
-        _check_postgres(settings.database_url, timeout_seconds)
-        if settings.database_url
-        else _never_ready()
-    )
-    qdrant_coro = (
-        _check_qdrant(settings.qdrant_url, timeout_seconds)
-        if settings.qdrant_url
-        else _never_ready()
-    )
+    database_url = settings.database_url
+    if database_url and database_url.startswith("sqlite"):
+        postgres_coro = asyncio.to_thread(_check_sqlite, database_url)
+    elif database_url:
+        postgres_coro = _check_postgres(database_url, timeout_seconds)
+    else:
+        postgres_coro = _never_ready()
+
+    if settings.qdrant_local_path:
+        qdrant_coro = asyncio.to_thread(_check_embedded_qdrant, settings.qdrant_local_path)
+    elif settings.qdrant_url:
+        qdrant_coro = _check_qdrant(settings.qdrant_url, timeout_seconds)
+    else:
+        qdrant_coro = _never_ready()
     postgres_up, qdrant_up = await asyncio.gather(postgres_coro, qdrant_coro)
     dependencies["postgres"] = _DEP_UP if postgres_up else _DEP_DOWN
     dependencies["qdrant"] = _DEP_UP if qdrant_up else _DEP_DOWN

@@ -1,0 +1,609 @@
+"""Hybrid retrieval: dense (vector) + lexical (BM25) fusion with reranking.
+
+This is the FR-006 / FR-013 retrieval engine. One query runs through:
+
+1. **Dense retrieval** — ANN search in Qdrant, filtered by ``tenant_id`` + the
+   router-selected ``section_id`` set (the IDOR + scope guard). Semantic matching
+   catches paraphrases.
+2. **Lexical retrieval** — BM25 over the same document's chunk text (built from
+   the vector payload, cached per document). Exact identifiers, amounts and clause
+   numbers survive here even when a dense embedding smooths them away.
+3. **Fusion** — reciprocal rank fusion (default, scale-free) or weighted
+   normalised score fusion (RRF_K / weights from :mod:`retrieval.fusion`).
+4. **Reranking (optional)** — feature reranker with MMR diversification, or Cohere
+   Rerank-3 when configured (FR-016).
+5. **Pseudo-relevance feedback (optional)** — one extra retrieval pass using terms
+   mined from the first pass's evidence (FR-015, Rocchio/PRF).
+
+Every step degrades safely: no vector store → lexical only; empty BgeM3/vocabulary
+→ no expansion; reranker failure → pre-rerank order. A retrieval failure never
+propagates into the answer path (NFR-013).
+"""
+
+from __future__ import annotations
+
+import logging
+import time
+from dataclasses import dataclass, field
+from typing import Any
+
+from retrieval.fusion import reciprocal_rank_fusion, weighted_score_fusion
+from retrieval.lexical import BM25Index, LexicalIndexCache, tokenize
+from retrieval.query import TocQueryRewriter, pseudo_relevance_expansion
+from retrieval.rerank import FeatureReranker, Reranker
+
+from backend.app.api.interfaces import DependencyUnavailable, RetrievedPassage
+
+_logger = logging.getLogger(__name__)
+
+DEFAULT_CANDIDATE_LIMIT = 24
+"""Candidates fetched per retriever before fusion (recall headroom for reranking)."""
+
+
+@dataclass(frozen=True)
+class RetrievalDiagnostics:
+    """Explainability record for one retrieval (NFR-011).
+
+    Attributes:
+        hybrid: True when both dense and lexical retrieval contributed.
+        dense_candidates: Number of dense hits before fusion.
+        lexical_candidates: Number of BM25 hits before fusion.
+        fused_candidates: Number of unique chunks after fusion.
+        returned: Passages returned to the caller.
+        fusion: Fusion strategy used.
+        rerank_applied: True when a reranker re-ordered the candidates.
+        query_strategy: Query-rewrite strategy name.
+        expansions: Terms appended by rewriting/PRF.
+        prf_applied: True when a pseudo-relevance-feedback pass ran.
+        latency_ms: Wall-clock retrieval time.
+    """
+
+    hybrid: bool = False
+    dense_candidates: int = 0
+    lexical_candidates: int = 0
+    fused_candidates: int = 0
+    returned: int = 0
+    fusion: str = "none"
+    rerank_applied: bool = False
+    query_strategy: str = "none"
+    expansions: tuple[str, ...] = field(default_factory=tuple)
+    prf_applied: bool = False
+    latency_ms: int = 0
+
+    def as_dict(self) -> dict[str, Any]:
+        """Serialise for the API/observability surfaces."""
+        return {
+            "hybrid": self.hybrid,
+            "dense_candidates": self.dense_candidates,
+            "lexical_candidates": self.lexical_candidates,
+            "fused_candidates": self.fused_candidates,
+            "returned": self.returned,
+            "fusion": self.fusion,
+            "rerank_applied": self.rerank_applied,
+            "query_strategy": self.query_strategy,
+            "expansions": list(self.expansions),
+            "prf_applied": self.prf_applied,
+            "latency_ms": self.latency_ms,
+        }
+
+
+class HybridRetriever:
+    """Dense + lexical hybrid retriever with fusion and optional reranking."""
+
+    def __init__(
+        self,
+        embedder: object,
+        client: object | None = None,
+        url: str | None = None,
+        local_path: str | None = None,
+        *,
+        reranker: Reranker | None = None,
+        lexical_cache: LexicalIndexCache | None = None,
+        fusion: str = "rrf",
+        candidate_limit: int = DEFAULT_CANDIDATE_LIMIT,
+        enable_lexical: bool = True,
+        enable_prf: bool = True,
+        rrf_k: int = 60,
+    ) -> None:
+        """Initialize the hybrid retriever.
+
+        Args:
+            embedder: Object exposing ``embed(texts) -> list[list[float]]``; must be
+                the same adapter used at ingest time so vectors share a space.
+            client: Optional pre-built Qdrant client.
+            url: Explicit Qdrant endpoint from settings.
+            local_path: Explicit embedded-Qdrant directory from settings.
+            reranker: Reranker applied when a request asks for reranking.
+            lexical_cache: Cache for per-document BM25 indexes.
+            fusion: ``"rrf"`` (default) or ``"weighted"``.
+            candidate_limit: Candidates fetched per retriever before fusion.
+            enable_lexical: Set False to run dense-only (A/B comparison, NFR-003).
+            enable_prf: Set False to disable the pseudo-relevance-feedback pass.
+            rrf_k: RRF smoothing constant.
+        """
+        self._embedder = embedder
+        self._client = client
+        self._url = url
+        self._local_path = local_path
+        self._reranker: Reranker = reranker or FeatureReranker()
+        self._cache = lexical_cache or LexicalIndexCache()
+        self._fusion = fusion
+        self._candidate_limit = candidate_limit
+        self._enable_lexical = enable_lexical
+        self._enable_prf = enable_prf
+        self._rrf_k = rrf_k
+        self._rewriter = TocQueryRewriter()
+        self._client_lock = __import__("threading").Lock()
+        self.last_diagnostics = RetrievalDiagnostics()
+
+    # ------------------------------------------------------------------ qdrant
+    def _ensure_client(self) -> object:
+        """Lazily build the Qdrant client (thread-safe).
+
+        Returns:
+            The Qdrant client.
+        """
+        if self._client is None:
+            with self._client_lock:
+                if self._client is None:
+                    from db.qdrant_bootstrap import get_client
+
+                    self._client = get_client(self._url, self._local_path)
+        return self._client
+
+    @staticmethod
+    def _scope_filter(
+        tenant_id: str, section_ids: list[str], doc_ids: list[str]
+    ) -> object | None:
+        """Build the mandatory tenant + scope filter (IDOR guard, OAQ-5).
+
+        Args:
+            tenant_id: Caller tenant (never optional).
+            section_ids: Router-selected sections.
+            doc_ids: Requested documents (fallback scope when no section routed).
+
+        Returns:
+            A Qdrant filter, or None when there is no safe scope.
+        """
+        from qdrant_client import models as qm
+
+        if not tenant_id or not tenant_id.strip():
+            raise ValueError("tenant_id is mandatory and must not be blank (IDOR guard).")
+        must: list[object] = [
+            qm.FieldCondition(key="tenant_id", match=qm.MatchValue(value=tenant_id))
+        ]
+        if section_ids:
+            must.append(
+                qm.FieldCondition(
+                    key="section_id", match=qm.MatchAny(any=list(section_ids))
+                )
+            )
+        elif doc_ids:
+            must.append(
+                qm.FieldCondition(key="doc_id", match=qm.MatchAny(any=list(doc_ids)))
+            )
+        else:
+            return None
+        return qm.Filter(must=must)
+
+    def _dense_search(
+        self, query: str, query_filter: object, limit: int
+    ) -> list[RetrievedPassage]:
+        """Run the dense ANN search.
+
+        Args:
+            query: Query text to embed.
+            query_filter: Mandatory tenant+scope filter.
+            limit: Maximum hits.
+
+        Returns:
+            Dense passages ordered by descending similarity.
+
+        Raises:
+            DependencyUnavailable: When Qdrant cannot be reached.
+        """
+        from db.qdrant_bootstrap import COLLECTION_NAME
+
+        vector = self._embedder.embed([query])[0]  # type: ignore[attr-defined]
+        client = self._ensure_client()
+        try:
+            if hasattr(client, "query_points"):
+                response = client.query_points(  # type: ignore[attr-defined]
+                    collection_name=COLLECTION_NAME,
+                    query=vector,
+                    query_filter=query_filter,
+                    limit=limit,
+                    with_payload=True,
+                )
+                hits = list(getattr(response, "points", []) or [])
+            else:  # pragma: no cover - legacy client API
+                hits = list(
+                    client.search(  # type: ignore[attr-defined]
+                        collection_name=COLLECTION_NAME,
+                        query_vector=vector,
+                        query_filter=query_filter,
+                        limit=limit,
+                        with_payload=True,
+                    )
+                )
+        except Exception as exc:  # noqa: BLE001 - normalized to the port's error type
+            raise DependencyUnavailable(
+                f"vector store unreachable: {type(exc).__name__}"
+            ) from exc
+
+        passages: list[RetrievedPassage] = []
+        for hit in hits:
+            payload = dict(getattr(hit, "payload", None) or {})
+            text = payload.get("text")
+            if not isinstance(text, str) or not text.strip():
+                continue
+            passages.append(
+                RetrievedPassage(
+                    chunk_id=str(payload.get("chunk_id", getattr(hit, "id", ""))),
+                    section_id=str(payload.get("section_id", "")),
+                    doc_id=str(payload.get("doc_id", "")),
+                    page=int(payload.get("page", 0) or 0),
+                    text=text,
+                    score=float(getattr(hit, "score", 0.0) or 0.0),
+                )
+            )
+        return passages
+
+    def _document_chunks(self, tenant_id: str, doc_ids: list[str]) -> list[dict[str, Any]]:
+        """Scroll every chunk of the requested documents (payload only).
+
+        Args:
+            tenant_id: Caller tenant (isolation key).
+            doc_ids: Documents to load.
+
+        Returns:
+            Raw chunk payloads (``chunk_id``/``section_id``/``page``/``text``).
+        """
+        from db.qdrant_bootstrap import COLLECTION_NAME
+        from qdrant_client import models as qm
+
+        if not doc_ids:
+            return []
+        client = self._ensure_client()
+        scroll_filter = qm.Filter(
+            must=[
+                qm.FieldCondition(key="tenant_id", match=qm.MatchValue(value=tenant_id)),
+                qm.FieldCondition(key="doc_id", match=qm.MatchAny(any=list(doc_ids))),
+            ]
+        )
+        chunks: list[dict[str, Any]] = []
+        offset = None
+        try:
+            while True:
+                points, offset = client.scroll(  # type: ignore[attr-defined]
+                    collection_name=COLLECTION_NAME,
+                    scroll_filter=scroll_filter,
+                    limit=256,
+                    offset=offset,
+                    with_payload=True,
+                    with_vectors=False,
+                )
+                for point in points:
+                    payload = dict(getattr(point, "payload", None) or {})
+                    if isinstance(payload.get("text"), str) and payload["text"].strip():
+                        chunks.append(payload)
+                if offset is None:
+                    break
+        except Exception as exc:  # noqa: BLE001 - lexical half degrades to dense-only
+            _logger.warning(
+                "lexical index build failed; falling back to dense-only retrieval",
+                exc_info=True,
+                extra={"tenant_id": tenant_id, "error": type(exc).__name__},
+            )
+            return []
+        return chunks
+
+    def _lexical_index(self, tenant_id: str, doc_ids: list[str]) -> BM25Index | None:
+        """Return (and cache) the BM25 index for the requested documents.
+
+        Args:
+            tenant_id: Caller tenant.
+            doc_ids: Documents in scope.
+
+        Returns:
+            The index, or None when no chunk text is available.
+        """
+        cached_parts: list[BM25Index] = []
+        missing: list[str] = []
+        for doc_id in doc_ids:
+            cached = self._cache.get(tenant_id, doc_id)
+            if cached is None:
+                missing.append(doc_id)
+            else:
+                cached_parts.append(cached)
+        if missing:
+            chunks = self._document_chunks(tenant_id, missing)
+            grouped: dict[str, list[dict[str, Any]]] = {}
+            for chunk in chunks:
+                grouped.setdefault(str(chunk.get("doc_id", "")), []).append(chunk)
+            for doc_id in missing:
+                index = BM25Index.from_chunks(grouped.get(doc_id, []))
+                self._cache.put(tenant_id, doc_id, index)
+                if index.size:
+                    cached_parts.append(index)
+        if not cached_parts:
+            return None
+        if len(cached_parts) == 1:
+            return cached_parts[0]
+        # Multi-document retrieval: score each index and merge in the retriever.
+        return None
+
+    def _lexical_hits(
+        self, tenant_id: str, query: str, doc_ids: list[str], limit: int
+    ) -> list[RetrievedPassage]:
+        """Score the BM25 index(es) and return the best lexical passages.
+
+        Args:
+            tenant_id: Caller tenant.
+            query: Query text.
+            doc_ids: Documents in scope.
+            limit: Maximum hits.
+
+        Returns:
+            Lexical passages ordered by descending BM25 score.
+        """
+        terms = tokenize(query)
+        hits: list[RetrievedPassage] = []
+        for doc_id in doc_ids:
+            index = self._cache.get(tenant_id, doc_id)
+            if index is None:
+                chunks = self._document_chunks(tenant_id, [doc_id])
+                index = BM25Index.from_chunks(chunks)
+                self._cache.put(tenant_id, doc_id, index)
+            if not index.size:
+                continue
+            for lexical_hit in index.score(terms)[:limit]:
+                hits.append(
+                    RetrievedPassage(
+                        chunk_id=lexical_hit.chunk_id,
+                        section_id=lexical_hit.section_id,
+                        doc_id=doc_id,
+                        page=lexical_hit.page,
+                        text=lexical_hit.text,
+                        score=lexical_hit.score,
+                    )
+                )
+        hits.sort(key=lambda passage: (-passage.score, passage.chunk_id))
+        return hits[:limit]
+
+    def section_scores(
+        self, tenant_id: str, doc_id: str, query: str
+    ) -> dict[str, float]:
+        """Return a normalised BM25 evidence score per section for one document.
+
+        This is the lexical half of FR-013 applied *inside routing*: each section is
+        scored over its real chunk text, so a query whose vocabulary only appears
+        deep in a body (``"two formulations"``) can still route. Scores are
+        normalised by the best section so they are comparable with the router's own
+        confidences and can be fused (:mod:`backend.app.adapters.router`).
+
+        Args:
+            tenant_id: Owning tenant (IDOR guard).
+            doc_id: Target document.
+            query: The user query.
+
+        Returns:
+            Section id -> evidence score in [0, 1]; empty when no evidence exists.
+        """
+        terms = tokenize(query)
+        if not terms:
+            return {}
+        index = self._cache.get(tenant_id, doc_id)
+        if index is None:
+            chunks = self._document_chunks(tenant_id, [doc_id])
+            index = BM25Index.from_chunks(chunks)
+            self._cache.put(tenant_id, doc_id, index)
+        if not index.size:
+            return {}
+        hits = index.score(terms)
+        if not hits:
+            return {}
+        best: dict[str, float] = {}
+        for hit in hits:
+            best[hit.section_id] = max(best.get(hit.section_id, 0.0), hit.score)
+        top = max(best.values()) or 1.0
+        return {
+            section_id: round(score / top, 4) for section_id, score in best.items()
+        }
+
+    def warm(self, tenant_id: str, doc_id: str) -> bool:
+        """Precompute and cache a document's BM25 index (post-ingest warm-up).
+
+        The first query against a document pays the O(total tokens) index-build
+        cost (a Qdrant scroll + tokenisation). Doing it once at ingest time keeps
+        the steady-state routing path inside NFR-001's budget instead of making
+        the first user query absorb the build.
+
+        Args:
+            tenant_id: Owning tenant (isolation key).
+            doc_id: The freshly ingested document.
+
+        Returns:
+            True when an index is now cached for the document.
+        """
+        try:
+            if self._cache.get(tenant_id, doc_id) is not None:
+                return True
+            chunks = self._document_chunks(tenant_id, [doc_id])
+            index = BM25Index.from_chunks(chunks)
+            self._cache.put(tenant_id, doc_id, index)
+            return index.size > 0
+        except Exception:  # noqa: BLE001 - warm-up must never fail an ingest
+            _logger.warning(
+                "BM25 warm-up failed; the first query will build the index",
+                exc_info=True,
+                extra={"doc_id": doc_id},
+            )
+            return False
+
+    # ---------------------------------------------------------------- retrieve
+    def retrieve_with_diagnostics(
+        self,
+        *,
+        tenant_id: str,
+        query: str,
+        section_ids: list[str],
+        doc_ids: list[str],
+        top_k: int = 6,
+        rerank: bool = False,
+        section_titles: dict[str, str] | None = None,
+    ) -> tuple[list[RetrievedPassage], RetrievalDiagnostics]:
+        """Retrieve passages and return the explainability record.
+
+        Args:
+            tenant_id: Caller tenant (IDOR guard).
+            query: The user's question (rewritten internally).
+            section_ids: Router-selected sections (the retrieval scope).
+            doc_ids: Requested documents (fallback scope).
+            top_k: Passages to return.
+            rerank: Apply the configured reranker (FR-016).
+            section_titles: Section id -> title, used by reranking signals.
+
+        Returns:
+            ``(passages, diagnostics)``; passages are empty when there is no safe
+            scope or nothing matched.
+
+        Raises:
+            ValueError: When ``tenant_id`` is blank.
+            DependencyUnavailable: When the vector store is unreachable.
+        """
+        started = time.perf_counter()
+        query_filter = self._scope_filter(tenant_id, section_ids, doc_ids)
+        if query_filter is None or top_k <= 0:
+            self.last_diagnostics = RetrievalDiagnostics(latency_ms=0)
+            return [], self.last_diagnostics
+
+        rewrite = self._rewriter.rewrite(
+            query, list((section_titles or {}).values())
+        )
+
+        dense = self._dense_search(rewrite.expanded, query_filter, self._candidate_limit)
+        lexical: list[RetrievedPassage] = []
+        if self._enable_lexical:
+            lexical = self._lexical_hits(
+                tenant_id, rewrite.expanded, doc_ids, self._candidate_limit
+            )
+
+        by_id: dict[str, RetrievedPassage] = {}
+        for passage in dense + lexical:
+            by_id.setdefault(passage.chunk_id, passage)
+
+        fusion = "none"
+        if dense and lexical:
+            if self._fusion == "weighted":
+                fused = weighted_score_fusion(
+                    {
+                        "dense": {p.chunk_id: p.score for p in dense},
+                        "lexical": {p.chunk_id: p.score for p in lexical},
+                    },
+                    {"dense": 0.5, "lexical": 0.5},
+                )
+                fusion = "weighted"
+            else:
+                fused = reciprocal_rank_fusion(
+                    {
+                        "dense": [p.chunk_id for p in dense],
+                        "lexical": [p.chunk_id for p in lexical],
+                    },
+                    k=self._rrf_k,
+                )
+                fusion = "rrf"
+            fused_ids = [chunk_id for chunk_id, _ in fused]
+        elif dense:
+            fused_ids = [p.chunk_id for p in dense]
+            fusion = "dense_only"
+        else:
+            fused_ids = [p.chunk_id for p in lexical]
+            fusion = "lexical_only"
+
+        fused_passages = [by_id[chunk_id] for chunk_id in fused_ids if chunk_id in by_id]
+
+        # PRF (FR-015): one extra pass using terms mined from the first evidence set.
+        prf_applied = False
+        expansions = list(rewrite.expansions)
+        if self._enable_prf and fused_passages and len(tokenize(rewrite.expanded)) <= 6:
+            terms, _reasons = pseudo_relevance_expansion(
+                rewrite.expanded, [p.text for p in fused_passages[:5]]
+            )
+            if terms:
+                prf_query = rewrite.expanded + " " + " ".join(terms)
+                extra_dense = self._dense_search(prf_query, query_filter, top_k)
+                extra_ids = [p.chunk_id for p in extra_dense]
+                for passage in extra_dense:
+                    by_id.setdefault(passage.chunk_id, passage)
+                seen = {p.chunk_id for p in fused_passages}
+                fused_passages.extend(
+                    by_id[chunk_id]
+                    for chunk_id in extra_ids
+                    if chunk_id in by_id and chunk_id not in seen
+                )
+                expansions.extend(terms)
+                prf_applied = True
+
+        rerank_applied = False
+        if rerank and fused_passages:
+            fused_passages = self._reranker.rerank(
+                rewrite.expanded,
+                fused_passages,
+                top_k,
+                section_titles=section_titles,
+            )
+            rerank_applied = True
+
+        selected = fused_passages[:top_k]
+        diagnostics = RetrievalDiagnostics(
+            hybrid=bool(dense and lexical),
+            dense_candidates=len(dense),
+            lexical_candidates=len(lexical),
+            fused_candidates=len(by_id),
+            returned=len(selected),
+            fusion=fusion,
+            rerank_applied=rerank_applied,
+            query_strategy=rewrite.strategy,
+            expansions=tuple(expansions),
+            prf_applied=prf_applied,
+            latency_ms=int((time.perf_counter() - started) * 1000),
+        )
+        self.last_diagnostics = diagnostics
+        return selected, diagnostics
+
+    def retrieve(
+        self,
+        *,
+        tenant_id: str,
+        query: str,
+        section_ids: list[str],
+        doc_ids: list[str],
+        top_k: int = 6,
+        rerank: bool = False,
+        section_titles: dict[str, str] | None = None,
+    ) -> list[RetrievedPassage]:
+        """Retrieve passages inside the routed scope (Retriever protocol).
+
+        Args:
+            tenant_id: Caller tenant (IDOR guard).
+            query: The user's question.
+            section_ids: Router-selected sections.
+            doc_ids: Requested documents (fallback scope).
+            top_k: Passages to return.
+            rerank: Apply the configured reranker.
+            section_titles: Section id -> title map.
+
+        Returns:
+            The best passages (empty when no safe scope exists).
+        """
+        passages, _diagnostics = self.retrieve_with_diagnostics(
+            tenant_id=tenant_id,
+            query=query,
+            section_ids=section_ids,
+            doc_ids=doc_ids,
+            top_k=top_k,
+            rerank=rerank,
+            section_titles=section_titles,
+        )
+        return passages

@@ -19,13 +19,23 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 import os
+import re
 from collections.abc import AsyncIterator
 
 from backend.app.api.interfaces import DependencyUnavailable, RoutedSection
 from backend.app.settings import get_settings
 
 _logger = logging.getLogger(__name__)
+
+_OFFLINE_STOPWORDS = frozenset(
+    """a an and are as at be by can could do does for from has have how i if in into
+    is it its may me must no not of on or our should so than that the their them then
+    there these they this those to was we were what when where which who why will with
+    would you your""".split()
+)
+"""Stopwords removed before lexical scoring in the offline generator."""
 
 DEFAULT_GENERATION_MODEL = os.environ.get("GENERATION_MODEL", "claude-opus-4-8")
 """Answer-synthesis model id (overridable via the GENERATION_MODEL env var)."""
@@ -83,21 +93,23 @@ _SYSTEM_PROMPT = (
 
 
 def _build_context(sections: list[RoutedSection]) -> str:
-    """Render the routed sections into a compact textual context block.
+    """Render the routed sections (and their retrieved evidence) as model context.
 
     Args:
-        sections: The router-selected sections (titles + authoritative pages).
+        sections: The router-selected sections; ``context`` carries the passage
+            text retrieved inside each section's scope (FR-006).
 
     Returns:
         A newline-delimited context string; a sentinel when no section routed.
     """
     if not sections:
         return "(No section met the routing threshold; answer from general scope.)"
-    lines = [
-        f"- {section.title} (pages {section.page_start}-{section.page_end})"
-        for section in sections
-    ]
-    return "\n".join(lines)
+    blocks: list[str] = []
+    for section in sections:
+        body = (section.context or "").strip()
+        header = f"- {section.title} (pages {section.page_start}-{section.page_end})"
+        blocks.append(f"{header}\n{body}" if body else header)
+    return "\n\n".join(blocks)
 
 
 class ClaudeGenerationLLM:
@@ -245,3 +257,147 @@ class ClaudeGenerationLLM:
             raise DependencyUnavailable(
                 f"Generation dependency error: {type(exc).__name__}"
             ) from exc
+
+
+class ExtractiveGenerationLLM:
+    """Deterministic, fully-grounded answer synthesiser (offline mode).
+
+    Implements the same :class:`GenerationLLM` Protocol as
+    :class:`ClaudeGenerationLLM` but composes the answer from the retrieved
+    evidence instead of calling a hosted model, so ``POST /v1/answer`` streams a
+    real, citation-carrying answer with **no API key and no network**
+    (``LLM_PROVIDER=offline``).
+
+    Grounding rule: only sentences that occur in the retrieved section context are
+    emitted, each tagged with the section title and page range it came from. When
+    the request carries no retrieved context the adapter says so explicitly rather
+    than inventing prose - the anti-hallucination behaviour the product promises.
+
+    Sentences are scored against the query with IDF-weighted term overlap; the
+    best few are emitted in descending score order, so the answer is extractive,
+    attributable, and reproducible.
+    """
+
+    _SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
+    _WORD_RE = re.compile(r"[a-z0-9]{2,}")
+    _MAX_SENTENCES = 4
+    _TOKEN_DELAY_SECONDS = 0.0
+
+    def __init__(self, max_sentences: int = _MAX_SENTENCES) -> None:
+        """Initialize the extractive generator.
+
+        Args:
+            max_sentences: Maximum evidence sentences to include in an answer.
+        """
+        self._max_sentences = max_sentences
+
+    @staticmethod
+    def _terms(text: str) -> set[str]:
+        """Return the content words of a text (lower-cased, stopword-filtered).
+
+        Args:
+            text: Any text.
+
+        Returns:
+            A set of content words.
+        """
+        return {
+            word
+            for word in ExtractiveGenerationLLM._WORD_RE.findall(text.lower())
+            if word not in _OFFLINE_STOPWORDS
+        }
+
+    def _candidate_sentences(
+        self, sections: list[RoutedSection]
+    ) -> list[tuple[float, str, str, int, int]]:
+        """Collect scored evidence sentences from the routed section contexts.
+
+        Args:
+            sections: Routed sections, each optionally carrying retrieved context.
+
+        Returns:
+            Tuples of ``(score, sentence, title, page_start, page_end)``.
+        """
+        candidates: list[tuple[float, str, str, int, int]] = []
+        for section in sections:
+            context = (section.context or "").strip()
+            if not context:
+                continue
+            for raw in self._SENTENCE_RE.split(context):
+                sentence = " ".join(raw.split())
+                if len(sentence) < 25:
+                    continue
+                candidates.append(
+                    (0.0, sentence, section.title, section.page_start, section.page_end)
+                )
+        return candidates
+
+    async def stream_answer(
+        self, query: str, sections: list[RoutedSection]
+    ) -> AsyncIterator[str]:
+        """Yield a grounded, cited answer in small fragments.
+
+        Args:
+            query: The user's question.
+            sections: Router-selected sections, carrying retrieved context where
+                targeted retrieval succeeded.
+
+        Yields:
+            Answer text fragments, in order, forming the complete answer.
+        """
+        query_terms = self._terms(query)
+        candidates = self._candidate_sentences(sections)
+        if candidates:
+            document_frequency: dict[str, int] = {}
+            for _, sentence, *_ in candidates:
+                for term in self._terms(sentence):
+                    document_frequency[term] = document_frequency.get(term, 0) + 1
+            total = max(len(candidates), 1)
+
+            def idf(term: str) -> float:
+                """Inverse document frequency of a term over the evidence set."""
+                return math.log((total + 1) / (document_frequency.get(term, 0) + 1)) + 1.0
+
+            scored: list[tuple[float, str, str, int, int]] = []
+            for _, sentence, title, page_start, page_end in candidates:
+                overlap = query_terms & self._terms(sentence)
+                score = sum(idf(term) for term in overlap)
+                if title and (query_terms & self._terms(title)):
+                    score += 1.0
+                scored.append((score, sentence, title, page_start, page_end))
+            scored.sort(key=lambda item: (-item[0], item[1]))
+            chosen = [item for item in scored if item[0] > 0.0][: self._max_sentences]
+            if not chosen:
+                chosen = scored[:1]
+
+            answer_parts = [
+                "Based on the routed sections, the document states:",
+            ]
+            for _, sentence, title, page_start, page_end in chosen:
+                answer_parts.append(f'"{sentence}" [{title}, pp. {page_start}-{page_end}]')
+            answer_parts.append(
+                "All statements above are extracted verbatim from the retrieved "
+                "sections; no content outside the routed scope was used."
+            )
+        elif sections:
+            scope = "; ".join(
+                f"{section.title} (pp. {section.page_start}-{section.page_end})"
+                for section in sections
+            )
+            answer_parts = [
+                "No passage text was available to ground an answer.",
+                f"The router scoped this question to: {scope}.",
+                "Retrieval returned no matching passages inside that scope, so no "
+                "answer is asserted rather than fabricating one.",
+            ]
+        else:
+            answer_parts = [
+                "No section met the routing confidence threshold and no passage "
+                "text was retrieved.",
+                "Retrieval therefore did not run inside a section scope; use "
+                "full-document retrieval for this question.",
+            ]
+
+        text = " ".join(answer_parts)
+        for index in range(0, len(text), 24):
+            yield text[index : index + 24]

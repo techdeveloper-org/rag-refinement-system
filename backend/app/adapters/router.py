@@ -36,6 +36,97 @@ _logger = logging.getLogger(__name__)
 RouteCallable = Callable[..., Awaitable[Mapping[str, Any]]]
 """Signature of ``router.route`` (kept injectable for offline tests)."""
 
+SectionScorer = Callable[[str, str, str], Mapping[str, float]]
+"""Signature of an evidence scorer: ``(tenant_id, doc_id, query) -> scores``."""
+
+_EVIDENCE_WEIGHT = 0.55
+"""Weight of lexical evidence when fusing with router confidence (FR-013)."""
+
+_EVIDENCE_FLOOR = 0.25
+"""Evidence below this fraction of the best section score is treated as noise."""
+
+
+def _fuse_evidence(
+    routed: list[RoutedSection],
+    evidence: Mapping[str, float],
+    toc_by_id: Mapping[str, Any],
+    doc_id: str,
+    confidence_threshold: float,
+    max_sections: int,
+) -> list[RoutedSection]:
+    """Fuse router confidences with lexical evidence scores (FR-013).
+
+    For every TOC section the fused confidence is
+
+        max(router_conf, (1 - w) * router_conf + w * evidence_score)
+
+    so evidence can promote a section the router under-scored but can never outvote
+    a router that is already confident. Evidence-only sections (no router entry)
+    enter with ``w * evidence_score`` and must clear half the threshold - which is
+    what recovers sections whose required vocabulary never appears in the TOC
+    digest.
+
+    Args:
+        routed: The router's selected sections.
+        evidence: Section id -> evidence score in [0, 1].
+        toc_by_id: Authoritative TOC entries keyed by section id.
+        doc_id: Owning document id (stamped on promoted sections).
+        confidence_threshold: Inclusion threshold for promoted sections.
+        max_sections: Maximum number of sections to return.
+
+    Returns:
+        The fused, thresholded, confidence-ordered section list.
+    """
+    if not evidence:
+        return routed
+    top_evidence = max(evidence.values()) or 1.0
+    minimum = max(confidence_threshold * 0.5, _EVIDENCE_FLOOR * top_evidence)
+
+    fused: dict[str, RoutedSection] = {}
+    for section in routed:
+        score = float(evidence.get(section.section_id, 0.0))
+        if score >= minimum:
+            blended = (
+                1.0 - _EVIDENCE_WEIGHT
+            ) * section.confidence + _EVIDENCE_WEIGHT * score
+            confidence = max(section.confidence, blended)
+        else:
+            confidence = section.confidence
+        fused[section.section_id] = RoutedSection(
+            section_id=section.section_id,
+            title=section.title,
+            page_start=section.page_start,
+            page_end=section.page_end,
+            confidence=round(min(1.0, confidence), 4),
+            document_id=section.document_id,
+        )
+
+    for section_id, raw_score in evidence.items():
+        score = float(raw_score)
+        if section_id in fused or score < minimum:
+            continue
+        entry = toc_by_id.get(section_id)
+        if entry is None:
+            continue
+        promoted = _EVIDENCE_WEIGHT * score
+        if promoted < confidence_threshold * 0.5:
+            continue
+        fused[section_id] = RoutedSection(
+            section_id=section_id,
+            title=str(getattr(entry, "title", "") or ""),
+            page_start=int(getattr(entry, "page_start", 1) or 1),
+            page_end=int(getattr(entry, "page_end", 1) or 1),
+            confidence=round(min(1.0, promoted), 4),
+            document_id=doc_id,
+        )
+
+    if not fused:
+        return routed
+    ordered = sorted(
+        fused.values(), key=lambda section: (-section.confidence, section.page_start)
+    )
+    return ordered[:max_sections]
+
 _NO_DOCUMENT_GROUP = object()
 """Sentinel group key for a section whose owning ``document_id`` is ``None``.
 
@@ -129,18 +220,26 @@ def _toc_from_sections(sections: Sequence[SectionRecord]) -> list[dict[str, Any]
         sections: Tenant-scoped section records for one document.
 
     Returns:
-        TOC entries as ``{section_id, title, level, page_start, page_end}`` dicts.
+        TOC entries as ``{section_id, title, level, page_start, page_end, summary}``
+        dicts. ``summary`` (the deterministic extractive snippet + tf-idf keyword
+        tail written at ingest) is what lets the router match vocabulary that only
+        appears in a section BODY - without it, "two RAG formulations" can never
+        reach the section titled "2 Methods".
     """
-    return [
-        {
+    entries: list[dict[str, Any]] = []
+    for section in sections:
+        entry: dict[str, Any] = {
             "section_id": section.section_id,
             "title": section.title or "",
             "level": section.level,
             "page_start": section.page_start,
             "page_end": section.page_end,
         }
-        for section in sections
-    ]
+        summary = getattr(section, "summary", None)
+        if summary:
+            entry["summary"] = summary
+        entries.append(entry)
+    return entries
 
 
 def _routed_sections_from_output(
@@ -198,6 +297,93 @@ def _routed_sections_from_output(
     return routed
 
 
+_EVIDENCE_WEIGHT = 0.55
+"""Weight of lexical evidence when fusing with router confidence (FR-013)."""
+
+_EVIDENCE_FLOOR = 0.25
+"""Evidence below this fraction of the best section score is treated as noise."""
+
+
+def _fuse_evidence(
+    routed: list[RoutedSection],
+    evidence: Mapping[str, float],
+    toc_by_id: Mapping[str, Any],
+    doc_id: str,
+    confidence_threshold: float,
+    max_sections: int,
+) -> list[RoutedSection]:
+    """Fuse router confidences with lexical evidence scores (FR-013).
+
+    For every TOC section the fused confidence is
+
+        max(router_conf, (1 - w) * router_conf + w * evidence_score)
+
+    so evidence can promote a section the router under-scored but can never outvote
+    a router that is already confident. Evidence-only sections (no router entry)
+    enter with ``w * evidence_score`` and must clear half the threshold - which is
+    what recovers sections whose required vocabulary never appears in the TOC
+    digest.
+
+    Args:
+        routed: The router's selected sections.
+        evidence: Section id -> evidence score in [0, 1].
+        toc_by_id: Authoritative TOC entries keyed by section id.
+        doc_id: Owning document id (stamped on promoted sections).
+        confidence_threshold: Inclusion threshold for promoted sections.
+        max_sections: Maximum number of sections to return.
+
+    Returns:
+        The fused, thresholded, confidence-ordered section list.
+    """
+    if not evidence:
+        return routed
+    top_evidence = max(evidence.values()) or 1.0
+    minimum = max(confidence_threshold * 0.5, _EVIDENCE_FLOOR * top_evidence)
+
+    fused: dict[str, RoutedSection] = {}
+    for section in routed:
+        score = float(evidence.get(section.section_id, 0.0))
+        confidence = section.confidence
+        if score >= minimum:
+            blended = (
+                1.0 - _EVIDENCE_WEIGHT
+            ) * section.confidence + _EVIDENCE_WEIGHT * score
+            confidence = max(section.confidence, blended)
+        fused[section.section_id] = RoutedSection(
+            section_id=section.section_id,
+            title=section.title,
+            page_start=section.page_start,
+            page_end=section.page_end,
+            confidence=round(min(1.0, confidence), 4),
+            document_id=section.document_id,
+        )
+
+    for section_id, raw_score in evidence.items():
+        if section_id in fused:
+            continue
+        entry = toc_by_id.get(section_id)
+        if entry is None:
+            continue
+        promoted = _EVIDENCE_WEIGHT * float(raw_score)
+        if promoted < confidence_threshold * 0.5:
+            continue
+        fused[section_id] = RoutedSection(
+            section_id=section_id,
+            title=str(getattr(entry, "title", "") or ""),
+            page_start=int(getattr(entry, "page_start", 1) or 1),
+            page_end=int(getattr(entry, "page_end", 1) or 1),
+            confidence=round(min(1.0, promoted), 4),
+            document_id=doc_id,
+        )
+
+    if not fused:
+        return routed
+    ordered = sorted(
+        fused.values(), key=lambda section: (-section.confidence, section.page_start)
+    )
+    return ordered[:max_sections]
+
+
 class RouterModuleAdapter:
     """Adapts ``router.route`` to the backend Router Protocol (FIX-C-01).
 
@@ -211,15 +397,23 @@ class RouterModuleAdapter:
         self,
         store: DocumentStore,
         route: RouteCallable,
+        section_scorer: SectionScorer | None = None,
     ) -> None:
         """Bind the adapter to a document store and the router entrypoint.
 
         Args:
             store: Tenant-scoped structure store used to load each TOC.
             route: The ``router.route`` coroutine (injected for testability).
+            section_scorer: Optional synchronous ``(tenant_id, doc_id, query) ->
+                {section_id: score}`` evidence scorer (FR-013). When provided, the
+                router's confidences are fused with lexical evidence from the
+                document's real chunk text, which recovers sections whose
+                vocabulary never appears in the TOC title/summary. It never invokes
+                a generation model.
         """
         self._store = store
         self._route = route
+        self._section_scorer = section_scorer
 
     async def _route_one(
         self,
@@ -252,7 +446,31 @@ class RouterModuleAdapter:
             confidence_threshold=confidence_threshold,
             max_sections=max_sections,
         )
-        return _routed_sections_from_output(output, toc_by_id, doc_id), output
+        routed = _routed_sections_from_output(output, toc_by_id, doc_id)
+
+        # FR-013 evidence fusion: the router ranks on the TOC digest, the evidence
+        # scorer ranks on the document's actual chunk text. Fusing them recovers
+        # sections whose vocabulary lives only in the body.
+        if self._section_scorer is not None and sections:
+            try:
+                evidence = self._section_scorer(tenant_id, doc_id, query)
+            except Exception:  # noqa: BLE001 - evidence is an enhancement only
+                _logger.warning(
+                    "section evidence scoring failed; using router confidences only",
+                    exc_info=True,
+                    extra={"doc_id": doc_id},
+                )
+                evidence = {}
+            if evidence:
+                routed = _fuse_evidence(
+                    routed,
+                    evidence,
+                    toc_by_id,
+                    doc_id,
+                    confidence_threshold,
+                    max_sections,
+                )
+        return routed, output
 
     async def route(
         self,

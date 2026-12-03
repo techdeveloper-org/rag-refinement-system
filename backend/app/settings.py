@@ -9,6 +9,7 @@ reflects which dependencies are configured.
 
 from __future__ import annotations
 
+import os
 import warnings
 from functools import lru_cache
 from typing import Literal
@@ -54,6 +55,15 @@ class Settings(BaseSettings):
     database_url: str | None = Field(default=None, alias="DATABASE_URL")
     database_sync_url: str | None = Field(default=None, alias="DATABASE_SYNC_URL")
     qdrant_url: str | None = Field(default=None, alias="QDRANT_URL")
+    qdrant_local_path: str | None = Field(
+        default=None,
+        alias="QDRANT_LOCAL_PATH",
+        description=(
+            "Directory for embedded (in-process) Qdrant storage. When set, the "
+            "vector store runs locally with no Docker/Qdrant server - the "
+            "zero-dependency development and CI mode."
+        ),
+    )
 
     readiness_timeout_seconds: float = Field(
         default=2.0, alias="READINESS_TIMEOUT_SECONDS"
@@ -73,6 +83,47 @@ class Settings(BaseSettings):
 
     api_key_salt: str | None = Field(default=None, alias="API_KEY_SALT")
 
+    llm_provider: str = Field(
+        default="anthropic",
+        alias="LLM_PROVIDER",
+        description=(
+            "Generation + routing provider family. 'anthropic' (default) uses the "
+            "hosted Claude models; 'offline' selects the deterministic local "
+            "providers so the stack runs end to end with no API key or network."
+        ),
+    )
+    embedding_provider: str = Field(
+        default="openai",
+        alias="EMBEDDING_PROVIDER",
+        description=(
+            "Embedding provider family. 'openai' (default) uses the ADR-6 chain "
+            "(OpenAI primary, BGE-M3 fallback); 'offline' uses the deterministic "
+            "hashing embedder so ingestion and retrieval need no credentials."
+        ),
+    )
+
+    @property
+    def is_offline_llm(self) -> bool:
+        """Return True when the deterministic local LLM providers are selected.
+
+        Returns:
+            True for the offline/local/none provider aliases, else False.
+        """
+        return self.llm_provider.strip().lower() in {
+            "offline", "local", "none", "deterministic", "heuristic", "extractive",
+        }
+
+    @property
+    def is_offline_embeddings(self) -> bool:
+        """Return True when the deterministic hashing embedder is selected.
+
+        Returns:
+            True for the offline/local/none provider aliases, else False.
+        """
+        return self.embedding_provider.strip().lower() in {
+            "offline", "local", "none", "hashing", "deterministic",
+        }
+
     generation_thinking_budget_tokens: int = Field(
         default=5000, alias="GENERATION_THINKING_BUDGET_TOKENS"
     )
@@ -90,6 +141,38 @@ class Settings(BaseSettings):
     )
     rate_limit_sensitive_per_minute: int = Field(
         default=20, alias="RATE_LIMIT_SENSITIVE_PER_MINUTE"
+    )
+
+    hybrid_search: bool = Field(
+        default=True,
+        alias="HYBRID_SEARCH",
+        description=(
+            "Enable hybrid retrieval (dense vector + BM25 lexical, FR-013). Set "
+            "false for dense-only A/B comparison."
+        ),
+    )
+    retrieval_fusion: Literal["rrf", "weighted"] = Field(
+        default="rrf",
+        alias="RETRIEVAL_FUSION",
+        description="Fusion strategy for hybrid retrieval (rrf | weighted).",
+    )
+    retrieval_top_k: int = Field(
+        default=6,
+        alias="RETRIEVAL_TOP_K",
+        description="Chunks retrieved inside the routed scope per answer.",
+    )
+    query_rewrite: bool = Field(
+        default=True,
+        alias="QUERY_REWRITE",
+        description=(
+            "Enable query rewriting: TOC alias expansion + pseudo-relevance "
+            "feedback (FR-015)."
+        ),
+    )
+    rerank_default: bool = Field(
+        default=False,
+        alias="RERANK_DEFAULT",
+        description="Apply reranking even when the request does not ask for it.",
     )
 
     max_upload_bytes: int = Field(
@@ -116,7 +199,14 @@ class Settings(BaseSettings):
 def get_settings() -> Settings:
     """Return a process-wide cached Settings instance.
 
+    The ``.env`` file is loaded unless ``RAG_SETTINGS_ENV_FILE`` overrides it. The
+    test suite sets that variable to an empty string so it never inherits a
+    developer's populated ``.env`` (which would otherwise point the suite at live
+    Postgres/Qdrant endpoints and break hermeticity).
+
     Returns:
         The singleton Settings built from the current environment.
     """
-    return Settings()
+    override = os.environ.get("RAG_SETTINGS_ENV_FILE")
+    env_file: str | None = ".env" if override is None else (override or None)
+    return Settings(_env_file=env_file)

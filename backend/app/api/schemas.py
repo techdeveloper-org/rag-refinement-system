@@ -171,6 +171,21 @@ class AnswerRequest(_Strict):
         return stripped
 
 
+class Passage(_Strict):
+    """A retrieved evidence passage that grounded the answer (FR-006).
+
+    Exposed on the ``final`` SSE event so the personal tool can show which chunks
+    inside the routed sections actually supported the answer.
+    """
+
+    chunk_id: str
+    section_id: SectionId | None = None
+    section_title: str | None = None
+    page: Annotated[int, Field(ge=0)] = 0
+    score: float = 0.0
+    text: str
+
+
 class Citation(_Strict):
     """A cited section in an answer (Citation schema)."""
 
@@ -220,6 +235,13 @@ class AnswerFinalEvent(_Strict):
     answer: str
     citations: list[Citation]
     routing: RoutingSummary
+    # FR-006 additive field: the evidence actually retrieved inside the routed
+    # scope. Optional so the published contract shape stays valid when targeted
+    # retrieval is unavailable (NFR-013).
+    passages: list[Passage] | None = None
+    # FR-013/FR-015/FR-016 additive field: how the evidence was retrieved
+    # (hybrid on/off, fusion, rerank, query expansions, latency).
+    retrieval: dict[str, object] | None = None
 
 
 class TocEntry(_Strict):

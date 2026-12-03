@@ -94,16 +94,48 @@ class SqlAlchemyDocumentStore:
         """
         self._session_factory = session_factory
 
+    @staticmethod
+    def normalize_async_url(database_url: str) -> str:
+        """Coerce a plain DSN into an async-driver DSN.
+
+        The documented deployment contract (``.env.example``, ``docker-compose.yml``)
+        supplies a plain ``postgresql://...`` DSN. With both ``psycopg2`` and
+        ``asyncpg`` installed, SQLAlchemy resolves ``postgresql://`` to the
+        synchronous psycopg2 dialect and ``create_async_engine`` then raises
+        ``InvalidRequestError: the asyncio extension requires an async driver``,
+        which made every API endpoint fail with 500 on a correctly configured
+        stack. An explicit async driver in the URL is always honoured.
+
+        Args:
+            database_url: Any SQLAlchemy DSN, with or without an explicit driver.
+
+        Returns:
+            The DSN with an async driver: ``postgresql+asyncpg://`` for PostgreSQL
+            and ``sqlite+aiosqlite://`` for SQLite.
+        """
+        if database_url.startswith("sqlite+"):
+            return database_url
+        if database_url.startswith("sqlite:"):
+            return database_url.replace("sqlite:", "sqlite+aiosqlite:", 1)
+        for prefix in ("postgresql+", "postgresql:"):
+            if database_url.startswith(prefix):
+                if prefix == "postgresql+":
+                    return database_url
+                return database_url.replace("postgresql://", "postgresql+asyncpg://", 1)
+        return database_url
+
     @classmethod
     def from_database_url(cls, database_url: str) -> SqlAlchemyDocumentStore:
         """Build a store from a PostgreSQL DSN (composition-root helper).
 
         Args:
-            database_url: SQLAlchemy async DSN (e.g. ``postgresql+asyncpg://...``).
+            database_url: SQLAlchemy DSN; a plain ``postgresql://...`` URL is
+                normalised to ``postgresql+asyncpg://...`` automatically.
 
         Returns:
             A store bound to a freshly created async engine/session factory.
         """
+        database_url = cls.normalize_async_url(database_url)
         engine_kwargs: dict[str, object] = {"pool_pre_ping": True}
         if not database_url.startswith("sqlite"):
             engine_kwargs.update(
