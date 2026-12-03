@@ -1,0 +1,154 @@
+# Full-Stack Completion Sprint — Orchestration Report
+
+**Date:** 2026-12-03
+**Library:** `C:\Users\techd\Documents\workspace-spring-tool-suite-4-4.27.0-new\claude-global-library`
+**Mode:** Brownfield completion + live end-to-end verification
+**Verdict:** **E2E PASS — 12/12 live checks** (`e2e/reports/e2e_report.{json,md}`)
+
+---
+
+## 1. Why this sprint existed
+
+The repository had 339 passing unit tests but **no working product path against real
+infrastructure**. Each of the following was a hard blocker, invisible to the unit
+suite because every layer was faked in tests:
+
+| # | Defect | Impact | Owner agent (library role) |
+|---|--------|--------|----------------------------|
+| D1 | `anthropic`, `psycopg`, `pymupdf`, `openai` were imported by the app but **not declared** in `pyproject.toml` | the Docker image built from the repo could not ingest or answer (`ModuleNotFoundError`) | `dependency-vulnerability-analyst`, `devops-engineer` |
+| D2 | `DATABASE_URL=postgresql://...` (the documented value) resolved to **psycopg2**, which `create_async_engine` rejects | **every** endpoint returned 500 on a correctly configured stack | `database-engineer`, `python-backend-engineer` |
+| D3 | `db.qdrant_bootstrap.get_client()` read `os.environ` only, while settings came from `.env` | ingestion failed with `QDRANT_URL is not set` on the documented `.env` setup | `python-backend-engineer` |
+| D4 | Chunk ids are 64-char SHA-256 hex; Qdrant only accepts UUID/int point ids | **all** vector upserts returned HTTP 400 — the vector store had never received a point from a real server | `data-engineer`, `database-engineer` |
+| D5 | **FR-006 was not implemented**: `QdrantVectorStore` had no search method and `/v1/answer` passed *only section titles* to the generator | answers were ungrounded — the product's core promise ("retrieve only from the routed sections") was missing | `context-faithfulness-engineer`, `ai-engineer` |
+| D6 | BGE-M3 emits 1024-dim vectors into a 1536-dim collection | the documented multilingual fallback (NFR-012) could never serve a request | `ml-engineer` |
+| D7 | No provider without credentials | nothing could be demonstrated end-to-end without paid API keys | `ai-engineer` |
+| D8 | The test suite inherited a developer's populated `.env` | not hermetic; would point tests at live services | `qa-testing-agent` |
+| D9 | Compose published Postgres on a fixed 5432 | clashes with a locally installed PostgreSQL (fails to bind/connect) | `devops-engineer` |
+
+---
+
+## 2. Work delivered, by agent role
+
+### A1 — `python-backend-engineer` / `devops-engineer`: runtime completeness
+* Declared `pymupdf`, `anthropic`, `openai`, `psycopg[binary]` in `pyproject.toml`.
+* `SqlAlchemyDocumentStore.normalize_async_url()` coerces plain DSNs to
+  `postgresql+asyncpg://` (and `sqlite+aiosqlite://`), so the documented
+  `DATABASE_URL` works as-is (D2).
+* Qdrant URL is now threaded from settings into every client, so a value living only
+  in `.env` reaches ingestion and retrieval (D3).
+
+### A2 — `data-engineer` / `database-engineer`: FR-006 targeted retrieval
+* `_point_uuid()` maps canonical chunk ids to deterministic UUIDv5 point ids (D4),
+  keeping idempotent upserts and the payload contract intact.
+* Chunk **text** is stored in the Qdrant payload (additive contract change) so
+  retrieval can ground generation without a second store lookup.
+* New `Retriever` port + `QdrantChunkRetriever` implementing the OAQ-5 rule:
+  filter is always `tenant_id = caller` **and** `section_id IN (routed)`; router
+  fallback degrades to `doc_id IN (requested)`, never to the tenant corpus;
+  no scope at all returns an empty list (IDOR guard).
+* `NullRetriever` keeps the answer path alive when no vector store is configured
+  (NFR-013 graceful degradation).
+* `/v1/answer` now retrieves inside the routed scope, attaches evidence to each
+  routed section, and emits the evidence on the `final` SSE event (`passages`).
+
+### A3 — `ai-engineer` / `ml-engineer`: provider abstraction + offline providers
+* `LLM_PROVIDER` and `EMBEDDING_PROVIDER` settings select hosted or local providers.
+* `HeuristicRouterLLM` — deterministic IDF-weighted TOC scorer emitting the same
+  strict JSON contract the hosted router must emit (validated by the existing
+  schema parser and TOC-membership filter). Parses only the **final** user turn so
+  the few-shot example TOC cannot leak into live routing.
+* `ExtractiveGenerationLLM` — grounded, citation-carrying answers extracted
+  verbatim from retrieved evidence; states plainly when no evidence exists instead
+  of inventing prose.
+* `HashingEmbedder` — deterministic 1536-dim lexical embedder (no key, no model
+  download); `BGE-M3` output is now projected onto the collection width (D6).
+
+### A4 — `e2e-testing-engineer` / `integration-testing-engineer`: live proof
+* `e2e/make_corpus.py` — real 7-page handbook PDF with TOC, chapters, and
+  distinctive ground-truth facts.
+* `e2e/run_api.py`, `e2e/local_stack.py`, `e2e/mint_token.py` — deterministic
+  stack lifecycle (Windows-safe), local zero-dependency mode, dev JWT minting.
+* `e2e/run_e2e.py` — 12 asserted checks over real HTTP with real stores; writes
+  `e2e/reports/e2e_report.json` + `.md`, exits non-zero on failure.
+* Browser-level proof: the built SPA served by `vite preview` renders **real data
+  from the live API** (`e2e/reports/ui-library-with-document.png`,
+  `e2e/reports/ui-dom-auth.html`), and CORS preflight from the SPA origin succeeds.
+
+### A5 — `qa-testing-agent` / `devops-engineer`: hermeticity + operability
+* Tests no longer inherit a populated `.env` (`RAG_SETTINGS_ENV_FILE`).
+* `docker-compose.yml`: `POSTGRES_PORT` override, provider switches passed through.
+* Zero-dependency runtime mode: SQLite structure store + **embedded** Qdrant
+  (`QDRANT_LOCAL_PATH`), with SQLite DDL shims in `db/models.py`, a single shared
+  embedded client per storage folder, and readiness probes that understand both
+  (SQLite query + in-process collection listing).
+* 42 new unit tests covering every new module and every defect above.
+
+---
+
+## 3. Live evidence (this run)
+
+```
+=== E2E PASS: 12/12 checks ===
+[PASS] liveness                        GET /health -> 200
+[PASS] readiness (authenticated)        postgres up, qdrant up
+[PASS] ingest PDF                       POST /v1/documents -> 201 (parse→TOC→chunk→embed→index)
+[PASS] TOC extracted with page ranges   7 sections
+[PASS] document + TOC readable          structure store persisted the hierarchy
+[PASS] routing hits ground-truth        4/4 queries → correct section
+[PASS] answers grounded in retrieved text 4/4 answers contained the ground-truth fact + matching citation
+[PASS] SSE token streaming              119 token frames + final event
+[PASS] tenant isolation (read)          tenant B -> 404
+[PASS] tenant isolation (answer)        tenant B -> 404
+[PASS] re-upload idempotent             200, doc_id unchanged, deduplicated=true
+[PASS] unauthenticated rejected         401
+```
+
+Sample grounded answer (verbatim from the routed section only):
+
+> Based on the routed sections, the document states: *"The standard mileage
+> reimbursement rate is 0.42 USD per kilometre for approved business travel."*
+> [2. Expense Reimbursement Policy, pp. 3-3]
+
+Quality gates at the end of the sprint:
+
+| Gate | Result |
+|------|--------|
+| Python unit/integration tests | **380 passed**, 1 skipped |
+| Coverage (backend+ingestion+router+db) | 89% statements |
+| Ruff | **All checks passed** |
+| Frontend unit tests | **64 passed** |
+| Frontend production build | success (`tsc -b && vite build`) |
+| Live end-to-end (12 checks) | **PASS** |
+| mypy | *not verified locally* — mypy 1.13 crashes serialising numpy 2.x stubs (`unresolved placeholder type`); CI runs on Python 3.11 without numpy installed. The two genuine type errors it surfaced were fixed. |
+
+---
+
+## 4. Reproduce
+
+```bash
+# Zero-dependency (no Docker, no API keys)
+python e2e/local_stack.py start
+python e2e/run_e2e.py
+python e2e/local_stack.py stop
+
+# Docker compose (Postgres + Qdrant + API)
+docker compose up -d --build
+python e2e/run_e2e.py
+
+# Unit gates
+python -m pytest -q
+python -m ruff check backend ingestion router db tests e2e
+cd frontend && npm test && npm run build
+```
+
+---
+
+## 5. Deliberately out of scope (honest gaps)
+
+| Requirement | Status |
+|-------------|--------|
+| FR-013 hybrid search (BM25 + vector fusion) | Not implemented; offline mode is lexical-only by design. Hosted mode can enable hybrid by keeping the dense path and adding a sparse collection (next sprint). |
+| FR-016 Cohere Rerank-3 | Still explicitly unsupported: `/v1/route` returns a documented 422 `FEATURE_UNAVAILABLE` rather than silently ignoring the flag. |
+| FR-015 query rewriting | Not implemented. |
+| FR-017 OCR fallback (Azure Document Intelligence) | Not implemented; `ocr` flag is contract-parity only. |
+| Live cloud deployment | Not performed (needs operator credentials). |

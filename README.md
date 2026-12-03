@@ -164,6 +164,11 @@ Copy `.env.example` → `.env` and fill in values:
 | `QDRANT_URL` | Yes | Qdrant base URL (e.g. `http://localhost:6333`) |
 | `JWT_SECRET` | Yes (for JWT auth) | HMAC-SHA JWT signing secret |
 | `API_KEY_SALT` | Yes (for API keys) | Salt for API key hashing |
+| `LLM_PROVIDER` | No | `anthropic` (default) or `offline` — deterministic local router + extractive grounded answers, no API key |
+| `EMBEDDING_PROVIDER` | No | `openai` (default, ADR-6 chain) or `offline` — deterministic hashing embedder, no key/model download |
+| `QDRANT_LOCAL_PATH` | No | Directory for **embedded** Qdrant (no server/Docker needed) |
+| `POSTGRES_PORT` | No | Host port for the Postgres container (use e.g. `55432` when a local PostgreSQL owns 5432) |
+| `JWT_ISSUER` / `JWT_AUDIENCE` | Yes (JWT auth) | Bearer-token issuer/audience validation |
 | `COHERE_API_KEY` | No | Optional reranking via Cohere Rerank-3 |
 | `LANGSMITH_API_KEY` | No | Optional LangSmith tracing/observability |
 | `CORS_ALLOWED_ORIGINS` | No | Restrict CORS in production (default `["*"]`) |
@@ -662,6 +667,46 @@ Your app:
 3. **Pass the filtered chunks to your generation layer** as normal — no other changes.
 
 The routing call adds ~300ms (LLM call to Claude 3 Haiku) but saves 40–70% of the retrieval and generation context, yielding a net latency reduction on any question that maps to a clear document section.
+
+---
+
+### Zero-Dependency Local Mode (no Docker, no API keys)
+
+The whole product path — ingest → route → targeted retrieval → grounded streaming
+answer — runs with no Docker daemon and no provider credentials by using SQLite for
+the structure store, an embedded (in-process) Qdrant for vectors, and the
+deterministic offline router/generator:
+
+```bash
+python e2e/local_stack.py start        # SQLite + embedded Qdrant + offline providers
+python e2e/run_e2e.py                  # 12-check live end-to-end verification
+python e2e/local_stack.py stop
+```
+
+The same switches work against the real deployment shape: set
+`LLM_PROVIDER=offline` / `EMBEDDING_PROVIDER=offline` (and optionally
+`QDRANT_LOCAL_PATH`) in `.env` whenever you want the stack to run without keys.
+
+### End-to-End Verification (proof, not unit tests)
+
+`e2e/run_e2e.py` drives a **running** stack over real HTTP with a real 7-page PDF
+and asserts 12 checks, including:
+
+| Check | What it proves |
+|-------|----------------|
+| ingest PDF | parse → TOC → section-aware chunk → embed → Postgres + Qdrant |
+| TOC + document readable | structure store really persisted the hierarchy |
+| routing hits ground truth | 4/4 queries routed to the correct section |
+| answers grounded in retrieved text | the ground-truth fact appears in the answer **and** the citation matches the routed section |
+| SSE streaming | token frames then a `final` event with `answer`, `citations`, `routing`, `passages` |
+| tenant isolation | a second tenant gets 404 on read and on answer (IDOR guard) |
+| re-upload idempotency | identical bytes reuse the `doc_id`, `deduplicated=true` |
+| unauthenticated request | 401 without credentials |
+
+It writes machine-readable evidence to `e2e/reports/e2e_report.json` and a readable
+summary to `e2e/reports/e2e_report.md`, and exits non-zero if any check fails.
+Run it against compose (`python e2e/run_e2e.py`) or local mode
+(`python e2e/local_stack.py start && python e2e/run_e2e.py`).
 
 ---
 
