@@ -59,6 +59,9 @@ class Page:
             text density to decide whether the page is a scan (FR-017).
         height: Page height in points (0.0 when unknown); lets header detection
             reason about vertical position instead of trusting block order alone.
+        width: Page width in points (0.0 when unknown); lets header detection put
+            side-by-side two-column headings into reading order instead of sorting
+            them by their title text.
     """
 
     number: int
@@ -66,6 +69,7 @@ class Page:
     blocks: tuple[TextBlock, ...] = field(default_factory=tuple)
     image_count: int = 0
     height: float = 0.0
+    width: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -213,12 +217,17 @@ class PyMuPDFParser:
             page_height = float(page.rect.height)
         except Exception:  # noqa: BLE001 - geometry is advisory only
             page_height = 0.0
+        try:
+            page_width = float(page.rect.width)
+        except Exception:  # noqa: BLE001 - geometry is advisory only
+            page_width = 0.0
         return Page(
             number=index + 1,
             text="\n".join(page_texts),
             blocks=tuple(blocks),
             image_count=image_count,
             height=page_height,
+            width=page_width,
         )
 
     @staticmethod

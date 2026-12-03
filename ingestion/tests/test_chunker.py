@@ -11,8 +11,9 @@ from ingestion.chunker import (
     MAX_CHUNK_TOKENS,
     chunk_document,
     chunk_section,
+    section_page_texts,
 )
-from ingestion.parser import ParsedDocument
+from ingestion.parser import Page, ParsedDocument
 from ingestion.toc_extractor import TocEntry, extract_toc
 
 
@@ -83,3 +84,76 @@ def test_section_with_no_pages_produces_no_chunks(scenario_a_doc: ParsedDocument
     chunks = chunk_section(scenario_a_doc, empty, doc_id="doc-1", tenant_id="t1")
 
     assert chunks == []
+
+
+class TestSharedPageSlicing:
+    """Sections that share a page must not share the same page text."""
+
+    @staticmethod
+    def _doc() -> ParsedDocument:
+        """Build a one-page document whose two sections share page 4.
+
+        Returns:
+            A parsed document with two headings on one page.
+        """
+        page = Page(
+            number=4,
+            text=(
+                "2.5Decoding At test time RAG-Token needs beam search. "
+                "3Experiments We evaluate on open-domain QA tasks."
+            ),
+        )
+        return ParsedDocument(page_count=4, pages=(page,), native_toc=(), content_hash="x")
+
+    def test_each_section_starts_at_its_own_heading(self) -> None:
+        entries = [
+            TocEntry(level=1, title="2.5 Decoding", page_start=4, page_end=4),
+            TocEntry(level=1, title="3 Experiments", page_start=4, page_end=4),
+        ]
+        segments = section_page_texts(self._doc(), entries)
+
+        assert segments[0][0][1].startswith("2.5Decoding")
+        assert "Experiments" not in segments[0][0][1]
+        assert segments[1][0][1].startswith("3Experiments")
+
+    def test_extend_to_children_covers_the_subtree(self) -> None:
+        entries = [
+            TocEntry(level=1, title="2 Methods", page_start=1, page_end=1),
+            TocEntry(level=2, title="2.1 Models", page_start=2, page_end=2),
+            TocEntry(level=2, title="2.2 Training", page_start=3, page_end=3),
+            TocEntry(level=1, title="3 Experiments", page_start=4, page_end=4),
+        ]
+        doc = ParsedDocument(
+            page_count=4,
+            pages=tuple(
+                Page(number=n, text=f"2 Methods 2.1 Models 2.2 Training 3 Experiments page{n}")
+                if n == 1
+                else Page(number=n, text=f"page{n} " + "words " * 20)
+                for n in range(1, 5)
+            ),
+            native_toc=(),
+            content_hash="x",
+        )
+
+        plain = section_page_texts(doc, entries)
+        extended = section_page_texts(doc, entries, extend_to_children=True)
+
+        assert [number for number, _ in plain[0]] == [1]
+        assert [number for number, _ in extended[0]] == [1, 2, 3]
+
+    def test_chunks_of_shared_page_do_not_duplicate_text(self) -> None:
+        doc = self._doc()
+        entries = [
+            TocEntry(level=1, title="2.5 Decoding", page_start=4, page_end=4),
+            TocEntry(level=1, title="3 Experiments", page_start=4, page_end=4),
+        ]
+        chunks = chunk_document(
+            doc,
+            [("sec_a", entries[0]), ("sec_b", entries[1])],
+            doc_id="doc-1",
+            tenant_id="t1",
+        )
+
+        texts = [chunk.text for chunk in chunks]
+        assert len(texts) == len(set(texts))
+        assert all(chunk.page == 4 for chunk in chunks)

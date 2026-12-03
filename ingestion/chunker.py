@@ -35,6 +35,16 @@ MAX_CHUNK_TOKENS: int = 512
 _WORD_RE = re.compile(r"\S+")
 """Whitespace-delimited token approximation used for sizing (no model tokenizer)."""
 
+_HEADING_TOKEN_RE = re.compile(r"[A-Za-z0-9]+")
+"""Tokens used to locate a heading inside its page text."""
+
+_HEADING_GAP_RE = re.compile(r"[^A-Za-z0-9]{0,8}")
+"""Maximal separator allowed between two heading tokens when matching title to page text.
+
+PDF text loses the space after a section number and may break a heading across
+lines, so ``"2.1 Models"`` has to match ``"2.1Models"`` and ``"2.1\nModels"``.
+"""
+
 
 @dataclass(frozen=True)
 class Chunk:
@@ -78,6 +88,117 @@ def _chunk_id(doc_id: str, section_id: str, page: int, ordinal: int, text: str) 
     """
     key = f"{doc_id}|{section_id}|{page}|{ordinal}|{text}".encode()
     return hashlib.sha256(key).hexdigest()
+
+
+def _heading_offset(page_text: str, title: str, start: int = 0) -> int:
+    """Return the offset where *title* starts inside *page_text*, or -1.
+
+    Matching is token-based and tolerates any small non-alphanumeric separator, so
+    it finds headings whose number and text were glued together by the PDF text
+    extractor (``"3.1Experimental"``) or split across lines.
+
+    Args:
+        page_text: The page's flattened text.
+        title: The section title to find.
+        start: Offset to search from (skip earlier duplicates, e.g. a reference).
+
+    Returns:
+        Character offset of the match, or -1 when the title is not on this page.
+    """
+    tokens = _HEADING_TOKEN_RE.findall(title)
+    if not tokens:
+        return -1
+    pattern = _HEADING_GAP_RE.pattern.join(re.escape(token) for token in tokens)
+    match = re.compile(pattern, re.IGNORECASE).search(page_text, start)
+    return match.start() if match else -1
+
+
+def section_page_texts(
+    doc: ParsedDocument,
+    entries: tuple[TocEntry, ...] | list[TocEntry],
+    extend_to_children: bool = False,
+) -> list[list[tuple[int, str]]]:
+    """Return each section's own ``(page, text)`` segments in document order.
+
+    Sections can share a page (every two-column paper has several headings on one
+    page, and keeping them is what preserves routing granularity). Naively taking
+    the whole page range would then give the same page to every sibling, duplicating
+    content across sections and polluting their summaries. This function slices the
+    start page at each heading offset, so a section's text begins at its own heading
+    and ends where the next heading on that page begins.
+
+    Entries are processed in TOC order; a heading that cannot be located in its
+    page text falls back to the page's full text (no content is ever dropped just
+    because a title could not be matched).
+
+    Args:
+        doc: Parsed document.
+        entries: Resolved TOC entries (document order).
+        extend_to_children: When True a parent section's text runs to the page
+            before its next sibling-or-higher heading, so it covers its whole
+            subtree. Use this for routing summaries (a question about a parent
+            heading is answered by its children's text) but NOT for chunking
+            (chunks must stay inside the persisted page range).
+
+    Returns:
+        One list of ``(page_number, text)`` segments per entry, same order.
+    """
+    pages = {page.number: page for page in doc.pages}
+    ordered = list(entries)
+    # page number -> [(offset, entry index)] for entries that start on that page
+    starts: dict[int, list[tuple[int, int]]] = {}
+    for index, entry in enumerate(ordered):
+        page = pages.get(entry.page_start)
+        if page is None:
+            continue
+        offset = _heading_offset(page.text, entry.title)
+        if offset >= 0:
+            starts.setdefault(entry.page_start, []).append((offset, index))
+    for offsets in starts.values():
+        offsets.sort()
+
+    segments: list[list[tuple[int, str]]] = []
+    for index, entry in enumerate(ordered):
+        own_offsets = starts.get(entry.page_start, [])
+        own_offset = next((off for off, idx in own_offsets if idx == index), -1)
+        end_page = entry.page_end
+        if extend_to_children:
+            end_page = _subtree_end_page(ordered, index, doc.page_count)
+        result: list[tuple[int, str]] = []
+        for number in range(entry.page_start, end_page + 1):
+            page = pages.get(number)
+            if page is None:
+                continue
+            text = page.text
+            if number == entry.page_start and own_offset >= 0:
+                later = [off for off, _idx in own_offsets if off > own_offset]
+                end = min(later) if later else len(text)
+                text = text[own_offset:end]
+            result.append((number, text))
+        segments.append(result)
+    return segments
+
+
+def _subtree_end_page(
+    entries: list[TocEntry], index: int, page_count: int
+) -> int:
+    """Return the last page covered by an entry and its descendants.
+
+    Args:
+        entries: TOC entries in document order.
+        index: The entry whose subtree end is wanted.
+        page_count: Total pages (final fallback).
+
+    Returns:
+        Last page before the next entry at the same or a higher level.
+    """
+    entry = entries[index]
+    end = page_count
+    for later in entries[index + 1 :]:
+        if later.level <= entry.level:
+            end = max(entry.page_start, later.page_start - 1)
+            break
+    return max(entry.page_end, end)
 
 
 def _section_page_text(doc: ParsedDocument, entry: TocEntry) -> list[tuple[int, str]]:
@@ -126,6 +247,7 @@ def chunk_section(
     doc_id: str,
     tenant_id: str,
     section_id: str | None = None,
+    pages: list[tuple[int, str]] | None = None,
 ) -> list[Chunk]:
     """Chunk a single section's text within its page range only.
 
@@ -144,6 +266,9 @@ def chunk_section(
         section_id: Owning section's universal key bound onto every chunk; when
             omitted a deterministic id is derived from the document and page
             range so standalone chunking still tags each chunk.
+        pages: Pre-sliced ``(page, text)`` segments from
+            :func:`section_page_texts`. When omitted the whole page range is used,
+            which is only safe for documents whose sections never share a page.
 
     Returns:
         Section-bounded chunks (possibly empty when the section has no text).
@@ -152,7 +277,9 @@ def chunk_section(
         "sec_" + _chunk_id(doc_id, "section", entry.page_start, entry.page_end, entry.title)
     )
     page_words: list[tuple[int, str]] = []
-    for page_number, page_text in _section_page_text(doc, entry):
+    for page_number, page_text in (
+        pages if pages is not None else _section_page_text(doc, entry)
+    ):
         for word in _split_words(page_text):
             page_words.append((page_number, word))
 
@@ -237,9 +364,11 @@ def chunk_document(
             tags. Subclasses ``AssertionError`` for assert-style callers.
     """
     all_chunks: list[Chunk] = []
-    for section_id, entry in sections:
+    entries = [entry for _section_id, entry in sections]
+    segmented = section_page_texts(doc, entries)
+    for (section_id, entry), pages in zip(sections, segmented, strict=True):
         section_chunks = chunk_section(
-            doc, entry, doc_id, tenant_id, section_id=section_id
+            doc, entry, doc_id, tenant_id, section_id=section_id, pages=pages
         )
         for chunk in section_chunks:
             _assert_section_bound(chunk, entry, section_id, tenant_id)

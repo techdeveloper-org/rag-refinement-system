@@ -247,8 +247,14 @@ def _same_start_toc_doc() -> ParsedDocument:
     """
     from ingestion.parser import Page
 
+    headings = {1: "Cover Chapter 1", 3: "Chapter 2 Section 2.1"}
     pages = tuple(
-        Page(number=n, text=" ".join(f"w{n}_{i}" for i in range(130)), blocks=())
+        Page(
+            number=n,
+            text=f"{headings.get(n, '')} "
+            + " ".join(f"w{n}_{i}" for i in range(130)),
+            blocks=(),
+        )
         for n in range(1, 5)
     )
     native_toc = (
@@ -262,13 +268,14 @@ def _same_start_toc_doc() -> ParsedDocument:
     )
 
 
-def test_same_start_page_toc_persists_only_valid_section_ranges() -> None:
-    """Parent + child sharing a start page never persist an invalid section range.
+def test_same_start_page_toc_keeps_every_section_with_valid_ranges() -> None:
+    """Sections sharing a start page are all kept, with valid ranges.
 
-    FIX-1 regression at the pipeline boundary: every SectionRow written to the section
+    Regression at the pipeline boundary: every SectionRow written to the section
     store satisfies ``page_start <= page_end`` and ``page_start >= 1`` (the Postgres
-    CHECK constraints and backend ``Field(ge=1)`` bounds), the returned TOC carries
-    only valid ranges, and the same page is never chunked into two sections.
+    CHECK constraints and backend ``Field(ge=1)`` bounds). Shared pages are legal -
+    keeping them is what preserves routing granularity on two-column papers - so the
+    contract is now "valid, ordered ranges" rather than "disjoint pages".
     """
     result, section_store, vector_store = _ingest(
         _same_start_toc_doc(), data=b"PDF-SAMESTART"
@@ -276,19 +283,36 @@ def test_same_start_page_toc_persists_only_valid_section_ranges() -> None:
 
     rows = [row for rows in section_store.sections.values() for row in rows]
     assert rows, "at least one valid section must survive"
-    claimed: set[int] = set()
     for row in rows:
         assert row.page_start >= 1, f"invalid page_start: {row.page_start}"
         assert row.page_start <= row.page_end, (
             f"inverted range persisted: [{row.page_start}, {row.page_end}]"
         )
-        pages = set(range(row.page_start, row.page_end + 1))
-        assert claimed.isdisjoint(pages), "two sections claim the same page"
-        claimed |= pages
+        assert row.page_end <= 4, f"range past the last page: {row.page_end}"
 
     for entry in result["toc"]:
         assert entry["page_start"] >= 1
         assert entry["page_start"] <= entry["page_end"]
+
+    # Every TOC entry survived (nothing was silently dropped for sharing a page).
+    assert len(result["toc"]) == 4
+    assert len(rows) == 4
+
+    # Each section is sliced out of the shared page at its OWN heading, so a
+    # section's first chunk starts where its heading does.
+    by_section: dict[str, list[str]] = {}
+    for point in vector_store.points.values():
+        by_section.setdefault(str(point["payload"]["section_id"]), []).append(
+            str(point["payload"]["text"])
+        )
+    assert len(by_section) == 4
+    for row in rows:
+        chunks = by_section[row.section_id]
+        first_words = " ".join(chunks).split()[:4]
+        title_word = row.title.split()[-1]
+        assert title_word in first_words, (
+            f"section '{row.title}' does not start at its own heading: {first_words}"
+        )
 
     assert len(vector_store.points) == result["chunks_upserted"]
 

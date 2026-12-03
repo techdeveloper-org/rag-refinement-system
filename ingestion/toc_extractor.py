@@ -101,37 +101,89 @@ class LlmRefiner(Protocol):
 _MIN_HEADER_SIZE_RATIO: float = 1.15
 """A block is a header candidate when its font size exceeds the body median by this ratio."""
 
+_SECTION_NUMBER_RE: re.Pattern[str] = re.compile(
+    r"^(?P<number>\d+(?:\.\d+)*|[A-Z](?:\.\d+)*)(?P<rest>[A-Za-z0-9].*)$"
+)
+"""Leading section number of a heading: ``3``, ``2.1``, ``A``, ``A.1``."""
+
+
+def normalize_heading_title(title: str) -> str:
+    """Put a space between a heading's section number and its text.
+
+    PDF text runs frequently glue the number to the title because the number and
+    the title are separate spans with no intervening space (``3.1Experimental
+    Setup``, ``1Introduction``). That single missing space breaks three things at
+    once: the title is unreadable in a citation, ``_extractive_summary`` cannot
+    find the heading inside its own page text to anchor the summary, and any
+    caller matching an expected section name by substring misses.
+
+    The split is conservative: it only fires when the character after the number
+    is an upper-case letter (so ``Abstract`` is never split into ``A bstract``,
+    and a title such as ``Three Models`` is untouched).
+
+    Args:
+        title: Raw heading text.
+
+    Returns:
+        The heading with a normalised ``number + space + text`` prefix.
+    """
+    collapsed = " ".join(str(title).split())
+    match = _SECTION_NUMBER_RE.match(collapsed)
+    if match is None:
+        return collapsed
+    rest = match.group("rest")
+    if not rest or not rest[0].isupper():
+        return collapsed
+    # A single LETTER prefix followed by an ALL-CAPS word is a word, not an
+    # appendix marker: "MINISTRY OF LAW" must not become "M INISTRY OF LAW", and
+    # neither should a drop-capped heading that was already merged. Only a
+    # Title-Case continuation ("AAmbiguity" -> "Ambiguity") is a real marker.
+    if match.group("number").isalpha() and rest.split()[0].isupper():
+        return collapsed
+    return f"{match.group('number')} {rest}"
+
 
 def _select_survivors(
     raw: list[tuple[int, str, int]], bounded_total: int
 ) -> list[tuple[int, str, int]]:
-    """Stable-sort raw triples by clamped start, then drop same-start duplicates.
+    """Clamp, stable-sort and de-duplicate raw ``(level, title, start)`` triples.
 
-    Clamps each start to ``1 <= start <= bounded_total``, then STABLE-sorts by the
-    clamped start ascending (preserving original order for equal starts) so an
-    out-of-order raw TOC is reordered rather than having legitimately earlier-page
-    sections dropped (ING-A1). Only the first entry at each distinct start page
-    survives; later same-start entries (true duplicates) are dropped because they
-    would receive a non-positive span.
+    Clamping keeps every anchor inside ``1..bounded_total`` and the STABLE sort by
+    start preserves author order for entries that share a page, so an out-of-order
+    bookmarks list is reordered rather than mangled (ING-A1).
+
+    Sections that share a start page are KEPT. Dropping them (the previous
+    behaviour) silently deleted most of a two-column paper's structure: in a
+    typical "RAG" style outline, ``2.1``..``2.4`` all anchor page 3 and only
+    ``2.1`` survived - 17 of 29 real sections were lost, which is exactly the
+    routing recall the product depends on. Shared pages are legal because a
+    section's ``page_start <= page_end`` still holds when several headings sit on
+    one page; the chunker slices each section's own text out of that page using
+    the heading offsets (see ``ingestion.chunker.section_page_texts``).
+
+    Only true duplicates are removed: the same normalised title anchored to the
+    same page (a bookmark repeated, or a heading detected twice).
 
     Args:
         raw: ``(level, title, page_start)`` triples (any order).
         bounded_total: Page count clamped to at least 1.
 
     Returns:
-        Survivor triples with clamped, strictly-increasing start pages.
+        Survivor triples, ordered by start page, each start in ``1..bounded_total``.
     """
     clamped = [
-        (level, title, max(1, min(page_start, bounded_total)))
+        (level, normalize_heading_title(title), max(1, min(page_start, bounded_total)))
         for level, title, page_start in raw
     ]
     ordered = sorted(clamped, key=lambda triple: triple[2])
     survivors: list[tuple[int, str, int]] = []
-    last_start: int | None = None
+    seen: set[tuple[str, int]] = set()
     for level, title, start in ordered:
-        if last_start is None or start > last_start:
-            survivors.append((level, title, start))
-            last_start = start
+        key = (" ".join(title.lower().split()), start)
+        if key in seen:
+            continue
+        seen.add(key)
+        survivors.append((level, title, start))
     return survivors
 
 
@@ -141,21 +193,25 @@ def _is_degenerate_structure(
     """Report whether the page anchors carry no usable section structure (ING-A2).
 
     The structure is degenerate when the raw TOC names more than one distinct title
-    yet every entry collapses onto a single surviving start page (e.g. a mis-paginated
-    PDF whose bookmarks all anchor page 1). Emitting one section spanning the whole
-    document would destroy routing granularity, so the caller degrades to the
-    no-structure path (Scenario C) instead.
+    yet every entry collapses onto a SINGLE start page (e.g. a mis-paginated PDF
+    whose bookmarks all anchor page 1). Emitting one section per title that all
+    claim the same page would give the router a structure it cannot distinguish, so
+    the caller degrades to the no-structure path (Scenario C) instead.
+
+    Several sections legitimately sharing a page inside a document that also has
+    distinct start pages is NOT degenerate - that is a normal two-column paper.
 
     Args:
         raw: The original ``(level, title, page_start)`` triples.
         survivors: The survivor triples from ``_select_survivors``.
 
     Returns:
-        True when exactly one section would survive but the raw TOC carried multiple
-        distinct titles, signalling the anchors are structurally useless.
+        True when every surviving section starts on the same page but the raw TOC
+        carried multiple distinct titles, signalling the anchors are useless.
     """
     distinct_titles = {str(title).strip() for _, title, _ in raw}
-    return len(survivors) <= 1 and len(distinct_titles) > 1
+    distinct_pages = {start for _level, _title, start in survivors}
+    return len(distinct_pages) <= 1 and len(distinct_titles) > 1
 
 
 def _derive_page_ranges(
@@ -163,28 +219,20 @@ def _derive_page_ranges(
 ) -> tuple[TocEntry, ...]:
     """Turn ``(level, title, page_start)`` triples into disjoint, valid page ranges.
 
-    Each surviving section ends one page before the next surviving section's start;
-    the final surviving section ends at ``total_pages`` (toc-dsa-delta). Triples are
-    STABLE-sorted by clamped start before survivor selection, so out-of-order raw
-    entries are reordered rather than dropped (ING-A1); each start is clamped so
-    ``1 <= page_start <= total_pages``.
-
-    An entry whose start page is not strictly greater than the previous surviving
-    entry's start page (a same-start duplicate) would receive a non-positive span.
-    Rather than emit such an inverted or zero range - which would violate the Postgres
-    ``sections_page_range_valid`` / ``sections_page_start_positive`` CHECK constraints
-    and the backend ``Field(ge=1)`` page bounds - the entry is dropped. The shared
-    page's content is still chunked under the surviving sibling that spans it, so
-    dropping loses no content while guaranteeing every emitted range satisfies
-    ``1 <= page_start <= page_end <= total_pages`` and no page index appears twice.
+    Each surviving section ends one page before the next surviving section that
+    starts LATER; the final surviving section ends at ``total_pages``
+    (toc-dsa-delta). Sections that share a start page therefore share that page
+    (``page_start == page_end`` for the earlier sibling) instead of being
+    discarded, and every emitted range still satisfies
+    ``1 <= page_start <= page_end <= total_pages``.
 
     Args:
         raw: ``(level, title, page_start)`` triples (any order; reordered internally).
         total_pages: Total page count (used for the last section's end).
 
     Returns:
-        Resolved TocEntry tuple with disjoint, always-valid page ranges. Empty when
-        the structure is degenerate (ING-A2): more than one distinct raw title yet
+        Resolved TocEntry tuple with valid, ordered page ranges. Empty when the
+        structure is degenerate (ING-A2): more than one distinct raw title yet
         every entry collapses onto a single surviving start page. Emitting one giant
         section would destroy routing granularity, so the caller treats an empty
         result here as the no-structure path (Scenario C).
@@ -195,20 +243,26 @@ def _derive_page_ranges(
     if _is_degenerate_structure(raw, survivors):
         return ()
 
+    # Front matter belongs to the first section. When no bookmark anchors page 1
+    # (common: the outline starts at "1 Introduction" on page 2), pages before the
+    # first anchor were never chunked, so their text could never be retrieved or
+    # cited. Extending the first section back to page 1 keeps every page indexed.
+    if survivors:
+        first_level, first_title, first_start = survivors[0]
+        survivors[0] = (first_level, first_title, 1 if first_start > 1 else first_start)
+
+    starts = [start for _level, _title, start in survivors]
     entries: list[TocEntry] = []
-    count = len(survivors)
     for index, (level, title, start) in enumerate(survivors):
-        if index + 1 < count:
-            page_end = survivors[index + 1][2] - 1
-        else:
-            page_end = bounded_total
+        later = [value for value in starts[index + 1 :] if value > start]
+        page_end = (min(later) - 1) if later else bounded_total
         level_val = level if level else 1
         entries.append(
             TocEntry(
                 level=max(1, int(level_val)),
                 title=str(title).strip(),
                 page_start=start,
-                page_end=page_end,
+                page_end=max(start, page_end),
             )
         )
     return tuple(entries)
@@ -259,14 +313,141 @@ _MAX_HEADING_WORDS = 14
 _MAX_HEADING_CHARS = 110
 """Maximum character count for a heading candidate."""
 
-_SENTENCE_ENDINGS: tuple[str, ...] = (".", ",", ";", ":", "?", "!", "-", "—", "/")
-"""A heading never ends with these; a line that does is wrapped body text."""
+_SENTENCE_ENDINGS: tuple[str, ...] = (".", ",", ";", "!", "-", "—", "/")
+"""A heading never ends with these; a line that does is wrapped body text.
 
-_TOP_BAND_RATIO = 0.6
-"""Headings sit in the top 60% of a page; text below that is prose or captions."""
+``?`` and ``:`` are deliberately NOT in this set: papers legitimately title
+sections as questions ("3 How Well Can Language Models Retrieve From Input
+Contexts?") and clauses ("Note:"). Rejecting them silently deleted every such
+heading and cost routing recall on real documents.
+"""
+
+_FOOTER_BAND_RATIO = 0.92
+"""Ignore candidate headings below this fraction of the page height (running footers).
+
+This used to be a top-band rule (0.6) intended to reject body prose. In a
+two-column paper the next section heading routinely starts in the lower half of
+the page, so the rule deleted real headings; the typography checks (bold and at
+least body-sized) plus :func:`_looks_like_heading` already reject prose.
+"""
+
+_COLUMN_SPLIT_RATIO = 0.45
+"""A block starting right of this fraction of the page width is in the right column."""
+
+_FRONT_MATTER_RATIO = 0.18
+"""Skip page 1 above this fraction of the page height (document title + author block).
+
+The paper title and author lines are set in bold, larger than body type, and sit at
+the very top of page 1 - so they satisfy every heading rule and were being indexed
+as sections. They are not structure: the first real heading ("Abstract" or
+"1 Introduction") starts below the front matter.
+"""
 
 _BOLD_MIN_SIZE_RATIO = 0.95
 """Bold lines may match body size but must be at least this fraction of it."""
+
+
+_CHAPTER_RE: re.Pattern[str] = re.compile(r"^CHAPTER\s+[IVXLCDM]+$")
+"""A gazette/statute chapter marker: ``CHAPTER I``, ``CHAPTER XII``."""
+
+_DROP_CAP_RE: re.Pattern[str] = re.compile(r"^([A-Z])\s+([A-Z]{2,}[A-Za-z]*)(?=\s|$)")
+"""Drop-cap split: a display initial extracted as its own run (``M INISTRY``)."""
+
+_MARGIN_OFFSET = 15.0
+"""Points a block must sit left of the body column to count as a marginal note."""
+
+_RIGHT_MARGIN_WIDTH = 130.0
+"""Width of the right margin band (points) scanned for gazette marginal notes."""
+
+_MARGINAL_NOTE_SIZE_RATIO = 0.95
+"""Marginal notes are set smaller than body text."""
+
+_MARGINAL_NOTE_MAX_WORDS = 9
+"""Marginal notes are short section titles (\"Short title and commencement.\")."""
+
+
+def _merge_drop_caps(text: str) -> str:
+    """Rejoin a drop cap with the rest of its word (``M INISTRY`` -> ``MINISTRY``).
+
+    Gazette and magazine layouts set the first letter of a heading as a large
+    display span which the PDF text extractor emits as its own run, separated by a
+    space. The result reads ``M INISTRY OF ELECTRONICS`` and ``F IRST SCHEDULE``,
+    which pollutes the TOC and breaks title matching for every downstream query.
+
+    The merge is deliberately narrow: it only fires when the second token is
+    ALL-CAPS (as headings in that layout are), so a genuine initial such as
+    ``A Implementation Details`` is left alone.
+
+    Args:
+        text: Raw heading candidate.
+
+    Returns:
+        The heading with drop caps rejoined.
+    """
+    collapsed = " ".join(str(text).split())
+    match = _DROP_CAP_RE.match(collapsed)
+    if match is None:
+        return collapsed
+    return match.group(1) + collapsed[match.start(2):]
+
+
+def _main_column_left(doc: ParsedDocument, body_size: float) -> float:
+    """Return the left edge of the body text column (modal x0 of body-sized blocks).
+
+    Args:
+        doc: Parsed document.
+        body_size: The document's modal body font size.
+
+    Returns:
+        The most common left coordinate among body-sized blocks, or 0.0 when the
+        document has no body-sized block with a usable position.
+    """
+    weights: dict[float, int] = {}
+    for page in doc.pages:
+        for block in page.blocks:
+            if not block.text.strip():
+                continue
+            if abs(block.font_size - body_size) > 0.6:
+                continue
+            key = round(block.x0)
+            weights[key] = weights.get(key, 0) + len(block.text)
+    if not weights:
+        return 0.0
+    return float(max(weights.items(), key=lambda item: item[1])[0])
+
+
+def _looks_like_marginal_note(text: str) -> bool:
+    """Report whether a block is a gazette-style marginal note (a section title).
+
+    Legal and regulatory PDFs (Gazette of India, statutes, standards) print each
+    section's title in the outer margin, in smaller type, ending with a period:
+    ``Short title and commencement.``, ``Definitions.``, ``Grounds for processing
+    personal data.``. Those notes are the only section headings such documents
+    have, so without them the TOC is empty and the product falls back to
+    whole-document retrieval.
+
+    Args:
+        text: Candidate block text.
+
+    Returns:
+        True when the text is shaped like a marginal note rather than prose.
+    """
+    candidate = " ".join(text.split())
+    if not candidate or len(candidate) > _MAX_HEADING_CHARS:
+        return False
+    words = candidate.split()
+    if not words or len(words) > _MARGINAL_NOTE_MAX_WORDS:
+        return False
+    letters = sum(ch.isalpha() for ch in candidate)
+    if letters < 0.6 * len(candidate):
+        return False
+    # Prose ends mid-thought (comma/semicolon) or is a full sentence with a verb
+    # clause; a note is a title phrase, optionally terminated with a period.
+    if candidate.endswith((",", ";", ":", "-", "—")):
+        return False
+    if any(ch.isdigit() for ch in candidate):
+        return False
+    return candidate[0].isupper() or candidate[0].isalpha()
 
 
 def _modal_body_size(doc: ParsedDocument) -> float:
@@ -355,15 +536,57 @@ def _detect_headers(doc: ParsedDocument) -> tuple[TocEntry, ...]:
     if body_size <= 0.0:
         return ()
 
-    raw: list[tuple[int, str, int]] = []
+    # (page, column, y0, level, title) so headings come out in READING order.
+    # Sorting by title text (the previous behaviour) put a right-column "3.2
+    # Results" before a left-column "3.1 Experimental Setup" because "3.2" sorts
+    # before "3.1Experimental" once the space is missing - which then produced
+    # inverted page ranges.
+    raw: list[tuple[int, int, float, int, str]] = []
     seen: set[str] = set()
+    column_left = _main_column_left(doc, body_size)
     for page in doc.pages:
-        band_limit = page.height * _TOP_BAND_RATIO if page.height > 0 else None
+        footer_limit = page.height * _FOOTER_BAND_RATIO if page.height > 0 else None
+        front_limit = page.height * _FRONT_MATTER_RATIO if page.height > 0 else None
+        column_split = page.width * _COLUMN_SPLIT_RATIO if page.width > 0 else None
+        right_margin = (page.width - _RIGHT_MARGIN_WIDTH) if page.width > 0 else None
         for block in page.blocks:
             text = block.text.strip()
-            if not _looks_like_heading(text):
+            if footer_limit is not None and block.y0 > footer_limit:
                 continue
-            if band_limit is not None and block.y0 > band_limit:
+            if page.number == 1 and front_limit is not None and block.y0 < front_limit:
+                continue
+
+            # ---- Gazette / statute layout -------------------------------------
+            # "CHAPTER II" is a top-level heading regardless of typography.
+            compact = " ".join(text.split())
+            if _CHAPTER_RE.match(_merge_drop_caps(compact)):
+                title = _merge_drop_caps(compact)
+                key = " ".join(title.lower().split())
+                if key not in seen:
+                    seen.add(key)
+                    raw.append((page.number, 0, block.y0, 1, title))
+                continue
+
+            # A section title printed in the outer margin (smaller type, short
+            # title phrase) is the only heading such documents have.
+            in_margin = column_left > 0 and (
+                block.x0 <= column_left - _MARGIN_OFFSET
+                or (right_margin is not None and block.x0 >= right_margin)
+            )
+            if (
+                in_margin
+                and block.font_size <= body_size * _MARGINAL_NOTE_SIZE_RATIO
+                and _looks_like_marginal_note(compact)
+            ):
+                title = normalize_heading_title(_merge_drop_caps(compact))
+                key = " ".join(title.lower().split())
+                if key not in seen:
+                    seen.add(key)
+                    raw.append((page.number, 0, block.y0, 2, title))
+                continue
+
+            # ---- Typographic headings (papers, reports, handbooks) ------------
+            if not _looks_like_heading(text):
                 continue
             is_large = block.font_size >= body_size * _MIN_HEADER_SIZE_RATIO
             is_bold_body = (
@@ -371,17 +594,107 @@ def _detect_headers(doc: ParsedDocument) -> tuple[TocEntry, ...]:
             )
             if not (is_large or is_bold_body):
                 continue
-            key = " ".join(text.lower().split())
+            title = normalize_heading_title(_merge_drop_caps(text))
+            key = " ".join(title.lower().split())
             if key in seen:
                 continue
             seen.add(key)
+            column = 1 if column_split is not None and block.x0 > column_split else 0
             level = 1 if block.font_size >= body_size * 1.4 else 2
-            raw.append((level, text, page.number))
+            raw.append((page.number, column, block.y0, level, title))
 
     if not raw:
         return ()
-    raw.sort(key=lambda item: (item[2], item[0], item[1]))
-    return _derive_page_ranges(raw, doc.page_count)
+    raw.sort(key=lambda item: (item[0], item[1], item[2]))
+    triples = [(level, title, page) for page, _column, _y0, level, title in raw]
+    return _derive_page_ranges(triples, doc.page_count)
+
+
+_CLAUSE_START_RE: re.Pattern[str] = re.compile(
+    r"(?:^|\n)\s*(\d{1,2})\.\s+([A-Z][^\n]{2,90})"
+)
+"""A numbered clause start: ``2. Definitions. — (1) In these rules ...``."""
+
+_CLAUSE_TITLE_SPLIT_RE: re.Pattern[str] = re.compile(r"\s*(?:\.\s*[—-]|\.\s|;|:)\s*")
+"""Ends a clause title at its first sentence/marker boundary."""
+
+_MIN_CLAUSES = 5
+"""Fewer numbered clauses than this is a coincidence (list items, footnotes), not structure."""
+
+_MIN_TYPOGRAPHIC_SECTIONS = 3
+"""Only fall back to numbered clauses when typography found (almost) nothing."""
+
+
+def _detect_numbered_clauses(doc: ParsedDocument) -> tuple[TocEntry, ...]:
+    """Detect sections in a plain numbered-clause document (rules, statutes, policies).
+
+    Notification-style documents (e.g. the DPDP Rules 2025) have *no* typographic
+    headings: the body is one font, one size, one column, and each rule begins
+    inline as ``2. Definitions. — (1) In these rules ...``. Typography-based header
+    detection therefore returns nothing and the document degrades to
+    whole-document retrieval, which defeats the product's core promise on exactly
+    the document class compliance teams care about.
+
+    This detector reads the paragraph starts instead: a clause number, a title
+    phrase, then a boundary. It only accepts a run that looks like real structure -
+    at least :data:`_MIN_CLAUSES` clauses, numbers starting at 1 and never
+    decreasing - so a list of footnotes or bullet points cannot masquerade as a TOC.
+
+    Args:
+        doc: Parsed document.
+
+    Returns:
+        Resolved entries (empty when the document does not look numbered-clause).
+    """
+    found: list[tuple[int, str, int]] = []
+    for page in doc.pages:
+        for block in page.blocks:
+            for match in _CLAUSE_START_RE.finditer(block.text):
+                number = int(match.group(1))
+                raw_title = match.group(2).strip()
+                parts = _CLAUSE_TITLE_SPLIT_RE.split(raw_title, maxsplit=1)
+                title = " ".join(parts[0].split()) if parts else ""
+                if not title or len(title.split()) > _MARGINAL_NOTE_MAX_WORDS + 3:
+                    continue
+                if not title[0].isupper():
+                    continue
+                if title.endswith((",", ";", ":")):
+                    continue
+                found.append((number, title, page.number))
+
+    if len(found) < _MIN_CLAUSES:
+        return ()
+    found.sort(key=lambda item: (item[2], item[0]))
+    numbered: list[tuple[int, str, int]] = []
+    seen: set[int] = set()
+    last = 0
+    for number, title, page in found:
+        if number in seen or number < last - 0:
+            continue
+        seen.add(number)
+        numbered.append((number, title, page))
+        last = number
+    if not numbered or numbered[0][0] != 1:
+        return ()
+    if any(later[0] <= earlier[0] for earlier, later in zip(numbered, numbered[1:], strict=False)):
+        return ()
+    # Build the entries directly rather than through ``_derive_page_ranges``: the
+    # degeneracy guard there rejects multiple titles sharing one start page, but for
+    # a numbered-clause document the CLAUSE NUMBER is the ordering authority - a
+    # 3-page notification with 40 clauses on page 1 is perfectly well structured.
+    entries: list[TocEntry] = []
+    for index, (number, title, page) in enumerate(numbered):
+        later = [later_page for _n, _t, later_page in numbered[index + 1 :] if later_page > page]
+        page_end = (min(later) - 1) if later else max(page, doc.page_count)
+        entries.append(
+            TocEntry(
+                level=1,
+                title=f"{number}. {title}",
+                page_start=page,
+                page_end=max(page, page_end),
+            )
+        )
+    return tuple(entries)
 
 
 def extract_toc(
@@ -407,6 +720,10 @@ def extract_toc(
         return TocResult(entries=native, scenario="A", fallback_only=False)
 
     heuristic = _detect_headers(doc)
+    if len(heuristic) < _MIN_TYPOGRAPHIC_SECTIONS:
+        numbered = _detect_numbered_clauses(doc)
+        if len(numbered) > len(heuristic):
+            heuristic = numbered
     if heuristic:
         if llm_refiner is not None:
             refined = llm_refiner.refine(heuristic)

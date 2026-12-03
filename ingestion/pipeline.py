@@ -25,18 +25,18 @@ from __future__ import annotations
 
 import logging
 import math
-import re
 import uuid
 from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any, Protocol, runtime_checkable
 
-from ingestion.chunker import Chunk, chunk_document
+from ingestion.chunker import Chunk, chunk_document, section_page_texts
 from ingestion.embedder import EMBEDDING_DIM, Embedder, EmbedderDimensionError
 from ingestion.ids import doc_id_for, section_id_for
 from ingestion.ocr import OcrProvider, apply_ocr
-from ingestion.parser import Parser, content_hash
+from ingestion.parser import ParsedDocument, Parser, content_hash
 from ingestion.toc_extractor import LlmRefiner, TocEntry, extract_toc
+from ingestion.tokenization import TOKEN_RE as _TOKEN_RE
 
 _log = logging.getLogger(__name__)
 
@@ -349,7 +349,6 @@ def _toc_to_dicts(entries: tuple[TocEntry, ...]) -> list[dict[str, Any]]:
     ]
 
 
-_TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9._\-/]*")
 """Token pattern mirroring ``retrieval.lexical`` (identifiers, decimals kept)."""
 
 _SUMMARY_STOPWORDS = frozenset(
@@ -482,6 +481,13 @@ def _section_texts(
 ) -> list[str]:
     """Return the body text for each TOC entry (heading to next sibling heading).
 
+    Page ranges are only half the story: several sections can start on the same
+    page, and a heading can start mid-page. The chunker already slices each
+    section's own text out of a shared page (:func:`ingestion.chunker
+    .section_page_texts`); routing summaries use the same slices so a section's
+    summary describes ITS text instead of the tail of the previous section
+    (which is what made the offline router pick the wrong section).
+
     Args:
         doc: The parsed document.
         entries: Resolved TOC entries.
@@ -489,16 +495,8 @@ def _section_texts(
     Returns:
         One text blob per entry, in the same order.
     """
-    page_text = {page.number: page.text for page in doc.pages}
-    texts: list[str] = []
-    for index, entry in enumerate(entries):
-        end = _effective_section_end(entries, index, doc.page_count)
-        span = [
-            page_text.get(number, "")
-            for number in range(entry.page_start, end + 1)
-        ]
-        texts.append(" ".join(span))
-    return texts
+    segments = section_page_texts(doc, entries, extend_to_children=True)
+    return [" ".join(text for _number, text in segment) for segment in segments]
 
 
 def _build_section_rows(

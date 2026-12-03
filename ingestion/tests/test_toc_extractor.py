@@ -7,8 +7,15 @@ are contiguous, non-overlapping, and end at total_pages.
 
 from __future__ import annotations
 
-from ingestion.parser import Page, ParsedDocument
-from ingestion.toc_extractor import TocEntry, _derive_page_ranges, extract_toc
+from ingestion.parser import Page, ParsedDocument, TextBlock
+from ingestion.toc_extractor import (
+    TocEntry,
+    _derive_page_ranges,
+    _detect_numbered_clauses,
+    _merge_drop_caps,
+    extract_toc,
+    normalize_heading_title,
+)
 
 
 def test_scenario_a_uses_native_bookmarks(scenario_a_doc: ParsedDocument) -> None:
@@ -161,13 +168,347 @@ def test_out_of_order_raw_toc_keeps_content_and_leaves_no_gap() -> None:
         covered.extend(range(entry.page_start, entry.page_end + 1))
 
     assert covered == sorted(set(covered)), "ranges overlap across sections"
-    # TODO: page 1 is incorrectly excluded from coverage -- see issue #273.
-    # _derive_page_ranges assigns page_start from the first TOC entry's anchor page;
-    # when no entry anchors page 1 (as here: B anchors page 2, A anchors page 5)
-    # page 1 falls outside every section range. Fix _derive_page_ranges to extend
-    # the first section back to page 1 when no entry covers it.
-    assert covered == list(range(2, 9)), (
-        "Known bug: page 1 is not covered by any TOC section. "
-        "Fix _derive_page_ranges to start at page 1."
-    )
+    # Issue #273 fixed: when no bookmark anchors page 1, the first section is
+    # extended back to page 1 so the front matter is still chunked (otherwise it
+    # could never be retrieved or cited).
+    assert covered == list(range(1, 9)), "every page must belong to a section"
     assert entries[-1].page_end == 8, "last section must end at total_pages"
+
+
+class TestHeadingTitleNormalisation:
+    """PDF text glues the section number to its title; the TOC must not."""
+
+    def test_number_and_title_are_separated(self) -> None:
+        assert normalize_heading_title("3.1Experimental Setup") == "3.1 Experimental Setup"
+        assert normalize_heading_title("1Introduction") == "1 Introduction"
+        assert normalize_heading_title("AAmbiguity in QA") == "A Ambiguity in QA"
+
+    def test_already_spaced_titles_are_untouched(self) -> None:
+        assert normalize_heading_title("2.1 Models") == "2.1 Models"
+        assert normalize_heading_title("Encoder and Decoder Stacks") == "Encoder and Decoder Stacks"
+
+    def test_abstract_is_not_split_into_a_bstract(self) -> None:
+        assert normalize_heading_title("Abstract") == "Abstract"
+        assert normalize_heading_title("References") == "References"
+
+    def test_whitespace_is_collapsed(self) -> None:
+        assert normalize_heading_title("  2   Methods ") == "2 Methods"
+
+
+def _two_column_doc() -> ParsedDocument:
+    """A one-page document with two side-by-side headings on the same line band.
+
+    Reproduces the two-column layout that produced inverted TOC order: 3.1 sits in
+    the left column slightly BELOW 3.2 in the right column, so sorting by title text
+    (or by y alone) puts them in the wrong order.
+
+    Returns:
+        A parsed document with the two heading blocks.
+    """
+    left = TextBlock(
+        text="3.1Experimental Setup",
+        font_size=10.9,
+        font_name="Times-Bold",
+        x0=72.0,
+        y0=505.0,
+        is_bold=True,
+    )
+    right = TextBlock(
+        text="3.2Results and Discussion",
+        font_size=10.9,
+        font_name="Times-Bold",
+        x0=307.0,
+        y0=480.0,
+        is_bold=True,
+    )
+    body = TextBlock(
+        text="body text " * 40,
+        font_size=10.8,
+        font_name="Times-Roman",
+        x0=72.0,
+        y0=600.0,
+    )
+    page = Page(
+        number=6,
+        text="3.1Experimental Setup 3.2Results and Discussion",
+        blocks=(right, left, body),
+        height=842.0,
+        width=595.0,
+    )
+    # A second, earlier heading keeps the structure non-degenerate (a document whose
+    # every heading sits on one page is deliberately treated as having no structure).
+    cover = Page(
+        number=1,
+        text="2 Multi-Document Question Answering",
+        blocks=(
+            TextBlock(
+                text="2 Multi-Document Question Answering",
+                font_size=12.0,
+                font_name="Times-Bold",
+                x0=72.0,
+                y0=300.0,
+                is_bold=True,
+            ),
+        ),
+        height=842.0,
+        width=595.0,
+    )
+    return ParsedDocument(
+        page_count=6, pages=(cover, page), native_toc=(), content_hash="x"
+    )
+
+
+def test_two_column_headings_are_ordered_left_to_right() -> None:
+    """Left-column heading comes first even though its title sorts later."""
+    result = extract_toc(_two_column_doc())
+
+    assert result.scenario == "B"
+    titles = [entry.title for entry in result.entries]
+    # Reading order: page 1 heading, then page 6 left column, then page 6 right column.
+    assert titles == [
+        "2 Multi-Document Question Answering",
+        "3.1 Experimental Setup",
+        "3.2 Results and Discussion",
+    ]
+
+
+def test_question_heading_is_kept() -> None:
+    """A section title ending in "?" is a heading, not a sentence of prose."""
+    block = TextBlock(
+        text="4Why Are Language Models Not Robust?",
+        font_size=12.0,
+        font_name="Times-Bold",
+        x0=72.0,
+        y0=300.0,
+        is_bold=True,
+    )
+    body = TextBlock(
+        text="body text " * 40,
+        font_size=10.8,
+        font_name="Times-Roman",
+        x0=72.0,
+        y0=600.0,
+    )
+    page = Page(
+        number=2,
+        text="4Why Are Language Models Not Robust?",
+        blocks=(block, body),
+        height=842.0,
+        width=595.0,
+    )
+    doc = ParsedDocument(page_count=2, pages=(page,), native_toc=(), content_hash="x")
+
+    titles = [entry.title for entry in extract_toc(doc).entries]
+    assert "4 Why Are Language Models Not Robust?" in titles
+
+
+def test_front_matter_title_and_authors_are_not_sections() -> None:
+    """Page 1's title/author block sits in bold display type but is not structure."""
+    title = TextBlock(
+        text="Lost in the Middle: How Language Models Use Long Contexts",
+        font_size=14.3,
+        font_name="Times-Bold",
+        x0=72.0,
+        y0=71.0,
+        is_bold=True,
+    )
+    authors = TextBlock(
+        text="Nelson F. Liu Kevin Lin John Hewitt",
+        font_size=12.0,
+        font_name="Times-Bold",
+        x0=72.0,
+        y0=108.0,
+        is_bold=True,
+    )
+    abstract = TextBlock(
+        text="Abstract",
+        font_size=12.0,
+        font_name="Times-Bold",
+        x0=72.0,
+        y0=206.0,
+        is_bold=True,
+    )
+    body = TextBlock(
+        text="body text " * 40,
+        font_size=10.8,
+        font_name="Times-Roman",
+        x0=72.0,
+        y0=600.0,
+    )
+    page = Page(
+        number=1,
+        text="Abstract",
+        blocks=(title, authors, abstract, body),
+        height=842.0,
+        width=595.0,
+    )
+    doc = ParsedDocument(page_count=1, pages=(page,), native_toc=(), content_hash="x")
+
+    titles = [entry.title for entry in extract_toc(doc).entries]
+    assert titles == ["Abstract"]
+
+
+def test_sections_sharing_a_page_are_all_kept() -> None:
+    """A 29-entry outline must not collapse to 12 because sections share pages."""
+    raw = [
+        (1, "2 Methods", 3),
+        (2, "2.1 Models", 3),
+        (2, "2.2 Retriever: DPR", 3),
+        (2, "2.3 Generator: BART", 3),
+        (2, "2.5 Decoding", 4),
+        (1, "3 Experiments", 5),
+    ]
+
+    entries = _derive_page_ranges(raw, total_pages=5)
+
+    assert [entry.title for entry in entries] == [
+        "2 Methods",
+        "2.1 Models",
+        "2.2 Retriever: DPR",
+        "2.3 Generator: BART",
+        "2.5 Decoding",
+        "3 Experiments",
+    ]
+    for entry in entries:
+        assert 1 <= entry.page_start <= entry.page_end <= 5
+    # Siblings on one page keep that page; the next later start closes the range.
+    assert (entries[1].page_start, entries[1].page_end) == (3, 3)
+    assert entries[-1].page_end == 5
+
+
+def test_front_matter_page_is_covered_when_no_bookmark_anchors_page_one() -> None:
+    """Pages before the first bookmark still belong to the first section."""
+    entries = _derive_page_ranges([(1, "1 Introduction", 3), (1, "2 Methods", 5)], 6)
+
+    assert entries[0].page_start == 1
+    covered: list[int] = []
+    for entry in entries:
+        covered.extend(range(entry.page_start, entry.page_end + 1))
+    assert covered == list(range(1, 7))
+
+
+class TestGazetteLayout:
+    """Statutes and gazettes have no bold headings - only margin notes and chapters."""
+
+    @staticmethod
+    def _doc() -> ParsedDocument:
+        """Build a gazette-style page: body column plus a marginal section title.
+
+        Returns:
+            A parsed document resembling the DPDP Act layout (body x0=117, notes at
+            x0=58, chapter markers at body size).
+        """
+        body = TextBlock(
+            text="1. (1) This Act may be called the Digital Personal Data Protection Act.",
+            font_size=10.0,
+            font_name="Times-Roman",
+            x0=117.0,
+            y0=698.0,
+        )
+        note = TextBlock(
+            text="Short title and commencement.",
+            font_size=8.0,
+            font_name="Times-Roman",
+            x0=58.0,
+            y0=698.0,
+        )
+        chapter = TextBlock(
+            text="CHAPTER II",
+            font_size=10.0,
+            font_name="Times-Roman",
+            x0=273.0,
+            y0=270.0,
+        )
+        note2 = TextBlock(
+            text="Grounds for processing personal data.",
+            font_size=8.0,
+            font_name="Times-Roman",
+            x0=58.0,
+            y0=308.0,
+        )
+        pages = (
+            Page(number=1, text=body.text, blocks=(body, note), height=842.0, width=595.0),
+            Page(
+                number=2,
+                text=chapter.text,
+                blocks=(chapter, note2, body),
+                height=842.0,
+                width=595.0,
+            ),
+        )
+        return ParsedDocument(page_count=2, pages=pages, native_toc=(), content_hash="x")
+
+    def test_marginal_note_becomes_a_section(self) -> None:
+        result = extract_toc(self._doc())
+
+        titles = [entry.title for entry in result.entries]
+        assert "Short title and commencement." in titles
+        assert "Grounds for processing personal data." in titles
+
+    def test_chapter_marker_is_a_top_level_section(self) -> None:
+        result = extract_toc(self._doc())
+
+        chapters = [entry for entry in result.entries if entry.title.startswith("CHAPTER")]
+        assert [entry.level for entry in chapters] == [1]
+
+
+class TestDropCapMerge:
+    """Gazette layouts emit display initials as their own run."""
+
+    def test_drop_cap_is_rejoined(self) -> None:
+        assert _merge_drop_caps("M INISTRY OF LAW") == "MINISTRY OF LAW"
+        assert _merge_drop_caps("F IRST SCHEDULE") == "FIRST SCHEDULE"
+        assert _merge_drop_caps("T HE GAZETTE") == "THE GAZETTE"
+
+    def test_real_initial_is_preserved(self) -> None:
+        assert _merge_drop_caps("A Implementation Details") == "A Implementation Details"
+
+    def test_all_caps_word_is_not_split_back(self) -> None:
+        assert (
+            normalize_heading_title("MINISTRY OF LAW AND JUSTICE")
+            == "MINISTRY OF LAW AND JUSTICE"
+        )
+
+
+class TestNumberedClauseDetection:
+    """Notification-style documents number each clause inline instead of heading it."""
+
+    @staticmethod
+    def _doc(num_clauses: int) -> ParsedDocument:
+        """Build a document whose clauses start at the beginning of each block.
+
+        Args:
+            num_clauses: How many numbered clauses to emit.
+
+        Returns:
+            A parsed document with one page per two clauses.
+        """
+        clauses = []
+        for number in range(1, num_clauses + 1):
+            text = f"{number}. Clause number {number} title. - (1) The body of clause {number}."
+            clauses.append(
+                TextBlock(
+                    text=text,
+                    font_size=11.0,
+                    font_name="Times-Roman",
+                    x0=60.0,
+                    y0=100.0 + number * 20,
+                )
+            )
+        page = Page(
+            number=1,
+            text="\n".join(block.text for block in clauses),
+            blocks=tuple(clauses),
+            height=842.0,
+            width=595.0,
+        )
+        return ParsedDocument(page_count=1, pages=(page,), native_toc=(), content_hash="x")
+
+    def test_clauses_become_sections(self) -> None:
+        entries = _detect_numbered_clauses(self._doc(6))
+
+        assert len(entries) == 6
+        assert entries[0].title == "1. Clause number 1 title"
+
+    def test_too_few_clauses_is_not_structure(self) -> None:
+        assert _detect_numbered_clauses(self._doc(3)) == ()
