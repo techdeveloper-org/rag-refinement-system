@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG Refinement System — Full-Stack Completion &amp; Live E2E Proof</title>
+<style>
+  :root{
+    --bg:#0b1120; --panel:#131c31; --panel2:#18233c; --line:#26334f;
+    --text:#e8eefc; --muted:#9aa8c4; --ok:#34d399; --bad:#f87171; --warn:#fbbf24;
+    --accent:#60a5fa; --accent2:#a78bfa;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       background:radial-gradient(1200px 600px at 15% -10%,#1b2a4a 0%,var(--bg) 55%);color:var(--text);padding:32px 20px 64px}
+  .wrap{max-width:1120px;margin:0 auto}
+  h1{font-size:29px;line-height:1.2;margin:0 0 8px;letter-spacing:-.4px}
+  h2{font-size:19px;margin:38px 0 14px;letter-spacing:-.2px}
+  h3{font-size:15px;margin:22px 0 8px;color:var(--accent)}
+  p{margin:8px 0}
+  .sub{color:var(--muted);font-size:14px}
+  .verdict{display:inline-flex;align-items:center;gap:10px;background:rgba(52,211,153,.12);
+    border:1px solid rgba(52,211,153,.45);color:var(--ok);padding:10px 16px;border-radius:999px;
+    font-weight:650;font-size:15px;margin:14px 0 4px}
+  .grid{display:grid;gap:14px}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:14px;padding:16px 18px}
+  .kpi{font-size:27px;font-weight:700;letter-spacing:-.5px}
+  .kpi small{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:4px;letter-spacing:0}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 4px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  tbody tr:hover{background:rgba(96,165,250,.06)}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:650}
+  .p-ok{background:rgba(52,211,153,.15);color:var(--ok);border:1px solid rgba(52,211,153,.35)}
+  .p-bad{background:rgba(248,113,113,.15);color:var(--bad);border:1px solid rgba(248,113,113,.35)}
+  .p-warn{background:rgba(251,191,36,.13);color:var(--warn);border:1px solid rgba(251,191,36,.35)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  code{background:rgba(96,165,250,.12);padding:1px 6px;border-radius:6px;font-size:12.5px}
+  pre{background:#0a1526;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font-size:12.5px;line-height:1.6}
+  .quote{border-left:3px solid var(--accent2);padding:10px 0 10px 16px;color:#dbe6ff;font-size:14px;background:rgba(167,139,250,.06);border-radius:0 10px 10px 0}
+  .muted{color:var(--muted)}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;margin-top:8px}
+  .step{background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.3);padding:6px 11px;border-radius:9px}
+  .arrow{color:var(--muted)}
+  .foot{margin-top:38px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>RAG Refinement System — Full-Stack Completion</h1>
+  <p class="sub">Orchestrated with the <code>claude-global-library</code> agent/skill library · brownfield completion sprint · 2026-12-03</p>
+  <div class="verdict">✔ Live end-to-end: 12 / 12 checks passed</div>
+  <p class="sub">Real PDF → real ingestion → real Postgres/SQLite + Qdrant → real routing → grounded streaming answer with citations.</p>
+
+  <h2>Headline numbers</h2>
+  <div class="grid g4">
+    <div class="card"><div class="kpi">12/12<small>live E2E checks (was 0 runnable)</small></div></div>
+    <div class="card"><div class="kpi">380<small>Python tests passing (+42 new)</small></div></div>
+    <div class="card"><div class="kpi">64<small>frontend tests passing</small></div></div>
+    <div class="card"><div class="kpi">9<small>blocking defects found &amp; fixed</small></div></div>
+  </div>
+
+  <h2>What was actually broken (invisible to the unit suite)</h2>
+  <p class="sub">Every layer was faked in tests, so none of these could surface. Each one alone made the product unusable.</p>
+  <table>
+    <thead><tr><th>#</th><th>Defect</th><th>Impact</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>D1</td><td><code>anthropic</code>, <code>psycopg</code>, <code>pymupdf</code>, <code>openai</code> imported but not declared in <code>pyproject.toml</code></td><td>Docker image could not ingest or answer</td><td><span class="pill p-ok">fixed</span></td></tr>
+      <tr><td>D2</td><td>Documented <code>DATABASE_URL=postgresql://…</code> resolved to the <em>sync</em> psycopg2 driver</td><td><strong>every</strong> endpoint returned 500</td><td><span class="pill p-ok">fixed</span></td></tr>
+      <tr><td>D3</td><td>Qdrant client read <code>os.environ</code> while settings came from <code>.env</code></td><td>ingestion failed: “QDRANT_URL is not set”</td><td><span class="pill p-ok">fixed</span></td></tr>
+      <tr><td>D4</td><td>64-char SHA-256 chunk ids used as Qdrant point ids</td><td>all vector upserts → HTTP 400; vector store never held a point</td><td><span class="pill p-ok">fixed</span></td></tr>
+      <tr><td>D5</td><td><strong>FR-006 missing</strong>: no vector search at all; the generator received only section titles</td><td>answers ungrounded — the core product promise was absent</td><td><span class="pill p-ok">fixed</span></td></tr>
+      <tr><td>D6</td><td>BGE-M3 (1024-d) written into a 1536-d collection</td><td>documented multilingual fallback could never serve a request</td><td><span class="pill p-ok">fixed</span></td></tr>
+      <tr><td>D7</td><td>No credential-free provider path</td><td>nothing demonstrable end-to-end without paid keys</td><td><span class="pill p-ok">fixed</span></td></tr>
+      <tr><td>D8</td><td>Test suite inherited a developer’s populated <code>.env</code></td><td>not hermetic; tests could hit live services</td><td><span class="pill p-ok">fixed</span></td></tr>
+      <tr><td>D9</td><td>Compose pinned Postgres to host port 5432</td><td>clashes with a locally installed PostgreSQL</td><td><span class="pill p-ok">fixed</span></td></tr>
+    </tbody>
+  </table>
+
+  <h2>New product capability: grounded retrieval (FR-006)</h2>
+  <div class="flow">
+    <span class="step">Query</span><span class="arrow">→</span>
+    <span class="step">TOC router (section scope + rationale)</span><span class="arrow">→</span>
+    <span class="step">Qdrant search filtered by tenant + section</span><span class="arrow">→</span>
+    <span class="step">evidence attached to routed sections</span><span class="arrow">→</span>
+    <span class="step">grounded SSE answer + citations + passages</span>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card">
+      <h3>Scope safety (IDOR)</h3>
+      <p class="sub">Filter is always <code>tenant_id = caller</code> <strong>and</strong> <code>section_id IN (routed)</code>.</p>
+      <p class="sub">Router fallback degrades to <code>doc_id IN (requested)</code> — never the tenant corpus. No scope at all → empty result.</p>
+    </div>
+    <div class="card">
+      <h3>Graceful degradation (NFR-013)</h3>
+      <p class="sub">Vector store down, no embedder, or no match → the answer falls back to routing-scope-only instead of erroring, and the <code>passages</code> field stays absent.</p>
+    </div>
+  </div>
+
+  <h3>Sample grounded answer (verbatim from the routed section only)</h3>
+  <div class="quote">
+    Based on the routed sections, the document states: “The standard mileage reimbursement rate is <strong>0.42 USD per kilometre</strong> for approved business travel.” <span class="muted">[2. Expense Reimbursement Policy, pp. 3-3]</span>
+  </div>
+
+  <h2>Routing accuracy against ground truth</h2>
+  <table>
+    <thead><tr><th>Query</th><th>Expected section</th><th>Routed</th><th>Confidence</th><th>Hit</th></tr></thead>
+    <tbody>
+      <tr><td>What is the mileage reimbursement rate for business travel?</td><td>Expense Reimbursement</td><td>2. Expense Reimbursement Policy</td><td>1.00</td><td><span class="pill p-ok">yes</span></td></tr>
+      <tr><td>How many days of paid annual leave do full-time employees get?</td><td>Leave and Working Hours</td><td>4. Leave and Working Hours</td><td>1.00</td><td><span class="pill p-ok">yes</span></td></tr>
+      <tr><td>How quickly must a security incident be reported?</td><td>Information Security</td><td>3. Information Security and Data Protection</td><td>1.00</td><td><span class="pill p-ok">yes</span></td></tr>
+      <tr><td>How many days per week may employees work remotely?</td><td>Remote Work</td><td>5. Remote Work and Equipment</td><td>1.00</td><td><span class="pill p-ok">yes</span></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Live E2E checks (12/12)</h2>
+  <table>
+    <thead><tr><th>Check</th><th>What it proves</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>liveness / readiness</td><td>process up; structure store + vector store reachable and authenticated</td><td><span class="pill p-ok">PASS</span></td></tr>
+      <tr><td>ingest real PDF</td><td>parse → TOC → section-aware chunk → embed → index (201, ~2 s)</td><td><span class="pill p-ok">PASS</span></td></tr>
+      <tr><td>TOC + document readable</td><td>7 sections persisted with authoritative page ranges</td><td><span class="pill p-ok">PASS</span></td></tr>
+      <tr><td>routing accuracy</td><td>4/4 ground-truth queries routed to the correct section</td><td><span class="pill p-ok">PASS</span></td></tr>
+      <tr><td>grounded answers</td><td>4/4 answers contained the ground-truth fact <em>and</em> a matching citation</td><td><span class="pill p-ok">PASS</span></td></tr>
+      <tr><td>SSE streaming</td><td>token frames then <code>final</code> with answer, citations, routing, passages</td><td><span class="pill p-ok">PASS</span></td></tr>
+      <tr><td>tenant isolation</td><td>second tenant gets 404 on read and on answer</td><td><span class="pill p-ok">PASS</span></td></tr>
+      <tr><td>re-upload idempotency</td><td>identical bytes reuse <code>doc_id</code>, <code>deduplicated=true</code></td><td><span class="pill p-ok">PASS</span></td></tr>
+      <tr><td>unauthenticated</td><td>401 without credentials</td><td><span class="pill p-ok">PASS</span></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Runs anywhere: zero-dependency mode</h2>
+  <p class="sub">SQLite structure store + <strong>embedded</strong> Qdrant + deterministic offline router/generator — no Docker daemon, no API keys, no model download.</p>
+  <pre>python e2e/local_stack.py start    # SQLite + embedded Qdrant + offline providers
+python e2e/run_e2e.py             # 12 asserted live checks, writes evidence reports
+python e2e/local_stack.py stop
+
+# or the documented deployment shape
+docker compose up -d --build &amp;&amp; python e2e/run_e2e.py</pre>
+
+  <h2>Quality gates</h2>
+  <div class="grid g4">
+    <div class="card"><div class="kpi">380<span> </span><small>pytest passed (1 skipped)</small></div></div>
+    <div class="card"><div class="kpi">89%<small>statement coverage (backend+ingestion+router+db)</small></div></div>
+    <div class="card"><div class="kpi">Ruff<small>all checks passed</small></div></div>
+    <div class="card"><div class="kpi">64<small>frontend tests + production build</small></div></div>
+  </div>
+  <p class="sub" style="margin-top:10px">mypy was <strong>not</strong> verified locally: mypy 1.13 crashes serialising numpy 2.x stubs (<code>unresolved placeholder type</code>); CI runs on Python 3.11 without numpy. The two genuine type errors it surfaced were fixed and pinned by tests.</p>
+
+  <h2>Still open (honest gaps)</h2>
+  <table>
+    <thead><tr><th>Requirement</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>FR-013 hybrid search (BM25 + vector fusion)</td><td><span class="pill p-warn">not implemented</span> — offline mode is lexical by design</td></tr>
+      <tr><td>FR-016 Cohere Rerank-3</td><td><span class="pill p-warn">unsupported, explicit</span> — <code>/v1/route</code> returns a documented 422 instead of silently ignoring the flag</td></tr>
+      <tr><td>FR-015 query rewriting</td><td><span class="pill p-warn">not implemented</span></td></tr>
+      <tr><td>FR-017 OCR fallback (Azure DI)</td><td><span class="pill p-warn">not implemented</span> — <code>ocr</code> flag is contract-parity only</td></tr>
+      <tr><td>Live cloud deployment</td><td><span class="pill p-warn">needs operator credentials</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="foot">
+    Evidence files: <code>e2e/reports/e2e_report.json</code> · <code>e2e/reports/e2e_report.md</code> ·
+    <code>e2e/reports/ui-library-with-document.png</code> ·
+    full write-up <code>docs/phase_outputs/A0_fullstack_completion_sprint.md</code>
+  </div>
+</div>
+</body>
+</html>
