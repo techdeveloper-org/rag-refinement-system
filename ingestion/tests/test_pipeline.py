@@ -129,14 +129,27 @@ def test_idempotent_on_content_hash_reuses_doc_id_no_duplicate_points(
 def test_tenant_id_present_on_every_chunk_payload(
     scenario_a_doc: ParsedDocument,
 ) -> None:
-    """Every upserted chunk point payload carries the owning tenant_id."""
+    """Every upserted chunk point payload carries tenant_id and the chunk text.
+
+    The contract is the original ``{chunk_id, section_id, doc_id, tenant_id, page}``
+    plus ``text``: targeted retrieval (FR-006) reads the passage body straight from
+    the vector payload so it can ground generation without a second store lookup.
+    """
     _, _, vector_store = _ingest(scenario_a_doc, data=b"PDF-A", tenant_id="tenant-z")
 
     assert vector_store.points
     for point in vector_store.points.values():
         payload = point["payload"]
         assert payload["tenant_id"] == "tenant-z"
-        assert set(payload) == {"chunk_id", "section_id", "doc_id", "tenant_id", "page"}
+        assert set(payload) == {
+            "chunk_id",
+            "section_id",
+            "doc_id",
+            "tenant_id",
+            "page",
+            "text",
+        }
+        assert isinstance(payload["text"], str) and payload["text"].strip()
 
 
 def test_no_retention_persists_nothing_but_returns_toc(

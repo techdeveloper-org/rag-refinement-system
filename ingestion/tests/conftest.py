@@ -128,6 +128,21 @@ class FakeSectionStore:
         """
         return self.hash_index.get((tenant_id, content_hash_value))
 
+    def load_toc(self, tenant_id: str, doc_id: str) -> tuple[list[SectionRow], int]:
+        """Return the stored sections + page count for an existing document.
+
+        Args:
+            tenant_id: Owning tenant.
+            doc_id: Document id.
+
+        Returns:
+            ``(section_rows, total_pages)``.
+        """
+        document = self.documents.get((tenant_id, doc_id)) or {}
+        return list(self.sections.get((tenant_id, doc_id), [])), int(
+            document.get("total_pages", 0) or 0
+        )
+
     def upsert_document(
         self,
         doc_id: str,

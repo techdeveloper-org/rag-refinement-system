@@ -183,12 +183,16 @@ class TestQdrantVectorStoreEnsureClient:
     async def test_ensure_client_uses_qdrant_url(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """_ensure_client builds a client from QDRANT_URL on first use."""
+        """_ensure_client builds a client (passing the configured URL) once."""
         from backend.app.adapters import stores as stores_mod
 
         built: dict[str, object] = {}
+        urls: list[str | None] = []
 
-        def _fake_get_client() -> object:
+        def _fake_get_client(
+            url: str | None = None, local_path: str | None = None
+        ) -> object:
+            urls.append(url)
             sentinel = object()
             built["client"] = sentinel
             return sentinel
@@ -196,7 +200,10 @@ class TestQdrantVectorStoreEnsureClient:
         monkeypatch.setattr(
             "db.qdrant_bootstrap.get_client", _fake_get_client
         )
-        store = stores_mod.QdrantVectorStore()
+        # The composition root passes the settings URL explicitly so a value that
+        # only exists in .env (not the process environment) still reaches Qdrant.
+        store = stores_mod.QdrantVectorStore(url="http://qdrant:6333")
         client = store._ensure_client()
         assert client is built["client"]
         assert store._ensure_client() is client
+        assert urls == ["http://qdrant:6333"]

@@ -254,6 +254,8 @@ def _configure_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     """Configure auth secrets and reset cached singletons for each test."""
     import backend.app.api.dependencies as deps
     get_settings.cache_clear()
+    # Hermeticity: never inherit a developer's populated .env (live DB/Qdrant URLs).
+    monkeypatch.setenv("RAG_SETTINGS_ENV_FILE", "")
     monkeypatch.setenv("JWT_SECRET", JWT_SECRET)
     monkeypatch.setenv("JWT_AUDIENCE", JWT_AUDIENCE)
     monkeypatch.setenv("JWT_ISSUER", JWT_ISSUER)
@@ -263,6 +265,7 @@ def _configure_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     deps._router_cache = None
     deps._ingestor_cache = None
     deps._generation_llm_cache = None
+    deps._retriever_cache = None
     get_rate_limiter().reset()
     yield
     get_settings.cache_clear()
@@ -271,6 +274,7 @@ def _configure_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     deps._router_cache = None
     deps._ingestor_cache = None
     deps._generation_llm_cache = None
+    deps._retriever_cache = None
     import backend.app.security.rate_limit as _rl_module
     _rl_module._rate_limiter = None
 
