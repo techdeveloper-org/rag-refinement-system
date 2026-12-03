@@ -33,6 +33,7 @@ from retrieval.query import TocQueryRewriter, pseudo_relevance_expansion
 from retrieval.rerank import FeatureReranker, Reranker
 
 from backend.app.api.interfaces import DependencyUnavailable, RetrievedPassage
+from ingestion.embedder import Embedder
 
 _logger = logging.getLogger(__name__)
 
@@ -92,7 +93,7 @@ class HybridRetriever:
 
     def __init__(
         self,
-        embedder: object,
+        embedder: Embedder,
         client: object | None = None,
         url: str | None = None,
         local_path: str | None = None,
@@ -169,7 +170,7 @@ class HybridRetriever:
 
         if not tenant_id or not tenant_id.strip():
             raise ValueError("tenant_id is mandatory and must not be blank (IDOR guard).")
-        must: list[object] = [
+        must: list[qm.Condition] = [
             qm.FieldCondition(key="tenant_id", match=qm.MatchValue(value=tenant_id))
         ]
         if section_ids:
@@ -204,11 +205,11 @@ class HybridRetriever:
         """
         from db.qdrant_bootstrap import COLLECTION_NAME
 
-        vector = self._embedder.embed([query])[0]  # type: ignore[attr-defined]
+        vector = self._embedder.embed([query])[0]
         client = self._ensure_client()
         try:
             if hasattr(client, "query_points"):
-                response = client.query_points(  # type: ignore[attr-defined]
+                response = client.query_points(
                     collection_name=COLLECTION_NAME,
                     query=vector,
                     query_filter=query_filter,
@@ -597,41 +598,6 @@ class HybridRetriever:
         self.last_diagnostics = diagnostics
         return selected, diagnostics
 
-def _diversify_by_section(
-    passages: list[RetrievedPassage], top_k: int
-) -> list[RetrievedPassage]:
-    """Pick the final evidence set with at least one passage per section, then fill.
-
-    Taking the global top-k handed all (or nearly all) slots to whichever routed
-    section scored highest, so a question that the router had scoped correctly still
-    came back with no evidence from two of its three sections - and the answer then
-    missed the fact that lives there. Round-robin across sections guarantees the
-    scope is actually used; the remaining slots are filled in score order, so a
-    strong section still contributes more than a weak one.
-
-    Args:
-        passages: Fused (already ordered) candidates.
-        top_k: Maximum passages to return.
-
-    Returns:
-        At most ``top_k`` passages, one per section first, then by score.
-    """
-    if top_k <= 0 or not passages:
-        return []
-    buckets: dict[str, list[RetrievedPassage]] = {}
-    for passage in passages:
-        buckets.setdefault(passage.section_id, []).append(passage)
-    selected: list[RetrievedPassage] = []
-    while len(selected) < top_k and any(buckets.values()):
-        for section_id in list(buckets):
-            bucket = buckets[section_id]
-            if not bucket:
-                continue
-            selected.append(bucket.pop(0))
-            if len(selected) >= top_k:
-                break
-    return selected
-
 
     def retrieve(
         self,
@@ -668,3 +634,38 @@ def _diversify_by_section(
             section_titles=section_titles,
         )
         return passages
+
+def _diversify_by_section(
+    passages: list[RetrievedPassage], top_k: int
+) -> list[RetrievedPassage]:
+    """Pick the final evidence set with at least one passage per section, then fill.
+
+    Taking the global top-k handed all (or nearly all) slots to whichever routed
+    section scored highest, so a question that the router had scoped correctly still
+    came back with no evidence from two of its three sections - and the answer then
+    missed the fact that lives there. Round-robin across sections guarantees the
+    scope is actually used; the remaining slots are filled in score order, so a
+    strong section still contributes more than a weak one.
+
+    Args:
+        passages: Fused (already ordered) candidates.
+        top_k: Maximum passages to return.
+
+    Returns:
+        At most ``top_k`` passages, one per section first, then by score.
+    """
+    if top_k <= 0 or not passages:
+        return []
+    buckets: dict[str, list[RetrievedPassage]] = {}
+    for passage in passages:
+        buckets.setdefault(passage.section_id, []).append(passage)
+    selected: list[RetrievedPassage] = []
+    while len(selected) < top_k and any(buckets.values()):
+        for section_id in list(buckets):
+            bucket = buckets[section_id]
+            if not bucket:
+                continue
+            selected.append(bucket.pop(0))
+            if len(selected) >= top_k:
+                break
+    return selected
