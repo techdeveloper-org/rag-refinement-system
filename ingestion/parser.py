@@ -17,6 +17,11 @@ import logging
 from dataclasses import dataclass, field
 from typing import Protocol, runtime_checkable
 
+_SPAN_GAP_RATIO = 0.15
+"""Horizontal gap (as a fraction of font size) between two spans that implies a
+word separator. Kerned intra-word splits stay well below this; inter-word gaps
+in 10-12pt body text are typically 0.25-0.5 em."""
+
 logger = logging.getLogger(__name__)
 
 MAX_PDF_BYTES: int = 100 * 1024 * 1024  # 100 MB - fix #246
@@ -243,11 +248,13 @@ class PyMuPDFParser:
         Returns:
             A TextBlock, or None when the block holds no text.
         """
-        spans = [span for line in block.get("lines", []) for span in line.get("spans", [])]
-        text = "".join(span.get("text", "") for span in spans).strip()
+        lines = block.get("lines", []) or []
+        all_spans = [span for line in lines for span in line.get("spans", [])]
+        line_texts = [_join_spans(line.get("spans", []) or []) for line in lines]
+        text = "\n".join(part for part in line_texts if part).strip()
         if not text:
             return None
-        dominant = max(spans, key=lambda span: len(span.get("text", "")), default=None)
+        dominant = max(all_spans, key=lambda span: len(span.get("text", "")), default=None)
         if dominant is None:  # pragma: no cover - defensive: unreachable once text is non-empty
             return None
         font_name = str(dominant.get("font", ""))
@@ -260,3 +267,41 @@ class PyMuPDFParser:
             y0=float(bbox[1]),
             is_bold="bold" in font_name.lower() or bool(int(dominant.get("flags", 0)) & 16),
         )
+
+def _join_spans(spans: list[dict]) -> str:
+    """Join a line's spans, inserting a space where the layout shows a gap.
+
+    PDFs frequently split a line into adjacent spans (font changes, kerned
+    runs, copy-protection artefacts) whose text carries no separating space;
+    concatenating them raw glues words together ("is listed" becomes
+    "islisted"), which then corrupts TOC titles, chunk text and answers.
+    A horizontal gap between consecutive spans wider than a fraction of the
+    font size is the layout's own word separator, so re-insert it.
+
+    Args:
+        spans: One line's spans from ``get_text('dict')``.
+
+    Returns:
+        The span texts joined with layout-implied spaces.
+    """
+    parts: list[str] = []
+    previous: dict | None = None
+    for span in spans:
+        text = str(span.get("text", ""))
+        if not text:
+            continue
+        if previous is not None:
+            try:
+                gap = float(span["bbox"][0]) - float(previous["bbox"][2])
+            except (KeyError, TypeError, IndexError, ValueError):
+                gap = 0.0
+            size = max(float(previous.get("size", 0.0) or 0.0), 1.0)
+            if (
+                gap > size * _SPAN_GAP_RATIO
+                and not previous["text"].endswith((" ", "\n", "\t"))
+                and not text.startswith((" ", "\t"))
+            ):
+                parts.append(" ")
+        parts.append(text)
+        previous = span
+    return "".join(parts)
