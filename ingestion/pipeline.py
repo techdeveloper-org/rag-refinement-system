@@ -24,13 +24,17 @@ with no network, no real key, and no live database.
 from __future__ import annotations
 
 import logging
+import math
+import re
 import uuid
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any, Protocol, runtime_checkable
 
 from ingestion.chunker import Chunk, chunk_document
 from ingestion.embedder import EMBEDDING_DIM, Embedder, EmbedderDimensionError
 from ingestion.ids import doc_id_for, section_id_for
+from ingestion.ocr import OcrProvider, apply_ocr
 from ingestion.parser import Parser, content_hash
 from ingestion.toc_extractor import LlmRefiner, TocEntry, extract_toc
 
@@ -95,6 +99,7 @@ class SectionRow:
     level: int
     page_start: int
     page_end: int
+    summary: str | None = None
 
 
 @runtime_checkable
@@ -114,6 +119,22 @@ class SectionStore(Protocol):
 
         Returns:
             The existing document id for an identical prior upload, else None.
+        """
+        ...
+
+    def load_toc(self, tenant_id: str, doc_id: str) -> tuple[list[SectionRow], int]:
+        """Load the persisted TOC and page count for an existing document.
+
+        Needed by the idempotent re-upload path: a deduplicated upload must return
+        the SAME ``toc``/``total_pages`` as the original ingest, otherwise clients
+        receive an empty structure on a 200 and cannot route.
+
+        Args:
+            tenant_id: Owning tenant (IDOR guard).
+            doc_id: The existing document id.
+
+        Returns:
+            ``(section_rows_in_page_order, total_pages)``.
         """
         ...
 
@@ -328,8 +349,164 @@ def _toc_to_dicts(entries: tuple[TocEntry, ...]) -> list[dict[str, Any]]:
     ]
 
 
+_TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9._\-/]*")
+"""Token pattern mirroring ``retrieval.lexical`` (identifiers, decimals kept)."""
+
+_SUMMARY_STOPWORDS = frozenset(
+    """a an and are as at be by can could do does for from has have how i if in into is
+    it its may me must no not of on or our should so than that the their them then there
+    these they this those to was we were what when where which who why will with would
+    you your we our they their""".split()
+)
+"""Stopwords removed before section-keyword extraction."""
+
+_SUMMARY_CHARS: int = 160
+"""Length of the extractive display snippet in a section summary."""
+
+_SUMMARY_KEYWORDS: int = 14
+"""Number of tf-idf section keywords appended to the summary for routing."""
+
+
+def _section_keywords(texts: list[str], index: int, k: int = _SUMMARY_KEYWORDS) -> list[str]:
+    """Return the ``k`` most discriminative terms of one section (routing signal).
+
+    The router (title-only) cannot match a query whose vocabulary lives deep in a
+    section body: "dimension of the model's hidden layers" never appears in the
+    title "Encoder and Decoder Stacks". A compact tf-idf keyword tail gives the
+    router the section's whole vocabulary at ~10 tokens of cost, without sending
+    the body through the routing prompt.
+
+    IDF is computed ACROSS sections (not within one), so a term is rewarded for
+    being distinctive of this section relative to its siblings - the standard
+    tf-idf section-signature construction.
+
+    Args:
+        texts: Full text of every section, in document order.
+        index: The section whose keywords are wanted.
+        k: Number of keywords to return.
+
+    Returns:
+        Keywords in descending tf-idf order (empty when the section is empty).
+    """
+    if not texts or not (0 <= index < len(texts)):
+        return []
+    per_section = [Counter(_TOKEN_RE.findall(text.lower())) for text in texts]
+    document_frequency: Counter[str] = Counter()
+    for counts in per_section:
+        document_frequency.update(counts.keys())
+    total = max(len(texts), 1)
+    own = per_section[index]
+    if not own:
+        return []
+    scored: list[tuple[float, str]] = []
+    for term, frequency in own.items():
+        if term in _SUMMARY_STOPWORDS or len(term) < 3 or term.isdigit():
+            continue
+        if term.startswith(("figure", "table", "et", "al")):
+            continue
+        idf = math.log((total + 1) / (document_frequency.get(term, 0) + 1)) + 1.0
+        scored.append((frequency * idf, term))
+    scored.sort(key=lambda item: (-item[0], item[1]))
+    return [term for _score, term in scored[:k]]
+
+
+def _extractive_summary(heading: str, text: str, limit: int = _SUMMARY_CHARS) -> str | None:
+    """Build a deterministic, LLM-free section summary from its own text.
+
+    The router's TOC digest carries ``summary`` per section; without it, routing
+    can only match the short title (e.g. a query about RAG formulations cannot
+    match the title "2 Methods"). Deriving the summary from the section's first
+    lines is cheap, deterministic, and never invents content (NFR-004).
+
+    Args:
+        heading: The section title (stripped from the text when it repeats).
+        text: The section's page text.
+        limit: Maximum summary length in characters.
+
+    Returns:
+        A one-paragraph summary, or None when the section carries no text.
+    """
+    body = " ".join(text.split())
+    if not body:
+        return None
+    title_norm = " ".join(heading.split())
+    if title_norm:
+        # Sections share pages with their neighbours: the page text of "2 Methods"
+        # begins with the tail of "1 Introduction". Anchor the summary at the
+        # heading's own position so the summary describes THIS section.
+        position = body.lower().find(title_norm.lower())
+        if position >= 0:
+            body = body[position + len(title_norm):]
+        elif body.lower().startswith(title_norm.lower()):
+            body = body[len(title_norm):]
+    body = body.strip(" .-:|")
+    if not body:
+        return None
+    if len(body) <= limit:
+        return body
+    truncated = body[:limit]
+    cut = truncated.rfind(" ")
+    return truncated[: cut if cut > limit * 0.6 else limit].rstrip(" ,;:-") + "…"
+
+
+def _effective_section_end(
+    entries: tuple[TocEntry, ...], index: int, page_count: int
+) -> int:
+    """Return the last page that belongs to a section's body.
+
+    A heading's body runs until the next heading at the same or a higher level
+    (the standard "heading to sibling" span). Without this, a heading-only parent
+    such as "2 Methods" owns a single page while its actual content lives in
+    subsections - its summary would then describe only the preceding section's
+    tail, which destroys routing for parent-level questions.
+
+    Args:
+        entries: Resolved TOC entries in document order.
+        index: The entry whose body end is wanted.
+        page_count: Total pages in the document.
+
+    Returns:
+        The inclusive last page of the entry's body.
+    """
+    entry = entries[index]
+    end = page_count
+    for later in entries[index + 1 :]:
+        if later.level <= entry.level:
+            end = max(entry.page_start, later.page_start - 1)
+            break
+    return max(entry.page_end, end)
+
+
+def _section_texts(
+    doc: ParsedDocument, entries: tuple[TocEntry, ...]
+) -> list[str]:
+    """Return the body text for each TOC entry (heading to next sibling heading).
+
+    Args:
+        doc: The parsed document.
+        entries: Resolved TOC entries.
+
+    Returns:
+        One text blob per entry, in the same order.
+    """
+    page_text = {page.number: page.text for page in doc.pages}
+    texts: list[str] = []
+    for index, entry in enumerate(entries):
+        end = _effective_section_end(entries, index, doc.page_count)
+        span = [
+            page_text.get(number, "")
+            for number in range(entry.page_start, end + 1)
+        ]
+        texts.append(" ".join(span))
+    return texts
+
+
 def _build_section_rows(
-    doc_id: str, tenant_id: str, entries: tuple[TocEntry, ...]
+    doc_id: str,
+    tenant_id: str,
+    entries: tuple[TocEntry, ...],
+    section_texts: list[str] | None = None,
+    keyword_texts: list[str] | None = None,
 ) -> list[tuple[SectionRow, TocEntry]]:
     """Pair each TOC entry with its persistable section row.
 
@@ -337,6 +514,9 @@ def _build_section_rows(
         doc_id: Owning document id.
         tenant_id: Owning tenant id.
         entries: Resolved TOC entries.
+        section_texts: Page text per entry, used to derive the router summary.
+        keyword_texts: Full text per entry (may differ from ``section_texts`` when
+            page ranges are truncated); defaults to ``section_texts``.
 
     Returns:
         ``(SectionRow, TocEntry)`` pairs sharing a deterministic ``section_id``.
@@ -344,6 +524,13 @@ def _build_section_rows(
     pairs: list[tuple[SectionRow, TocEntry]] = []
     for ordinal, entry in enumerate(entries):
         section_id = _section_id(doc_id, ordinal)
+        text = section_texts[ordinal] if section_texts and ordinal < len(section_texts) else ""
+        corpus = keyword_texts if keyword_texts is not None else section_texts or []
+        snippet = _extractive_summary(entry.title, text) if text else None
+        keywords = _section_keywords(corpus, ordinal) if corpus else []
+        summary = " | ".join(
+            part for part in (snippet, " ".join(keywords)) if part
+        ) or None
         row = SectionRow(
             section_id=section_id,
             doc_id=doc_id,
@@ -352,6 +539,7 @@ def _build_section_rows(
             level=entry.level,
             page_start=entry.page_start,
             page_end=entry.page_end,
+            summary=summary,
         )
         pairs.append((row, entry))
     return pairs
@@ -383,11 +571,62 @@ def _validate_embed_dimension(vectors: list[list[float]]) -> list[list[float]]:
     return vectors
 
 
+def _section_row_to_toc(row: SectionRow) -> dict[str, Any]:
+    """Project a persisted section row back onto the TOC contract shape.
+
+    Args:
+        row: A persisted section row.
+
+    Returns:
+        ``{section_id, level, title, page_start, page_end}`` (summary when set).
+    """
+    projected: dict[str, Any] = {
+        "section_id": row.section_id,
+        "level": row.level,
+        "title": row.title,
+        "page_start": row.page_start,
+        "page_end": row.page_end,
+    }
+    summary = getattr(row, "summary", None)
+    if summary:
+        projected["summary"] = summary
+    return projected
+
+
+def _with_ocr_text(parsed: Any, ocr_pages: dict[int, str]) -> Any:
+    """Return a copy of the parsed document with OCR text substituted per page.
+
+    Pages the OCR provider did not return keep their original text, so a partially
+    scanned document still indexes its native pages.
+
+    Args:
+        parsed: The parsed document.
+        ocr_pages: One-based page number -> OCR text.
+
+    Returns:
+        A new parsed document carrying the OCR text.
+    """
+    import dataclasses as _dc
+
+    pages = tuple(
+        _dc.replace(page, text=ocr_pages.get(page.number, page.text))
+        if ocr_pages.get(page.number)
+        else page
+        for page in parsed.pages
+    )
+    return _dc.replace(parsed, pages=pages)
+
+
 def _chunk_point(chunk: Chunk, vector: list[float]) -> dict[str, Any]:
     """Build a Qdrant point dict from a chunk and its embedding.
 
-    The point id is the deterministic ``chunk_id`` so re-upsert is idempotent;
-    the payload is exactly the AGREED CONTRACT shape including ``tenant_id``.
+    The point id is the deterministic ``chunk_id`` so re-upsert is idempotent.
+    The payload carries the AGREED CONTRACT keys ``{chunk_id, section_id,
+    doc_id, tenant_id, page}`` plus ``text`` - the chunk body is stored with the
+    vector so targeted retrieval (FR-006) can ground generation on the exact
+    passage it matched without a second round trip to Postgres (which stores
+    structure only). This is a purely additive payload change; every existing
+    filter and index key is unchanged.
 
     Args:
         chunk: The section-bounded chunk.
@@ -405,6 +644,7 @@ def _chunk_point(chunk: Chunk, vector: list[float]) -> dict[str, Any]:
             "doc_id": chunk.doc_id,
             "tenant_id": chunk.tenant_id,
             "page": chunk.page,
+            "text": chunk.text,
         },
     }
 
@@ -417,6 +657,8 @@ def ingest_document(
     section_store: SectionStore,
     vector_store: VectorStore,
     llm_refiner: LlmRefiner | None = None,
+    ocr_provider: OcrProvider | None = None,
+    force_ocr: bool = False,
 ) -> dict[str, Any]:
     """Ingest a document end-to-end and return the contract result dict.
 
@@ -432,6 +674,9 @@ def ingest_document(
         section_store: Injected Postgres-facing section store (Protocol).
         vector_store: Injected Qdrant-facing vector store (Protocol).
         llm_refiner: Optional Scenario-B header refiner hook.
+        ocr_provider: Optional OCR provider used when the PDF is scanned or when
+            ``force_ocr`` is set (FR-017).
+        force_ocr: Run OCR even when extractable text exists.
 
     Returns:
         ``{doc_id, toc, section_rows_written, chunks_upserted, fallback_only}``.
@@ -453,12 +698,39 @@ def ingest_document(
 
     if existing is not None and not doc.no_retention and not getattr(doc, "force_reingest", False):
         _log.info("Skipping re-ingest for pre-existing doc_id=%s tenant=%s", doc_id, doc.tenant_id)
+        # Contract: an idempotent re-upload returns the SAME structure as the first
+        # ingest. Returning an empty TOC (the previous behaviour) left clients with
+        # a 200 and no routable sections.
+        loader = getattr(section_store, "load_toc", None)
+        if loader is not None:
+            rows, total_pages = loader(doc.tenant_id, doc_id)
+            return IngestResult(
+                doc_id=doc_id,
+                toc=[_section_row_to_toc(row) for row in rows],
+                total_pages=total_pages,
+                pre_existing=True,
+            ).as_dict()
+        # Fallback for third-party stores without load_toc: re-derive from bytes.
+        reparsed = parser.parse(doc.data)
+        retoc = extract_toc(reparsed, llm_refiner=llm_refiner)
         return IngestResult(
             doc_id=doc_id,
+            toc=_toc_to_dicts(retoc.entries),
+            total_pages=reparsed.page_count,
             pre_existing=True,
+            fallback_only=retoc.fallback_only,
         ).as_dict()
 
     parsed = parser.parse(doc.data)
+    ocr_result = apply_ocr(
+        doc.data,
+        [page.text for page in parsed.pages],
+        ocr_provider,
+        force=force_ocr,
+        image_counts=[getattr(page, "image_count", 0) for page in parsed.pages],
+    )
+    if ocr_result is not None:
+        parsed = _with_ocr_text(parsed, ocr_result.pages)
     toc = extract_toc(parsed, llm_refiner=llm_refiner)
     toc_dicts = _toc_to_dicts(toc.entries)
 
@@ -472,7 +744,14 @@ def ingest_document(
     )
 
     if not doc.no_retention and not fallback_only_flag:
-        pairs = _build_section_rows(doc_id, doc.tenant_id, toc.entries)
+        body_texts = _section_texts(parsed, toc.entries)
+        pairs = _build_section_rows(
+            doc_id,
+            doc.tenant_id,
+            toc.entries,
+            section_texts=body_texts,
+            keyword_texts=body_texts,
+        )
         # Postgres is committed BEFORE Qdrant upsert so that the document row
         # (including residency_region) is durable before any vectors land in
         # Qdrant. This eliminates the DPDP split-brain window described in
@@ -492,6 +771,9 @@ def ingest_document(
             residency_region=doc.residency_region,
         )
 
+        # The response TOC mirrors what was PERSISTED (including the summary used
+        # by the router), so clients see the same structure the router will see.
+        toc_dicts = [_section_row_to_toc(row) for row, _ in pairs]
         sections = [(row.section_id, entry) for row, entry in pairs]
         chunks = chunk_document(parsed, sections, doc_id, doc.tenant_id)
 

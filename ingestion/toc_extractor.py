@@ -34,6 +34,7 @@ are structural metadata (titles + page numbers), never PII.
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
@@ -246,38 +247,140 @@ def _median(values: list[float]) -> float:
     return (ordered[mid - 1] + ordered[mid]) / 2.0
 
 
-def _detect_headers(doc: ParsedDocument) -> tuple[TocEntry, ...]:
-    """Heuristically detect headers from block typography (Scenario B).
+_BOILERPLATE_PREFIXES: tuple[str, ...] = (
+    "figure", "table", "algorithm", "arxiv:", "doi", "http://", "https://", "copyright",
+    "page ", "abstract)", "keywords",
+)
+"""Block prefixes that are never section headings (captions, citations, boilerplate)."""
 
-    A block is treated as a header when its font size meaningfully exceeds the
-    document's body-text median size, or when it is bold and short. The first
-    detected header per page anchors a pseudo-section starting at that page.
+_MAX_HEADING_WORDS = 14
+"""Maximum word count for a heading candidate; longer lines are prose, not titles."""
+
+_MAX_HEADING_CHARS = 110
+"""Maximum character count for a heading candidate."""
+
+_SENTENCE_ENDINGS: tuple[str, ...] = (".", ",", ";", ":", "?", "!", "-", "—", "/")
+"""A heading never ends with these; a line that does is wrapped body text."""
+
+_TOP_BAND_RATIO = 0.6
+"""Headings sit in the top 60% of a page; text below that is prose or captions."""
+
+_BOLD_MIN_SIZE_RATIO = 0.95
+"""Bold lines may match body size but must be at least this fraction of it."""
+
+
+def _modal_body_size(doc: ParsedDocument) -> float:
+    """Return the document's dominant (modal) body font size.
+
+    The mean/median of all block sizes is skewed by the many small runs inside
+    2-column academic PDFs; the mode weighted by text length is the size most of
+    the body text is actually set in, which is what a heading must exceed.
+
+    Args:
+        doc: The parsed document.
+
+    Returns:
+        The modal font size, or 0.0 when the document has no blocks.
+    """
+    weights: dict[float, int] = {}
+    for page in doc.pages:
+        for block in page.blocks:
+            if not block.text.strip():
+                continue
+            key = round(block.font_size, 1)
+            weights[key] = weights.get(key, 0) + len(block.text)
+    if not weights:
+        return 0.0
+    return max(weights.items(), key=lambda item: item[1])[0]
+
+
+def _looks_like_heading(text: str) -> bool:
+    """Apply the structural rules that separate headings from wrapped prose.
+
+    Args:
+        text: Candidate block text.
+
+    Returns:
+        True when the text is shaped like a section heading.
+    """
+    candidate = text.strip()
+    if not candidate or len(candidate) > _MAX_HEADING_CHARS:
+        return False
+    words = candidate.split()
+    if not words or len(words) > _MAX_HEADING_WORDS:
+        return False
+    if candidate.endswith(_SENTENCE_ENDINGS):
+        return False
+    lowered = candidate.lower()
+    if lowered.startswith(_BOILERPLATE_PREFIXES):
+        return False
+    if "et al" in lowered or re.search(r"\[\d+\]", candidate):
+        return False
+    # Table rows ("G.110 Total Retrieved Documents", "B.2 3.4 12.1") look like
+    # headings typographically but are data, not structure.
+    if re.match(r"^[A-Z]\.?\d", candidate):
+        return False
+    first = candidate[0]
+    if not (first.isupper() or first.isdigit()):
+        return False
+    # Wrapped prose often starts a heading candidate with a leading bullet or a
+    # lowercase continuation; require a reasonable letter ratio (not a table row).
+    letters = sum(ch.isalpha() for ch in candidate)
+    return letters >= 0.5 * len(candidate)
+
+
+def _detect_headers(doc: ParsedDocument) -> tuple[TocEntry, ...]:
+    """Detect section headings from block typography (Scenario B).
+
+    A block is a heading when **all** of these hold:
+
+    1. it is set meaningfully larger than the modal body size, *or* it is bold and
+       at least body-sized;
+    2. it sits in the top band of its page (or the page height is unknown);
+    3. it is shaped like a heading, not wrapped prose (:func:`_looks_like_heading`):
+       short, capitalised, not sentence-terminated, not a caption/citation.
+
+    All qualifying blocks are kept (not just the first per page), de-duplicated by
+    normalised title, then collapsed into page ranges. Rule 3 is what stops
+    2-column papers from treating random paragraph fragments as sections.
 
     Args:
         doc: Parsed document with per-block font/size/position features.
 
     Returns:
-        Resolved heuristic TocEntry tuple (page ranges derived), or empty when
-        no confident header is found.
+        Resolved heuristic TocEntry tuple (page ranges derived), or empty when no
+        confident header is found.
     """
-    sizes = [block.font_size for page in doc.pages for block in page.blocks]
-    body_median = _median(sizes)
-    threshold = body_median * _MIN_HEADER_SIZE_RATIO
+    body_size = _modal_body_size(doc)
+    if body_size <= 0.0:
+        return ()
+
     raw: list[tuple[int, str, int]] = []
+    seen: set[str] = set()
     for page in doc.pages:
-        if body_median == 0.0:
-            continue
+        band_limit = page.height * _TOP_BAND_RATIO if page.height > 0 else None
         for block in page.blocks:
-            is_large = body_median > 0 and block.font_size >= threshold
-            is_short_bold = (
-                block.is_bold and body_median > 0 and len(block.text) <= 80
+            text = block.text.strip()
+            if not _looks_like_heading(text):
+                continue
+            if band_limit is not None and block.y0 > band_limit:
+                continue
+            is_large = block.font_size >= body_size * _MIN_HEADER_SIZE_RATIO
+            is_bold_body = (
+                block.is_bold and block.font_size >= body_size * _BOLD_MIN_SIZE_RATIO
             )
-            if is_large or is_short_bold:
-                level = 1 if (body_median > 0 and block.font_size >= body_median * 1.4) else 2
-                raw.append((level, block.text.strip(), page.number))
-                break
+            if not (is_large or is_bold_body):
+                continue
+            key = " ".join(text.lower().split())
+            if key in seen:
+                continue
+            seen.add(key)
+            level = 1 if block.font_size >= body_size * 1.4 else 2
+            raw.append((level, text, page.number))
+
     if not raw:
         return ()
+    raw.sort(key=lambda item: (item[2], item[0], item[1]))
     return _derive_page_ranges(raw, doc.page_count)
 
 

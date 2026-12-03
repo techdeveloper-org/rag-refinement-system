@@ -55,11 +55,17 @@ class Page:
         number: One-based page number.
         text: Full page text (block order preserved).
         blocks: Layout blocks carrying font/size/position features.
+        image_count: Number of embedded raster images on the page; used with the
+            text density to decide whether the page is a scan (FR-017).
+        height: Page height in points (0.0 when unknown); lets header detection
+            reason about vertical position instead of trusting block order alone.
     """
 
     number: int
     text: str
     blocks: tuple[TextBlock, ...] = field(default_factory=tuple)
+    image_count: int = 0
+    height: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -199,10 +205,20 @@ class PyMuPDFParser:
                 continue
             blocks.append(parsed)
             page_texts.append(parsed.text)
+        try:
+            image_count = len(page.get_images(full=True))
+        except Exception:  # noqa: BLE001 - image listing is advisory only
+            image_count = 0
+        try:
+            page_height = float(page.rect.height)
+        except Exception:  # noqa: BLE001 - geometry is advisory only
+            page_height = 0.0
         return Page(
             number=index + 1,
             text="\n".join(page_texts),
             blocks=tuple(blocks),
+            image_count=image_count,
+            height=page_height,
         )
 
     @staticmethod

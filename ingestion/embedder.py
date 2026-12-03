@@ -10,8 +10,11 @@ match the Qdrant collection vector size (``db.qdrant_bootstrap.VECTOR_SIZE``,
 
 from __future__ import annotations
 
+import hashlib
 import logging
+import math
 import os
+import re
 import threading
 from typing import Protocol, runtime_checkable
 
@@ -38,6 +41,38 @@ class EmbedderDimensionError(ValueError):
     that silently returned its vectors would corrupt the 1536-dim collection; this
     typed error makes the mismatch loud instead of silently wrong.
     """
+
+
+_TOKEN_RE = re.compile(r"[a-z0-9_]+")
+"""Tokenizer for the deterministic offline embedder (lower-cased word chars)."""
+
+
+def _project_to_embedding_dim(vec: object) -> list[float]:
+    """Project an arbitrary-length dense vector onto ``EMBEDDING_DIM`` dimensions.
+
+    BGE-M3 is natively 1024-dim while the Qdrant collection is 1536-dim (ADR-6), so a
+    raw BGE vector would fail the pipeline's dimension guard and the documented
+    multilingual fallback could never serve a request (NFR-012). Truncating and/or
+    zero-padding the vector to the collection width, then re-normalising, preserves
+    the cosine geometry of the shared prefix and keeps the vector a valid unit vector
+    of the required size.
+
+    Args:
+        vec: The embedder's dense vector (any length, numeric).
+
+    Returns:
+        A list of exactly ``EMBEDDING_DIM`` floats with unit L2 norm (or all zeros
+        when the input had zero norm).
+    """
+    values = [float(x) for x in vec]  # type: ignore[union-attr]
+    if len(values) >= EMBEDDING_DIM:
+        projected = values[:EMBEDDING_DIM]
+    else:
+        projected = values + [0.0] * (EMBEDDING_DIM - len(values))
+    norm = math.sqrt(sum(value * value for value in projected))
+    if norm > 0.0:
+        projected = [value / norm for value in projected]
+    return projected
 
 
 def _primary_unavailability_errors() -> tuple[type[BaseException], ...]:
@@ -252,7 +287,76 @@ class BgeM3Embedder:
                 f"FlagEmbedding returned unexpected output keys: {list(result.keys())}. "
                 f"Expected 'dense_vecs', 'dense', or 'embeddings'."
             )
-        return [[float(x) for x in vec] for vec in dense]
+        return [_project_to_embedding_dim(vec) for vec in dense]
+
+
+class HashingEmbedder:
+    """Deterministic offline embedder (no network, no model download).
+
+    A signed feature-hashing bag-of-words embedder that always emits
+    ``EMBEDDING_DIM`` L2-normalised vectors. It exists so the full ingestion ->
+    routed retrieval -> answer path can run end to end with **no provider
+    credentials and no model download** (local development, CI, and the
+    end-to-end verification harness), and so the ADR-6 fallback chain always has
+    a terminal adapter that satisfies the collection's vector size.
+
+    It is a lexical embedder: semantically close paraphrases are not captured.
+    Production deployments should keep the primary OpenAI embedder; this adapter is
+    selected explicitly via ``EMBEDDING_PROVIDER=offline`` or used as the last
+    link of the fallback chain.
+    """
+
+    def __init__(self, dim: int = EMBEDDING_DIM) -> None:
+        """Initialize the hashing embedder.
+
+        Args:
+            dim: Output dimensionality; must equal the Qdrant collection size.
+        """
+        self._dim = dim
+
+    @property
+    def dimension(self) -> int:
+        """Return the required Qdrant collection dimension."""
+        return self._dim
+
+    def _hash(self, token: str) -> tuple[int, float]:
+        """Map a token to a bucket index and a deterministic sign.
+
+        Args:
+            token: Lower-cased token.
+
+        Returns:
+            A ``(bucket_index, sign)`` pair in ``[0, dim)`` and ``{+1.0, -1.0}``.
+        """
+        digest = hashlib.blake2b(token.encode("utf-8"), digest_size=8).digest()
+        value = int.from_bytes(digest, "big")
+        return value % self._dim, (1.0 if (value >> 63) & 1 else -1.0)
+
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        """Embed texts into L2-normalised hashed bag-of-words vectors.
+
+        Args:
+            texts: Chunk texts to embed.
+
+        Returns:
+            One ``dim``-length unit vector per input text.
+        """
+        vectors: list[list[float]] = []
+        for text in texts:
+            vec = [0.0] * self._dim
+            tokens = _TOKEN_RE.findall(text.lower())
+            for token in tokens:
+                index, sign = self._hash(token)
+                vec[index] += sign
+            norm = math.sqrt(sum(value * value for value in vec))
+            if norm > 0.0:
+                vec = [value / norm for value in vec]
+            else:
+                # Empty text: emit a stable non-zero unit vector so cosine
+                # similarity stays well defined instead of dividing by zero.
+                vec[0] = 1.0
+            vectors.append(vec)
+        return vectors
 
 
 class FallbackEmbedder:
