@@ -11,8 +11,11 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-rag}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
       POSTGRES_DB: ${POSTGRES_DB:-rag}
+    # Host port is configurable so the stack can coexist with a locally
+    # installed PostgreSQL already bound to 5432 (common on Windows/macOS
+    # developer machines). Set POSTGRES_PORT=55432 in .env in that case.
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -47,6 +50,8 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       COHERE_API_KEY: ${COHERE_API_KEY:-}
       LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-openai}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set for security}
       API_KEY_SALT: ${API_KEY_SALT:?API_KEY_SALT must be set for API key authentication}
     depends_on:

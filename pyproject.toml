@@ -35,6 +35,19 @@ dependencies = [
     "asyncpg>=0.29,<1.0",
     # Qdrant vector store: embedding search used by the ingestion and retrieval layers.
     "qdrant-client>=1.9,<2.0",
+    # PyMuPDF: PDF text/layout extraction used by ingestion.parser.PyMuPDFParser.
+    # Imported directly and previously undeclared, so the Docker image built from
+    # this pyproject failed at ingestion with ModuleNotFoundError.
+    "pymupdf>=1.24,<2.0",
+    # Anthropic SDK: the routing (Claude Haiku) and generation (Claude) adapters.
+    # Imported lazily so the process starts without credentials, but it must be
+    # installed for /v1/route and /v1/answer to work in a deployed image.
+    "anthropic>=0.40,<2.0",
+    # OpenAI SDK: the primary ADR-6 embedding provider (OpenAIEmbedder).
+    "openai>=1.30,<3.0",
+    # psycopg 3: the synchronous PostgreSQL driver used by the ingestion section
+    # store (postgresql+psycopg://). asyncpg covers the async document store.
+    "psycopg[binary]>=3.1,<4.0",
 ]
 
 [project.optional-dependencies]
@@ -105,6 +118,14 @@ ignore_missing_imports = true
 [[tool.mypy.overrides]]
 module = ["tests.*"]
 disallow_untyped_defs = false
+
+# numpy's bundled stubs use PEP 695 ``type`` statements, which the project's
+# configured target (py3.11) cannot parse. numpy is only an optional transitive
+# dependency of the embedding stack, so skip analysing its stubs instead of
+# failing the whole type check.
+[[tool.mypy.overrides]]
+module = ["numpy", "numpy.*", "qdrant_client", "qdrant_client.*"]
+follow_imports = "skip"
 
 [tool.pytest.ini_options]
 minversion = "8.0"
