@@ -1,0 +1,22 @@
+# Normalize line endings so Windows/macOS/Linux contributors produce clean diffs.
+* text=auto eol=lf
+
+# Binary assets — never touched by text normalization.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pt binary
+*.bin binary
+*.npy binary
+*.zip binary
+*.db binary
+*.sqlite binary
+*.sqlite3 binary
+*.woff binary
+*.woff2 binary
+
+# Shell scripts must keep LF even on Windows checkouts.
+*.sh text eol=lf
