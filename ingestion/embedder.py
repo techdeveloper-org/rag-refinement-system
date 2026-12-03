@@ -15,6 +15,7 @@ import logging
 import math
 import os
 import threading
+from collections.abc import Iterable
 from typing import Protocol, runtime_checkable
 
 from db.qdrant_bootstrap import VECTOR_SIZE
@@ -47,7 +48,7 @@ class EmbedderDimensionError(ValueError):
 """Tokenizer for the deterministic offline embedder (lower-cased word chars)."""
 
 
-def _project_to_embedding_dim(vec: object) -> list[float]:
+def _project_to_embedding_dim(vec: Iterable[float]) -> list[float]:
     """Project an arbitrary-length dense vector onto ``EMBEDDING_DIM`` dimensions.
 
     BGE-M3 is natively 1024-dim while the Qdrant collection is 1536-dim (ADR-6), so a
@@ -64,7 +65,7 @@ def _project_to_embedding_dim(vec: object) -> list[float]:
         A list of exactly ``EMBEDDING_DIM`` floats with unit L2 norm (or all zeros
         when the input had zero norm).
     """
-    values = [float(x) for x in vec]  # type: ignore[union-attr]
+    values = [float(x) for x in vec]
     if len(values) >= EMBEDDING_DIM:
         projected = values[:EMBEDDING_DIM]
     else:

@@ -27,6 +27,8 @@ import logging
 import os
 import threading
 
+from router.llm import RouterLLM
+
 from backend.app.api.interfaces import (
     DocumentStore,
     GenerationLLM,
@@ -36,6 +38,7 @@ from backend.app.api.interfaces import (
 )
 from backend.app.errors import service_unavailable
 from backend.app.settings import get_settings
+from ingestion.embedder import Embedder
 
 logger = logging.getLogger(__name__)
 
@@ -73,7 +76,7 @@ def _document_store_singleton() -> DocumentStore:
 _router_cache: Router | None = None
 
 
-def _build_router_llm() -> object | None:
+def _build_router_llm() -> RouterLLM | None:
     """Select the routing LLM implementation from ``LLM_PROVIDER``.
 
     ``LLM_PROVIDER=offline`` (or ``local``/``none``) returns the deterministic
@@ -179,7 +182,7 @@ def _ingestor_singleton() -> Ingestor:
 _generation_llm_cache: GenerationLLM | None = None
 
 
-def build_embedder() -> object:
+def build_embedder() -> Embedder:
     """Select the embedding adapter from ``EMBEDDING_PROVIDER``.
 
     ``EMBEDDING_PROVIDER=offline`` returns the deterministic

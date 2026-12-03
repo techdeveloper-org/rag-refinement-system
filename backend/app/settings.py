@@ -209,4 +209,7 @@ def get_settings() -> Settings:
     """
     override = os.environ.get("RAG_SETTINGS_ENV_FILE")
     env_file: str | None = ".env" if override is None else (override or None)
-    return Settings(_env_file=env_file)
+    # mypy 1.20 + pydantic-settings 2.14 false positive: BaseSettings.__init__
+    # does accept ``_env_file`` at runtime (verified via inspect.signature), but
+    # mypy's synthesised signature rejects it.
+    return Settings(_env_file=env_file)  # type: ignore[call-arg]

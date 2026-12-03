@@ -56,7 +56,9 @@ dev = [
     # image ships an older setuptools that pip does not otherwise upgrade.
     "setuptools>=83.0.0",
     "ruff>=0.4,<1.0",
-    "mypy>=1.10,<2.0",
+    # >=1.15 fixes the cache-serialization crash ("Internal error: unresolved
+    # placeholder type None", python/mypy#17396) triggered by numpy>=2 stubs.
+    "mypy>=1.15,<2.0",
     "pytest>=9.0.3,<10.0",
     "pytest-cov>=5.0,<8.0",
     "bandit>=1.7,<2.0",
@@ -102,8 +104,10 @@ ignore = []
 known-first-party = ["backend", "ingestion"]
 
 [tool.mypy]
-python_version = "3.11"
-explicit_package_bases = true
+# No pinned ``python_version``: mypy defaults to the running interpreter, so
+# a 3.11 CI keeps the strict 3.11 target, while a 3.12+ local interpreter can
+# parse the PEP 695 ``type`` statements used by modern numpy stubs (a stub
+# *parse* error is fatal and cannot be suppressed via follow_imports).
 warn_unused_configs = true
 warn_redundant_casts = true
 warn_unused_ignores = true
@@ -124,8 +128,14 @@ disallow_untyped_defs = false
 # dependency of the embedding stack, so skip analysing its stubs instead of
 # failing the whole type check.
 [[tool.mypy.overrides]]
-module = ["numpy", "numpy.*", "qdrant_client", "qdrant_client.*"]
+module = ["numpy", "numpy.*"]
 follow_imports = "skip"
+
+# qdrant_client is analysed for its public types (so qm.Filter is not Any) but
+# its internal errors are silenced: the library's own stubs are not our contract.
+[[tool.mypy.overrides]]
+module = ["qdrant_client", "qdrant_client.*"]
+follow_imports = "silent"
 
 [tool.pytest.ini_options]
 minversion = "8.0"

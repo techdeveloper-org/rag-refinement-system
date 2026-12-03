@@ -106,7 +106,7 @@ def retrieve_scoped_context(
     diagnostics: dict[str, object] | None = None
     try:
         if hasattr(retriever, "retrieve_with_diagnostics"):
-            passages, diag = retriever.retrieve_with_diagnostics(  # type: ignore[attr-defined]
+            passages, diag = retriever.retrieve_with_diagnostics(
                 tenant_id=principal_tenant,
                 query=query,
                 section_ids=section_ids,

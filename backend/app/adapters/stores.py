@@ -26,6 +26,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from backend.app.api.interfaces import DependencyUnavailable, RetrievedPassage
 from backend.app.errors import ProblemException
+from ingestion.embedder import Embedder
 from ingestion.pipeline import SectionRow
 
 
@@ -149,7 +150,10 @@ class SqlAlchemySectionStore:
                         section_id=section.section_id,
                         doc_id=section.doc_id,
                         tenant_id=section.tenant_id,
-                        title=section.title,
+                        # db.models.Section.title is nullable, but ingestion always
+                        # writes a title; coerce a legacy NULL to "" to honour the
+                        # SectionRow contract instead of crashing the read path.
+                        title=section.title or "",
                         level=section.level,
                         page_start=section.page_start,
                         page_end=section.page_end,
@@ -528,7 +532,7 @@ class QdrantChunkRetriever:
 
     def __init__(
         self,
-        embedder: object,
+        embedder: Embedder,
         client: object | None = None,
         url: str | None = None,
         local_path: str | None = None,
@@ -581,7 +585,7 @@ class QdrantChunkRetriever:
 
         if not tenant_id or not tenant_id.strip():
             raise ValueError("tenant_id is mandatory and must not be blank (IDOR guard).")
-        must: list[object] = [
+        must: list[qm.Condition] = [
             qm.FieldCondition(key="tenant_id", match=qm.MatchValue(value=tenant_id))
         ]
         if section_ids:
@@ -634,13 +638,13 @@ class QdrantChunkRetriever:
         query_filter = self._scope_filter(tenant_id, section_ids, doc_ids)
         if query_filter is None or top_k <= 0:
             return []
-        vector = self._embedder.embed([query])[0]  # type: ignore[attr-defined]
+        vector = self._embedder.embed([query])[0]
         from db.qdrant_bootstrap import COLLECTION_NAME
 
         client = self._ensure_client()
         try:
             if hasattr(client, "query_points"):
-                response = client.query_points(  # type: ignore[attr-defined]
+                response = client.query_points(
                     collection_name=COLLECTION_NAME,
                     query=vector,
                     query_filter=query_filter,

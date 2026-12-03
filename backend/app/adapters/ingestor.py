@@ -124,7 +124,7 @@ class PipelineIngestor:
         ingest: IngestCallable,
         llm_refiner: LlmRefiner | None = None,
         ocr_provider: object | None = None,
-        warmer: object | None = None,
+        warmer: Callable[[str, str], object] | None = None,
     ) -> None:
         """Bind the adapter to the pipeline and its collaborators.
 

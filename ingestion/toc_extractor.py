@@ -668,11 +668,11 @@ def _detect_numbered_clauses(doc: ParsedDocument) -> tuple[TocEntry, ...]:
     numbered: list[tuple[int, str, int]] = []
     seen: set[int] = set()
     last = 0
-    for number, title, page in found:
+    for number, title, page_no in found:
         if number in seen or number < last - 0:
             continue
         seen.add(number)
-        numbered.append((number, title, page))
+        numbered.append((number, title, page_no))
         last = number
     if not numbered or numbered[0][0] != 1:
         return ()
@@ -683,15 +683,17 @@ def _detect_numbered_clauses(doc: ParsedDocument) -> tuple[TocEntry, ...]:
     # a numbered-clause document the CLAUSE NUMBER is the ordering authority - a
     # 3-page notification with 40 clauses on page 1 is perfectly well structured.
     entries: list[TocEntry] = []
-    for index, (number, title, page) in enumerate(numbered):
-        later = [later_page for _n, _t, later_page in numbered[index + 1 :] if later_page > page]
-        page_end = (min(later) - 1) if later else max(page, doc.page_count)
+    for index, (number, title, page_no) in enumerate(numbered):
+        later = [
+            later_page for _n, _t, later_page in numbered[index + 1 :] if later_page > page_no
+        ]
+        page_end = (min(later) - 1) if later else max(page_no, doc.page_count)
         entries.append(
             TocEntry(
                 level=1,
                 title=f"{number}. {title}",
-                page_start=page,
-                page_end=max(page, page_end),
+                page_start=page_no,
+                page_end=max(page_no, page_end),
             )
         )
     return tuple(entries)
