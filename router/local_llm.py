@@ -38,7 +38,6 @@ _SECTION_ID_RE = re.compile(r'"(sec_[A-Za-z0-9]+)"')
 _TOC_BLOCK_RE = re.compile(r"<<TOC>>(.*?)<</TOC>>", re.DOTALL)
 _QUERY_BLOCK_RE = re.compile(r"<<QUERY>>(.*?)<</QUERY>>", re.DOTALL)
 _ALLOWED_RE = re.compile(r"ALLOWED_SECTION_IDS:\s*\[(.*?)\]", re.DOTALL)
-_WORD_RE = re.compile(r"[a-z0-9]{2,}")
 
 _STOPWORDS = frozenset(
     """a an and are as at be by can could do does for from has have how i if in into

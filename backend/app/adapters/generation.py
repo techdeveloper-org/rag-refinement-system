@@ -26,6 +26,7 @@ from collections.abc import AsyncIterator
 
 from backend.app.api.interfaces import DependencyUnavailable, RoutedSection
 from backend.app.settings import get_settings
+from ingestion.tokenization import TOKEN_RE
 
 _logger = logging.getLogger(__name__)
 
@@ -278,8 +279,15 @@ class ExtractiveGenerationLLM:
     attributable, and reproducible.
     """
 
-    _SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
-    _WORD_RE = re.compile(r"[a-z0-9]{2,}")
+    # Sentence boundaries across scripts: Latin .!?, Devanagari danda (।) and
+    # double danda (॥), CJK ideographic full stop, fullwidth !?, and the Arabic
+    # question mark. Without the danda a Hindi paragraph is ONE sentence and the
+    # extractive scorer can only quote the whole block.
+    _SENTENCE_RE = re.compile(r"(?<=[.!?।॥。！？؟])\s+")
+    # Unicode-aware content tokens (any script) shared with the retrieval index,
+    # so the extractive scorer weights Hindi/Arabic/CJK terms exactly like Latin
+    # ones instead of producing zero overlap for non-Latin evidence.
+    _WORD_RE = TOKEN_RE
     _MAX_SENTENCES = 6
     _TOKEN_DELAY_SECONDS = 0.0
 

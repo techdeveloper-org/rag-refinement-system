@@ -17,6 +17,8 @@ import logging
 from dataclasses import dataclass, field
 from typing import Protocol, runtime_checkable
 
+from ingestion.unicode_text import normalize_text
+
 _SPAN_GAP_RATIO = 0.15
 """Horizontal gap (as a fraction of font size) between two spans that implies a
 word separator. Kerned intra-word splits stay well below this; inter-word gaps
@@ -287,7 +289,7 @@ def _join_spans(spans: list[dict]) -> str:
     parts: list[str] = []
     previous: dict | None = None
     for span in spans:
-        text = str(span.get("text", ""))
+        text = normalize_text(str(span.get("text", "")))
         if not text:
             continue
         if previous is not None:

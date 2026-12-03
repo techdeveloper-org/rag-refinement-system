@@ -101,6 +101,25 @@ class LlmRefiner(Protocol):
 _MIN_HEADER_SIZE_RATIO: float = 1.15
 """A block is a header candidate when its font size exceeds the body median by this ratio."""
 
+def _starts_heading_word(ch: str) -> bool:
+    """Report whether *ch* can start a heading word in any script.
+
+    Uppercase Latin/Greek/Cyrillic letters qualify, digits qualify, and so do
+    letters of caseless scripts (Devanagari, Arabic, Hebrew, CJK, ...): their
+    ``isupper()`` is always False, so a plain ``isupper()`` test silently
+    rejected every Hindi/Arabic heading in the document.
+
+    Args:
+        ch: The first character of a candidate title.
+
+    Returns:
+        True when the character may start a heading.
+    """
+    if ch.isupper() or ch.isdigit():
+        return True
+    return ch.isalpha() and not ch.islower()
+
+
 _SECTION_NUMBER_RE: re.Pattern[str] = re.compile(
     r"^(?P<number>\d+(?:\.\d+)*|[A-Z](?:\.\d+)*)(?P<rest>[A-Za-z0-9].*)$"
 )
@@ -132,7 +151,7 @@ def normalize_heading_title(title: str) -> str:
     if match is None:
         return collapsed
     rest = match.group("rest")
-    if not rest or not rest[0].isupper():
+    if not rest or not _starts_heading_word(rest[0]):
         return collapsed
     # A single LETTER prefix followed by an ALL-CAPS word is a word, not an
     # appendix marker: "MINISTRY OF LAW" must not become "M INISTRY OF LAW", and
@@ -456,7 +475,7 @@ def _looks_like_marginal_note(text: str) -> bool:
     letters_only = [ch for ch in candidate if ch.isalpha()]
     if letters_only and all(ch.isupper() for ch in letters_only):
         return False
-    return candidate[0].isupper() or candidate[0].isalpha()
+    return _starts_heading_word(candidate[0]) or candidate[0].isalpha()
 
 
 def _modal_body_size(doc: ParsedDocument) -> float:
@@ -526,7 +545,7 @@ def _looks_like_heading(text: str) -> bool:
     ):
         return False
     first = candidate[0]
-    if not (first.isupper() or first.isdigit()):
+    if not _starts_heading_word(first):
         return False
     # Wrapped prose often starts a heading candidate with a leading bullet or a
     # lowercase continuation; require a reasonable letter ratio (not a table row).
@@ -649,7 +668,33 @@ _MIN_TYPOGRAPHIC_SECTIONS = 3
 """Only fall back to numbered clauses when typography found (almost) nothing."""
 
 
-def _detect_numbered_clauses(doc: ParsedDocument) -> tuple[TocEntry, ...]:
+def _numbered_clause_floor(doc: ParsedDocument) -> int:
+    """Return the minimum clause count that constitutes real structure.
+
+    The default floor is deliberately strict (5): in a typeset document, four
+    coincidental ``1.``-style paragraphs are usually list items, not sections.
+    An OCR'd page has NO typography at all (every block carries font_size 0), so
+    numbered clauses are the ONLY structure signal available and the strict
+    floor would push a well-formed 4-section scanned policy into fallback_only.
+    There the floor drops to 3 - three ascending numbered clauses in an OCR
+    document are structure, not coincidence.
+
+    Args:
+        doc: Parsed document.
+
+    Returns:
+        The minimum number of numbered clauses required.
+    """
+    if all(
+        block.font_size == 0 for page in doc.pages for block in page.blocks
+    ) and any(page.blocks for page in doc.pages):
+        return 3
+    return _MIN_CLAUSES
+
+
+def _detect_numbered_clauses(
+    doc: ParsedDocument, min_clauses: int = _MIN_CLAUSES
+) -> tuple[TocEntry, ...]:
     """Detect sections in a plain numbered-clause document (rules, statutes, policies).
 
     Notification-style documents (e.g. the DPDP Rules 2025) have *no* typographic
@@ -680,13 +725,13 @@ def _detect_numbered_clauses(doc: ParsedDocument) -> tuple[TocEntry, ...]:
                 title = " ".join(parts[0].split()) if parts else ""
                 if not title or len(title.split()) > _MARGINAL_NOTE_MAX_WORDS + 3:
                     continue
-                if not title[0].isupper():
+                if not _starts_heading_word(title[0]):
                     continue
                 if title.endswith((",", ";", ":")):
                     continue
                 found.append((number, title, page.number))
 
-    if len(found) < _MIN_CLAUSES:
+    if len(found) < min_clauses:
         return ()
     found.sort(key=lambda item: (item[2], item[0]))
     numbered: list[tuple[int, str, int]] = []
@@ -747,7 +792,7 @@ def extract_toc(
 
     heuristic = _detect_headers(doc)
     if len(heuristic) < _MIN_TYPOGRAPHIC_SECTIONS:
-        numbered = _detect_numbered_clauses(doc)
+        numbered = _detect_numbered_clauses(doc, min_clauses=_numbered_clause_floor(doc))
         if len(numbered) > len(heuristic):
             heuristic = numbered
     if heuristic:
