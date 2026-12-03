@@ -1,0 +1,30 @@
+
+<!DOCTYPE html>
+<html>
+<head><meta name="viewport" content="width=device-width,&#32;initial-scale=1" /><link href="new_css/bootstrap.min.css" rel="stylesheet" type="text/css" media="all" /><link href="new_css/font-awesome.min.css" rel="stylesheet" type="text/css" media="all" /><link href="new_css/material.css" rel="stylesheet" type="text/css" media="all" /><link href="new_css/style.css" rel="stylesheet" type="text/css" media="all" /><title>
+
+</title></head>
+
+<body class="accessdenied">
+    <form method="post" action="./ErrorPage.aspx?status=404" id="form1">
+<div class="aspNetHidden">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="4y9WwBFgGvTQlRtccKKeXevyiHGNCCgEYL5brxONeKaLWKOu3GPu0En0tm3Q6CQWKwiW416Bw6T98l0vSAXYjF/r3V31V3Eu601Xu5nzPIw=" />
+</div>
+
+<div class="aspNetHidden">
+
+	<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="5ED29197" />
+</div>
+        <div class="alignitemscenter vh-100">
+            <div class="alignitemscenterinner">
+                <div class="container">
+                    <div class="commonboxwithshadow cscbox text-center">
+                        <p class="redtext"><span id="lblMsg">Something Went Wrong, Please try again.</span></p>
+                        <p><a href="homenew.aspx" class="custombtn d-inline">Go to pmkisan.gov.in</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</body>
+</html>
