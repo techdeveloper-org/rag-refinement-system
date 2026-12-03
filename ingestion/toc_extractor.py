@@ -447,6 +447,15 @@ def _looks_like_marginal_note(text: str) -> bool:
         return False
     if any(ch.isdigit() for ch in candidate):
         return False
+    # The same junk that fakes typographic headings fakes marginal notes: map
+    # and figure labels ("MEDITERRANEAN SEA", "TUNISIALIBYA", "ALGERIA") are
+    # all-caps with no lowercase, and narrow-column table text carries soft
+    # hyphens ("Accu\u00admu\u00adlation"). Neither is a section title.
+    if "\u00ad" in candidate:
+        return False
+    letters_only = [ch for ch in candidate if ch.isalpha()]
+    if letters_only and all(ch.isupper() for ch in letters_only):
+        return False
     return candidate[0].isupper() or candidate[0].isalpha()
 
 
@@ -500,6 +509,21 @@ def _looks_like_heading(text: str) -> bool:
     # Table rows ("G.110 Total Retrieved Documents", "B.2 3.4 12.1") look like
     # headings typographically but are data, not structure.
     if re.match(r"^[A-Z]\.?\d", candidate):
+        return False
+    # Map labels, table headers and figure text also masquerade as headings:
+    # a soft hyphen inside a word marks narrow-column table text ("Accu\u00admu\u00adlation");
+    # and an all-caps title with no lowercase and no digit is a map or figure
+    # label ("MEDITERRANEAN SEA", "TUNISIALIBYA", "ALGERIA"), not a section
+    # heading. Glued capital runs ("QADistractor") are NOT rejected here: real
+    # headings glued by PDF extraction look the same as junk table rows.
+    if "\u00ad" in candidate:
+        return False
+    letters_only = [ch for ch in candidate if ch.isalpha()]
+    if (
+        letters_only
+        and all(ch.isupper() for ch in letters_only)
+        and not re.search(r"\d", candidate)
+    ):
         return False
     first = candidate[0]
     if not (first.isupper() or first.isdigit()):
