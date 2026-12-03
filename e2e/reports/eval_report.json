@@ -18,17 +18,17 @@
     "documents": 3,
     "recall@1": 0.7143,
     "recall@3": 1.0,
-    "ndcg@3": 0.9185,
+    "ndcg@3": 0.8777,
     "fact_in_answer_rate": 0.8571,
     "retrieval_recall@k": 1.0,
     "fallback_rate": 0.0,
     "grounding_rate": 1.0,
-    "cold_start_ms": 28.33,
-    "route_p50_ms": 29.05,
-    "route_p95_ms": 47.13,
-    "answer_p50_ms": 39.41,
-    "answer_p95_ms": 52.03,
-    "median_token_savings_pct": 81.5
+    "cold_start_ms": 40.65,
+    "route_p50_ms": 70.98,
+    "route_p95_ms": 85.44,
+    "answer_p50_ms": 97.72,
+    "answer_p95_ms": 212.45,
+    "median_token_savings_pct": 81.7
   },
   "documents": [
     {
@@ -38,31 +38,32 @@
       "page_count": 15,
       "toc_sections": 22,
       "toc_native": true,
-      "ingest_ms": 12.9,
+      "ingest_ms": 19.4,
       "queries": 5,
       "recall@1": 0.8,
       "recall@3": 1.0,
-      "ndcg@3": 0.9262,
-      "fact_in_answer_rate": 0.8,
+      "ndcg@3": 0.8839,
+      "fact_in_answer_rate": 1.0,
       "grounding_rate": 1.0,
       "retrieval_recall@k": 1.0,
       "fallback_rate": 0.0,
-      "cold_start_ms": 23.56,
-      "route_p50_ms": 23.22,
-      "route_p95_ms": 28.1,
-      "answer_p50_ms": 38.16,
-      "answer_p95_ms": 43.86,
-      "median_token_savings_pct": 87.1,
+      "cold_start_ms": 31.06,
+      "route_p50_ms": 31.5,
+      "route_p95_ms": 33.58,
+      "answer_p50_ms": 46.44,
+      "answer_p95_ms": 57.63,
+      "median_token_savings_pct": 91.2,
       "details": [
         {
           "query": "What is the dimension dmodel of the model?",
           "expected_section": "Encoder and Decoder Stacks",
           "routed_sections": [
             "Embeddings and Softmax",
+            "Positional Encoding",
             "Encoder and Decoder Stacks"
           ],
-          "hit_rank": 2,
-          "ndcg@3": 0.6309,
+          "hit_rank": 3,
+          "ndcg@3": 0.5,
           "fallback": false,
           "fact_in_answer": true,
           "expected_fact": "512",
@@ -71,27 +72,28 @@
           "evidence_pages": [
             3,
             4,
-            5
+            5,
+            6
           ],
           "fact_page": 3,
           "recall@k": 1.0,
-          "precision@k": 0.3333,
-          "token_savings_pct": 79.7,
+          "precision@k": 0.25,
+          "token_savings_pct": 71.1,
           "rerank_requested": false,
           "rerank_applied": false,
           "hybrid": true,
           "fusion": "rrf",
           "expansions": [
             "attent",
-            "layer",
             "posit",
+            "encod",
+            "layer",
             "valu",
-            "decod",
-            "function"
+            "sub-lay"
           ],
           "prf_applied": true,
-          "route_ms": 23.56,
-          "answer": "Based on the routed sections, the document states: \"To facilitate these residual connections, all sub-layers in the model, as well as the embeddinglayers, produce outputs of dimension dmodel = 512.\" [Encoder and Decoder Stacks, pp. 3-3] \"Embeddings and Softmax Similarly to other sequence transduction models, we use learned embeddings to convert the inputtokens and output tokens to vectors of dimen"
+          "route_ms": 31.06,
+          "answer": "Based on the routed sections, the document states: \"To facilitate these residual connections, all sub-layers in the model, as well as the embedding layers, produce outputs of dimension dmodel = 512.\" [Encoder and Decoder Stacks, pp. 3-3] \"Embeddings and Softmax Similarly to other sequence transduction models, we use learned embeddings to convert the input tokens and output tokens to vectors of dim"
         },
         {
           "query": "Which optimizer and learning rate schedule were used?",
@@ -112,22 +114,22 @@
           "fact_page": 7,
           "recall@k": 1.0,
           "precision@k": 1.0,
-          "token_savings_pct": 91.2,
+          "token_savings_pct": 91.5,
           "rerank_requested": false,
           "rerank_applied": false,
           "hybrid": true,
           "fusion": "rrf",
           "expansions": [
+            "warmup_step",
+            "0.5",
             "step",
             "step_num",
             "train",
-            "warmup_step",
-            "0.5",
-            "0.5model"
+            "0.9"
           ],
           "prf_applied": true,
-          "route_ms": 23.22,
-          "answer": "Based on the routed sections, the document states: \"Optimizer We used the Adam optimizer [20] with \u03b21 = 0.9, \u03b22 = 0.98 and \u03f5 = 10\u22129.\" [Optimizer, pp. 7-7] \"We varied the learningrate over the course of training, according to the formula: lrate = d\u22120.5model \u00b7 min(step_num\u22120.5, step_num \u00b7 warmup_steps\u22121.5)(3) This corresponds to increasing the learning rate linearly for the first warmup_steps traini"
+          "route_ms": 31.5,
+          "answer": "Based on the routed sections, the document states: \"We varied the learning rate over the course of training, according to the formula: lrate = d\u22120.5 model \u00b7 min(step_num\u22120.5, step_num \u00b7 warmup_steps\u22121.5) (3) This corresponds to increasing the learning rate linearly for the first warmup_steps training steps, and decreasing it thereafter proportionally to the inverse square root of the step number.\""
         },
         {
           "query": "What BLEU score does the big transformer achieve on English-to-German?",
@@ -148,7 +150,7 @@
           "fact_page": 8,
           "recall@k": 1.0,
           "precision@k": 1.0,
-          "token_savings_pct": 91.5,
+          "token_savings_pct": 91.2,
           "rerank_requested": false,
           "rerank_applied": false,
           "hybrid": true,
@@ -162,46 +164,44 @@
             "length"
           ],
           "prf_applied": true,
-          "route_ms": 22.04,
-          "answer": "Based on the routed sections, the document states: \"Machine Translation On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)in Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0BLEU, establishing a new state-of-the-art BLEU score of 28.4.\" [Machine Translation, pp. 8-8] \"On the WMT 2014 English-to-French trans"
+          "route_ms": 28.53,
+          "answer": "Based on the routed sections, the document states: \"Machine Translation On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0 BLEU, establishing a new state-of-the-art BLEU score of 28.4.\" [Machine Translation, pp. 8-8] \"On the WMT 2014 English-to-French tra"
         },
         {
           "query": "How is the model applied to English constituency parsing?",
           "expected_section": "English Constituency Parsing",
           "routed_sections": [
-            "English Constituency Parsing",
-            "Introduction"
+            "English Constituency Parsing"
           ],
           "hit_rank": 1,
           "ndcg@3": 1.0,
           "fallback": false,
-          "fact_in_answer": false,
+          "fact_in_answer": true,
           "expected_fact": "WSJ",
           "quoted_spans": 6,
           "grounded_span_rate": 1.0,
           "evidence_pages": [
-            1,
             9
           ],
           "fact_page": 9,
           "recall@k": 1.0,
-          "precision@k": 0.5,
-          "token_savings_pct": 87.1,
+          "precision@k": 1.0,
+          "token_savings_pct": 91.9,
           "rerank_requested": false,
           "rerank_applied": false,
           "hybrid": true,
           "fusion": "rrf",
           "expansions": [
-            "googl",
-            "google.com",
-            "task",
-            "train",
             "set",
-            "work"
+            "train",
+            "experi",
+            "onli",
+            "other",
+            "perform"
           ],
           "prf_applied": true,
-          "route_ms": 28.1,
-          "answer": "Based on the routed sections, the document states: \"English Constituency Parsing To evaluate if the Transformer can generalize to other tasks we performed experiments on Englishconstituency parsing.\" [English Constituency Parsing, pp. 9-9] \"We show that the Transformer generalizes well toother tasks by applying it successfully to English constituency parsing both withlarge and limited training dat"
+          "route_ms": 33.58,
+          "answer": "Based on the routed sections, the document states: \"English Constituency Parsing To evaluate if the Transformer can generalize to other tasks we performed experiments on English constituency parsing.\" [English Constituency Parsing, pp. 9-9] \"We performed only a small number of experiments to select the dropout, both attention and residual (section 5.4), learning rates and beam size on the Section "
         },
         {
           "query": "How are positional encodings computed?",
@@ -209,17 +209,16 @@
           "routed_sections": [
             "Positional Encoding",
             "Encoder and Decoder Stacks",
-            "Background"
+            "Why Self-Attention"
           ],
           "hit_rank": 1,
-          "ndcg@3": 1.0,
+          "ndcg@3": 0.9197,
           "fallback": false,
           "fact_in_answer": true,
           "expected_fact": "positional encoding",
           "quoted_spans": 6,
           "grounded_span_rate": 1.0,
           "evidence_pages": [
-            2,
             3,
             4,
             5,
@@ -227,8 +226,8 @@
           ],
           "fact_page": 6,
           "recall@k": 1.0,
-          "precision@k": 0.2,
-          "token_savings_pct": 60.1,
+          "precision@k": 0.25,
+          "token_savings_pct": 71.1,
           "rerank_requested": false,
           "rerank_applied": false,
           "hybrid": true,
@@ -236,14 +235,14 @@
           "expansions": [
             "attent",
             "layer",
-            "function",
             "valu",
-            "output",
-            "decod"
+            "sub-lay",
+            "function",
+            "queri"
           ],
           "prf_applied": true,
-          "route_ms": 26.73,
-          "answer": "Based on the routed sections, the document states: \"The positional encodings have the same dimension dmodelas the embeddings, so that the two can be summed.\" [Positional Encoding, pp. 6-6] \"There are many choices of positional encodings,learned and fixed [9].\" [Positional Encoding, pp. 6-6] \"To this end, we add \"positional encodings\" to the input embeddings at thebottoms of the encoder and decoder"
+          "route_ms": 33.01,
+          "answer": "Based on the routed sections, the document states: \"The positional encodings have the same dimension dmodel as the embeddings, so that the two can be summed.\" [Positional Encoding, pp. 6-6] \"There are many choices of positional encodings, learned and fixed [9].\" [Positional Encoding, pp. 6-6] \"To this end, we add \"positional encodings\" to the input embeddings at the bottoms of the encoder and deco"
         }
       ]
     },
@@ -254,34 +253,34 @@
       "page_count": 19,
       "toc_sections": 29,
       "toc_native": true,
-      "ingest_ms": 9.3,
+      "ingest_ms": 8.5,
       "queries": 5,
-      "recall@1": 0.6,
+      "recall@1": 0.8,
       "recall@3": 1.0,
-      "ndcg@3": 0.8814,
-      "fact_in_answer_rate": 1.0,
+      "ndcg@3": 0.9221,
+      "fact_in_answer_rate": 0.8,
       "grounding_rate": 1.0,
       "retrieval_recall@k": 1.0,
       "fallback_rate": 0.0,
-      "cold_start_ms": 28.33,
-      "route_p50_ms": 29.05,
-      "route_p95_ms": 43.4,
-      "answer_p50_ms": 39.41,
-      "answer_p95_ms": 45.03,
-      "median_token_savings_pct": 79.4,
+      "cold_start_ms": 40.65,
+      "route_p50_ms": 47.46,
+      "route_p95_ms": 78.36,
+      "answer_p50_ms": 97.72,
+      "answer_p95_ms": 212.45,
+      "median_token_savings_pct": 79.5,
       "details": [
         {
           "query": "What are the two RAG formulations?",
           "expected_section": "2 Methods",
           "routed_sections": [
             "2 Methods",
-            "4.3 Jeopardy Question Generation",
-            "4.4 Fact Verification"
+            "3.3 Jeopardy Question Generation",
+            "3.4 Fact Verification"
           ],
           "hit_rank": 1,
           "ndcg@3": 1.0,
           "fallback": false,
-          "fact_in_answer": true,
+          "fact_in_answer": false,
           "expected_fact": "RAG-Token",
           "quoted_spans": 6,
           "grounded_span_rate": 1.0,
@@ -289,38 +288,38 @@
             2,
             3,
             4,
-            6
+            5
           ],
           "fact_page": 3,
           "recall@k": 1.0,
           "precision@k": 0.25,
-          "token_savings_pct": 74.0,
+          "token_savings_pct": 73.8,
           "rerank_requested": false,
           "rerank_applied": false,
           "hybrid": true,
           "fusion": "rrf",
           "expansions": [
+            "question",
             "gener",
-            "bart",
-            "also",
-            "document",
-            "rise",
-            "model"
+            "task",
+            "retriev",
+            "answer",
+            "evalu"
           ],
           "prf_applied": true,
-          "route_ms": 28.33,
-          "answer": "Based on the routed sections, the document states: \"As shown in Figure 1, our modelsleverage two components: (i) a retriever p\u03b7(z|x) with parameters \u03b7 that returns (top-K truncated)distributions over text passages given a query x and (ii) a generator p\u03b8(yi|x, z, y1:i\u22121) parametrized 1Code to run experiments with RAG has been open-sourced as part of the HuggingFace Transform-ers Library [66] and ca"
+          "route_ms": 40.65,
+          "answer": "Based on the routed sections, the document states: \"As shown in Figure 1, our models leverage two components: (i) a retriever p\u03b7(z|x) with parameters \u03b7 that returns (top-K truncated) distributions over text passages given a query x and (ii) a generator p\u03b8(yi|x, z, y1:i\u22121) parametrized 1Code to run experiments with RAG has been open-sourced as part of the HuggingFace Transform- ers Library [66] and"
         },
         {
           "query": "What retrieval component does RAG use?",
           "expected_section": "2.2 Retriever: DPR",
           "routed_sections": [
-            "2 Methods",
             "2.2 Retriever: DPR",
-            "H Retrieval Collapse"
+            "2 Methods",
+            "4.4 Fact Verification"
           ],
-          "hit_rank": 2,
-          "ndcg@3": 0.7967,
+          "hit_rank": 1,
+          "ndcg@3": 1.0,
           "fallback": false,
           "fact_in_answer": true,
           "expected_fact": "DPR",
@@ -329,27 +328,27 @@
           "evidence_pages": [
             2,
             3,
-            19
+            6
           ],
           "fact_page": 3,
           "recall@k": 1.0,
           "precision@k": 0.3333,
-          "token_savings_pct": 84.6,
+          "token_savings_pct": 81.0,
           "rerank_requested": false,
           "rerank_applied": false,
           "hybrid": true,
           "fusion": "rrf",
           "expansions": [
-            "document",
-            "collaps",
-            "dpr",
             "gener",
-            "task",
-            "found"
+            "model",
+            "document",
+            "bart",
+            "question",
+            "show"
           ],
           "prf_applied": true,
-          "route_ms": 29.05,
-          "answer": "Based on the routed sections, the document states: \"[46] also found spurious retrieval resultswhen optimizing a retrieval component in order to improve performance on downstream tasks.\" [H Retrieval Collapse, pp. 19-19] \"In these cases, once retrieval had collapsed, the generator would learn to ignore the documents,and the RAG model would perform equivalently to BART.\" [H Retrieval Collapse, pp. 1"
+          "route_ms": 47.46,
+          "answer": "Based on the routed sections, the document states: \"2.2 Retriever: DPR The retrieval component p\u03b7(z|x) is based on DPR [26].\" [2.2 Retriever: DPR, pp. 3-3] \"2 Methods We explore RAG models, which use the input sequence x to retrieve text documents z and use them as additional context when generating the target sequence y.\" [2 Methods, pp. 2-2] \"For 3-way classi\ufb01cation, RAG scores are within 4.3% o"
         },
         {
           "query": "How does decoding work for RAG-Token?",
@@ -383,13 +382,13 @@
             "gener",
             "rag",
             "retriev",
+            "sun",
             "bart",
-            "rise",
-            "model"
+            "beam"
           ],
           "prf_applied": true,
-          "route_ms": 43.4,
-          "answer": "Based on the routed sections, the document states: \"Table 5 shows that RAG-Sequence\u2019s generations aremore diverse than RAG-Token\u2019s, and both are signi\ufb01cantly more diverse than BART without needingany diversity-promoting decoding.\" [4.5 Additional Results, pp. 7-7] \"Following recent work on diversity-promoting decoding[33, 59, 39], we also investigate generation diversity by calculating the ratio o"
+          "route_ms": 78.36,
+          "answer": "Based on the routed sections, the document states: \"2.5 Decoding At test time, RAG-Sequence and RAG-Token require different ways to approximate arg maxy p(y|x).\" [2.5 Decoding, pp. 4-4] \"Table 5 shows that RAG-Sequence\u2019s generations are more diverse than RAG-Token\u2019s, and both are signi\ufb01cantly more diverse than BART without needing any diversity-promoting decoding.\" [4.5 Additional Results, pp. 7-7"
         },
         {
           "query": "How does RAG perform on Jeopardy question generation?",
@@ -413,22 +412,22 @@
           "fact_page": 5,
           "recall@k": 1.0,
           "precision@k": 0.5,
-          "token_savings_pct": 86.5,
+          "token_savings_pct": 86.4,
           "rerank_requested": false,
           "rerank_applied": false,
           "hybrid": true,
           "fusion": "rrf",
           "expansions": [
-            "task",
+            "sun",
             "also",
-            "answer",
             "bart",
-            "evalu",
-            "rise"
+            "task",
+            "answer",
+            "evalu"
           ],
           "prf_applied": true,
-          "route_ms": 26.1,
-          "answer": "Based on the routed sections, the document states: \"4.3Jeopardy Question Generation Table 2 shows that RAG-Token performs better than RAG-Sequence on Jeopardy question generation,with both models outperforming BART on Q-BLEU-1.\" [4.3 Jeopardy Question Generation, pp. 6-6] \"Rather than use questions from standard open-domain QA tasks, which typically consistof short, simple questions, we propose th"
+          "route_ms": 50.34,
+          "answer": "Based on the routed sections, the document states: \"3.3 Jeopardy Question Generation To evaluate RAG\u2019s generation abilities in a non-QA setting, we study open-domain question gen- eration.\" [3.3 Jeopardy Question Generation, pp. 5-5] \"4.3 Jeopardy Question Generation Table 2 shows that RAG-Token performs better than RAG-Sequence on Jeopardy question generation, with both models outperforming BART "
         },
         {
           "query": "What results are reported for abstractive question answering?",
@@ -453,7 +452,7 @@
           "fact_page": 6,
           "recall@k": 1.0,
           "precision@k": 0.3333,
-          "token_savings_pct": 79.4,
+          "token_savings_pct": 79.5,
           "rerank_requested": false,
           "rerank_applied": false,
           "hybrid": true,
@@ -462,13 +461,13 @@
             "rag",
             "gener",
             "extract",
-            "model",
-            "approach",
-            "passag"
+            "passag",
+            "retriev",
+            "model"
           ],
           "prf_applied": true,
-          "route_ms": 32.63,
-          "answer": "Based on the routed sections, the document states: \"4.1Open-domain Question Answering Table 1 shows results for RAG along with state-of-the-art models.\" [4.1 Open-domain Question Answering, pp. 5-5] \"3.2Abstractive Question Answering RAG models can go beyond simple extractive QA and answer questions with free-form, abstractivetext generation.\" [3.2 Abstractive Question Answering, pp. 4-4] \"4.2Abst"
+          "route_ms": 37.93,
+          "answer": "Based on the routed sections, the document states: \"3.2 Abstractive Question Answering RAG models can go beyond simple extractive QA and answer questions with free-form, abstractive text generation.\" [3.2 Abstractive Question Answering, pp. 4-4] \"4.1 Open-domain Question Answering Table 1 shows results for RAG along with state-of-the-art models.\" [4.1 Open-domain Question Answering, pp. 5-5] \"4.2 "
         }
       ]
     },
@@ -477,48 +476,48 @@
       "doc_id": "doc_d0ca78f569115519bd8bf79780374535",
       "title": "Lost in the Middle: How Language Models Use Long Contexts",
       "page_count": 18,
-      "toc_sections": 28,
+      "toc_sections": 27,
       "toc_native": false,
-      "ingest_ms": 6.9,
+      "ingest_ms": 30.1,
       "queries": 4,
-      "recall@1": 0.75,
+      "recall@1": 0.5,
       "recall@3": 1.0,
-      "ndcg@3": 0.9553,
+      "ndcg@3": 0.8145,
       "fact_in_answer_rate": 0.75,
       "grounding_rate": 1.0,
       "retrieval_recall@k": 1.0,
       "fallback_rate": 0.0,
-      "cold_start_ms": 27.08,
-      "route_p50_ms": 25.04,
-      "route_p95_ms": 47.13,
-      "answer_p50_ms": 38.82,
-      "answer_p95_ms": 52.03,
-      "median_token_savings_pct": 81.5,
+      "cold_start_ms": 35.91,
+      "route_p50_ms": 70.98,
+      "route_p95_ms": 85.44,
+      "answer_p50_ms": 73.38,
+      "answer_p95_ms": 92.96,
+      "median_token_savings_pct": 81.7,
       "details": [
         {
           "query": "Does performance degrade when relevant information is in the middle?",
           "expected_section": "2.3 Results and Discussion",
           "routed_sections": [
-            "2.3 Results and Discussion",
-            "Abstract",
-            "4.1 Effect of Model Architecture"
+            "2 Multi-Document Question Answering",
+            "4.1 Effect of Model Architecture",
+            "2.3 Results and Discussion"
           ],
-          "hit_rank": 1,
-          "ndcg@3": 1.0,
+          "hit_rank": 3,
+          "ndcg@3": 0.5,
           "fallback": false,
-          "fact_in_answer": false,
+          "fact_in_answer": true,
           "expected_fact": "primacy bias",
           "quoted_spans": 6,
           "grounded_span_rate": 1.0,
           "evidence_pages": [
-            1,
+            3,
             5,
             7
           ],
           "fact_page": 5,
           "recall@k": 1.0,
           "precision@k": 0.3333,
-          "token_savings_pct": 81.5,
+          "token_savings_pct": 79.3,
           "rerank_requested": false,
           "rerank_applied": false,
           "hybrid": true,
@@ -527,26 +526,26 @@
             "model",
             "context",
             "input",
-            "languag",
+            "token",
             "document",
             "answer"
           ],
           "prf_applied": true,
-          "route_ms": 27.08,
-          "answer": "Based on the routed sections, the document states: \"When evalu-ated on settings with sequences longer than 2048tokens (Figure 8; center and right), Flan-UL2 per-formance begins to degrade when relevant informa-tion is placed in the middle.\" [4.1 Effect of Model Architecture, pp. 7-7] \"We find thatperformance can degrade significantly whenchanging the position of relevant informa-tion, indicating t"
+          "route_ms": 35.91,
+          "answer": "Based on the routed sections, the document states: \"Flan-T5-XXL shows a similar trend, where longer input contexts result in a greater performance degradation when placing relevant information in the middle of the input con- text.\" [4.1 Effect of Model Architecture, pp. 7-7] \"shaped performance curve\u2014models are often much better at using relevant information that occurs at the very beginning (prim"
         },
         {
           "query": "Which models were evaluated in the experiments?",
           "expected_section": "Experimental Setup",
           "routed_sections": [
             "4.1 Effect of Model Architecture",
-            "3.2 Results and Discussion",
-            "2.3 Results and Discussion"
+            "2.3 Results and Discussion",
+            "3.2 Results and Discussion"
           ],
-          "hit_rank": 2,
-          "ndcg@3": 0.8213,
+          "hit_rank": 3,
+          "ndcg@3": 0.7579,
           "fallback": false,
-          "fact_in_answer": true,
+          "fact_in_answer": false,
           "expected_fact": "MPT-30B",
           "quoted_spans": 6,
           "grounded_span_rate": 1.0,
@@ -558,7 +557,7 @@
           "fact_page": 6,
           "recall@k": 1.0,
           "precision@k": 0.3333,
-          "token_savings_pct": 81.0,
+          "token_savings_pct": 81.4,
           "rerank_requested": false,
           "rerank_applied": false,
           "hybrid": true,
@@ -567,19 +566,19 @@
             "context",
             "perform",
             "input",
-            "document",
-            "key-valu",
-            "multi-docu"
+            "token",
+            "sequenc",
+            "document"
           ],
           "prf_applied": true,
-          "route_ms": 23.89,
-          "answer": "Based on the routed sections, the document states: \"We use the same set of models as the multi-document question answering experiments, see\u00a72.2 for more details.Figure 7 presents key-value retrieval perfor-mance.Claude-1.3 and Claude-1.3 (100K) donearly perfectly on all evaluated input contextlengths, but other models struggle, especiallywhen contexts have 140 or 300 key-value pairs\u2014although the s"
+          "route_ms": 57.93,
+          "answer": "Based on the routed sections, the document states: \"4.1 Effect of Model Architecture The open models we evaluated are all decoder-only models\u2014at each timestep, they may only attend to prior tokens.\" [4.1 Effect of Model Architecture, pp. 7-7] \"6We also evaluate GPT-4 (8K) on a subset of multi- document QA experiments, finding similar results and trends as other models (though GPT-4 has higher abso"
         },
         {
           "query": "Is more context always better?",
           "expected_section": "Is More Context",
           "routed_sections": [
-            "5 Is More Context Is Always Better?A Case Study With Open-Domain QA"
+            "5 Is More Context Is Always Better? A Case Study With Open-Domain QA"
           ],
           "hit_rank": 1,
           "ndcg@3": 1.0,
@@ -594,22 +593,22 @@
           "fact_page": 9,
           "recall@k": 1.0,
           "precision@k": 1.0,
-          "token_savings_pct": 93.1,
+          "token_savings_pct": 93.2,
           "rerank_requested": false,
           "rerank_applied": false,
           "hybrid": true,
           "fusion": "rrf",
           "expansions": [
-            "languag",
             "model",
+            "languag",
             "retriev",
             "answer",
-            "case",
-            "document"
+            "input",
+            "open"
           ],
           "prf_applied": true,
-          "route_ms": 25.04,
-          "answer": "Based on the routed sections, the document states: \"5Is More Context Is Always Better?A Case Study With Open-Domain QA Our results indicate that prompting language mod-els with longer input contexts is a trade-off\u2014providing the language model with more informa-tion may help it perform the downstream task, butit also increases the amount of content that themodel must reason over, potentially decrea"
+          "route_ms": 85.44,
+          "answer": "Based on the routed sections, the document states: \"5 Is More Context Is Always Better?\" [5 Is More Context Is Always Better? A Case Study With Open-Domain QA, pp. 9-9] \"The answer to this question is ultimately downstream task-specific since it de- pends on the marginal value of the added context and the model\u2019s ability to effectively use long input contexts, but we perform a case study with open"
         },
         {
           "query": "How does instruction fine-tuning affect robustness?",
@@ -617,7 +616,7 @@
           "routed_sections": [
             "4.3 Effect of Instruction Fine-Tuning",
             "4.1 Effect of Model Architecture",
-            "7 Conclusion"
+            "2.2 Models"
           ],
           "hit_rank": 1,
           "ndcg@3": 1.0,
@@ -627,33 +626,33 @@
           "quoted_spans": 6,
           "grounded_span_rate": 1.0,
           "evidence_pages": [
+            4,
             7,
-            8,
-            11
+            8
           ],
           "fact_page": 8,
           "recall@k": 1.0,
           "precision@k": 0.3333,
-          "token_savings_pct": 81.6,
+          "token_savings_pct": 82.0,
           "rerank_requested": true,
           "rerank_applied": true,
           "hybrid": true,
           "fusion": "rrf",
           "expansions": [
             "model",
-            "languag",
             "context",
-            "proc",
-            "lee",
+            "token",
+            "sequenc",
+            "document",
             "input"
           ],
           "prf_applied": true,
-          "route_ms": 47.13,
-          "answer": "Based on the routed sections, the document states: \"In particular, per-formance is often lowest when models must useinformation in the middle of long input contexts.We conduct a preliminary investigation of the roleof (i) model architecture, (ii) query-aware contextu-alization, and (iii) instruction fine-tuning to betterunderstand how they affect how language modelsuse context.\" [7 Conclusion, pp."
+          "route_ms": 70.98,
+          "answer": "Based on the routed sections, the document states: \"4.3 Effect of Instruction Fine-Tuning The models we evaluated are all instruction fine- tuned\u2014after their initial pre-training, they undergo supervised fine-tuning on a dataset of instructions and responses.\" [4.3 Effect of Instruction Fine-Tuning, pp. 8-8] \"The task specification and/or in- struction is commonly placed at the beginning of the in"
         }
       ]
     }
   ],
-  "duration_seconds": 2.06,
+  "duration_seconds": 3.59,
   "base_url": "http://127.0.0.1:8000"
 }

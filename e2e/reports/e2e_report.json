@@ -2,7 +2,7 @@
   "verdict": "PASS",
   "checks_passed": 12,
   "checks_total": 12,
-  "duration_seconds": 3.66,
+  "duration_seconds": 7.55,
   "base_url": "http://127.0.0.1:8000",
   "facts": {
     "reset": {
@@ -10,8 +10,8 @@
       "documents": 0,
       "points": "skipped (embedded Qdrant locked by the running server)"
     },
-    "doc_id": "doc_324dd600b682514384328413983cc00d",
-    "ingest_ms": 275.6,
+    "doc_id": "doc_6daafffe754c5fd990867959d417abc8",
+    "ingest_ms": 310.0,
     "ingest_status_code": 201,
     "toc_titles": [
       "Table of Contents",
@@ -46,7 +46,7 @@
           0.8994
         ],
         "fallback": false,
-        "routing_time_ms": 4,
+        "routing_time_ms": 16,
         "hit": true
       },
       {
@@ -59,7 +59,7 @@
           0.55
         ],
         "fallback": false,
-        "routing_time_ms": 4,
+        "routing_time_ms": 7,
         "hit": true
       },
       {
@@ -72,7 +72,7 @@
           1.0
         ],
         "fallback": false,
-        "routing_time_ms": 4,
+        "routing_time_ms": 8,
         "hit": true
       }
     ],
@@ -87,7 +87,7 @@
         "citation_matches_route": true,
         "citations": [
           {
-            "section_id": "sec_c2476b6ab7d951638b8207d4107ecffe",
+            "section_id": "sec_4fe213e9e8655d7492d882e69ce9bd7c",
             "section_title": "2. Expense Reimbursement Policy",
             "page_start": 3,
             "page_end": 3
@@ -95,7 +95,7 @@
         ],
         "routing": {
           "sections": [
-            "sec_c2476b6ab7d951638b8207d4107ecffe"
+            "sec_4fe213e9e8655d7492d882e69ce9bd7c"
           ],
           "confidence": [
             0.55
@@ -112,7 +112,7 @@
         ],
         "raw_sse_head": [
           "event: token",
-          "data: {\"query_id\":\"qry_2wEbhIl_Y3kD-A5u8sqqRw\",\"token\":\"Based on the routed sect\"}"
+          "data: {\"query_id\":\"qry_i9BnjIqOXWhLuNRpra0_DA\",\"token\":\"Based on the routed sect\"}"
         ]
       },
       {
@@ -125,7 +125,7 @@
         "citation_matches_route": true,
         "citations": [
           {
-            "section_id": "sec_0b1b086f42715c0982eaac5a77eecaae",
+            "section_id": "sec_cd710b937a945eb0ad0d278e6af2514d",
             "section_title": "4. Leave and Working Hours",
             "page_start": 5,
             "page_end": 5
@@ -133,7 +133,7 @@
         ],
         "routing": {
           "sections": [
-            "sec_0b1b086f42715c0982eaac5a77eecaae"
+            "sec_cd710b937a945eb0ad0d278e6af2514d"
           ],
           "confidence": [
             0.8994
@@ -150,7 +150,7 @@
         ],
         "raw_sse_head": [
           "event: token",
-          "data: {\"query_id\":\"qry_Mo6zm6ZIHom_OHQzIk7Gsw\",\"token\":\"Based on the routed sect\"}"
+          "data: {\"query_id\":\"qry_XgbBbi0rOzvLQEvmnSqibQ\",\"token\":\"Based on the routed sect\"}"
         ]
       },
       {
@@ -163,7 +163,7 @@
         "citation_matches_route": true,
         "citations": [
           {
-            "section_id": "sec_b94cb5ee161256bc8548b0fa973de5ea",
+            "section_id": "sec_7747322e58f55ecf889ec3f33f87012e",
             "section_title": "3. Information Security and Data Protection",
             "page_start": 4,
             "page_end": 4
@@ -171,7 +171,7 @@
         ],
         "routing": {
           "sections": [
-            "sec_b94cb5ee161256bc8548b0fa973de5ea"
+            "sec_7747322e58f55ecf889ec3f33f87012e"
           ],
           "confidence": [
             0.55
@@ -188,7 +188,7 @@
         ],
         "raw_sse_head": [
           "event: token",
-          "data: {\"query_id\":\"qry_rXILoeVF8yKkHzb34NgfbA\",\"token\":\"Based on the routed sect\"}"
+          "data: {\"query_id\":\"qry_2TFXJxHGekL8tUS7C9mUnw\",\"token\":\"Based on the routed sect\"}"
         ]
       },
       {
@@ -201,7 +201,7 @@
         "citation_matches_route": true,
         "citations": [
           {
-            "section_id": "sec_564fb11cd57a5fa19f5de564bd4f9f6e",
+            "section_id": "sec_aa7481f18ec75301adeb42a367a0658b",
             "section_title": "5. Remote Work and Equipment",
             "page_start": 6,
             "page_end": 6
@@ -209,7 +209,7 @@
         ],
         "routing": {
           "sections": [
-            "sec_564fb11cd57a5fa19f5de564bd4f9f6e"
+            "sec_aa7481f18ec75301adeb42a367a0658b"
           ],
           "confidence": [
             1.0
@@ -226,7 +226,7 @@
         ],
         "raw_sse_head": [
           "event: token",
-          "data: {\"query_id\":\"qry_jOTyftHcoFtMvhBVDGEExA\",\"token\":\"Based on the routed sect\"}"
+          "data: {\"query_id\":\"qry_fKHW3UfYN0Cahbgi-DRGjA\",\"token\":\"Based on the routed sect\"}"
         ]
       }
     ]
@@ -256,9 +256,9 @@
     {
       "check": "ingest PDF (parse->TOC->chunk->embed->index)",
       "passed": true,
-      "detail": "POST /v1/documents -> 201 doc_id=doc_324dd600b682514384328413983cc00d in 275.6 ms",
+      "detail": "POST /v1/documents -> 201 doc_id=doc_6daafffe754c5fd990867959d417abc8 in 310.0 ms",
       "data": {
-        "doc_id": "doc_324dd600b682514384328413983cc00d",
+        "doc_id": "doc_6daafffe754c5fd990867959d417abc8",
         "total_pages": 7,
         "ingest_status": "indexed",
         "deduplicated": false
@@ -270,49 +270,49 @@
       "detail": "7 sections: ['Table of Contents', '1. Introduction and Company Overview', '2. Expense Reimbursement Policy']...",
       "data": [
         {
-          "section_id": "sec_b7aac0217df5587989f312e58203703a",
+          "section_id": "sec_5a32420e7966594a9851ebe20ad5b88a",
           "level": 1,
           "title": "Table of Contents",
           "page_start": 1,
           "page_end": 1
         },
         {
-          "section_id": "sec_474cede6a63c5c3e8bdea888a27e71c5",
+          "section_id": "sec_0d7a71b377ff59f28d9e766fc0845632",
           "level": 1,
           "title": "1. Introduction and Company Overview",
           "page_start": 2,
           "page_end": 2
         },
         {
-          "section_id": "sec_c2476b6ab7d951638b8207d4107ecffe",
+          "section_id": "sec_4fe213e9e8655d7492d882e69ce9bd7c",
           "level": 1,
           "title": "2. Expense Reimbursement Policy",
           "page_start": 3,
           "page_end": 3
         },
         {
-          "section_id": "sec_b94cb5ee161256bc8548b0fa973de5ea",
+          "section_id": "sec_7747322e58f55ecf889ec3f33f87012e",
           "level": 1,
           "title": "3. Information Security and Data Protection",
           "page_start": 4,
           "page_end": 4
         },
         {
-          "section_id": "sec_0b1b086f42715c0982eaac5a77eecaae",
+          "section_id": "sec_cd710b937a945eb0ad0d278e6af2514d",
           "level": 1,
           "title": "4. Leave and Working Hours",
           "page_start": 5,
           "page_end": 5
         },
         {
-          "section_id": "sec_564fb11cd57a5fa19f5de564bd4f9f6e",
+          "section_id": "sec_aa7481f18ec75301adeb42a367a0658b",
           "level": 1,
           "title": "5. Remote Work and Equipment",
           "page_start": 6,
           "page_end": 6
         },
         {
-          "section_id": "sec_4e4a288b2ed7567ba96f7d59bcd009be",
+          "section_id": "sec_38e76ee7c673570e82e04b5f300ea921",
           "level": 1,
           "title": "6. Procurement and Vendor Management",
           "page_start": 7,
@@ -323,7 +323,7 @@
     {
       "check": "document + TOC readable from Postgres (structure store)",
       "passed": true,
-      "detail": "GET /v1/documents/doc_324dd600b682514384328413983cc00d -> 200, GET /v1/documents/doc_324dd600b682514384328413983cc00d/toc -> 200, 7 sections persisted",
+      "detail": "GET /v1/documents/doc_6daafffe754c5fd990867959d417abc8 -> 200, GET /v1/documents/doc_6daafffe754c5fd990867959d417abc8/toc -> 200, 7 sections persisted",
       "data": {
         "total_pages": 7
       }
@@ -356,7 +356,7 @@
             0.8994
           ],
           "fallback": false,
-          "routing_time_ms": 4,
+          "routing_time_ms": 16,
           "hit": true
         },
         {
@@ -369,7 +369,7 @@
             0.55
           ],
           "fallback": false,
-          "routing_time_ms": 4,
+          "routing_time_ms": 7,
           "hit": true
         },
         {
@@ -382,7 +382,7 @@
             1.0
           ],
           "fallback": false,
-          "routing_time_ms": 4,
+          "routing_time_ms": 8,
           "hit": true
         }
       ]
@@ -402,7 +402,7 @@
           "citation_matches_route": true,
           "citations": [
             {
-              "section_id": "sec_c2476b6ab7d951638b8207d4107ecffe",
+              "section_id": "sec_4fe213e9e8655d7492d882e69ce9bd7c",
               "section_title": "2. Expense Reimbursement Policy",
               "page_start": 3,
               "page_end": 3
@@ -410,7 +410,7 @@
           ],
           "routing": {
             "sections": [
-              "sec_c2476b6ab7d951638b8207d4107ecffe"
+              "sec_4fe213e9e8655d7492d882e69ce9bd7c"
             ],
             "confidence": [
               0.55
@@ -427,7 +427,7 @@
           ],
           "raw_sse_head": [
             "event: token",
-            "data: {\"query_id\":\"qry_2wEbhIl_Y3kD-A5u8sqqRw\",\"token\":\"Based on the routed sect\"}"
+            "data: {\"query_id\":\"qry_i9BnjIqOXWhLuNRpra0_DA\",\"token\":\"Based on the routed sect\"}"
           ]
         },
         {
@@ -440,7 +440,7 @@
           "citation_matches_route": true,
           "citations": [
             {
-              "section_id": "sec_0b1b086f42715c0982eaac5a77eecaae",
+              "section_id": "sec_cd710b937a945eb0ad0d278e6af2514d",
               "section_title": "4. Leave and Working Hours",
               "page_start": 5,
               "page_end": 5
@@ -448,7 +448,7 @@
           ],
           "routing": {
             "sections": [
-              "sec_0b1b086f42715c0982eaac5a77eecaae"
+              "sec_cd710b937a945eb0ad0d278e6af2514d"
             ],
             "confidence": [
               0.8994
@@ -465,7 +465,7 @@
           ],
           "raw_sse_head": [
             "event: token",
-            "data: {\"query_id\":\"qry_Mo6zm6ZIHom_OHQzIk7Gsw\",\"token\":\"Based on the routed sect\"}"
+            "data: {\"query_id\":\"qry_XgbBbi0rOzvLQEvmnSqibQ\",\"token\":\"Based on the routed sect\"}"
           ]
         },
         {
@@ -478,7 +478,7 @@
           "citation_matches_route": true,
           "citations": [
             {
-              "section_id": "sec_b94cb5ee161256bc8548b0fa973de5ea",
+              "section_id": "sec_7747322e58f55ecf889ec3f33f87012e",
               "section_title": "3. Information Security and Data Protection",
               "page_start": 4,
               "page_end": 4
@@ -486,7 +486,7 @@
           ],
           "routing": {
             "sections": [
-              "sec_b94cb5ee161256bc8548b0fa973de5ea"
+              "sec_7747322e58f55ecf889ec3f33f87012e"
             ],
             "confidence": [
               0.55
@@ -503,7 +503,7 @@
           ],
           "raw_sse_head": [
             "event: token",
-            "data: {\"query_id\":\"qry_rXILoeVF8yKkHzb34NgfbA\",\"token\":\"Based on the routed sect\"}"
+            "data: {\"query_id\":\"qry_2TFXJxHGekL8tUS7C9mUnw\",\"token\":\"Based on the routed sect\"}"
           ]
         },
         {
@@ -516,7 +516,7 @@
           "citation_matches_route": true,
           "citations": [
             {
-              "section_id": "sec_564fb11cd57a5fa19f5de564bd4f9f6e",
+              "section_id": "sec_aa7481f18ec75301adeb42a367a0658b",
               "section_title": "5. Remote Work and Equipment",
               "page_start": 6,
               "page_end": 6
@@ -524,7 +524,7 @@
           ],
           "routing": {
             "sections": [
-              "sec_564fb11cd57a5fa19f5de564bd4f9f6e"
+              "sec_aa7481f18ec75301adeb42a367a0658b"
             ],
             "confidence": [
               1.0
@@ -541,7 +541,7 @@
           ],
           "raw_sse_head": [
             "event: token",
-            "data: {\"query_id\":\"qry_jOTyftHcoFtMvhBVDGEExA\",\"token\":\"Based on the routed sect\"}"
+            "data: {\"query_id\":\"qry_fKHW3UfYN0Cahbgi-DRGjA\",\"token\":\"Based on the routed sect\"}"
           ]
         }
       ]
@@ -555,7 +555,7 @@
     {
       "check": "tenant isolation (IDOR guard)",
       "passed": true,
-      "detail": "tenant B GET /v1/documents/doc_324dd600b682514384328413983cc00d -> 404 (expected 404)",
+      "detail": "tenant B GET /v1/documents/doc_6daafffe754c5fd990867959d417abc8 -> 404 (expected 404)",
       "data": null
     },
     {
