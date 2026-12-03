@@ -1,6 +1,6 @@
 # Retrieval Quality Evaluation — real PDFs
 
-**Verdict: PASS** (9/9 gates, 14 questions over 3 real papers, 14.37s)
+**Verdict: PASS** (9/9 gates, 14 questions over 3 real papers, 2.06s)
 
 Ground truth is machine-verified against the parsed PDF text before every run (`e2e/fixtures/real/ground_truth.json`), and answer grounding is checked against an independent parse of the source PDF - not against the API's own output.
 
@@ -29,18 +29,18 @@ Ground truth is machine-verified against the parsed PDF text before every run (`
 | retrieval recall@k | 1.0 |
 | verbatim grounding rate | 1.0 |
 | router fallback rate | 0.0 |
-| route cold start | 1617.63 ms |
-| route p50 / p95 | 73.87 / 177.77 ms |
-| answer p50 / p95 | 104.81 / 115.85 ms |
+| route cold start | 28.33 ms |
+| route p50 / p95 | 29.05 / 47.13 ms |
+| answer p50 / p95 | 39.41 / 52.03 ms |
 | median token savings | 81.5% |
 
 ## Per document
 
 | Document | Pages | Sections | recall@1 | recall@3 | nDCG@3 | fact | ev.recall | grounding | fallback | p95 | savings |
 |----------|-------|----------|----------|----------|--------|------|-----------|-----------|----------|-----|---------|
-| Attention Is All You Need | 15 | 22 | 0.8 | 1.0 | 0.9262 | 0.8 | 1.0 | 1.0 | 0.0 | 79.51 ms | 87.1% |
-| Retrieval-Augmented Generation for Knowled | 19 | 29 | 0.6 | 1.0 | 0.8814 | 1.0 | 1.0 | 1.0 | 0.0 | 163.61 ms | 79.4% |
-| Lost in the Middle: How Language Models Us | 18 | 28 (heuristic) | 0.75 | 1.0 | 0.9553 | 0.75 | 1.0 | 1.0 | 0.0 | 177.77 ms | 81.5% |
+| Attention Is All You Need | 15 | 22 | 0.8 | 1.0 | 0.9262 | 0.8 | 1.0 | 1.0 | 0.0 | 28.1 ms | 87.1% |
+| Retrieval-Augmented Generation for Knowled | 19 | 29 | 0.6 | 1.0 | 0.8814 | 1.0 | 1.0 | 1.0 | 0.0 | 43.4 ms | 79.4% |
+| Lost in the Middle: How Language Models Us | 18 | 28 (heuristic) | 0.75 | 1.0 | 0.9553 | 0.75 | 1.0 | 1.0 | 0.0 | 47.13 ms | 81.5% |
 
 ## Per question
 
@@ -90,7 +90,7 @@ Based on the routed sections, the document states: "The positional encodings hav
 |----------|----------|--------|------|--------|------|-------------|----------|---------|
 | What are the two RAG formulations? | 2 Methods | 2 Methods, 4.3 Jeopardy Question Generation, | 1 | 1.0 | True | [2, 3, 4, 6] | 1.0 | 74.0% |
 | What retrieval component does RAG use? | 2.2 Retriever: DPR | 2 Methods, 2.2 Retriever: DPR, H Retrieval C | 2 | 0.7967 | True | [2, 3, 19] | 1.0 | 84.6% |
-| How does decoding work for RAG-Token? | 2.5 Decoding | 2.5 Decoding, 4.3 Jeopardy Question Generati | 1 | 1.0 | True | [4, 6, 7] | 1.0 | 79.4% |
+| How does decoding work for RAG-Token? | 2.5 Decoding | 2.5 Decoding, 4.5 Additional Results, 4.3 Je | 1 | 1.0 | True | [4, 6, 7] | 1.0 | 79.4% |
 | How does RAG perform on Jeopardy question generation? | 3.3 Jeopardy Question Gene | 3.3 Jeopardy Question Generation, 4.3 Jeopar | 1 | 0.9514 | True | [5, 6] | 1.0 | 86.5% |
 | What results are reported for abstractive question answeri | 4.2 Abstractive Question A | 3.2 Abstractive Question Answering, 4.2 Abst | 2 | 0.659 | True | [4, 5, 6] | 1.0 | 79.4% |
 
