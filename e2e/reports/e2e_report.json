@@ -2,7 +2,7 @@
   "verdict": "PASS",
   "checks_passed": 12,
   "checks_total": 12,
-  "duration_seconds": 8.93,
+  "duration_seconds": 4.27,
   "base_url": "http://127.0.0.1:8000",
   "facts": {
     "reset": {
@@ -10,8 +10,8 @@
       "documents": 0,
       "points": "skipped (embedded Qdrant locked by the running server)"
     },
-    "doc_id": "doc_2576409504af57bba152645e4050e369",
-    "ingest_ms": 1403.7,
+    "doc_id": "doc_6d8ee8bda7bf5e7aa377f01319e43aa0",
+    "ingest_ms": 116.1,
     "ingest_status_code": 201,
     "toc_titles": [
       "Table of Contents",
@@ -30,10 +30,10 @@
           "2. Expense Reimbursement Policy"
         ],
         "confidence": [
-          1.0
+          0.55
         ],
         "fallback": false,
-        "routing_time_ms": 2,
+        "routing_time_ms": 10,
         "hit": true
       },
       {
@@ -43,10 +43,10 @@
           "4. Leave and Working Hours"
         ],
         "confidence": [
-          1.0
+          0.8994
         ],
         "fallback": false,
-        "routing_time_ms": 3,
+        "routing_time_ms": 14,
         "hit": true
       },
       {
@@ -56,10 +56,10 @@
           "3. Information Security and Data Protection"
         ],
         "confidence": [
-          1.0
+          0.55
         ],
         "fallback": false,
-        "routing_time_ms": 1,
+        "routing_time_ms": 7,
         "hit": true
       },
       {
@@ -72,22 +72,22 @@
           1.0
         ],
         "fallback": false,
-        "routing_time_ms": 2,
+        "routing_time_ms": 7,
         "hit": true
       }
     ],
     "answers": [
       {
         "query": "What is the mileage reimbursement rate for business travel?",
-        "tokens_streamed": 27,
+        "tokens_streamed": 37,
         "final_event": true,
-        "answer": "Based on the routed sections, the document states: \"The standard mileage reimbursement rate is 0.42 USD per kilometre for approved business travel.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Expense Reimbursement Policy Employees must submit expense claims within 30 calendar days of the expense date.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Alcohol is never reimbursable.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Claims submitted after 30 days require director approval.\" [2. Expense Reimbursement Policy, pp. 3-3] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
+        "answer": "Based on the routed sections, the document states: \"The standard mileage reimbursement rate is 0.42 USD per kilometre for approved business travel.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Expense Reimbursement Policy Employees must submit expense claims within 30 calendar days of the expense date.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Alcohol is never reimbursable.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Claims submitted after 30 days require director approval.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Hotel expenses are capped at 180 USD per night in tier-one cities and 120 USD per night elsewhere.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Receipts are mandatory above 25 USD.\" [2. Expense Reimbursement Policy, pp. 3-3] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
         "expected_fact": "0.42",
         "fact_in_answer": true,
         "citation_matches_route": true,
         "citations": [
           {
-            "section_id": "sec_0350021b42aa598b8e12bd7c8fdd9b8b",
+            "section_id": "sec_9642058d9efa5c9b8eb01190bfb6c980",
             "section_title": "2. Expense Reimbursement Policy",
             "page_start": 3,
             "page_end": 3
@@ -95,13 +95,13 @@
         ],
         "routing": {
           "sections": [
-            "sec_0350021b42aa598b8e12bd7c8fdd9b8b"
+            "sec_9642058d9efa5c9b8eb01190bfb6c980"
           ],
           "confidence": [
-            1.0
+            0.55
           ],
           "fallback": false,
-          "rationale": "Offline lexical router ranked 1 section(s) by IDF-weighted term overlap with the query; strongest match '2. Expense Reimbursement Policy' shared term(s): reimbursement."
+          "rationale": "Offline lexical router ranked 2 section(s) by IDF-weighted term overlap with the query; strongest match '2. Expense Reimbursement Policy' shared term(s): busi, reimburs."
         },
         "passages": [
           {
@@ -112,7 +112,7 @@
         ],
         "raw_sse_head": [
           "event: token",
-          "data: {\"query_id\":\"qry_pW9si5vxRmPfL8pfkP4w1g\",\"token\":\"Based on the routed sect\"}"
+          "data: {\"query_id\":\"qry_lpwYpY2QFw4MmbQBVe9MqA\",\"token\":\"Based on the routed sect\"}"
         ]
       },
       {
@@ -125,7 +125,7 @@
         "citation_matches_route": true,
         "citations": [
           {
-            "section_id": "sec_58426755e19853a3857f5962e38e6c4c",
+            "section_id": "sec_9f6e9b703a74530ab52cf40318afe90c",
             "section_title": "4. Leave and Working Hours",
             "page_start": 5,
             "page_end": 5
@@ -133,13 +133,13 @@
         ],
         "routing": {
           "sections": [
-            "sec_58426755e19853a3857f5962e38e6c4c"
+            "sec_9f6e9b703a74530ab52cf40318afe90c"
           ],
           "confidence": [
-            1.0
+            0.8994
           ],
           "fallback": false,
-          "rationale": "Offline lexical router ranked 1 section(s) by IDF-weighted term overlap with the query; strongest match '4. Leave and Working Hours' shared term(s): leave."
+          "rationale": "Offline lexical router ranked 4 section(s) by IDF-weighted term overlap with the query; strongest match '4. Leave and Working Hours' shared term(s): annual, dai, employe, full-tim, leav, paid."
         },
         "passages": [
           {
@@ -150,7 +150,7 @@
         ],
         "raw_sse_head": [
           "event: token",
-          "data: {\"query_id\":\"qry_jFOCaA80vky0AvrqoMl8Jg\",\"token\":\"Based on the routed sect\"}"
+          "data: {\"query_id\":\"qry_v7EsfIbGRugeSJMCqmCQnA\",\"token\":\"Based on the routed sect\"}"
         ]
       },
       {
@@ -163,7 +163,7 @@
         "citation_matches_route": true,
         "citations": [
           {
-            "section_id": "sec_16f824a597905e42a6191fb7535ba51c",
+            "section_id": "sec_ea69ffcb5c3d5a53a16eaa98ca08b0ee",
             "section_title": "3. Information Security and Data Protection",
             "page_start": 4,
             "page_end": 4
@@ -171,13 +171,13 @@
         ],
         "routing": {
           "sections": [
-            "sec_16f824a597905e42a6191fb7535ba51c"
+            "sec_ea69ffcb5c3d5a53a16eaa98ca08b0ee"
           ],
           "confidence": [
-            1.0
+            0.55
           ],
           "fallback": false,
-          "rationale": "Offline lexical router ranked 1 section(s) by IDF-weighted term overlap with the query; strongest match '3. Information Security and Data Protection' shared term(s): security."
+          "rationale": "Offline lexical router ranked 3 section(s) by IDF-weighted term overlap with the query; strongest match '3. Information Security and Data Protection' shared term(s): secur."
         },
         "passages": [
           {
@@ -188,20 +188,20 @@
         ],
         "raw_sse_head": [
           "event: token",
-          "data: {\"query_id\":\"qry_gRLPsMDdoD_wT1jSXXs0Wg\",\"token\":\"Based on the routed sect\"}"
+          "data: {\"query_id\":\"qry_TkF5IWkAK0DErkFFinM1Lw\",\"token\":\"Based on the routed sect\"}"
         ]
       },
       {
         "query": "How many days per week may employees work remotely?",
-        "tokens_streamed": 27,
+        "tokens_streamed": 32,
         "final_event": true,
-        "answer": "Based on the routed sections, the document states: \"Remote Work and Equipment Employees may work remotely up to 3 days per week with manager approval.\" [5. Remote Work and Equipment, pp. 6-6] \"Remote workers must attend at least one in-office week per quarter for team planning.\" [5. Remote Work and Equipment, pp. 6-6] \"Fully remote arrangements require a director-level exception.\" [5. Remote Work and Equipment, pp. 6-6] \"Purchases above 400 USD need prior approval.\" [5. Remote Work and Equipment, pp. 6-6] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
+        "answer": "Based on the routed sections, the document states: \"Remote Work and Equipment Employees may work remotely up to 3 days per week with manager approval.\" [5. Remote Work and Equipment, pp. 6-6] \"Remote workers must attend at least one in-office week per quarter for team planning.\" [5. Remote Work and Equipment, pp. 6-6] \"Fully remote arrangements require a director-level exception.\" [5. Remote Work and Equipment, pp. 6-6] \"Purchases above 400 USD need prior approval.\" [5. Remote Work and Equipment, pp. 6-6] \"The company provides a 1200 USD home-office stipend, refreshed every 3 years.\" [5. Remote Work and Equipment, pp. 6-6] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
         "expected_fact": "3 days per week",
         "fact_in_answer": true,
         "citation_matches_route": true,
         "citations": [
           {
-            "section_id": "sec_c6a0cd436c4d5ff9aa731091f5e11354",
+            "section_id": "sec_1cd36ef4b73f5ea5a937cdd2f117866d",
             "section_title": "5. Remote Work and Equipment",
             "page_start": 6,
             "page_end": 6
@@ -209,13 +209,13 @@
         ],
         "routing": {
           "sections": [
-            "sec_c6a0cd436c4d5ff9aa731091f5e11354"
+            "sec_1cd36ef4b73f5ea5a937cdd2f117866d"
           ],
           "confidence": [
             1.0
           ],
           "fallback": false,
-          "rationale": "Offline lexical router ranked 2 section(s) by IDF-weighted term overlap with the query; strongest match '5. Remote Work and Equipment' shared term(s): work."
+          "rationale": "Offline lexical router ranked 4 section(s) by IDF-weighted term overlap with the query; strongest match '5. Remote Work and Equipment' shared term(s): dai, employe, per, remot, week, work."
         },
         "passages": [
           {
@@ -226,7 +226,7 @@
         ],
         "raw_sse_head": [
           "event: token",
-          "data: {\"query_id\":\"qry_8ADYEtmMEE3LG0_Flk6ljg\",\"token\":\"Based on the routed sect\"}"
+          "data: {\"query_id\":\"qry_U7mf7ojhJLjRHIaAJEzddQ\",\"token\":\"Based on the routed sect\"}"
         ]
       }
     ]
@@ -256,9 +256,9 @@
     {
       "check": "ingest PDF (parse->TOC->chunk->embed->index)",
       "passed": true,
-      "detail": "POST /v1/documents -> 201 doc_id=doc_2576409504af57bba152645e4050e369 in 1403.7 ms",
+      "detail": "POST /v1/documents -> 201 doc_id=doc_6d8ee8bda7bf5e7aa377f01319e43aa0 in 116.1 ms",
       "data": {
-        "doc_id": "doc_2576409504af57bba152645e4050e369",
+        "doc_id": "doc_6d8ee8bda7bf5e7aa377f01319e43aa0",
         "total_pages": 7,
         "ingest_status": "indexed",
         "deduplicated": false
@@ -270,49 +270,49 @@
       "detail": "7 sections: ['Table of Contents', '1. Introduction and Company Overview', '2. Expense Reimbursement Policy']...",
       "data": [
         {
-          "section_id": "sec_5f736e7919a25e90a4289cc309405808",
+          "section_id": "sec_0ee0b5c329085cb38c1253e011a11b2c",
           "level": 1,
           "title": "Table of Contents",
           "page_start": 1,
           "page_end": 1
         },
         {
-          "section_id": "sec_890ce784c6065f80b7e7d19a2e4b56f3",
+          "section_id": "sec_204d68c293795c559c2407f2d456578b",
           "level": 1,
           "title": "1. Introduction and Company Overview",
           "page_start": 2,
           "page_end": 2
         },
         {
-          "section_id": "sec_0350021b42aa598b8e12bd7c8fdd9b8b",
+          "section_id": "sec_9642058d9efa5c9b8eb01190bfb6c980",
           "level": 1,
           "title": "2. Expense Reimbursement Policy",
           "page_start": 3,
           "page_end": 3
         },
         {
-          "section_id": "sec_16f824a597905e42a6191fb7535ba51c",
+          "section_id": "sec_ea69ffcb5c3d5a53a16eaa98ca08b0ee",
           "level": 1,
           "title": "3. Information Security and Data Protection",
           "page_start": 4,
           "page_end": 4
         },
         {
-          "section_id": "sec_58426755e19853a3857f5962e38e6c4c",
+          "section_id": "sec_9f6e9b703a74530ab52cf40318afe90c",
           "level": 1,
           "title": "4. Leave and Working Hours",
           "page_start": 5,
           "page_end": 5
         },
         {
-          "section_id": "sec_c6a0cd436c4d5ff9aa731091f5e11354",
+          "section_id": "sec_1cd36ef4b73f5ea5a937cdd2f117866d",
           "level": 1,
           "title": "5. Remote Work and Equipment",
           "page_start": 6,
           "page_end": 6
         },
         {
-          "section_id": "sec_1f9c24e2a4ba51708ac88444e224da98",
+          "section_id": "sec_47854c5adce757538d0f9c217e402cf2",
           "level": 1,
           "title": "6. Procurement and Vendor Management",
           "page_start": 7,
@@ -323,7 +323,7 @@
     {
       "check": "document + TOC readable from Postgres (structure store)",
       "passed": true,
-      "detail": "GET /v1/documents/doc_2576409504af57bba152645e4050e369 -> 200, GET /v1/documents/doc_2576409504af57bba152645e4050e369/toc -> 200, 7 sections persisted",
+      "detail": "GET /v1/documents/doc_6d8ee8bda7bf5e7aa377f01319e43aa0 -> 200, GET /v1/documents/doc_6d8ee8bda7bf5e7aa377f01319e43aa0/toc -> 200, 7 sections persisted",
       "data": {
         "total_pages": 7
       }
@@ -340,10 +340,10 @@
             "2. Expense Reimbursement Policy"
           ],
           "confidence": [
-            1.0
+            0.55
           ],
           "fallback": false,
-          "routing_time_ms": 2,
+          "routing_time_ms": 10,
           "hit": true
         },
         {
@@ -353,10 +353,10 @@
             "4. Leave and Working Hours"
           ],
           "confidence": [
-            1.0
+            0.8994
           ],
           "fallback": false,
-          "routing_time_ms": 3,
+          "routing_time_ms": 14,
           "hit": true
         },
         {
@@ -366,10 +366,10 @@
             "3. Information Security and Data Protection"
           ],
           "confidence": [
-            1.0
+            0.55
           ],
           "fallback": false,
-          "routing_time_ms": 1,
+          "routing_time_ms": 7,
           "hit": true
         },
         {
@@ -382,7 +382,7 @@
             1.0
           ],
           "fallback": false,
-          "routing_time_ms": 2,
+          "routing_time_ms": 7,
           "hit": true
         }
       ]
@@ -394,15 +394,15 @@
       "data": [
         {
           "query": "What is the mileage reimbursement rate for business travel?",
-          "tokens_streamed": 27,
+          "tokens_streamed": 37,
           "final_event": true,
-          "answer": "Based on the routed sections, the document states: \"The standard mileage reimbursement rate is 0.42 USD per kilometre for approved business travel.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Expense Reimbursement Policy Employees must submit expense claims within 30 calendar days of the expense date.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Alcohol is never reimbursable.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Claims submitted after 30 days require director approval.\" [2. Expense Reimbursement Policy, pp. 3-3] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
+          "answer": "Based on the routed sections, the document states: \"The standard mileage reimbursement rate is 0.42 USD per kilometre for approved business travel.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Expense Reimbursement Policy Employees must submit expense claims within 30 calendar days of the expense date.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Alcohol is never reimbursable.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Claims submitted after 30 days require director approval.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Hotel expenses are capped at 180 USD per night in tier-one cities and 120 USD per night elsewhere.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Receipts are mandatory above 25 USD.\" [2. Expense Reimbursement Policy, pp. 3-3] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
           "expected_fact": "0.42",
           "fact_in_answer": true,
           "citation_matches_route": true,
           "citations": [
             {
-              "section_id": "sec_0350021b42aa598b8e12bd7c8fdd9b8b",
+              "section_id": "sec_9642058d9efa5c9b8eb01190bfb6c980",
               "section_title": "2. Expense Reimbursement Policy",
               "page_start": 3,
               "page_end": 3
@@ -410,13 +410,13 @@
           ],
           "routing": {
             "sections": [
-              "sec_0350021b42aa598b8e12bd7c8fdd9b8b"
+              "sec_9642058d9efa5c9b8eb01190bfb6c980"
             ],
             "confidence": [
-              1.0
+              0.55
             ],
             "fallback": false,
-            "rationale": "Offline lexical router ranked 1 section(s) by IDF-weighted term overlap with the query; strongest match '2. Expense Reimbursement Policy' shared term(s): reimbursement."
+            "rationale": "Offline lexical router ranked 2 section(s) by IDF-weighted term overlap with the query; strongest match '2. Expense Reimbursement Policy' shared term(s): busi, reimburs."
           },
           "passages": [
             {
@@ -427,7 +427,7 @@
           ],
           "raw_sse_head": [
             "event: token",
-            "data: {\"query_id\":\"qry_pW9si5vxRmPfL8pfkP4w1g\",\"token\":\"Based on the routed sect\"}"
+            "data: {\"query_id\":\"qry_lpwYpY2QFw4MmbQBVe9MqA\",\"token\":\"Based on the routed sect\"}"
           ]
         },
         {
@@ -440,7 +440,7 @@
           "citation_matches_route": true,
           "citations": [
             {
-              "section_id": "sec_58426755e19853a3857f5962e38e6c4c",
+              "section_id": "sec_9f6e9b703a74530ab52cf40318afe90c",
               "section_title": "4. Leave and Working Hours",
               "page_start": 5,
               "page_end": 5
@@ -448,13 +448,13 @@
           ],
           "routing": {
             "sections": [
-              "sec_58426755e19853a3857f5962e38e6c4c"
+              "sec_9f6e9b703a74530ab52cf40318afe90c"
             ],
             "confidence": [
-              1.0
+              0.8994
             ],
             "fallback": false,
-            "rationale": "Offline lexical router ranked 1 section(s) by IDF-weighted term overlap with the query; strongest match '4. Leave and Working Hours' shared term(s): leave."
+            "rationale": "Offline lexical router ranked 4 section(s) by IDF-weighted term overlap with the query; strongest match '4. Leave and Working Hours' shared term(s): annual, dai, employe, full-tim, leav, paid."
           },
           "passages": [
             {
@@ -465,7 +465,7 @@
           ],
           "raw_sse_head": [
             "event: token",
-            "data: {\"query_id\":\"qry_jFOCaA80vky0AvrqoMl8Jg\",\"token\":\"Based on the routed sect\"}"
+            "data: {\"query_id\":\"qry_v7EsfIbGRugeSJMCqmCQnA\",\"token\":\"Based on the routed sect\"}"
           ]
         },
         {
@@ -478,7 +478,7 @@
           "citation_matches_route": true,
           "citations": [
             {
-              "section_id": "sec_16f824a597905e42a6191fb7535ba51c",
+              "section_id": "sec_ea69ffcb5c3d5a53a16eaa98ca08b0ee",
               "section_title": "3. Information Security and Data Protection",
               "page_start": 4,
               "page_end": 4
@@ -486,13 +486,13 @@
           ],
           "routing": {
             "sections": [
-              "sec_16f824a597905e42a6191fb7535ba51c"
+              "sec_ea69ffcb5c3d5a53a16eaa98ca08b0ee"
             ],
             "confidence": [
-              1.0
+              0.55
             ],
             "fallback": false,
-            "rationale": "Offline lexical router ranked 1 section(s) by IDF-weighted term overlap with the query; strongest match '3. Information Security and Data Protection' shared term(s): security."
+            "rationale": "Offline lexical router ranked 3 section(s) by IDF-weighted term overlap with the query; strongest match '3. Information Security and Data Protection' shared term(s): secur."
           },
           "passages": [
             {
@@ -503,20 +503,20 @@
           ],
           "raw_sse_head": [
             "event: token",
-            "data: {\"query_id\":\"qry_gRLPsMDdoD_wT1jSXXs0Wg\",\"token\":\"Based on the routed sect\"}"
+            "data: {\"query_id\":\"qry_TkF5IWkAK0DErkFFinM1Lw\",\"token\":\"Based on the routed sect\"}"
           ]
         },
         {
           "query": "How many days per week may employees work remotely?",
-          "tokens_streamed": 27,
+          "tokens_streamed": 32,
           "final_event": true,
-          "answer": "Based on the routed sections, the document states: \"Remote Work and Equipment Employees may work remotely up to 3 days per week with manager approval.\" [5. Remote Work and Equipment, pp. 6-6] \"Remote workers must attend at least one in-office week per quarter for team planning.\" [5. Remote Work and Equipment, pp. 6-6] \"Fully remote arrangements require a director-level exception.\" [5. Remote Work and Equipment, pp. 6-6] \"Purchases above 400 USD need prior approval.\" [5. Remote Work and Equipment, pp. 6-6] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
+          "answer": "Based on the routed sections, the document states: \"Remote Work and Equipment Employees may work remotely up to 3 days per week with manager approval.\" [5. Remote Work and Equipment, pp. 6-6] \"Remote workers must attend at least one in-office week per quarter for team planning.\" [5. Remote Work and Equipment, pp. 6-6] \"Fully remote arrangements require a director-level exception.\" [5. Remote Work and Equipment, pp. 6-6] \"Purchases above 400 USD need prior approval.\" [5. Remote Work and Equipment, pp. 6-6] \"The company provides a 1200 USD home-office stipend, refreshed every 3 years.\" [5. Remote Work and Equipment, pp. 6-6] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
           "expected_fact": "3 days per week",
           "fact_in_answer": true,
           "citation_matches_route": true,
           "citations": [
             {
-              "section_id": "sec_c6a0cd436c4d5ff9aa731091f5e11354",
+              "section_id": "sec_1cd36ef4b73f5ea5a937cdd2f117866d",
               "section_title": "5. Remote Work and Equipment",
               "page_start": 6,
               "page_end": 6
@@ -524,13 +524,13 @@
           ],
           "routing": {
             "sections": [
-              "sec_c6a0cd436c4d5ff9aa731091f5e11354"
+              "sec_1cd36ef4b73f5ea5a937cdd2f117866d"
             ],
             "confidence": [
               1.0
             ],
             "fallback": false,
-            "rationale": "Offline lexical router ranked 2 section(s) by IDF-weighted term overlap with the query; strongest match '5. Remote Work and Equipment' shared term(s): work."
+            "rationale": "Offline lexical router ranked 4 section(s) by IDF-weighted term overlap with the query; strongest match '5. Remote Work and Equipment' shared term(s): dai, employe, per, remot, week, work."
           },
           "passages": [
             {
@@ -541,7 +541,7 @@
           ],
           "raw_sse_head": [
             "event: token",
-            "data: {\"query_id\":\"qry_8ADYEtmMEE3LG0_Flk6ljg\",\"token\":\"Based on the routed sect\"}"
+            "data: {\"query_id\":\"qry_U7mf7ojhJLjRHIaAJEzddQ\",\"token\":\"Based on the routed sect\"}"
           ]
         }
       ]
@@ -549,13 +549,13 @@
     {
       "check": "SSE token streaming then final event",
       "passed": true,
-      "detail": "119 token frames streamed across 4 answers",
+      "detail": "134 token frames streamed across 4 answers",
       "data": null
     },
     {
       "check": "tenant isolation (IDOR guard)",
       "passed": true,
-      "detail": "tenant B GET /v1/documents/doc_2576409504af57bba152645e4050e369 -> 404 (expected 404)",
+      "detail": "tenant B GET /v1/documents/doc_6d8ee8bda7bf5e7aa377f01319e43aa0 -> 404 (expected 404)",
       "data": null
     },
     {

@@ -38,6 +38,19 @@ CORPUS: dict[str, tuple[str, str]] = {
 }
 
 ARXIV_URL = "https://arxiv.org/pdf/{arxiv_id}"
+
+# Real-world regulatory corpus (optional): gazette-style PDFs with no bookmarks and
+# no bold headings - the document class that used to degrade to Scenario C.
+REAL_WORLD: dict[str, tuple[str, str]] = {
+    "dpdp_act_2023.pdf": (
+        "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf",
+        "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
+    ),
+    "dpdp_rules_2025_bilingual.pdf": (
+        "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf",
+        "eabc7d05e013144615d78ddc0e8b9c9aac1920e814f4fad38ce6560951f5aa08",
+    ),
+}
 TIMEOUT_SECONDS = 60
 
 
@@ -55,9 +68,18 @@ def verify(path: Path, expected: str) -> bool:
     return path.is_file() and sha256_of(path) == expected
 
 
-def download(filename: str, arxiv_id: str, expected: str, destination: Path) -> bool:
-    """Download one paper and verify it. Returns True on success."""
-    url = ARXIV_URL.format(arxiv_id=arxiv_id)
+def download(url: str, filename: str, expected: str, destination: Path) -> bool:
+    """Download one document and verify it. Returns True on success.
+
+    Args:
+        url: Fully-qualified source URL.
+        filename: Destination file name (for messages only).
+        expected: Expected hex SHA-256 of the bytes.
+        destination: Where to write the verified file.
+
+    Returns:
+        True when the download matched the pinned hash.
+    """
     request = urllib.request.Request(  # noqa: S310 - url is built from a pinned id
         url, headers={"User-Agent": "rag-refinement-system-e2e/1.0"}
     )
@@ -84,11 +106,22 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="only verify the corpus already on disk; never touch the network",
     )
+    parser.add_argument(
+        "--real-world",
+        action="store_true",
+        help="also fetch the optional Indian regulatory corpus used by run_real_docs.py",
+    )
     args = parser.parse_args(argv)
 
     FIXTURE_DIR.mkdir(parents=True, exist_ok=True)
     failures = 0
-    for filename, (arxiv_id, expected) in CORPUS.items():
+    corpus: dict[str, tuple[str, str]] = {
+        name: (ARXIV_URL.format(arxiv_id=arxiv_id), sha)
+        for name, (arxiv_id, sha) in CORPUS.items()
+    }
+    if args.real_world:
+        corpus.update(REAL_WORLD)
+    for filename, (url, expected) in corpus.items():
         destination = FIXTURE_DIR / filename
         if verify(destination, expected):
             print(f"  = {filename} (verified)")
@@ -99,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
             continue
         if destination.is_file():
             print(f"  ~ {filename} has the wrong hash, re-downloading")
-        if not download(filename, arxiv_id, expected, destination):
+        if not download(url, filename, expected, destination):
             failures += 1
 
     if failures:

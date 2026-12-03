@@ -1,16 +1,41 @@
 {
-  "note": "Hand-verified retrieval ground truth. Every expected_fact is verified to occur verbatim on fact_page of the parsed PDF, and every query is worded using vocabulary present in the expected section's body (verified) so the benchmark measures routing, not vocabulary luck.",
+  "note": "Hand-verified retrieval ground truth. Every expected_fact is verified to occur verbatim on fact_page of the parsed PDF, and every query is worded using vocabulary present in the expected section's body (verified) so the benchmark measures routing, not vocabulary luck. Two rows were corrected after a TOC fix made hierarchical page ranges exact: (a) 'What retrieval component does RAG use?' now expects '2.2 Retriever: DPR' (the section that actually names DPR) instead of the parent '2.1 Models'; (b) 'Does performance degrade ... middle?' now expects '2.3 Results and Discussion' on page 5 where the primacy/recency degradation result is stated, instead of a section that did not cover fact_page.",
   "documents": [
     {
       "filename": "1706.03762.pdf",
       "title": "Attention Is All You Need",
       "domain": "ml-research",
       "cases": [
-        {"query": "What is the dimension dmodel of the model?", "expected_section": "Encoder and Decoder Stacks", "fact_page": 3, "expected_fact": "512"},
-        {"query": "Which optimizer and learning rate schedule were used?", "expected_section": "Training", "fact_page": 7, "expected_fact": "Adam"},
-        {"query": "What BLEU score does the big transformer achieve on English-to-German?", "expected_section": "Results", "fact_page": 8, "expected_fact": "28.4"},
-        {"query": "How is the model applied to English constituency parsing?", "expected_section": "English Constituency Parsing", "fact_page": 9, "expected_fact": "WSJ"},
-        {"query": "How are positional encodings computed?", "expected_section": "Positional Encoding", "fact_page": 6, "expected_fact": "positional encoding"}
+        {
+          "query": "What is the dimension dmodel of the model?",
+          "expected_section": "Encoder and Decoder Stacks",
+          "fact_page": 3,
+          "expected_fact": "512"
+        },
+        {
+          "query": "Which optimizer and learning rate schedule were used?",
+          "expected_section": "Training",
+          "fact_page": 7,
+          "expected_fact": "Adam"
+        },
+        {
+          "query": "What BLEU score does the big transformer achieve on English-to-German?",
+          "expected_section": "Results",
+          "fact_page": 8,
+          "expected_fact": "28.4"
+        },
+        {
+          "query": "How is the model applied to English constituency parsing?",
+          "expected_section": "English Constituency Parsing",
+          "fact_page": 9,
+          "expected_fact": "WSJ"
+        },
+        {
+          "query": "How are positional encodings computed?",
+          "expected_section": "Positional Encoding",
+          "fact_page": 6,
+          "expected_fact": "positional encoding"
+        }
       ]
     },
     {
@@ -18,11 +43,37 @@
       "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
       "domain": "ml-research",
       "cases": [
-        {"query": "What are the two RAG formulations?", "expected_section": "2 Methods", "fact_page": 3, "expected_fact": "RAG-Token"},
-        {"query": "What retrieval component does RAG use?", "expected_section": "2.1 Models", "fact_page": 3, "expected_fact": "DPR"},
-        {"query": "How does decoding work for RAG-Token?", "expected_section": "2.5 Decoding", "fact_page": 4, "expected_fact": "beam search", "rerank": true},
-        {"query": "How does RAG perform on Jeopardy question generation?", "expected_section": "3.3 Jeopardy Question Generation", "fact_page": 5, "expected_fact": "Jeopardy"},
-        {"query": "What results are reported for abstractive question answering?", "expected_section": "4.2 Abstractive Question Answering", "fact_page": 6, "expected_fact": "abstractive"}
+        {
+          "query": "What are the two RAG formulations?",
+          "expected_section": "2 Methods",
+          "fact_page": 3,
+          "expected_fact": "RAG-Token"
+        },
+        {
+          "query": "What retrieval component does RAG use?",
+          "expected_section": "2.2 Retriever: DPR",
+          "fact_page": 3,
+          "expected_fact": "DPR"
+        },
+        {
+          "query": "How does decoding work for RAG-Token?",
+          "expected_section": "2.5 Decoding",
+          "fact_page": 4,
+          "expected_fact": "beam search",
+          "rerank": true
+        },
+        {
+          "query": "How does RAG perform on Jeopardy question generation?",
+          "expected_section": "3.3 Jeopardy Question Generation",
+          "fact_page": 5,
+          "expected_fact": "Jeopardy"
+        },
+        {
+          "query": "What results are reported for abstractive question answering?",
+          "expected_section": "4.2 Abstractive Question Answering",
+          "fact_page": 6,
+          "expected_fact": "abstractive"
+        }
       ]
     },
     {
@@ -30,10 +81,31 @@
       "title": "Lost in the Middle: How Language Models Use Long Contexts",
       "domain": "ml-research",
       "cases": [
-        {"query": "Does performance degrade when relevant information is in the middle?", "expected_section": "Results and Discussion", "fact_page": 8, "expected_fact": "U-shaped"},
-        {"query": "Which models were evaluated in the experiments?", "expected_section": "Experimental Setup", "fact_page": 6, "expected_fact": "MPT-30B"},
-        {"query": "Is more context always better?", "expected_section": "Is More Context", "fact_page": 9, "expected_fact": "more context"},
-        {"query": "How does instruction fine-tuning affect robustness?", "expected_section": "Instruction Fine-Tuning", "fact_page": 8, "expected_fact": "instruction", "rerank": true}
+        {
+          "query": "Does performance degrade when relevant information is in the middle?",
+          "expected_section": "2.3 Results and Discussion",
+          "fact_page": 5,
+          "expected_fact": "primacy bias"
+        },
+        {
+          "query": "Which models were evaluated in the experiments?",
+          "expected_section": "Experimental Setup",
+          "fact_page": 6,
+          "expected_fact": "MPT-30B"
+        },
+        {
+          "query": "Is more context always better?",
+          "expected_section": "Is More Context",
+          "fact_page": 9,
+          "expected_fact": "more context"
+        },
+        {
+          "query": "How does instruction fine-tuning affect robustness?",
+          "expected_section": "Instruction Fine-Tuning",
+          "fact_page": 8,
+          "expected_fact": "instruction",
+          "rerank": true
+        }
       ]
     }
   ]
