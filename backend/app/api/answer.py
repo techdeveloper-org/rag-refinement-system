@@ -98,12 +98,11 @@ def retrieve_scoped_context(
     Returns:
         The routed sections, each optionally carrying retrieved ``context``.
     """
-    if not decision.relevant_sections:
+    scope = decision.scope_sections or list(decision.relevant_sections)
+    if not scope:
         return list(decision.relevant_sections), None
-    section_ids = [section.section_id for section in decision.relevant_sections]
-    section_titles = {
-        section.section_id: section.title for section in decision.relevant_sections
-    }
+    section_ids = [section.section_id for section in scope]
+    section_titles = {section.section_id: section.title for section in scope}
     diagnostics: dict[str, object] | None = None
     try:
         if hasattr(retriever, "retrieve_with_diagnostics"):
@@ -140,7 +139,7 @@ def retrieve_scoped_context(
         by_section.setdefault(passage.section_id, []).append(passage)
 
     enriched: list[RoutedSection] = []
-    for section in decision.relevant_sections:
+    for section in scope:
         candidates = sorted(
             by_section.get(section.section_id, []), key=lambda item: -item.score
         )

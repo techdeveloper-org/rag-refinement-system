@@ -334,20 +334,37 @@ class HybridRetriever:
         return None
 
     def _lexical_hits(
-        self, tenant_id: str, query: str, doc_ids: list[str], limit: int
+        self,
+        tenant_id: str,
+        query: str,
+        doc_ids: list[str],
+        limit: int,
+        section_ids: list[str] | None = None,
     ) -> list[RetrievedPassage]:
-        """Score the BM25 index(es) and return the best lexical passages.
+        """Score the BM25 index(es) and return the best IN-SCOPE lexical passages.
+
+        BM25 is built over the whole document, so without a section filter it
+        returns chunks from sections the router excluded. Those chunks are then
+        dropped when the answer joins passages back onto its routed sections - but
+        only after they have consumed the ``top_k`` budget, so on a real query the
+        in-scope evidence could be crowded out entirely and the answer degraded to
+        "no passage text was available". Filtering here keeps the routed scope
+        authoritative for the lexical half too (FR-006).
 
         Args:
             tenant_id: Caller tenant.
             query: Query text.
             doc_ids: Documents in scope.
             limit: Maximum hits.
+            section_ids: Routed section scope; ``None`` means no section filter
+                (used by section-level scoring, which deliberately spans the whole
+                document).
 
         Returns:
             Lexical passages ordered by descending BM25 score.
         """
         terms = tokenize(query)
+        allowed = set(section_ids) if section_ids else None
         hits: list[RetrievedPassage] = []
         for doc_id in doc_ids:
             index = self._cache.get(tenant_id, doc_id)
@@ -357,7 +374,9 @@ class HybridRetriever:
                 self._cache.put(tenant_id, doc_id, index)
             if not index.size:
                 continue
-            for lexical_hit in index.score(terms)[:limit]:
+            for lexical_hit in index.score(terms):
+                if allowed is not None and lexical_hit.section_id not in allowed:
+                    continue
                 hits.append(
                     RetrievedPassage(
                         chunk_id=lexical_hit.chunk_id,
@@ -368,6 +387,8 @@ class HybridRetriever:
                         score=lexical_hit.score,
                     )
                 )
+                if len(hits) >= limit:
+                    break
         hits.sort(key=lambda passage: (-passage.score, passage.chunk_id))
         return hits[:limit]
 
@@ -486,7 +507,11 @@ class HybridRetriever:
         lexical: list[RetrievedPassage] = []
         if self._enable_lexical:
             lexical = self._lexical_hits(
-                tenant_id, rewrite.expanded, doc_ids, self._candidate_limit
+                tenant_id,
+                rewrite.expanded,
+                doc_ids,
+                self._candidate_limit,
+                section_ids=section_ids,
             )
 
         by_id: dict[str, RetrievedPassage] = {}
@@ -555,7 +580,7 @@ class HybridRetriever:
             )
             rerank_applied = True
 
-        selected = fused_passages[:top_k]
+        selected = _diversify_by_section(fused_passages, top_k)
         diagnostics = RetrievalDiagnostics(
             hybrid=bool(dense and lexical),
             dense_candidates=len(dense),
@@ -571,6 +596,42 @@ class HybridRetriever:
         )
         self.last_diagnostics = diagnostics
         return selected, diagnostics
+
+def _diversify_by_section(
+    passages: list[RetrievedPassage], top_k: int
+) -> list[RetrievedPassage]:
+    """Pick the final evidence set with at least one passage per section, then fill.
+
+    Taking the global top-k handed all (or nearly all) slots to whichever routed
+    section scored highest, so a question that the router had scoped correctly still
+    came back with no evidence from two of its three sections - and the answer then
+    missed the fact that lives there. Round-robin across sections guarantees the
+    scope is actually used; the remaining slots are filled in score order, so a
+    strong section still contributes more than a weak one.
+
+    Args:
+        passages: Fused (already ordered) candidates.
+        top_k: Maximum passages to return.
+
+    Returns:
+        At most ``top_k`` passages, one per section first, then by score.
+    """
+    if top_k <= 0 or not passages:
+        return []
+    buckets: dict[str, list[RetrievedPassage]] = {}
+    for passage in passages:
+        buckets.setdefault(passage.section_id, []).append(passage)
+    selected: list[RetrievedPassage] = []
+    while len(selected) < top_k and any(buckets.values()):
+        for section_id in list(buckets):
+            bucket = buckets[section_id]
+            if not bucket:
+                continue
+            selected.append(bucket.pop(0))
+            if len(selected) >= top_k:
+                break
+    return selected
+
 
     def retrieve(
         self,

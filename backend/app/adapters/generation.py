@@ -280,7 +280,7 @@ class ExtractiveGenerationLLM:
 
     _SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
     _WORD_RE = re.compile(r"[a-z0-9]{2,}")
-    _MAX_SENTENCES = 4
+    _MAX_SENTENCES = 6
     _TOKEN_DELAY_SECONDS = 0.0
 
     def __init__(self, max_sentences: int = _MAX_SENTENCES) -> None:
@@ -366,9 +366,27 @@ class ExtractiveGenerationLLM:
                     score += 1.0
                 scored.append((score, sentence, title, page_start, page_end))
             scored.sort(key=lambda item: (-item[0], item[1]))
-            chosen = [item for item in scored if item[0] > 0.0][: self._max_sentences]
-            if not chosen:
-                chosen = scored[:1]
+            ranked = [item for item in scored if item[0] > 0.0] or scored[:1]
+
+            # Cover the routed sections before taking a second sentence from any one
+            # of them. Picking purely by score returned four sentences from whichever
+            # section repeated the question's wording most often, so an answer that
+            # was routed correctly could still miss the fact: the sentence carrying
+            # it lived in the second-best section. Round-robin by section fixes that
+            # without weakening grounding - every sentence is still verbatim.
+            by_section: dict[str, list[tuple[float, str, str, int, int]]] = {}
+            for item in ranked:
+                by_section.setdefault(item[2], []).append(item)
+            chosen: list[tuple[float, str, str, int, int]] = []
+            while len(chosen) < self._max_sentences and any(by_section.values()):
+                for title in list(by_section):
+                    bucket = by_section[title]
+                    if not bucket:
+                        continue
+                    chosen.append(bucket.pop(0))
+                    if len(chosen) >= self._max_sentences:
+                        break
+            chosen.sort(key=lambda item: -item[0])
 
             answer_parts = [
                 "Based on the routed sections, the document states:",

@@ -44,6 +44,70 @@ _STOPWORDS = frozenset(
 _TITLE_WEIGHT = 2.0
 """Title matches count double: TOC titles are the strongest structural signal."""
 
+_GENERIC_SECTION_TOKENS = frozenset(
+    tokenize(
+        "abstract introduction background conclusion conclusions discussion "
+        "references bibliography acknowledgments acknowledgements appendix "
+        "appendices index preface"
+    )
+)
+"""Titles made up ENTIRELY of these words are front/back matter.
+
+They match almost any question because they are long prose sections that restate
+the whole paper, so the lexical router used to rank "Abstract" and "1 Introduction"
+above the results section that actually answers the question. They are still
+ranked (a question about the abstract is legitimate) - just damped.
+"""
+
+_GENERIC_SECTION_PENALTY = 0.45
+"""Multiplier applied to the rank score of an entirely generic section."""
+
+_TITLE_HIT_BOOST = 0.6
+"""Rank-score multiplier bonus for the fraction of query terms in the section TITLE.
+
+A title hit is the strongest structural signal the TOC offers: a query asking about
+the "retrieval component" should prefer "2.2 Retriever: DPR" over a long appendix
+that merely mentions retrieval. Confidence is left untouched (it stays the
+interpretable IDF-coverage number); only the ordering uses this boost.
+"""
+
+
+_APPENDIX_TITLE_RE = re.compile(r"^[A-Z](?:\.\d+)*\s+[A-Za-z]")
+"""An appendix heading: a single capital letter (``A``, ``H.2``) then the title."""
+
+
+def _is_generic_title(title: str) -> bool:
+    """Report whether a section title consists only of front/back-matter words.
+
+    Args:
+        title: Section title (numbers/punctuation ignored).
+
+    Returns:
+        True when every content token of the title is a generic section word.
+    """
+    tokens = [token for token in _tokenize(title) if not token.isdigit() and len(token) > 1]
+    return bool(tokens) and all(token in _GENERIC_SECTION_TOKENS for token in tokens)
+
+
+def _is_back_matter_title(title: str) -> bool:
+    """Report whether a section is front/back matter for ranking purposes.
+
+    Two shapes are demoted: sections whose title is nothing but a generic heading
+    word ("Abstract", "References"), and appendix sections ("A Implementation
+    Details", "H Retrieval Collapse"). Both are long, repeat the paper's vocabulary,
+    and therefore score highly on any lexical measure while rarely being the section
+    that answers a question. They stay rankable - just not first.
+
+    Args:
+        title: Section title.
+
+    Returns:
+        True when the section should be demoted in the ordering.
+    """
+    collapsed = " ".join(str(title).split())
+    return _is_generic_title(collapsed) or bool(_APPENDIX_TITLE_RE.match(collapsed))
+
+
 _MIN_CONFIDENCE = 0.05
 """Floor applied to a positive lexical score so ranked-but-weak sections stay visible.
 
@@ -227,9 +291,19 @@ class HeuristicRouterLLM:
             for section_id in allowed_ids
         ]
         bm25 = BM25Index([doc for doc in lexical_docs if doc.length > 0])
-        bm25_scores = {hit.chunk_id: hit.score for hit in bm25.score(query_terms)} if bm25.size else {}
+        bm25_scores = (
+            {hit.chunk_id: hit.score for hit in bm25.score(query_terms)}
+            if bm25.size
+            else {}
+        )
 
-        scored: list[tuple[float, float, str]] = []
+        # A question that explicitly asks about the introduction/conclusion may be
+        # answered by those sections; otherwise front/back matter is demoted.
+        asked_about_generic = any(
+            term in _GENERIC_SECTION_TOKENS for term in unique_query_terms
+        )
+
+        scored: list[tuple[float, float, str, int, int]] = []
         for section_id in allowed_ids:
             title_terms, body_terms = section_terms.get(section_id, (set(), set()))
             coverage = 0.0
@@ -239,9 +313,30 @@ class HeuristicRouterLLM:
                 elif term in body_terms:
                     coverage += term_weights[term]
             confidence = min(1.0, coverage / total_mass)
+            title_hits = [term for term in unique_query_terms if term in title_terms]
+            title_ratio = len(title_hits) / len(unique_query_terms) if unique_query_terms else 0.0
             rank_score = bm25_scores.get(section_id, 0.0) + coverage
+            rank_score *= 1.0 + _TITLE_HIT_BOOST * title_ratio
+            is_generic = _is_back_matter_title(
+                str(by_id.get(section_id, {}).get("title", ""))
+            ) and not asked_about_generic
+            if is_generic:
+                # Damp the ORDERING score and the reported confidence together: the
+                # graph's threshold gate reads confidence, so damping only the rank
+                # still let "Abstract" (0.71) clear the 0.7 gate and push the results
+                # section out of the retrieval scope entirely.
+                rank_score *= _GENERIC_SECTION_PENALTY
+                confidence *= _GENERIC_SECTION_PENALTY
             if confidence > 0.0 or rank_score > 0.0:
-                scored.append((rank_score, confidence, section_id))
+                scored.append(
+                    (
+                        rank_score,
+                        confidence,
+                        section_id,
+                        1 if title_hits else 0,
+                        0 if is_generic else 1,
+                    )
+                )
 
         if not scored:
             return json.dumps(
@@ -263,8 +358,13 @@ class HeuristicRouterLLM:
                     4,
                 ),
             }
-            for _rank_score, confidence, section_id in sorted(
-                scored, key=lambda item: (-item[0], item[2])
+            # Ordering: (1) sections whose TITLE names a query term, (2) sections
+            # that are not front/back matter, (3) lexical score. A title hit is the
+            # strongest structural signal available to a TOC-only router, so it is a
+            # bucket rather than a bonus - otherwise an appendix that merely repeats
+            # the query words in its summary outranks the section that names them.
+            for _rank_score, confidence, section_id, _titled, _specific in sorted(
+                scored, key=lambda item: (-item[3], -item[4], -item[0], item[2])
             )
         ]
 

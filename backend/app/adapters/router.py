@@ -39,6 +39,65 @@ RouteCallable = Callable[..., Awaitable[Mapping[str, Any]]]
 SectionScorer = Callable[[str, str, str], Mapping[str, float]]
 """Signature of an evidence scorer: ``(tenant_id, doc_id, query) -> scores``."""
 
+def _subtree_scope(
+    sections: Sequence[SectionRecord],
+    routed: Sequence[RoutedSection],
+) -> list[RoutedSection]:
+    """Widen routed sections to the retrieval scope (each section + its children).
+
+    A router that picks a parent heading (``2 Methods``) is answering a question
+    about that whole part of the document, but with hierarchical page ranges the
+    parent itself owns only its introductory page - the substance lives in its
+    subsections (``2.1 Models``, ``2.2 Retriever: DPR``, ...). Retrieval scoped to
+    the parent id alone therefore searched one page and missed the evidence on the
+    next one. This expands every routed section to the set of following TOC entries
+    with a deeper level, stopping at the next entry of the same or a higher level.
+
+    Children inherit their ancestor's confidence (they are in scope because their
+    parent was selected, not because they were scored), so the explainability text
+    stays truthful and confidence never exceeds the parent's.
+
+    Args:
+        sections: The document's sections in TOC order.
+        routed: Sections selected by the router (in router order).
+
+    Returns:
+        Routed sections followed by their in-scope descendants, in TOC order.
+        Returns ``routed`` unchanged when the TOC carries a flat hierarchy.
+    """
+    if not sections:
+        return list(routed)
+    by_id = {section.section_id: section for section in routed}
+    scope: list[RoutedSection] = []
+    open_ancestor: RoutedSection | None = None
+    open_ancestor_level = 0
+    for record in sections:
+        selected = by_id.get(record.section_id)
+        if selected is not None:
+            open_ancestor = selected
+            open_ancestor_level = record.level
+            scope.append(selected)
+            continue
+        if open_ancestor is not None and record.level > open_ancestor_level:
+            scope.append(
+                RoutedSection(
+                    section_id=record.section_id,
+                    title=record.title or "",
+                    page_start=record.page_start,
+                    page_end=record.page_end,
+                    confidence=open_ancestor.confidence,
+                    document_id=open_ancestor.document_id,
+                )
+            )
+            continue
+        open_ancestor = None
+        open_ancestor_level = 0
+    # Never drop a routed section (defensive: TOC order should already include it).
+    present = {section.section_id for section in scope}
+    scope.extend(section for section in routed if section.section_id not in present)
+    return scope or list(routed)
+
+
 _EVIDENCE_WEIGHT = 0.55
 """Weight of lexical evidence when fusing with router confidence (FR-013)."""
 
@@ -422,7 +481,7 @@ class RouterModuleAdapter:
         query: str,
         confidence_threshold: float,
         max_sections: int,
-    ) -> tuple[list[RoutedSection], Mapping[str, Any]]:
+    ) -> tuple[list[RoutedSection], Mapping[str, Any], list[RoutedSection]]:
         """Route a single document, loading its TOC from the structure store.
 
         Args:
@@ -433,7 +492,9 @@ class RouterModuleAdapter:
             max_sections: Maximum number of sections to select.
 
         Returns:
-            A tuple of (routed sections, raw router output) for this document.
+            A tuple of (routed sections, raw router output, retrieval scope) for
+            this document. The scope is the routed sections widened to their
+            subsections (see :func:`_subtree_scope`).
         """
         sections = await self._store.get_sections(tenant_id, doc_id)
         toc = _toc_from_sections(sections)
@@ -470,7 +531,8 @@ class RouterModuleAdapter:
                     confidence_threshold,
                     max_sections,
                 )
-        return routed, output
+        scope = _subtree_scope(sections, routed)
+        return routed, output, scope
 
     async def route(
         self,
@@ -534,10 +596,17 @@ class RouterModuleAdapter:
             raise errors[0]
         results = [r for r in raw if not isinstance(r, BaseException)]
         all_sections: list[RoutedSection] = []
+        scope_sections: list[RoutedSection] = []
+        seen_scope: set[str] = set()
         total_time_ms = 0
         rationales: list[str] = []
-        for routed, output in results:
+        for routed, output, scope in results:
             all_sections.extend(routed)
+            for section in scope:
+                if section.section_id in seen_scope:
+                    continue
+                seen_scope.add(section.section_id)
+                scope_sections.append(section)
             total_time_ms += int(output.get("routing_time_ms") or 0)
             rationale = output.get("rationale")
             if rationale:
@@ -551,4 +620,5 @@ class RouterModuleAdapter:
             fallback=fallback,
             routing_time_ms=total_time_ms,
             rationale=rationale,
+            scope_sections=scope_sections,
         )

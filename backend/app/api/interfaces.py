@@ -57,12 +57,19 @@ class RouterDecision:
         fallback: True when all confidences fell below the threshold (FR-009).
         routing_time_ms: Router latency in milliseconds (NFR-001).
         rationale: Interpretable "why did you look here?" text (FR-012).
+        scope_sections: Routed sections widened to their own subsections - the
+            retrieval scope. Routing to a parent heading ("2 Methods") must search
+            the parent's children ("2.1 Models", "2.5 Decoding", ...), otherwise a
+            parent-level question is answered from the one introductory paragraph on
+            the parent's own page. Kept separate from ``relevant_sections`` so the
+            routing-only API contract (and ``max_sections``) is unchanged.
     """
 
     relevant_sections: list[RoutedSection]
     fallback: bool
     routing_time_ms: int
     rationale: str | None = None
+    scope_sections: list[RoutedSection] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
