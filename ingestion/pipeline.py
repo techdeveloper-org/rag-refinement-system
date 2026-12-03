@@ -591,11 +591,49 @@ def _section_row_to_toc(row: SectionRow) -> dict[str, Any]:
     return projected
 
 
+def _ocr_blocks(text: str) -> tuple[Any, ...]:
+    """Build line-level blocks from OCR text (no font metadata exists).
+
+    OCR output carries no typography, so every block gets ``font_size=0`` and
+    ``is_bold=False``: the typographic header detector correctly finds nothing
+    to reason about, while text-driven detectors (numbered clauses, marginal
+    notes' shape rules) still see the real line structure of the page.
+
+    Args:
+        text: OCR text for one page.
+
+    Returns:
+        One :class:`TextBlock`-shaped tuple per non-empty OCR line, in order.
+    """
+    from ingestion.parser import TextBlock
+
+    blocks: list[Any] = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        blocks.append(
+            TextBlock(
+                text=stripped,
+                font_size=0.0,
+                font_name="ocr",
+                x0=0.0,
+                y0=0.0,
+                is_bold=False,
+            )
+        )
+    return tuple(blocks)
+
+
 def _with_ocr_text(parsed: Any, ocr_pages: dict[int, str]) -> Any:
     """Return a copy of the parsed document with OCR text substituted per page.
 
     Pages the OCR provider did not return keep their original text, so a partially
-    scanned document still indexes its native pages.
+    scanned document still indexes its native pages. A page whose text is replaced
+    also gets its blocks rebuilt from the OCR lines: a scanned page has no text
+    layer, so the parser emitted no blocks, and without this rebuild every
+    structure detector would see an empty page and the document would always
+    degrade to ``fallback_only`` even when the OCR text clearly has structure.
 
     Args:
         parsed: The parsed document.
@@ -607,7 +645,11 @@ def _with_ocr_text(parsed: Any, ocr_pages: dict[int, str]) -> Any:
     import dataclasses as _dc
 
     pages = tuple(
-        _dc.replace(page, text=ocr_pages.get(page.number, page.text))
+        _dc.replace(
+            page,
+            text=ocr_pages[page.number],
+            blocks=_ocr_blocks(ocr_pages[page.number]),
+        )
         if ocr_pages.get(page.number)
         else page
         for page in parsed.pages

@@ -113,6 +113,11 @@ class TesseractOcr:
 
     name = "tesseract"
 
+    _WINDOWS_TESSDATA_CANDIDATES = (
+        r"C:\Program Files\Tesseract-OCR\tessdata",
+        r"C:\Program Files (x86)\Tesseract-OCR\tessdata",
+    )
+
     def __init__(self, language: str = "eng", dpi: int = 300) -> None:
         """Initialize the adapter.
 
@@ -122,6 +127,27 @@ class TesseractOcr:
         """
         self._language = language
         self._dpi = dpi
+        self._ensure_tessdata()
+
+    @classmethod
+    def _ensure_tessdata(cls) -> None:
+        """Point PyMuPDF at a Tesseract language pack when the env omits one.
+
+        PyMuPDF's OCR bridge resolves ``TESSDATA_PREFIX`` from the process
+        environment and otherwise probes for an installed Tesseract; the probe is
+        unreliable across shells on Windows (a fresh process without the variable
+        fails intermittently even though Tesseract is installed). Exporting the
+        variable from inside the adapter makes OCR deterministic for every caller
+        instead of depending on the invoking shell's environment.
+        """
+        import os
+
+        if os.environ.get("TESSDATA_PREFIX"):
+            return
+        for candidate in cls._WINDOWS_TESSDATA_CANDIDATES:
+            if os.path.isdir(candidate):
+                os.environ["TESSDATA_PREFIX"] = candidate
+                return
 
     def extract(self, pdf_bytes: bytes) -> OcrResult:
         """OCR every page locally with Tesseract.
@@ -150,7 +176,15 @@ class TesseractOcr:
                 pixmap = page.get_pixmap(matrix=matrix)
                 try:
                     textpage = pixmap.pdfocr_tobytes(language=self._language)
-                except Exception:  # noqa: BLE001 - PyMuPDF raises RuntimeError variants
+                except Exception as exc:  # noqa: BLE001 - PyMuPDF raises RuntimeError variants
+                    # Log the real cause before normalising: swallowing it made a
+                    # transient Tesseract failure indistinguishable from a missing
+                    # install, which sent debugging down the wrong path.
+                    _logger.warning(
+                        "tesseract OCR page extraction failed: %s: %s",
+                        type(exc).__name__,
+                        exc,
+                    )
                     textpage = None
                 if textpage is None:
                     raise OcrUnavailableError(
