@@ -24,6 +24,13 @@ import logging
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from typing import Any
 
+from retrieval.query import tokenize
+from router.back_matter import (
+    GENERIC_SECTION_PENALTY,
+    is_back_matter_title,
+    query_names_back_matter,
+)
+
 from backend.app.api.interfaces import (
     DocumentStore,
     RoutedSection,
@@ -282,6 +289,7 @@ def _fuse_evidence(
     doc_id: str,
     confidence_threshold: float,
     max_sections: int,
+    query_terms: set[str] | frozenset[str] | None = None,
 ) -> list[RoutedSection]:
     """Fuse router confidences with lexical evidence scores (FR-013).
 
@@ -294,6 +302,13 @@ def _fuse_evidence(
     enter with ``w * evidence_score`` and must clear half the threshold - which is
     what recovers sections whose required vocabulary never appears in the TOC
     digest.
+
+    Front/back matter ("Abstract", "References", appendices) gets the same
+    structural demotion here that the router applies to its own ranking: such
+    sections restate the whole document, so they dominate raw chunk evidence for
+    almost any query and would otherwise crowd the body section that actually
+    answers it out of the ``max_sections`` scope. The demotion is skipped when the
+    query itself names the matter ("what does the abstract say?").
 
     Args:
         routed: The router's selected sections.
@@ -336,11 +351,21 @@ def _fuse_evidence(
         if entry is None:
             continue
         promoted = _EVIDENCE_WEIGHT * float(raw_score)
+        title = str(getattr(entry, "title", "") or "")
+        if (
+            query_terms
+            and is_back_matter_title(title)
+            and not query_names_back_matter(query_terms)
+        ):
+            # Back matter restate the whole document, so their chunk evidence is
+            # high for nearly every query; demote the promotion the same way the
+            # router demotes their TOC-digest ranking.
+            promoted *= GENERIC_SECTION_PENALTY
         if promoted < confidence_threshold * 0.5:
             continue
         fused[section_id] = RoutedSection(
             section_id=section_id,
-            title=str(getattr(entry, "title", "") or ""),
+            title=title,
             page_start=int(getattr(entry, "page_start", 1) or 1),
             page_end=int(getattr(entry, "page_end", 1) or 1),
             confidence=round(min(1.0, promoted), 4),
@@ -442,6 +467,7 @@ class RouterModuleAdapter:
                     doc_id,
                     confidence_threshold,
                     max_sections,
+                    query_terms=frozenset(tokenize(query)),
                 )
         scope = _subtree_scope(sections, routed)
         return routed, output, scope
