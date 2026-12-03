@@ -687,6 +687,26 @@ The same switches work against the real deployment shape: set
 `LLM_PROVIDER=offline` / `EMBEDDING_PROVIDER=offline` (and optionally
 `QDRANT_LOCAL_PATH`) in `.env` whenever you want the stack to run without keys.
 
+### Real-World Document Check (gazette / statute / bilingual)
+
+`e2e/run_real_docs.py` runs the structure pipeline against two Indian regulatory PDFs
+(Digital Personal Data Protection Act 2023 and the bilingual DPDP Rules 2025) and
+asserts the properties that matter for that document class: a usable section list,
+chapter markers as level-1 sections, no drop-cap corruption (`MINISTRY`, not
+`M INISTRY`), valid page ranges, and Devanagari tokenisation.
+
+```bash
+python e2e/fetch_fixtures.py --real-world   # download + hash-verify the corpus
+python e2e/run_real_docs.py                 # structural assertions, no server needed
+```
+
+Known limitation: the Hindi half of the DPDP Rules gazette uses a legacy Type-1 font
+whose embedded ToUnicode map is wrong (`न` extracts as `ि`), so the text layer itself
+is corrupted. That is a PDF-encoding defect, not a pipeline one — route such documents
+through the OCR provider (`ingestion/ocr.py`) instead.
+
+---
+
 ### End-to-End Verification (proof, not unit tests)
 
 `e2e/run_e2e.py` drives a **running** stack over real HTTP with a real 7-page PDF
@@ -730,9 +750,34 @@ Query → Router Agent (Claude 3 Haiku → scope + confidence + rationale)
 
 | Scenario | When | Result |
 |----------|------|--------|
-| A — Structured PDF | TOC found natively | Full section-aware indexing |
-| B — Headers only | No TOC, but headings detected | LLM-refined TOC from headers |
+| A — Structured PDF | TOC found natively (bookmarks) | Full section-aware indexing |
+| B — Headers only | No bookmarks, but headings detected | Typographic headings (papers, reports, handbooks), **gazette marginal notes + `CHAPTER` markers** (statutes, notifications), or **numbered clauses** (`2. Definitions. — ...`) |
 | C — Unstructured PDF | No detectable structure | `fallback_only=true`; full-document RAG path |
+
+Section detection is deliberately layered because one rule cannot serve every layout:
+
+- **Typographic** — bold/larger-than-body blocks, read in column order (left column
+  before right column on a two-column page), with the page-1 title/author block and
+  running footers excluded.
+- **Gazette / statute** — a section title printed in the outer margin in smaller type
+  (`Short title and commencement.`, `Definitions.`) plus `CHAPTER I` markers. Without
+  this tier the Digital Personal Data Protection Act 2023 produced **zero** sections
+  and degraded to full-document search; it now yields 55.
+- **Numbered clauses** — for notifications with a flat layout, the paragraph starts
+  (`2. Definitions. — (1) ...`) are read directly. Only accepted as structure when a
+  run of at least five clauses starts at 1 and never goes backwards.
+
+Sections that share a page (every two-column paper has several) are all kept — the
+chunker slices each section's own text out of that page using the heading offsets, so
+content is not duplicated. A routed parent heading (`2 Methods`) widens retrieval to
+its subsections, and the lexical (BM25) half honours the same section scope as the
+dense half.
+
+**Multilingual text.** Tokenisation is Unicode-aware and keeps Indic combining marks,
+so a Hindi query produces real tokens (`डेटा`, `प्रिंसिपल`, ...) instead of nothing.
+Identifiers keep their punctuation (`0.42`, `iso26262`, `rag-token`), and stemming is
+the full Porter algorithm, so `retrieve`/`retriever`/`retrieval` and
+`discuss`/`discussion` collapse to one term.
 
 ### Directory Layout
 

@@ -152,3 +152,71 @@ cd frontend && npm test && npm run build
 | FR-015 query rewriting | Not implemented. |
 | FR-017 OCR fallback (Azure Document Intelligence) | Not implemented; `ocr` flag is contract-parity only. |
 | Live cloud deployment | Not performed (needs operator credentials). |
+
+---
+
+## Round 2 — Retrieval Quality & Real-World Structure (2026-12-03)
+
+Round 1 proved the stack runs. Round 2 measured the product claim on real documents
+and fixed what the measurement exposed. Nothing here is asserted: every number comes
+from `e2e/run_eval.py` against the live API in zero-dependency mode.
+
+### Baseline vs. after (same 3 papers, 14 verified questions)
+
+| Metric | Baseline | After | Gate |
+|--------|---------:|------:|------|
+| Routing recall@1 | 0.643 | 0.714 | ≥ 0.60 |
+| Routing recall@3 | 0.786 | **1.000** | ≥ 0.85 |
+| nDCG@3 | 0.852 | 0.919 | ≥ 0.80 |
+| Retrieval recall@k | 0.714 | **1.000** | ≥ 0.80 |
+| Fact in answer | 0.786 | 0.857 | ≥ 0.80 |
+| Verbatim grounding | 1.000 | 1.000 | = 1.0 |
+| Median token savings | 86.2% | 81.5% | ≥ 40% |
+| Warm route p95 | 54 ms | 61 ms | ≤ 300 ms |
+| **Gate verdict** | **6/9 FAIL** | **9/9 PASS** | |
+
+### Defects found and fixed
+
+| # | Defect | Why it mattered | Fix |
+|---|--------|-----------------|-----|
+| R1 | Same-start-page sections were **dropped** (`_select_survivors`) | A 29-entry outline collapsed to 12 sections on a two-column paper; 17 sections of routing granularity were lost | Keep same-start siblings; page ranges may overlap (`page_start == page_end`) |
+| R2 | Section text = whole pages, so siblings on a page shared identical text | Duplicated chunks and summaries describing the wrong section ("2.1 Models" summarised the tail of "2 Models") | `section_page_texts()` slices each section from its own heading offset (shared by chunker and routing summaries) |
+| R3 | Heuristic headings sorted by (page, level, title) | "3.2 Results" sorted before "3.1 Experimental Setup" on a two-column page, inverting page ranges | Read in column order (left before right) using block x0/width |
+| R4 | Top-60% band + rejecting `?`/`:` endings | Deleted real headings in the lower half of a page and every question-form heading | Footer band (92%) + allow question/clause headings |
+| R5 | Section numbers glued to titles (`3.1Experimental Setup`) | Unreadable citations, summary anchoring failed, expected-section matching failed | `normalize_heading_title()` inserts the missing space (never splitting `Abstract`) |
+| R6 | Page 1 excluded when no bookmark anchors it | Front matter was never chunked, so it could never be retrieved | Extend the first section back to page 1 |
+| R7 | Scenario B returned nothing for statutes/gazettes | DPDP Act 2023 → **0 sections** → full-document fallback (the product's core thesis failing on its target document class) | Marginal-note detection (`Short title and commencement.`), `CHAPTER` markers, drop-cap merge (`M INISTRY` → `MINISTRY`), and a numbered-clause detector. DPDP Act: **0 → 55 sections** |
+| R8 | Tokenizer was ASCII-only (`[a-z0-9]`) | A Hindi query produced **zero** tokens: no lexical evidence, router fallback, empty section keywords (NFR-012 said multilingual) | Unicode token pattern that keeps Indic combining marks (`ingestion/tokenization.py`) |
+| R9 | Conservative suffix stemming | `retrieve`/`retriever`/`retrieval` were three unrelated terms; `discussion` ≠ `discussed` | Full Porter (1980) stemmer, 85/85 on the reference vector set |
+| R10 | Lexical (BM25) retrieval ignored the routed section scope | Out-of-scope chunks consumed the `top_k` budget, then were dropped when passages were joined back — so `rerank:true` returned *no* evidence at all | `_lexical_hits(..., section_ids=...)` filters to the same scope the dense half uses |
+| R11 | A routed parent heading retrieved only the parent's own page | Questions about "2 Methods" were answered from its one introductory paragraph | `_subtree_scope()` widens retrieval to the routed section's subsections (routing response unchanged) |
+| R12 | Front/back matter dominated the offline router | "Abstract"/"1 Introduction"/appendix sections cleared the 0.7 gate and pushed the results section out of scope | Title-hit bucket + damped confidence for generic and appendix sections |
+| R13 | Evidence and answer sentences were all taken from one section | A correctly routed question still missed the fact because the second-best section never contributed | Round-robin diversification at retrieval (`_diversify_by_section`) and in answer sentence selection |
+
+### Real-world documents tested (not in the benchmark)
+
+| Document | Pages | Sections before | Sections after |
+|----------|------:|----------------:|---------------:|
+| Digital Personal Data Protection Act 2023 (gazette) | 21 | 0 (Scenario C) | 55 (Scenario B) |
+| DPDP Rules 2025 (bilingual gazette) | 41 | 13 (junk schedules) | 13 + Hindi text now tokenisable |
+
+End-to-end on the Act: upload → 55 sections → English compliance questions route to the
+right chapter/section and answers are verbatim-grounded (`e2e/run_real_docs.py`
+reproduces the structural half offline).
+
+Known limitation found by the same test: the Hindi half of the DPDP Rules gazette uses
+a legacy font whose ToUnicode map is wrong (`न` extracts as `ि`), so the text layer is
+corrupted before we ever see it. OCR (`ingestion/ocr.py`) is the correct route for
+those documents.
+
+### Verification
+
+- `pytest`: **405 passed, 1 skipped** (25 new regression tests for R1–R13).
+- `ruff check backend ingestion retrieval router tests`: clean.
+- `e2e/run_e2e.py`: **12/12** live checks.
+- `e2e/run_eval.py`: **9/9** quality gates.
+- `e2e/run_real_docs.py`: all structural checks pass.
+
+`mypy` still fails in this environment on numpy's PEP 695 stubs (`numpy/__init__.pyi`),
+reproducible on untouched files (`ingestion/parser.py`) — an environment/toolchain
+issue, not a code issue.
