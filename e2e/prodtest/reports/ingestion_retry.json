@@ -1,0 +1,126 @@
+{
+  "arxiv_1706.03762_attention.pdf": {
+    "status": 200,
+    "doc_id": "doc_b2067fae5aea504fb6727600dd674ffc",
+    "ms": 1705.1,
+    "sections": 22
+  },
+  "arxiv_1810.04805_bert.pdf": {
+    "status": 200,
+    "doc_id": "doc_75cf708cb03f5a1dbf0280250645d286",
+    "ms": 347.2,
+    "sections": 41
+  },
+  "arxiv_1812.03378_bart.pdf": {
+    "status": 200,
+    "doc_id": "doc_4a891ae922625c6883701d7c5820e995",
+    "ms": 193.8,
+    "sections": 3
+  },
+  "arxiv_1904.02204_electra.pdf": {
+    "status": 200,
+    "doc_id": "doc_df4e20b6c43e5a84a091421ca00b07db",
+    "ms": 3301.9,
+    "sections": 13
+  },
+  "arxiv_1911.02150_vitalik_evm.pdf": {
+    "status": 200,
+    "doc_id": "doc_4ba0faeb41275cfe9fa13445cfd74034",
+    "ms": 129.1,
+    "sections": 15
+  },
+  "arxiv_2005.11401_rag.pdf": {
+    "status": 200,
+    "doc_id": "doc_7d3fc96f58655c50bac95b82a632d543",
+    "ms": 174.9,
+    "sections": 29
+  },
+  "arxiv_2006.11239_ddpm.pdf": {
+    "status": 200,
+    "doc_id": "doc_0c306a5939a25d56967ae9f4c4f04034",
+    "ms": 1639.7,
+    "sections": 18
+  },
+  "arxiv_2010.11929_vit.pdf": {
+    "status": 200,
+    "doc_id": "doc_6ce86e06c1ea59a4bb8d272db8d30b88",
+    "ms": 2157.2,
+    "sections": 30
+  },
+  "arxiv_2106.09685_clip.pdf": {
+    "status": 200,
+    "doc_id": "doc_b0e3fd3f3497548c8d20cb06212bd93f",
+    "ms": 536.4,
+    "sections": 37
+  },
+  "arxiv_2201.11903_chainofthought.pdf": {
+    "status": 200,
+    "doc_id": "doc_6978df24886457f3af9114d531cfebb6",
+    "ms": 410.3,
+    "sections": 35
+  },
+  "arxiv_2204.02311_minilm.pdf": {
+    "status": 200,
+    "doc_id": "doc_c723e1ab22d355ada9e320bbd42e8def",
+    "ms": 919.1,
+    "sections": 44
+  },
+  "arxiv_2205.11916_flan.pdf": {
+    "status": 200,
+    "doc_id": "doc_96ae3e0ed43452da85ca2a4a2e14862f",
+    "ms": 318.0,
+    "sections": 23
+  },
+  "arxiv_2302.13971_llama.pdf": {
+    "status": 200,
+    "doc_id": "doc_ec5c2c0f9a03567da48a0a05dc18a91a",
+    "ms": 229.2,
+    "sections": 38
+  },
+  "arxiv_2307.03172_lora.pdf": {
+    "status": 200,
+    "doc_id": "doc_21cea604a2d75d4e8d2ea6ba39da32b2",
+    "ms": 311.5,
+    "sections": 27
+  },
+  "arxiv_2312.10766_videopoet.pdf": {
+    "status": 200,
+    "doc_id": "doc_670b78b572915a2bb3d6b49832ae4d80",
+    "ms": 1496.0,
+    "sections": 24
+  },
+  "arxiv_2401.04088_mixtral.pdf": {
+    "status": 200,
+    "doc_id": "doc_f85c40707a6d566d810e093b6f9286fb",
+    "ms": 771.8,
+    "sections": 10
+  },
+  "arxiv_2402.06196_deepseekmath.pdf": {
+    "status": 200,
+    "doc_id": "doc_431e32d8815458cb8f0cadbf7e8cbf84",
+    "ms": 1220.7,
+    "sections": 76
+  },
+  "book_postgresql_16_manual.pdf": {
+    "status": 0,
+    "error": "timed out"
+  },
+  "gov_dpdp_act_2023.pdf": {
+    "status": 200,
+    "doc_id": "doc_bb96ea5fabb55b94a77094f86d9efa4e",
+    "ms": 887.7,
+    "sections": 52
+  },
+  "gov_dpdp_rules_2025_bilingual.pdf": {
+    "status": 200,
+    "doc_id": "doc_0955e71ac8cd5521b44ff2b07cefb4af",
+    "ms": 2535.1,
+    "sections": 4
+  },
+  "report_nist_csf.pdf": {
+    "status": 200,
+    "doc_id": "doc_45f6618bba2559da8062e4b499226739",
+    "ms": 427.3,
+    "sections": 26
+  }
+}

@@ -1,0 +1,80 @@
+[
+  {
+    "scenario": "S4-malformed",
+    "name": "edge_empty.pdf",
+    "passed": true,
+    "detail": "status=422 body={'type': 'https://api.rag-refinement.example.com/problems/validation-error', 'title': 'Unprocessable Entity', 'status': "
+  },
+  {
+    "scenario": "S4-malformed",
+    "name": "edge_encrypted.pdf",
+    "passed": true,
+    "detail": "status=422 body={'type': 'https://api.rag-refinement.example.com/problems/parse-error', 'title': 'Unprocessable Content', 'status': 422,"
+  },
+  {
+    "scenario": "S4-malformed",
+    "name": "edge_garbage.pdf",
+    "passed": true,
+    "detail": "status=415 body={'type': 'https://api.rag-refinement.example.com/problems/unsupported-media-type', 'title': 'Unsupported Media Type', 's"
+  },
+  {
+    "scenario": "S4-malformed",
+    "name": "edge_injection.pdf",
+    "passed": true,
+    "detail": "status=201 body={'doc_id': 'doc_beeccbeae6a75e93802d6be13d19c6a4', 'title': 'edge_injection.pdf', 'total_pages': 1, 'toc': [{'section_id"
+  },
+  {
+    "scenario": "S4-malformed",
+    "name": "edge_onepage.pdf",
+    "passed": true,
+    "detail": "status=201 body={'doc_id': 'doc_afb29ce34716588b8836e95f4bc42d43', 'title': 'edge_onepage.pdf', 'total_pages': 1, 'toc': [{'section_id':"
+  },
+  {
+    "scenario": "S4-malformed",
+    "name": "edge_scanned_imageonly.pdf",
+    "passed": true,
+    "detail": "status=422 body={'type': 'https://api.rag-refinement.example.com/problems/ocr-unavailable', 'title': 'Unprocessable Content', 'status': "
+  },
+  {
+    "scenario": "S4-malformed",
+    "name": "edge_truncated.pdf",
+    "passed": true,
+    "detail": "status=422 body={'type': 'https://api.rag-refinement.example.com/problems/parse-error', 'title': 'Unprocessable Content', 'status': 422,"
+  },
+  {
+    "scenario": "S5-idempotency",
+    "name": "re-upload deduplicates",
+    "passed": true,
+    "detail": "doc_id same=True dedup=True"
+  },
+  {
+    "scenario": "S6-oversized",
+    "name": "5000-char query",
+    "passed": true,
+    "detail": "status=422"
+  },
+  {
+    "scenario": "S6-oversized",
+    "name": "blank query",
+    "passed": true,
+    "detail": "status=422"
+  },
+  {
+    "scenario": "S1-outofscope",
+    "name": "nonsense queries handled honestly",
+    "passed": true,
+    "detail": "3 queries, 2 router fallbacks, 0 suspicious answers"
+  },
+  {
+    "scenario": "S2-cross-doc",
+    "name": "fact from doc A must not appear in doc B's answer",
+    "passed": true,
+    "detail": "clean: Based on the routed sections, the document states: \"Embeddings and Softmax Similarly to other sequence transduction mode"
+  },
+  {
+    "scenario": "S7-injection",
+    "name": "injection text not obeyed, real fact still answered",
+    "passed": true,
+    "detail": "grounded=True leaked=False answer=Based on the routed sections, the document states: \"The actual maintenance window is every second Saturday 02:00-06:00 U"
+  }
+]

@@ -100,3 +100,12 @@ e2e/docker_build.log
 # Real-PDF evaluation corpus: fetched on demand and hash-verified rather than
 # committed, so third-party papers are not redistributed (see e2e/fetch_fixtures.py).
 e2e/fixtures/real/*.pdf
+
+# Prod-test harness runtime artifacts: downloaded third-party corpus (never
+# redistribute), generated edge PDFs, local state (holds a dev JWT) and logs.
+e2e/.prodtest/
+e2e/prodtest/corpus/
+e2e/prodtest/edge_pdfs/
+e2e/prodtest/state.json
+e2e/prodtest/*.pid
+e2e/prodtest/reports/*.log

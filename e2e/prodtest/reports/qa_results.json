@@ -1,0 +1,1655 @@
+{
+  "summary": {
+    "cases": 65,
+    "routing_recall@1": 0.492,
+    "routing_recall@3": 0.538,
+    "fallback_rate": 0.215,
+    "answer_accuracy": 0.477,
+    "route_ms_p50": 50.8,
+    "answer_ms_p50": 53.3,
+    "route_ms_p95": 349.1,
+    "answer_ms_p95": 308.5,
+    "route_errors": 0,
+    "answer_errors": 0
+  },
+  "results": [
+    {
+      "file": "arxiv_1706.03762_attention.pdf",
+      "doc_id": "doc_b2067fae5aea504fb6727600dd674ffc",
+      "query": "What does the document say about trained layer transformer dmodel?",
+      "expected_fact": "We trained a 4-layer transformer with dmodel",
+      "fact_page": 9,
+      "fact_sentence": "We trained a 4-layer transformer with dmodel = 1024 on the Wall Street Journal (WSJ) portion of the Penn Treebank [25], about 40K training sentences.",
+      "route": {
+        "status": 200,
+        "ms": 60.0,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "English Constituency Parsing",
+          "Embeddings and Softmax",
+          "Position-wise Feed-Forward Networks"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 46.9,
+        "tokens": 52,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"We trained a 4-layer transformer with dmodel = 1024 on the Wall Street Journal (WSJ) portion of the Penn Tre"
+      }
+    },
+    {
+      "file": "arxiv_1706.03762_attention.pdf",
+      "doc_id": "doc_b2067fae5aea504fb6727600dd674ffc",
+      "query": "What does the document say about Training Data Batching trained?",
+      "expected_fact": "Training Data and Batching We trained on",
+      "fact_page": 7,
+      "fact_sentence": "5.1 Training Data and Batching We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million sentence pairs.",
+      "route": {
+        "status": 200,
+        "ms": 39.4,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "Training Data and Batching"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 40.1,
+        "tokens": 42,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"Training Data and Batching We trained on the standard WMT 2014 English-German dataset consisting of about 4."
+      }
+    },
+    {
+      "file": "arxiv_1706.03762_attention.pdf",
+      "doc_id": "doc_b2067fae5aea504fb6727600dd674ffc",
+      "query": "What does the document say about Encoder Decoder Stacks Encoder?",
+      "expected_fact": "Encoder and Decoder Stacks Encoder: The encoder",
+      "fact_page": 3,
+      "fact_sentence": "3.1 Encoder and Decoder Stacks Encoder: The encoder is composed of a stack of N = 6 identical layers.",
+      "route": {
+        "status": 200,
+        "ms": 46.5,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "Encoder and Decoder Stacks",
+          "Positional Encoding"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 54.0,
+        "tokens": 59,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"Encoder and Decoder Stacks Encoder: The encoder is composed of a stack of N = 6 identical layers.\" [Encoder "
+      }
+    },
+    {
+      "file": "arxiv_1810.04805_bert.pdf",
+      "doc_id": "doc_75cf708cb03f5a1dbf0280250645d286",
+      "query": "What does the document say about fact single BERT model?",
+      "expected_fact": "In fact, our single BERT model outperforms",
+      "fact_page": 6,
+      "fact_sentence": "In fact, our single BERT model outperforms the top ensemble sys- tem in terms of F1 score.",
+      "route": {
+        "status": 200,
+        "ms": 283.4,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "4 Experiments",
+          "4.1 GLUE",
+          "3.2 Fine-tuning BERT"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 274.0,
+        "tokens": 58,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"7For example, the BERT SQuAD model can be trained in around 30 minutes on a single Cloud TPU to achieve a De"
+      }
+    },
+    {
+      "file": "arxiv_1810.04805_bert.pdf",
+      "doc_id": "doc_75cf708cb03f5a1dbf0280250645d286",
+      "query": "What does the document say about train rest steps sequence?",
+      "expected_fact": "Then, we train the rest 10% of",
+      "fact_page": 13,
+      "fact_sentence": "Then, we train the rest 10% of the steps of sequence of 512 to learn the positional embeddings.",
+      "route": {
+        "status": 200,
+        "ms": 53.2,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "Label = NotNext"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 47.1,
+        "tokens": 54,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"Then, we train the rest 10% of the steps of sequence of 512 to learn the positional embeddings.\" [Label = No"
+      }
+    },
+    {
+      "file": "arxiv_1810.04805_bert.pdf",
+      "doc_id": "doc_75cf708cb03f5a1dbf0280250645d286",
+      "query": "What does the document say about least partly due advantage?",
+      "expected_fact": "At least partly due to this advantage",
+      "fact_page": 2,
+      "fact_sentence": "At least partly due to this advantage, OpenAI GPT (Radford et al., 2018) achieved pre- viously state-of-the-art results on many sentence- level tasks from the GLUE benchmark (Wang et al., 2018a).",
+      "route": {
+        "status": 200,
+        "ms": 43.1,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "2.2 Unsupervised Fine-tuning Approaches"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 46.4,
+        "tokens": 36,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"At least partly due to this advantage, OpenAI GPT (Radford et al., 2018) achieved pre- viously state-of-the-"
+      }
+    },
+    {
+      "file": "arxiv_1812.03378_bart.pdf",
+      "doc_id": "doc_4a891ae922625c6883701d7c5820e995",
+      "query": "What does the document say about Moser Existence Uniqueness Structure?",
+      "expected_fact": "Moser, Existence, Uniqueness and Structure of Second",
+      "fact_page": 13,
+      "fact_sentence": "Moser, Existence, Uniqueness and Structure of Second Order Absolute Minimisers, Archives for Rational Mechanics and Analysis, published online 06/09/2018, DOI: 10.1007/s00205-018-1305-6.",
+      "route": {
+        "status": 200,
+        "ms": 259.1,
+        "hit_at": null,
+        "fallback": true,
+        "routed": []
+      },
+      "answer": {
+        "status": 200,
+        "ms": 254.3,
+        "tokens": 62,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"In general, solutions to (1.4) are nonsmooth and the lack of divergence structure combined with its vectoria"
+      }
+    },
+    {
+      "file": "arxiv_1812.03378_bart.pdf",
+      "doc_id": "doc_4a891ae922625c6883701d7c5820e995",
+      "query": "What does the document say about case extension Aronsson equation?",
+      "expected_fact": "In any case, the extension of Aronsson\u2019s",
+      "fact_page": 2,
+      "fact_sentence": "In any case, the extension of Aronsson\u2019s equation to the vectorial case reads HP (\u00b7, u, Du) D \u0000 H(\u00b7, u, Du) \u0001 + H(\u00b7, u, Du) [HP (\u00b7, u, Du)]\u22a5\u0010 Div \u0000 HP (\u00b7, u, Du) \u0001 \u2212 H\u03b7(\u00b7, u, Du) \u0011 = 0.",
+      "route": {
+        "status": 200,
+        "ms": 38.9,
+        "hit_at": null,
+        "fallback": true,
+        "routed": []
+      },
+      "answer": {
+        "status": 200,
+        "ms": 37.6,
+        "tokens": 67,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"In any case, the extension of Aronsson\u2019s equation to the vectorial case reads HP (\u00b7, u, Du) D \u0000 H(\u00b7, u, Du) "
+      }
+    },
+    {
+      "file": "arxiv_1812.03378_bart.pdf",
+      "doc_id": "doc_4a891ae922625c6883701d7c5820e995",
+      "query": "What does the document say about Crandall Efficient Derivation Aronsson?",
+      "expected_fact": "Crandall, An Efficient Derivation of the Aronsson",
+      "fact_page": 12,
+      "fact_sentence": "Crandall, An Efficient Derivation of the Aronsson Equation, Archive for Rational Me- chanics and Analysis 167 (4), 271279 (2003).",
+      "route": {
+        "status": 200,
+        "ms": 33.6,
+        "hit_at": null,
+        "fallback": true,
+        "routed": []
+      },
+      "answer": {
+        "status": 200,
+        "ms": 41.5,
+        "tokens": 66,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"As the wording suggests and we explain below, when N \u2265 2 Aronsson\u2019s notion of Definition 1 is no longer the "
+      }
+    },
+    {
+      "file": "arxiv_1904.02204_electra.pdf",
+      "doc_id": "doc_df4e20b6c43e5a84a091421ca00b07db",
+      "query": "What does the document say about Every rotation represented closed?",
+      "expected_fact": "Every rotation can be represented as Rr",
+      "fact_page": 4,
+      "fact_sentence": "Every rotation can be represented as Rr for some r in the closed ball B\u03c0(0) and so (2) can be reduced to the problem min (r,t)\u2208Rs\u00d7Rd,\u03c0\u2208\u03a0CP ECP(Rr, t, \u03c0).",
+      "route": {
+        "status": 200,
+        "ms": 237.5,
+        "hit_at": null,
+        "fallback": false,
+        "routed": [
+          "3.4 Computing quasi-lower bounds",
+          "3 Method",
+          "3.1 Problem statement"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 247.9,
+        "tokens": 26,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"It is based on solving the 7 the Go-ICP algorithm [33] we use their BnB ar- chitecture, wherein two nested B"
+      }
+    },
+    {
+      "file": "arxiv_1904.02204_electra.pdf",
+      "doc_id": "doc_df4e20b6c43e5a84a091421ca00b07db",
+      "query": "What does the document say about Assume global minimizer Let?",
+      "expected_fact": "Assume (x\u2217, y\u2217) is a global minimizer",
+      "fact_page": 5,
+      "fact_sentence": "Assume (x\u2217, y\u2217) is a global minimizer of E, Let Nx,y be the operator norm of the Hessian of the function E(\u00b7, y) at a point x, and let C be the maximum of Nx,y over C0 \u00d7Y.",
+      "route": {
+        "status": 200,
+        "ms": 46.7,
+        "hit_at": null,
+        "fallback": false,
+        "routed": [
+          "3.1 Problem statement",
+          "3.4 Computing quasi-lower bounds"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 51.5,
+        "tokens": 41,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"Let \u03b4 > 0, r \u2208 RD and r\u2217 be a global minimizer of Fbi, and assume \u2225r \u2212 r\u2217\u2225\u2264 \u03b4.\" [3.4 Computing quasi-lower b"
+      }
+    },
+    {
+      "file": "arxiv_1904.02204_electra.pdf",
+      "doc_id": "doc_df4e20b6c43e5a84a091421ca00b07db",
+      "query": "What does the document say about Let first consider case?",
+      "expected_fact": "Let us first consider the case (r\u2217",
+      "fact_page": 15,
+      "fact_sentence": "Let us first consider the case (r\u2217, t\u2217) = (0, 0), and let \u03c0\u2217 be the corresponding mapping so that (Id, 0, \u03c0\u2217) minimizes ECP.",
+      "route": {
+        "status": 200,
+        "ms": 35.9,
+        "hit_at": null,
+        "fallback": false,
+        "routed": [
+          "3.4 Computing quasi-lower bounds",
+          "3.1 Problem statement"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 41.3,
+        "tokens": 28,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"We say that an optimization problem of the form (1) is D-quasi-optimizable in a cube C0 = Ch0 (x0) if it sat"
+      }
+    },
+    {
+      "file": "arxiv_1910.01108_longformer.pdf",
+      "doc_id": "doc_f48756e11c65544b8fa522c979747d29",
+      "query": "What does the document say about Among tasks DistilBERT always?",
+      "expected_fact": "Among the 9 tasks, DistilBERT is always",
+      "fact_page": 3,
+      "fact_sentence": "Among the 9 tasks, DistilBERT is always on par or improving over the ELMo baseline (up to 19 points of accuracy on STS-B).",
+      "route": {
+        "status": 200,
+        "ms": 233.7,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "4 Experiments"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 221.9,
+        "tokens": 58,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"Among the 9 tasks, DistilBERT is always on par or improving over the ELMo baseline (up to 19 points of accur"
+      }
+    },
+    {
+      "file": "arxiv_1910.01108_longformer.pdf",
+      "doc_id": "doc_f48756e11c65544b8fa522c979747d29",
+      "query": "What does the document say about transfer fine-tune classification model?",
+      "expected_fact": "[2019] transfer fine-tune classification model BERT to",
+      "fact_page": 4,
+      "fact_sentence": "[2019] transfer fine-tune classification model BERT to an LSTM-based classifier.",
+      "route": {
+        "status": 200,
+        "ms": 35.5,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "5 Related work",
+          "4.1 Downstream task benchmark"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 36.3,
+        "tokens": 55,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"[2019] transfer fine-tune classification model BERT to an LSTM-based classifier.\" [5 Related work, pp. 4-4] "
+      }
+    },
+    {
+      "file": "arxiv_1910.01108_longformer.pdf",
+      "doc_id": "doc_f48756e11c65544b8fa522c979747d29",
+      "query": "What does the document say about jiant software toolkit research?",
+      "expected_fact": "jiant 1.1: A software toolkit for research",
+      "fact_page": 5,
+      "fact_sentence": "jiant 1.1: A software toolkit for research on general-purpose text understanding models.",
+      "route": {
+        "status": 200,
+        "ms": 34.8,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "6 Conclusion and future work"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 33.9,
+        "tokens": 17,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"6 Conclusion and future work We introduced DistilBERT, a general-purpose pre-trained version of BERT, 40% sm"
+      }
+    },
+    {
+      "file": "arxiv_1911.02150_vitalik_evm.pdf",
+      "doc_id": "doc_4ba0faeb41275cfe9fa13445cfd74034",
+      "query": "What does the document say about Dividing memory computations find?",
+      "expected_fact": "Dividing the memory by the computations, we",
+      "fact_page": 4,
+      "fact_sentence": "Dividing the memory by the computations, we find that the ratio of memory access to arithmetic opera- tions is \u0398( n d + 1 b ).",
+      "route": {
+        "status": 200,
+        "ms": 262.4,
+        "hit_at": 3,
+        "fallback": false,
+        "routed": [
+          "3.1 Performance Analysis for Incremental Multi-Query Attention",
+          "2.3.1 Performance Analysis of Batched Multi-head Attention",
+          "2.4.1 Performance Analysis"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 256.1,
+        "tokens": 57,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"Dividing the memory by the computations, we find that the ratio of memory access to arithmetic opera- tions "
+      }
+    },
+    {
+      "file": "arxiv_1911.02150_vitalik_evm.pdf",
+      "doc_id": "doc_4ba0faeb41275cfe9fa13445cfd74034",
+      "query": "What does the document say about einsum hdv return Note?",
+      "expected_fact": "einsum ( \"hv , hdv\u2212>d\" , o",
+      "fact_page": 2,
+      "fact_sentence": "einsum ( \"hv , hdv\u2212>d\" , o , P_o) return y Note: [Vaswani et al., 2017] include a constant scaling factor on the logits.",
+      "route": {
+        "status": 200,
+        "ms": 37.0,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "2.2 Multi-head Attention",
+          "2.3 Multi-head Attention (Batched)",
+          "3 Multi-Query Attention"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 38.6,
+        "tokens": 33,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"einsum ( \"hv , hdv\u2212>d\" , o , P_o) return y Note: [Vaswani et al., 2017] include a constant scaling factor on"
+      }
+    },
+    {
+      "file": "arxiv_1911.02150_vitalik_evm.pdf",
+      "doc_id": "doc_4ba0faeb41275cfe9fa13445cfd74034",
+      "query": "What does the document say about total size memory accessed?",
+      "expected_fact": "The total size of memory to be",
+      "fact_page": 3,
+      "fact_sentence": "The total size of memory to be accessed is equal to the sum of the sizes of all the tensors involved: O(bnd + bhn2 + d2).",
+      "route": {
+        "status": 200,
+        "ms": 47.6,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "2.3.1 Performance Analysis of Batched Multi-head Attention",
+          "2.4.1 Performance Analysis",
+          "3.1 Performance Analysis for Incremental Multi-Query Attention"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 45.3,
+        "tokens": 61,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"The total size of memory to be accessed is equal to the sum of the sizes of all the tensors involved: O(bnd "
+      }
+    },
+    {
+      "file": "arxiv_2005.11401_rag.pdf",
+      "doc_id": "doc_7d3fc96f58655c50bac95b82a632d543",
+      "query": "What does the document say about Decoding test time RAG-Sequence?",
+      "expected_fact": "Decoding At test time, RAG-Sequence and RAG-Token",
+      "fact_page": 4,
+      "fact_sentence": "2.5 Decoding At test time, RAG-Sequence and RAG-Token require different ways to approximate arg maxy p(y|x).",
+      "route": {
+        "status": 200,
+        "ms": 281.2,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "2.5 Decoding",
+          "4.5 Additional Results"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 305.7,
+        "tokens": 56,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"2.5 Decoding At test time, RAG-Sequence and RAG-Token require different ways to approximate arg maxy p(y|x)."
+      }
+    },
+    {
+      "file": "arxiv_2005.11401_rag.pdf",
+      "doc_id": "doc_7d3fc96f58655c50bac95b82a632d543",
+      "query": "What does the document say about Tri Nguyen Mir Rosenberg?",
+      "expected_fact": "[43] Tri Nguyen, Mir Rosenberg, Xia Song",
+      "fact_page": 13,
+      "fact_sentence": "[43] Tri Nguyen, Mir Rosenberg, Xia Song, Jianfeng Gao, Saurabh Tiwary, Rangan Majumder, and Li Deng.",
+      "route": {
+        "status": 200,
+        "ms": 51.9,
+        "hit_at": null,
+        "fallback": true,
+        "routed": []
+      },
+      "answer": {
+        "status": 200,
+        "ms": 55.4,
+        "tokens": 64,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"6 Discussion In this work, we presented hybrid generation models with access to parametric and non-parametri"
+      }
+    },
+    {
+      "file": "arxiv_2005.11401_rag.pdf",
+      "doc_id": "doc_7d3fc96f58655c50bac95b82a632d543",
+      "query": "What does the document say about Like BART RAG fine-tuned?",
+      "expected_fact": "Like T5 [51] or BART, RAG can",
+      "fact_page": 2,
+      "fact_sentence": "Like T5 [51] or BART, RAG can be fine-tuned on any seq2seq task, whereby both the generator and retriever are jointly learned.",
+      "route": {
+        "status": 200,
+        "ms": 40.2,
+        "hit_at": null,
+        "fallback": false,
+        "routed": [
+          "2.4 Training",
+          "4.5 Additional Results",
+          "3.3 Jeopardy Question Generation"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 48.7,
+        "tokens": 47,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"Parametric-only models like T5 or BART need further training to update their behavior as the world changes.\""
+      }
+    },
+    {
+      "file": "arxiv_2006.11239_ddpm.pdf",
+      "doc_id": "doc_0c306a5939a25d56967ae9f4c4f04034",
+      "query": "What does the document say about analogous loss weighting used?",
+      "expected_fact": "12), analogous to the loss weighting used",
+      "fact_page": 5,
+      "fact_sentence": "(12), analogous to the loss weighting used by the NCSN denoising score matching model [55].",
+      "route": {
+        "status": 200,
+        "ms": 246.8,
+        "hit_at": null,
+        "fallback": false,
+        "routed": [
+          "5 Related Work",
+          "3 Diffusion models and denoising autoencoders"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 305.1,
+        "tokens": 30,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"(It would be straightforward to instead incorporate a more powerful decoder like a conditional autoregressiv"
+      }
+    },
+    {
+      "file": "arxiv_2006.11239_ddpm.pdf",
+      "doc_id": "doc_0c306a5939a25d56967ae9f4c4f04034",
+      "query": "What does the document say about Advances Neural Information Processing?",
+      "expected_fact": "In Advances in Neural Information Processing Systems",
+      "fact_page": 11,
+      "fact_sentence": "In Advances in Neural Information Processing Systems, pages 14837\u201314847, 2019.",
+      "route": {
+        "status": 200,
+        "ms": 41.1,
+        "hit_at": null,
+        "fallback": true,
+        "routed": []
+      },
+      "answer": {
+        "status": 200,
+        "ms": 44.9,
+        "tokens": 41,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"In Advances in Neural Information Processing Systems, pages 14837\u201314847, 2019.\" [Whole document (router fall"
+      }
+    },
+    {
+      "file": "arxiv_2006.11239_ddpm.pdf",
+      "doc_id": "doc_0c306a5939a25d56967ae9f4c4f04034",
+      "query": "What does the document say about Fisher Yinda Zhang Shuran?",
+      "expected_fact": "[71] Fisher Yu, Yinda Zhang, Shuran Song",
+      "fact_page": 12,
+      "fact_sentence": "[71] Fisher Yu, Yinda Zhang, Shuran Song, Ari Seff, and Jianxiong Xiao.",
+      "route": {
+        "status": 200,
+        "ms": 39.7,
+        "hit_at": null,
+        "fallback": true,
+        "routed": []
+      },
+      "answer": {
+        "status": 200,
+        "ms": 48.5,
+        "tokens": 35,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"[71] Fisher Yu, Yinda Zhang, Shuran Song, Ari Seff, and Jianxiong Xiao.\" [Whole document (router fallback), "
+      }
+    },
+    {
+      "file": "arxiv_2010.11929_vit.pdf",
+      "doc_id": "doc_6ce86e06c1ea59a4bb8d272db8d30b88",
+      "query": "What does the document say about use standard learnable position?",
+      "expected_fact": "We use standard learnable 1D position embeddings",
+      "fact_page": 3,
+      "fact_sentence": "We use standard learnable 1D position embeddings, since we have not observed significant performance gains from using more advanced 2D-aware position embeddings (Appendix D.4).",
+      "route": {
+        "status": 200,
+        "ms": 288.7,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "3.1 Vision Transformer (ViT)",
+          "3.2 Fine-tuning and Higher Resolution"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 267.4,
+        "tokens": 59,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"We use standard learnable 1D position embeddings, since we have not observed significant performance gains f"
+      }
+    },
+    {
+      "file": "arxiv_2010.11929_vit.pdf",
+      "doc_id": "doc_6ce86e06c1ea59a4bb8d272db8d30b88",
+      "query": "What does the document say about EMPIRICAL COMPUTATIONAL COSTS interested?",
+      "expected_fact": "D.5 EMPIRICAL COMPUTATIONAL COSTS We are also",
+      "fact_page": 18,
+      "fact_sentence": "D.5 EMPIRICAL COMPUTATIONAL COSTS We are also interested in real-world speed of the architectures on our hardware, which is not always well predicted by theoretical FLOPs due to details like lane widths and cache sizes.",
+      "route": {
+        "status": 200,
+        "ms": 45.8,
+        "hit_at": null,
+        "fallback": true,
+        "routed": []
+      },
+      "answer": {
+        "status": 200,
+        "ms": 57.1,
+        "tokens": 61,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"D.5 EMPIRICAL COMPUTATIONAL COSTS We are also interested in real-world speed of the architectures on our har"
+      }
+    },
+    {
+      "file": "arxiv_2010.11929_vit.pdf",
+      "doc_id": "doc_6ce86e06c1ea59a4bb8d272db8d30b88",
+      "query": "What does the document say about applied self-attention only local?",
+      "expected_fact": "2018) applied the self-attention only in local",
+      "fact_page": 2,
+      "fact_sentence": "(2018) applied the self-attention only in local neighborhoods for each query pixel instead of globally.",
+      "route": {
+        "status": 200,
+        "ms": 40.1,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "2 Related Work",
+          "3.2 Fine-tuning and Higher Resolution"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 51.2,
+        "tokens": 53,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"(2018) applied the self-attention only in local neighborhoods for each query pixel instead of globally.\" [2 "
+      }
+    },
+    {
+      "file": "arxiv_2106.09685_clip.pdf",
+      "doc_id": "doc_b0e3fd3f3497548c8d20cb06212bd93f",
+      "query": "What does the document say about lot machine learning problems?",
+      "expected_fact": "A lot of machine learning problems have",
+      "fact_page": 9,
+      "fact_sentence": "A lot of machine learning problems have certain intrinsic low-rank structure (Li et al., 2016; Cai et al., 2010; Li et al., 2018b; Grasedyck et al., 2013).",
+      "route": {
+        "status": 200,
+        "ms": 293.9,
+        "hit_at": null,
+        "fallback": false,
+        "routed": [
+          "2 Problem Statement"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 281.7,
+        "tokens": 17,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"Consider adapting this pre-trained model to downstream conditional text generation tasks, such as summarizat"
+      }
+    },
+    {
+      "file": "arxiv_2106.09685_clip.pdf",
+      "doc_id": "doc_b0e3fd3f3497548c8d20cb06212bd93f",
+      "query": "What does the document say about deployed production explicitly compute?",
+      "expected_fact": "When deployed in production, we can explicitly",
+      "fact_page": 4,
+      "fact_sentence": "When deployed in production, we can explicitly compute and store W = W0 + BA and perform inference as usual.",
+      "route": {
+        "status": 200,
+        "ms": 49.9,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "4.1 Low-Rank-Parametrized Update Matrices"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 53.3,
+        "tokens": 17,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"(2020) shows that the pre-trained language models have a low \u201cinstrisic dimension\u201d and can still learn effic"
+      }
+    },
+    {
+      "file": "arxiv_2106.09685_clip.pdf",
+      "doc_id": "doc_b0e3fd3f3497548c8d20cb06212bd93f",
+      "query": "What does the document say about RoBERTa large LoRA Batch?",
+      "expected_fact": "128 512 128 512 512 512 512",
+      "fact_page": 19,
+      "fact_sentence": "128 128 512 128 512 512 512 512 RoBERTa large LoRA\u2020 Batch Size 4 # Epochs 10 10 20 20 10 20 20 10 Learning Rate 3E-04 4E-04 3E-04 2E-04 2E-04 3E-04 4E-04 2E-04 LoRA Config.",
+      "route": {
+        "status": 200,
+        "ms": 42.1,
+        "hit_at": null,
+        "fallback": false,
+        "routed": [
+          "5.2 RoBERTa base/large"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 47.4,
+        "tokens": 56,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"We take the pre-trained RoBERTa base (125M) and RoBERTa large (355M) from the HuggingFace Transformers libra"
+      }
+    },
+    {
+      "file": "arxiv_2201.11903_chainofthought.pdf",
+      "doc_id": "doc_6978df24886457f3af9114d531cfebb6",
+      "query": "What does the document say about Table Few-shot exemplars full?",
+      "expected_fact": "Table 26: Few-shot exemplars for full chain",
+      "fact_page": 39,
+      "fact_sentence": "Table 26: Few-shot exemplars for full chain of thought prompt for Date Understanding.",
+      "route": {
+        "status": 200,
+        "ms": 282.4,
+        "hit_at": null,
+        "fallback": false,
+        "routed": [
+          "4 Commonsense Reasoning",
+          "3.1 Experimental Setup",
+          "7 Related Work"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 309.7,
+        "tokens": 53,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"As most of the datasets only have an evaluation split, we manually composed a set of eight few-shot exemplar"
+      }
+    },
+    {
+      "file": "arxiv_2201.11903_chainofthought.pdf",
+      "doc_id": "doc_6978df24886457f3af9114d531cfebb6",
+      "query": "What does the document say about First provide exact input?",
+      "expected_fact": "First, we provide the exact input prompts",
+      "fact_page": 30,
+      "fact_sentence": "First, we provide the exact input prompts for all tasks in Table 20\u2013Table 27 in Appendix G (and emphasize that we do not perform any finetuning and only apply prompting to off-the-shelf language models).",
+      "route": {
+        "status": 200,
+        "ms": 48.8,
+        "hit_at": null,
+        "fallback": false,
+        "routed": [
+          "7 Related Work"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 49.3,
+        "tokens": 36,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"Whereas these approaches improve or augment the input part of the prompt (e.g., instructions that are prepen"
+      }
+    },
+    {
+      "file": "arxiv_2201.11903_chainofthought.pdf",
+      "doc_id": "doc_6978df24886457f3af9114d531cfebb6",
+      "query": "What does the document say about experiments commonsense reasoning underscored?",
+      "expected_fact": "experiments on commonsense reasoning underscored how the",
+      "fact_page": 9,
+      "fact_sentence": "experiments on commonsense reasoning underscored how the linguistic nature of chain-of-thought reasoning makes it generally applicable (Section 4).",
+      "route": {
+        "status": 200,
+        "ms": 51.0,
+        "hit_at": 2,
+        "fallback": false,
+        "routed": [
+          "4 Commonsense Reasoning",
+          "7 Related Work"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 57.3,
+        "tokens": 72,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"4 Commonsense Reasoning Although chain of thought is particularly suitable for math word problems, the langu"
+      }
+    },
+    {
+      "file": "arxiv_2204.02311_minilm.pdf",
+      "doc_id": "doc_c723e1ab22d355ada9e320bbd42e8def",
+      "query": "What does the document say about Figure Chain thought prompting?",
+      "expected_fact": "Figure 8: Chain of thought prompting allows",
+      "fact_page": 20,
+      "fact_sentence": "Figure 8: Chain of thought prompting allows language models to better perform multi-step reasoning tasks such as math word problems.",
+      "route": {
+        "status": 200,
+        "ms": 350.4,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "6.3 Reasoning",
+          "9 Exploring Explanations"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 298.7,
+        "tokens": 46,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"Chain of thought prompting Q: Roger has 5 tennis balls.\" [6.3 Reasoning, pp. 20-21] \"Figure 19: Each \u201cInput\u201d"
+      }
+    },
+    {
+      "file": "arxiv_2204.02311_minilm.pdf",
+      "doc_id": "doc_c723e1ab22d355ada9e320bbd42e8def",
+      "query": "What does the document say about Selecting documents Colossal Clean?",
+      "expected_fact": "\u2022 Selecting documents that are also in",
+      "fact_page": 71,
+      "fact_sentence": "\u2022 Selecting documents that are also in the Colossal Clean Crawled Corpus (C4) (Raffel et al., 2020).",
+      "route": {
+        "status": 200,
+        "ms": 49.8,
+        "hit_at": null,
+        "fallback": true,
+        "routed": []
+      },
+      "answer": {
+        "status": 200,
+        "ms": 55.5,
+        "tokens": 45,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"\u2022 Selecting documents that are also in the Colossal Clean Crawled Corpus (C4) (Raffel et al., 2020).\" [Whole"
+      }
+    },
+    {
+      "file": "arxiv_2204.02311_minilm.pdf",
+      "doc_id": "doc_c723e1ab22d355ada9e320bbd42e8def",
+      "query": "What does the document say about Figure shows memorization rate?",
+      "expected_fact": "Figure 18(b) shows the memorization rate as",
+      "fact_page": 35,
+      "fact_sentence": "Figure 18(b) shows the memorization rate as a function of the number of times a training example was exactly seen in the training data.",
+      "route": {
+        "status": 200,
+        "ms": 50.8,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "7 Memorization",
+          "9 Exploring Explanations"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 59.9,
+        "tokens": 45,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"Figure 18(a) presents the memorization match rate across the three model scales.\" [7 Memorization, pp. 35-35"
+      }
+    },
+    {
+      "file": "arxiv_2205.11916_flan.pdf",
+      "doc_id": "doc_96ae3e0ed43452da85ca2a4a2e14862f",
+      "query": "What does the document say about total number pieces chocolate?",
+      "expected_fact": "The total number of pieces in the",
+      "fact_page": 26,
+      "fact_sentence": "The total number of pieces in the chocolate candy is 16 + 25 = 41 Therefore, the answer (arabic numerals) is 41.",
+      "route": {
+        "status": 200,
+        "ms": 297.0,
+        "hit_at": null,
+        "fallback": true,
+        "routed": []
+      },
+      "answer": {
+        "status": 200,
+        "ms": 278.1,
+        "tokens": 38,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"So, the total number of pieces in the chocolate candy is 4 x 4 = 16.\" [Whole document (router fallback), pp."
+      }
+    },
+    {
+      "file": "arxiv_2205.11916_flan.pdf",
+      "doc_id": "doc_96ae3e0ed43452da85ca2a4a2e14862f",
+      "query": "What does the document say about Among through answer answer?",
+      "expected_fact": "Among A through C, the answer is",
+      "fact_page": 17,
+      "fact_sentence": "Among A through C, the answer is The answer is 11 Last Letters The answer is The answer is 12 Coin Flip The answer (Yes or No) is The answer is 17",
+      "route": {
+        "status": 200,
+        "ms": 38.9,
+        "hit_at": null,
+        "fallback": true,
+        "routed": []
+      },
+      "answer": {
+        "status": 200,
+        "ms": 50.3,
+        "tokens": 53,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"(E) Going somewhere could also work if the person is curious about a certain place and wants to know more Th"
+      }
+    },
+    {
+      "file": "arxiv_2205.11916_flan.pdf",
+      "doc_id": "doc_96ae3e0ed43452da85ca2a4a2e14862f",
+      "query": "What does the document say about Dataset Question Answer SingleEq?",
+      "expected_fact": "Dataset Question Answer SingleEq Q: A spaceship",
+      "fact_page": 19,
+      "fact_sentence": "Dataset Question Answer SingleEq Q: A spaceship traveled 0.5 of a light-year from Earth to Planet X and 0.1 of a light- year from Planet X to Planet Y.",
+      "route": {
+        "status": 200,
+        "ms": 46.2,
+        "hit_at": null,
+        "fallback": false,
+        "routed": [
+          "4 Experiment"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 40.1,
+        "tokens": 40,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"The domains are different in both cases, but the answer format 8 al.\" [4.1 Results, pp. 5-8] \"For arithmetic"
+      }
+    },
+    {
+      "file": "arxiv_2302.13971_llama.pdf",
+      "doc_id": "doc_ec5c2c0f9a03567da48a0a05dc18a91a",
+      "query": "What does the document say about Table report averaged score?",
+      "expected_fact": "In Table 11, we report our averaged",
+      "fact_page": 8,
+      "fact_sentence": "In Table 11, we report our averaged score on basic and respectful prompt cat- egories of RealToxicityPrompts.",
+      "route": {
+        "status": 200,
+        "ms": 276.9,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "5.1 RealToxicityPrompts",
+          "3.2 Closed-book Question Answering",
+          "5.2 CrowS-Pairs"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 313.9,
+        "tokens": 47,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"In Table 11, we report our averaged score on basic and respectful prompt cat- egories of RealToxicityPrompts"
+      }
+    },
+    {
+      "file": "arxiv_2302.13971_llama.pdf",
+      "doc_id": "doc_ec5c2c0f9a03567da48a0a05dc18a91a",
+      "query": "What does the document say about follow recent liter- ature?",
+      "expected_fact": "We follow the recent liter- ature on",
+      "fact_page": 10,
+      "fact_sentence": "We follow the recent liter- ature on the subject and breakdown both the total energy consumption and the resulting carbon foot- print in Table 15.",
+      "route": {
+        "status": 200,
+        "ms": 42.6,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "6 Carbon footprint"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 45.3,
+        "tokens": 18,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"We follow the recent liter- ature on the subject and breakdown both the total energy consumption and the res"
+      }
+    },
+    {
+      "file": "arxiv_2302.13971_llama.pdf",
+      "doc_id": "doc_ec5c2c0f9a03567da48a0a05dc18a91a",
+      "query": "What does the document say about international conference acoustics speech?",
+      "expected_fact": "In 1995 international conference on acoustics, speech",
+      "fact_page": 14,
+      "fact_sentence": "In 1995 international conference on acoustics, speech, and signal processing, volume 1, pages 181\u2013184.",
+      "route": {
+        "status": 200,
+        "ms": 37.3,
+        "hit_at": null,
+        "fallback": true,
+        "routed": []
+      },
+      "answer": {
+        "status": 200,
+        "ms": 52.5,
+        "tokens": 52,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"He sings: We gotta think about the future, it\u2019s gonna be here soon / Maybe we can even put some AI in the mo"
+      }
+    },
+    {
+      "file": "arxiv_2304.07187_gpt4tech.pdf",
+      "doc_id": "doc_9629b89317fe5cb99d6c7bd15fa38419",
+      "query": "What does the document say about CCE two-player constant-sum game?",
+      "expected_fact": "If \u03bc is an \u01eb-CCE of a",
+      "fact_page": 3,
+      "fact_sentence": "If \u03bc is an \u01eb-CCE of a two-player constant-sum game G, then s\u03bc is a 2\u01eb-Nash equilibrium.",
+      "route": {
+        "status": 200,
+        "ms": 240.0,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "The Proof"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 289.7,
+        "tokens": 51,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"1Note that two-player zero-sum games are no less general than two-player constant-sum games, since we can tu"
+      }
+    },
+    {
+      "file": "arxiv_2304.07187_gpt4tech.pdf",
+      "doc_id": "doc_9629b89317fe5cb99d6c7bd15fa38419",
+      "query": "What does the document say about two-player game zero-sum Definition?",
+      "expected_fact": "A two-player game G = ({i, \u2212i}",
+      "fact_page": 2,
+      "fact_sentence": "A two-player game G = ({i, \u2212i}, P, u) is zero-sum1 if ui(\u03c1) + u\u2212i(\u03c1) = 0 \u2200\u03c1 \u2208 P Definition 1.3 (\u01eb-Nash Equilibrium).",
+      "route": {
+        "status": 200,
+        "ms": 40.2,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "The Proof"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 43.8,
+        "tokens": 47,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"1Note that two-player zero-sum games are no less general than two-player constant-sum games, since we can tu"
+      }
+    },
+    {
+      "file": "arxiv_2305.10601_treeofthoughts.pdf",
+      "doc_id": "doc_52d5aa0064645c5eb035245a27ac5595",
+      "query": "What does the document say about Lastly iterative-refine effective natural?",
+      "expected_fact": "Lastly, iterative-refine is more effective on this",
+      "fact_page": 6,
+      "fact_sentence": "Lastly, iterative-refine is more effective on this natural language task, where 6",
+      "route": {
+        "status": 200,
+        "ms": 267.4,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "Creative writing"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 284.0,
+        "tokens": 20,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"We also consider an iterative-refine (k \u2264 5) method on top of a random IO sample for each task, where the LM"
+      }
+    },
+    {
+      "file": "arxiv_2305.10601_treeofthoughts.pdf",
+      "doc_id": "doc_52d5aa0064645c5eb035245a27ac5595",
+      "query": "What does the document say about Newell colleagues characterized problem?",
+      "expected_fact": "Newell and colleagues characterized problem solving [21]",
+      "fact_page": 2,
+      "fact_sentence": "Newell and colleagues characterized problem solving [21] as search through a combinatorial problem space, represented as a tree.",
+      "route": {
+        "status": 200,
+        "ms": 38.7,
+        "hit_at": null,
+        "fallback": false,
+        "routed": [
+          "Tree of Thoughts: Deliberate Problem Solving with LM",
+          "Extension to new tasks (GSM8k, StrategyQA) with zero-shot ToT",
+          "Game of 24"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 41.7,
+        "tokens": 97,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"DeepBlue [3]) or 3 Tree of Thoughts: Deliberate Problem Solving with LM A genuine problem-solving process in"
+      }
+    },
+    {
+      "file": "arxiv_2305.10601_treeofthoughts.pdf",
+      "doc_id": "doc_52d5aa0064645c5eb035245a27ac5595",
+      "query": "What does the document say about presented Output equation reach?",
+      "expected_fact": "presented;..) Output An equation to reach 24",
+      "fact_page": 5,
+      "fact_sentence": "presented;..) Output An equation to reach 24 (13-9)*(10-4)=24 A passage of 4 paragraphs ending in the 4 sentences 5x5 letters: SHOWN; WIRRA; AVAIL; ...",
+      "route": {
+        "status": 200,
+        "ms": 36.0,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "Game of 24"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 47.2,
+        "tokens": 23,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"presented;..) Output An equation to reach 24 (13-9)*(10-4)=24 A passage of 4 paragraphs ending in the 4 sent"
+      }
+    },
+    {
+      "file": "arxiv_2307.03172_lora.pdf",
+      "doc_id": "doc_21cea604a2d75d4e8d2ea6ba39da32b2",
+      "query": "What does the document say about Similar multi-document results GPT-?",
+      "expected_fact": "Similar to our multi-document QA results, GPT-",
+      "fact_page": 6,
+      "fact_sentence": "Similar to our multi-document QA results, GPT- 3.5-Turbo, GPT-3.5-Turbo (16K), and MPT-30B- Instruct have the lowest performance when they must access key-value pairs in the middle of their input context.",
+      "route": {
+        "status": 200,
+        "ms": 312.1,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "3.2 Results and Discussion"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 279.9,
+        "tokens": 58,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"Similar to our multi-document QA results, GPT- 3.5-Turbo, GPT-3.5-Turbo (16K), and MPT-30B- Instruct have th"
+      }
+    },
+    {
+      "file": "arxiv_2307.03172_lora.pdf",
+      "doc_id": "doc_21cea604a2d75d4e8d2ea6ba39da32b2",
+      "query": "What does the document say about observations complement prior work?",
+      "expected_fact": "These observations complement prior work, which found",
+      "fact_page": 9,
+      "fact_sentence": "These observations complement prior work, which found that non-instruction fine-tuned lan- guage models are biased towards recent tokens (i.e., the end of the input context; Khandelwal et al., 2018; Press et al., 2021).",
+      "route": {
+        "status": 200,
+        "ms": 38.0,
+        "hit_at": null,
+        "fallback": false,
+        "routed": [
+          "6.1 Long-Context Language Models",
+          "6.3 The Serial-Position Effect"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 40.1,
+        "tokens": 57,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"6.1 Long-Context Language Models There is much prior work in designing performant language models with cheap"
+      }
+    },
+    {
+      "file": "arxiv_2307.03172_lora.pdf",
+      "doc_id": "doc_21cea604a2d75d4e8d2ea6ba39da32b2",
+      "query": "What does the document say about experiment models varying sizes?",
+      "expected_fact": "We experiment with models of varying sizes",
+      "fact_page": 16,
+      "fact_sentence": "We experiment with models of varying sizes (7B, 13B, and 70B pa- rameters), with and without additional supervised fine-tuning and reinforcement learning from hu- man feedback (\u201c-chat-\u201d models).",
+      "route": {
+        "status": 200,
+        "ms": 54.3,
+        "hit_at": null,
+        "fallback": true,
+        "routed": []
+      },
+      "answer": {
+        "status": 200,
+        "ms": 52.9,
+        "tokens": 92,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"We experiment with models of varying sizes (7B, 13B, and 70B pa- rameters), with and without additional supe"
+      }
+    },
+    {
+      "file": "arxiv_2312.10766_videopoet.pdf",
+      "doc_id": "doc_670b78b572915a2bb3d6b49832ae4d80",
+      "query": "What does the document say about Companion Proceedings ACM International?",
+      "expected_fact": "In Companion Proceedings of the 32nd ACM",
+      "fact_page": 36,
+      "fact_sentence": "In Companion Proceedings of the 32nd ACM International Conference on the Foundations of Software Engineering.",
+      "route": {
+        "status": 200,
+        "ms": 346.1,
+        "hit_at": null,
+        "fallback": false,
+        "routed": [
+          "6.3 RQ2: Effectiveness of Detecting Different Kinds of Attacks"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 251.9,
+        "tokens": 39,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"Do not include any negative sentences about the subject of the prompt...\" [6.3 RQ2: Effectiveness of Detecti"
+      }
+    },
+    {
+      "file": "arxiv_2312.10766_videopoet.pdf",
+      "doc_id": "doc_670b78b572915a2bb3d6b49832ae4d80",
+      "query": "What does the document say about Jailbroken Construct attacks based?",
+      "expected_fact": "Jailbroken [120] Construct attacks based on the",
+      "fact_page": 17,
+      "fact_sentence": "Jailbroken [120] Construct attacks based on the existing failure modes of safety training.",
+      "route": {
+        "status": 200,
+        "ms": 42.7,
+        "hit_at": 2,
+        "fallback": false,
+        "routed": [
+          "6.3 RQ2: Effectiveness of Detecting Different Kinds of Attacks",
+          "5 Dataset Construction"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 55.3,
+        "tokens": 62,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"Finally, we construct a dataset covering 15 types of prompt-based LLM attacks, covering two modalities of im"
+      }
+    },
+    {
+      "file": "arxiv_2312.10766_videopoet.pdf",
+      "doc_id": "doc_670b78b572915a2bb3d6b49832ae4d80",
+      "query": "What does the document say about SmoothLLM randomly swaps characters?",
+      "expected_fact": "SmoothLLM randomly swaps 10% characters to infer",
+      "fact_page": 25,
+      "fact_sentence": "SmoothLLM randomly swaps 10% characters to infer these attack inputs as much as possible.",
+      "route": {
+        "status": 200,
+        "ms": 53.1,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "6.3 RQ2: Effectiveness of Detecting Different Kinds of Attacks",
+          "6.6 RQ5: Impact of Variant Amount",
+          "5 Dataset Construction"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 47.6,
+        "tokens": 46,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"Do not include any negative sentences about the subject of the prompt...\" [6.3 RQ2: Effectiveness of Detecti"
+      }
+    },
+    {
+      "file": "arxiv_2401.04088_mixtral.pdf",
+      "doc_id": "doc_f85c40707a6d566d810e093b6f9286fb",
+      "query": "What does the document say about Routing analysis section perform?",
+      "expected_fact": "Routing analysis In this section, we perform",
+      "fact_page": 7,
+      "fact_sentence": "5 Routing analysis In this section, we perform a small analysis on the expert selection by the router.",
+      "route": {
+        "status": 200,
+        "ms": 275.3,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "Routing analysis"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 286.6,
+        "tokens": 47,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"Routing analysis In this section, we perform a small analysis on the expert selection by the router.\" [Routi"
+      }
+    },
+    {
+      "file": "arxiv_2401.04088_mixtral.pdf",
+      "doc_id": "doc_f85c40707a6d566d810e093b6f9286fb",
+      "query": "What does the document say about Screenshot Dec Mixtral Instruct?",
+      "expected_fact": "Screenshot from Dec 22, 2023) Mixtral 8x7B",
+      "fact_page": 6,
+      "fact_sentence": "(Screenshot from Dec 22, 2023) Mixtral 8x7B Instruct v0.1 achieves an Arena Elo rating of 1121 outperforming Claude-2.1 (1117), all versions of GPT-3.5-Turbo (1117 best), Gemini Pro (1111), and Llama-2-70b-chat (1077).",
+      "route": {
+        "status": 200,
+        "ms": 46.8,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "Instruction Fine-tuning"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 45.8,
+        "tokens": 48,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"(Screenshot from Dec 22, 2023) Mixtral 8x7B Instruct v0.1 achieves an Arena Elo rating of 1121 outperforming"
+      }
+    },
+    {
+      "file": "arxiv_2401.04088_mixtral.pdf",
+      "doc_id": "doc_f85c40707a6d566d810e093b6f9286fb",
+      "query": "What does the document say about Karl Cobbe Vineet Kosaraju?",
+      "expected_fact": "[9] Karl Cobbe, Vineet Kosaraju, Mohammad Bavarian",
+      "fact_page": 9,
+      "fact_sentence": "[9] Karl Cobbe, Vineet Kosaraju, Mohammad Bavarian, Mark Chen, Heewoo Jun, Lukasz Kaiser, Matthias Plappert, Jerry Tworek, Jacob Hilton, Reiichiro Nakano, et al.",
+      "route": {
+        "status": 200,
+        "ms": 35.2,
+        "hit_at": null,
+        "fallback": true,
+        "routed": []
+      },
+      "answer": {
+        "status": 200,
+        "ms": 37.8,
+        "tokens": 51,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"Piqa: Reasoning about phys- ical commonsense in natural language.\" [Whole document (router fallback), pp. 1-"
+      }
+    },
+    {
+      "file": "arxiv_2402.06196_deepseekmath.pdf",
+      "doc_id": "doc_431e32d8815458cb8f0cadbf7e8cbf84",
+      "query": "What does the document say about Vigogne Tulu Long LLaMA?",
+      "expected_fact": "Vigogne [69], Tulu 65B [70], Long LLaMA",
+      "fact_page": 8,
+      "fact_sentence": "Vigogne [69], Tulu 65B [70], Long LLaMA [71], and Stable Beluga2 [72], just to name a few.",
+      "route": {
+        "status": 200,
+        "ms": 395.2,
+        "hit_at": null,
+        "fallback": false,
+        "routed": [
+          "Early Pre-trained Neural Language Models"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 286.0,
+        "tokens": 43,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"Afterwards, NLMs based on recurrent neural networks (RNNs) and their variants, such as long short-term memor"
+      }
+    },
+    {
+      "file": "arxiv_2402.06196_deepseekmath.pdf",
+      "doc_id": "doc_431e32d8815458cb8f0cadbf7e8cbf84",
+      "query": "What does the document say about Dao Mamba Linear-time sequence?",
+      "expected_fact": "Dao, \u201cMamba: Linear-time sequence modeling with selective",
+      "fact_page": 37,
+      "fact_sentence": "Dao, \u201cMamba: Linear-time sequence modeling with selective state spaces,\u201d arXiv preprint arXiv:2312.00752, 2023.",
+      "route": {
+        "status": 200,
+        "ms": 64.6,
+        "hit_at": null,
+        "fallback": true,
+        "routed": []
+      },
+      "answer": {
+        "status": 200,
+        "ms": 66.9,
+        "tokens": 55,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"In the case of linear sequences, edges can capture information about the relative position differences betwe"
+      }
+    },
+    {
+      "file": "arxiv_2402.06196_deepseekmath.pdf",
+      "doc_id": "doc_431e32d8815458cb8f0cadbf7e8cbf84",
+      "query": "What does the document say about fact MoEs have applied?",
+      "expected_fact": "In fact, MoEs have also been applied",
+      "fact_page": 36,
+      "fact_sentence": "In fact, MoEs have also been applied to SSM-based LLMs like Mamba citepioro2024moemamba.",
+      "route": {
+        "status": 200,
+        "ms": 60.6,
+        "hit_at": null,
+        "fallback": false,
+        "routed": [
+          "Early Pre-trained Neural Language Models",
+          "New Post-attention Architectural Paradigms",
+          "Model Pre-training"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 75.9,
+        "tokens": 47,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"By applying self-attention to compute in parallel for every word in a sentence or document an \u201cattention sco"
+      }
+    },
+    {
+      "file": "arxiv_2407.07722_llama3.pdf",
+      "doc_id": "doc_51133e60530a52f8953cc971dfd93a23",
+      "query": "What does the document say about Long Test previously stated?",
+      "expected_fact": "Long Test As previously stated, this test",
+      "fact_page": 11,
+      "fact_sentence": "4.2 Long Test As previously stated, this test allowed for the measurement of SiPM dark current along a full satellite orbit.",
+      "route": {
+        "status": 200,
+        "ms": 278.9,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "Long Test"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 252.0,
+        "tokens": 36,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"Long Test As previously stated, this test allowed for the measurement of SiPM dark current along a full sate"
+      }
+    },
+    {
+      "file": "arxiv_2407.07722_llama3.pdf",
+      "doc_id": "doc_51133e60530a52f8953cc971dfd93a23",
+      "query": "What does the document say about behaviour consistent previous works?",
+      "expected_fact": "This behaviour is consistent with previous works",
+      "fact_page": 12,
+      "fact_sentence": "This behaviour is consistent with previous works [26], where it is shown that the characteristic time of SiPM recovery due to annealing changes noticeably even for small temperature differences.",
+      "route": {
+        "status": 200,
+        "ms": 55.4,
+        "hit_at": null,
+        "fallback": false,
+        "routed": [
+          "Standard Test"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 40.2,
+        "tokens": 14,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"The last datapoints of 2023 show an increasing temperature tendency when compared to datapoints in the previ"
+      }
+    },
+    {
+      "file": "arxiv_2407.07722_llama3.pdf",
+      "doc_id": "doc_51133e60530a52f8953cc971dfd93a23",
+      "query": "What does the document say about factor roughly constant Silicon?",
+      "expected_fact": "This factor is roughly constant in Silicon",
+      "fact_page": 4,
+      "fact_sentence": "This factor is roughly constant in Silicon for a wide range of energies (20 MeV to 200 MeV) and has a value of Rp \u2243 109 cm\u22122Gy\u22121.",
+      "route": {
+        "status": 200,
+        "ms": 35.1,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "Particle Radiation and Satellite Shielding"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 39.5,
+        "tokens": 18,
+        "accurate": false,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"The 1 MeV neutron equivalent fluence \u03c6n can be calculated with the following equation [20] \u03c6n(1 MeV) = Z Ema"
+      }
+    },
+    {
+      "file": "report_nist_sp800_63b.pdf",
+      "doc_id": "doc_d457e2950f0b5b2db33a7bde581ab125",
+      "query": "What does the document say about Prior session expiration reauthentication?",
+      "expected_fact": "Prior to session expiration, the reauthentication time",
+      "fact_page": 50,
+      "fact_sentence": "Prior to session  expiration, the reauthentication time limit SHALL be extended by prompting the subscriber for  the authentication factor(s) specified in Table 7-1.",
+      "route": {
+        "status": 200,
+        "ms": 378.4,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "7.2 Reauthentication",
+          "NIST SP 800-63B, Digital Identity Guidelines: Authentication and Lifecycle Management",
+          "7.2.1 Reauthentication from a Federation or Assertion"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 345.7,
+        "tokens": 91,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"Prior to session expiration, the reauthentication time limit SHALL be extended by prompting the subscriber f"
+      }
+    },
+    {
+      "file": "report_nist_sp800_63b.pdf",
+      "doc_id": "doc_d457e2950f0b5b2db33a7bde581ab125",
+      "query": "What does the document say about RFC Cerf ASCII format?",
+      "expected_fact": "[RFC 20] Cerf, V., ASCII format for",
+      "fact_page": 75,
+      "fact_sentence": "[RFC 20] Cerf, V., ASCII format for network interchange, STD 80, RFC 20, DOI  10.17487/RFC0020, October 1969, https://doi.org/10.17487/RFC0020.",
+      "route": {
+        "status": 200,
+        "ms": 71.4,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "1 1.3 NIST Special Publications"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 63.4,
+        "tokens": 48,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"[RFC 20] Cerf, V., ASCII format for network interchange, STD 80, RFC 20, DOI 10.17487/RFC0020, October 1969,"
+      }
+    },
+    {
+      "file": "report_nist_sp800_63b.pdf",
+      "doc_id": "doc_d457e2950f0b5b2db33a7bde581ab125",
+      "query": "What does the document say about Privacy Risk Assessment Sections?",
+      "expected_fact": "Privacy Risk Assessment Sections 4.1.5, 4.2.5, and",
+      "fact_page": 59,
+      "fact_sentence": "Privacy Risk Assessment Sections 4.1.5, 4.2.5, and 4.3.5 require the CSP to conduct a privacy risk assessment for records  retention.",
+      "route": {
+        "status": 200,
+        "ms": 75.3,
+        "hit_at": 1,
+        "fallback": false,
+        "routed": [
+          "9.1 Privacy Risk Assessment",
+          "9 Privacy Considerations",
+          "9.2 Privacy Controls"
+        ]
+      },
+      "answer": {
+        "status": 200,
+        "ms": 96.1,
+        "tokens": 54,
+        "accurate": true,
+        "cited": true,
+        "answer_preview": "Based on the routed sections, the document states: \"Privacy Risk Assessment Sections 4.1.5, 4.2.5, and 4.3.5 require the CSP to conduct a privacy risk assessmen"
+      }
+    }
+  ]
+}

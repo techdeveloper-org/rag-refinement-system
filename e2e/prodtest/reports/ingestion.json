@@ -1,0 +1,292 @@
+[
+  {
+    "file": "arxiv_1706.03762_attention.pdf",
+    "status": 200,
+    "doc_id": "doc_b2067fae5aea504fb6727600dd674ffc",
+    "pages": 15,
+    "ingest_status": "indexed",
+    "sections": 22,
+    "deduplicated": true,
+    "ms": 935.5,
+    "error": null
+  },
+  {
+    "file": "arxiv_1810.04805_bert.pdf",
+    "status": 200,
+    "doc_id": "doc_75cf708cb03f5a1dbf0280250645d286",
+    "pages": 16,
+    "ingest_status": "indexed",
+    "sections": 41,
+    "deduplicated": true,
+    "ms": 42.7,
+    "error": null
+  },
+  {
+    "file": "arxiv_1812.03378_bart.pdf",
+    "status": 200,
+    "doc_id": "doc_4a891ae922625c6883701d7c5820e995",
+    "pages": 13,
+    "ingest_status": "indexed",
+    "sections": 3,
+    "deduplicated": true,
+    "ms": 45.6,
+    "error": null
+  },
+  {
+    "file": "arxiv_1904.02204_electra.pdf",
+    "status": 200,
+    "doc_id": "doc_df4e20b6c43e5a84a091421ca00b07db",
+    "pages": 16,
+    "ingest_status": "indexed",
+    "sections": 13,
+    "deduplicated": true,
+    "ms": 135.5,
+    "error": null
+  },
+  {
+    "file": "arxiv_1910.01108_longformer.pdf",
+    "status": 200,
+    "doc_id": "doc_f48756e11c65544b8fa522c979747d29",
+    "pages": 5,
+    "ingest_status": "indexed",
+    "sections": 8,
+    "deduplicated": true,
+    "ms": 42.6,
+    "error": null
+  },
+  {
+    "file": "arxiv_1911.02150_vitalik_evm.pdf",
+    "status": 200,
+    "doc_id": "doc_4ba0faeb41275cfe9fa13445cfd74034",
+    "pages": 9,
+    "ingest_status": "indexed",
+    "sections": 15,
+    "deduplicated": true,
+    "ms": 39.6,
+    "error": null
+  },
+  {
+    "file": "arxiv_2005.11401_rag.pdf",
+    "status": 200,
+    "doc_id": "doc_7d3fc96f58655c50bac95b82a632d543",
+    "pages": 19,
+    "ingest_status": "indexed",
+    "sections": 29,
+    "deduplicated": true,
+    "ms": 53.3,
+    "error": null
+  },
+  {
+    "file": "arxiv_2006.11239_ddpm.pdf",
+    "status": 200,
+    "doc_id": "doc_0c306a5939a25d56967ae9f4c4f04034",
+    "pages": 25,
+    "ingest_status": "indexed",
+    "sections": 18,
+    "deduplicated": true,
+    "ms": 177.5,
+    "error": null
+  },
+  {
+    "file": "arxiv_2010.11929_vit.pdf",
+    "status": 201,
+    "doc_id": "doc_6ce86e06c1ea59a4bb8d272db8d30b88",
+    "pages": 22,
+    "ingest_status": "indexed",
+    "sections": 30,
+    "deduplicated": false,
+    "ms": 2801.5,
+    "error": null
+  },
+  {
+    "file": "arxiv_2106.09685_clip.pdf",
+    "status": 201,
+    "doc_id": "doc_b0e3fd3f3497548c8d20cb06212bd93f",
+    "pages": 26,
+    "ingest_status": "indexed",
+    "sections": 37,
+    "deduplicated": false,
+    "ms": 3528.4,
+    "error": null
+  },
+  {
+    "file": "arxiv_2201.11903_chainofthought.pdf",
+    "status": 201,
+    "doc_id": "doc_6978df24886457f3af9114d531cfebb6",
+    "pages": 43,
+    "ingest_status": "indexed",
+    "sections": 35,
+    "deduplicated": false,
+    "ms": 4398.1,
+    "error": null
+  },
+  {
+    "file": "arxiv_2204.02311_minilm.pdf",
+    "status": 201,
+    "doc_id": "doc_c723e1ab22d355ada9e320bbd42e8def",
+    "pages": 87,
+    "ingest_status": "indexed",
+    "sections": 44,
+    "deduplicated": false,
+    "ms": 6599.2,
+    "error": null
+  },
+  {
+    "file": "arxiv_2205.11916_flan.pdf",
+    "status": 201,
+    "doc_id": "doc_96ae3e0ed43452da85ca2a4a2e14862f",
+    "pages": 42,
+    "ingest_status": "indexed",
+    "sections": 23,
+    "deduplicated": false,
+    "ms": 3614.8,
+    "error": null
+  },
+  {
+    "file": "arxiv_2302.13971_llama.pdf",
+    "status": 201,
+    "doc_id": "doc_ec5c2c0f9a03567da48a0a05dc18a91a",
+    "pages": 27,
+    "ingest_status": "indexed",
+    "sections": 38,
+    "deduplicated": false,
+    "ms": 3077.4,
+    "error": null
+  },
+  {
+    "file": "arxiv_2304.07187_gpt4tech.pdf",
+    "status": 201,
+    "doc_id": "doc_9629b89317fe5cb99d6c7bd15fa38419",
+    "pages": 4,
+    "ingest_status": "indexed",
+    "sections": 2,
+    "deduplicated": false,
+    "ms": 208.4,
+    "error": null
+  },
+  {
+    "file": "arxiv_2305.10601_treeofthoughts.pdf",
+    "status": 201,
+    "doc_id": "doc_52d5aa0064645c5eb035245a27ac5595",
+    "pages": 14,
+    "ingest_status": "indexed",
+    "sections": 14,
+    "deduplicated": false,
+    "ms": 909.7,
+    "error": null
+  },
+  {
+    "file": "arxiv_2307.03172_lora.pdf",
+    "status": 201,
+    "doc_id": "doc_21cea604a2d75d4e8d2ea6ba39da32b2",
+    "pages": 18,
+    "ingest_status": "indexed",
+    "sections": 27,
+    "deduplicated": false,
+    "ms": 1514.7,
+    "error": null
+  },
+  {
+    "file": "arxiv_2312.10766_videopoet.pdf",
+    "status": 201,
+    "doc_id": "doc_670b78b572915a2bb3d6b49832ae4d80",
+    "pages": 40,
+    "ingest_status": "indexed",
+    "sections": 24,
+    "deduplicated": false,
+    "ms": 4235.6,
+    "error": null
+  },
+  {
+    "file": "arxiv_2401.04088_mixtral.pdf",
+    "status": 201,
+    "doc_id": "doc_f85c40707a6d566d810e093b6f9286fb",
+    "pages": 13,
+    "ingest_status": "indexed",
+    "sections": 10,
+    "deduplicated": false,
+    "ms": 1876.0,
+    "error": null
+  },
+  {
+    "file": "arxiv_2402.06196_deepseekmath.pdf",
+    "status": 201,
+    "doc_id": "doc_431e32d8815458cb8f0cadbf7e8cbf84",
+    "pages": 44,
+    "ingest_status": "indexed",
+    "sections": 76,
+    "deduplicated": false,
+    "ms": 8302.3,
+    "error": null
+  },
+  {
+    "file": "arxiv_2407.07722_llama3.pdf",
+    "status": 201,
+    "doc_id": "doc_51133e60530a52f8953cc971dfd93a23",
+    "pages": 15,
+    "ingest_status": "indexed",
+    "sections": 9,
+    "deduplicated": false,
+    "ms": 817.7,
+    "error": null
+  },
+  {
+    "file": "book_postgresql_16_manual.pdf",
+    "status": 0,
+    "doc_id": null,
+    "error": "ReadTimeout: timed out"
+  },
+  {
+    "file": "gov_dpdp_act_2023.pdf",
+    "status": 0,
+    "doc_id": null,
+    "error": "ReadTimeout: timed out"
+  },
+  {
+    "file": "gov_dpdp_rules_2025_bilingual.pdf",
+    "status": 0,
+    "doc_id": null,
+    "error": "ReadError: [WinError 10054] An existing connection was forcibly closed by the remote host"
+  },
+  {
+    "file": "gov_nist_ai_rmf.pdf",
+    "status": 0,
+    "doc_id": null,
+    "error": "ConnectError: [WinError 10061] No connection could be made because the target machine actively refused it"
+  },
+  {
+    "file": "gov_nist_sp800_53.pdf",
+    "status": 0,
+    "doc_id": null,
+    "error": "ConnectError: [WinError 10061] No connection could be made because the target machine actively refused it"
+  },
+  {
+    "file": "report_nist_csf.pdf",
+    "status": 0,
+    "doc_id": null,
+    "error": "ConnectError: [WinError 10061] No connection could be made because the target machine actively refused it"
+  },
+  {
+    "file": "report_nist_fips140.pdf",
+    "status": 0,
+    "doc_id": null,
+    "error": "ConnectError: [WinError 10061] No connection could be made because the target machine actively refused it"
+  },
+  {
+    "file": "report_nist_sp800_57.pdf",
+    "status": 0,
+    "doc_id": null,
+    "error": "ConnectError: [WinError 10061] No connection could be made because the target machine actively refused it"
+  },
+  {
+    "file": "report_nist_sp800_63b.pdf",
+    "status": 201,
+    "doc_id": "doc_d457e2950f0b5b2db33a7bde581ab125",
+    "pages": 80,
+    "ingest_status": "indexed",
+    "sections": 120,
+    "deduplicated": false,
+    "ms": 6350.1,
+    "error": null
+  }
+]
