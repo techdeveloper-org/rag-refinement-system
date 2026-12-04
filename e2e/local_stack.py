@@ -97,6 +97,12 @@ def main() -> int:
         default=True,
         help="wipe the local data directory before starting (reproducible runs)",
     )
+    parser.add_argument(
+        "--no-fresh",
+        dest="fresh",
+        action="store_false",
+        help="keep the existing data directory (persist documents across restarts)",
+    )
     args = parser.parse_args()
 
     import run_api
