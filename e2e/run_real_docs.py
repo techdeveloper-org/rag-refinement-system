@@ -37,7 +37,7 @@ CASES: dict[str, dict[str, object]] = {
             "Definitions.",
             "Notice.",
             "Consent.",
-            "Grounds forprocessingpersonal data.",
+            "Grounds for processing personal data.",
             "Penalties.",
         ],
         "expected_level1": "CHAPTER",

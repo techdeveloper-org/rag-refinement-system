@@ -369,6 +369,20 @@ _BOLD_MIN_SIZE_RATIO = 0.95
 _CHAPTER_RE: re.Pattern[str] = re.compile(r"^CHAPTER\s+[IVXLCDM]+$")
 """A gazette/statute chapter marker: ``CHAPTER I``, ``CHAPTER XII``."""
 
+_SCHEDULE_RE: re.Pattern[str] = re.compile(
+    r"^(?:FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH|"
+    r"ELEVENTH|TWELFTH)\s+SCHEDULE$",
+    re.IGNORECASE,
+)
+"""A statute schedule marker: ``FIRST SCHEDULE`` ... ``TWELFTH SCHEDULE``.
+
+Statutes attach tables and forms as numbered schedules; the schedule title is a
+stand-alone all-caps block, which ``_looks_like_heading`` deliberately rejects
+as a map/table label. Like ``CHAPTER`` markers, a schedule marker is structure
+regardless of typography (prodtest finding F5: the bilingual DPDP Rules lost
+every schedule heading and degraded to 4 sections).
+"""
+
 _DROP_CAP_RE: re.Pattern[str] = re.compile(r"^([A-Z])\s+([A-Z]{2,}[A-Za-z]*)(?=\s|$)")
 """Drop-cap split: a display initial extracted as its own run (``M INISTRY``)."""
 
@@ -602,8 +616,18 @@ def _detect_headers(doc: ParsedDocument) -> tuple[TocEntry, ...]:
             # ---- Gazette / statute layout -------------------------------------
             # "CHAPTER II" is a top-level heading regardless of typography.
             compact = " ".join(text.split())
-            if _CHAPTER_RE.match(_merge_drop_caps(compact)):
-                title = _merge_drop_caps(compact)
+            merged = _merge_drop_caps(compact)
+            if _CHAPTER_RE.match(merged):
+                title = merged
+                key = " ".join(title.lower().split())
+                if key not in seen:
+                    seen.add(key)
+                    raw.append((page.number, 0, block.y0, 1, title))
+                continue
+            # "FIRST SCHEDULE" ... is likewise structure regardless of typography
+            # (all-caps, so the typographic path would reject it as a map label).
+            if _SCHEDULE_RE.match(merged):
+                title = merged.upper()
                 key = " ".join(title.lower().split())
                 if key not in seen:
                     seen.add(key)
