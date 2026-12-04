@@ -3,7 +3,7 @@
 [![CI](https://github.com/techdeveloper-org/rag-refinement-system/actions/workflows/ci.yml/badge.svg)](https://github.com/techdeveloper-org/rag-refinement-system/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
-[![Coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/techdeveloper-org/rag-refinement-system)
+[![Coverage: 80%+ enforced](https://img.shields.io/badge/coverage-80%25%2B_enforced-brightgreen)](https://github.com/techdeveloper-org/rag-refinement-system)
 [![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
@@ -82,7 +82,8 @@ Full product context: **[PRD.md](./PRD.md)** · Requirements: **[SRS.md](./SRS.m
 | Backend implementation (ingestion, LangGraph router, FastAPI API, auth, rate limiting) | Implemented |
 | Frontend personal tool (React + Vite SPA, 48 vitest tests) | Implemented |
 | Hallucination gate | NLI = 1.0, FactScore = 1.0 |
-| QA pipeline | **100% statement + branch coverage**; 286 Python tests pass; DRE = 1.0 |
+| QA pipeline | **389 Python tests pass**; coverage gate **≥ 80% enforced in CI** (currently ~82%); DRE = 1.0 |
+| Production-corpus testing | **30 real internet PDFs (~75 MB) validated** — TOC extraction 30/30, quality eval **9/9 gates**, adversarial matrix (injection, isolation, multilingual, malformed PDFs) — see `e2e/prodtest/` |
 | Security audit | **APPROVED** — 0 unresolved findings |
 | Reliability gate | **RS = 1.0** — deploy authorized |
 | Production deploy config | Production-ready compose + k8s manifests + runbook |
@@ -242,14 +243,14 @@ All errors use RFC 7807 `application/problem+json`.
 ### Running Tests
 
 ```bash
-# Full Python suite (286 passed, 1 skipped)
+# Full Python suite (389 passed)
 python -m pytest -q
 
-# With coverage (100% statement + branch)
-python -m pytest --cov=backend --cov=ingestion --cov=router --cov=db --cov-report=term-missing
+# With coverage (CI fails under 80%)
+python -m pytest --cov=backend --cov=ingestion --cov=router --cov=db --cov-fail-under=80 --cov-report=term-missing
 
-# Lint + type-check
-python -m ruff check backend ingestion tests
+# Lint + type-check (same commands CI runs)
+python -m ruff check backend ingestion router db tests
 python -m mypy backend ingestion router db
 
 # Frontend (Vitest — 48 tests)
@@ -705,6 +706,30 @@ whose embedded ToUnicode map is wrong (`न` extracts as `ि`), so the text lay
 is corrupted. That is a PDF-encoding defect, not a pipeline one — route such documents
 through the OCR provider (`ingestion/ocr.py`) instead.
 
+### Production-Corpus Test Harness (`e2e/prodtest/`)
+
+The harness that runs the product against a large, diverse corpus of **real PDFs
+downloaded live from the internet** (~30 documents, ~75 MB: arXiv papers, NIST
+reports, India's DPDP Act + bilingual gazette rules, a 3074-page PostgreSQL
+manual). It is what found and drove the fixes for the ingestion O(N²), the
+local-Qdrant full-scan latency, the concurrent-ingest race and the zero-page
+503. The corpus itself is fetched on demand and never committed.
+
+```bash
+python e2e/prodtest/download_corpus.py     # fetch + verify the PDF corpus
+python e2e/prodtest/validate_toc.py        # TOC structure validation, all PDFs
+python e2e/local_stack.py start --data-dir e2e/.prodtest --no-fresh
+python e2e/prodtest/ingest_corpus.py       # upload every PDF through the API
+python e2e/prodtest/qa_accuracy.py         # auto-generated QA + routing grades
+python e2e/prodtest/adversarial.py         # malformed PDFs, injection, isolation
+```
+
+What each stage asserts: valid disjoint page ranges for every extracted TOC
+(Scenario A bookmarks and Scenario B heuristics), routing recall against the
+product's own persisted TOC, answer accuracy against verbatim source facts,
+zero fabricated answers on out-of-scope questions, no cross-document leakage,
+and clean 4xx Problem responses for malformed uploads.
+
 ---
 
 ### End-to-End Verification (proof, not unit tests)
@@ -798,7 +823,9 @@ rag-refinement-system/
 ├── db/               # SQLAlchemy async models + Qdrant bootstrap
 ├── frontend/         # React + Vite + TailwindCSS personal tool SPA
 ├── deploy/           # Docker Compose (prod), Kubernetes manifests, runbook
-├── tests/            # Pytest suite (286 tests, 100% coverage)
+├── tests/            # Pytest suite (389 tests, ≥80% coverage gate in CI)
+├── e2e/              # Local zero-dependency stack + live e2e/eval harnesses
+│   └── prodtest/     # Production-corpus harness: download → TOC validate → ingest → QA → adversarial
 ├── docs/             # Architecture, API contract, phase-gated delivery docs
 ├── uml/              # 13 Mermaid UML diagrams (auto-generated)
 └── drawio/           # Draw.io diagrams (auto-generated)
@@ -847,7 +874,7 @@ Contributions are welcome — bug reports, feature requests, documentation impro
 Please read **[CONTRIBUTING.md](CONTRIBUTING.md)** for the full guide, including:
 
 - How to open issues and pull requests
-- The quality gates CI enforces (100% coverage, 0 security findings)
+- The quality gates CI enforces (≥80% coverage, 0 security findings)
 - Commit message conventions
 - Code style and docstring requirements
 
