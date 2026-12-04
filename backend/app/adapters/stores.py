@@ -21,7 +21,7 @@ from typing import Any
 
 from db.models import Document, Section
 from sqlalchemy import create_engine, delete, insert, select
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
 from backend.app.api.interfaces import DependencyUnavailable, RetrievedPassage
@@ -361,6 +361,18 @@ class SqlAlchemySectionStore:
                         ],
                     )
                 return len(rows)
+        except IntegrityError as exc:
+            # A constraint violation means the pipeline produced structurally
+            # invalid rows (e.g. a zero-page document) - a client-data problem,
+            # NOT a store outage. Mapping it to DependencyUnavailable surfaced a
+            # misleading 503 "structure store unreachable" (prodtest finding F4).
+            raise ProblemException(
+                status_code=422,
+                code="DOCUMENT_STRUCTURE_INVALID",
+                title="Unprocessable Content",
+                detail="document structure rejected by the structure store: "
+                f"{exc.orig}",
+            ) from exc
         except SQLAlchemyError as exc:
             raise DependencyUnavailable("structure store unreachable") from exc
 

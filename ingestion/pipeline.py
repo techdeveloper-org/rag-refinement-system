@@ -39,7 +39,7 @@ from ingestion.ids import (
     whole_document_section_id,
 )
 from ingestion.ocr import OcrProvider, apply_ocr
-from ingestion.parser import ParsedDocument, Parser, content_hash
+from ingestion.parser import ParsedDocument, ParseError, Parser, content_hash
 from ingestion.toc_extractor import LlmRefiner, TocEntry, extract_toc
 from ingestion.tokenization import TOKEN_RE as _TOKEN_RE
 
@@ -798,6 +798,14 @@ def ingest_document(
         ).as_dict()
 
     parsed = parser.parse(doc.data)
+    if parsed.page_count <= 0:
+        # A truncated/corrupt file can open in PyMuPDF yet report zero pages.
+        # Persisting it would violate sections_page_range_valid (page_end >= 1)
+        # and surface as a misleading 503 "store unreachable"; reject it here as
+        # the client error it is (prodtest finding F4).
+        raise ParseError(
+            "PDF parses to zero readable pages (file may be truncated or corrupt)"
+        )
     ocr_result = apply_ocr(
         doc.data,
         [page.text for page in parsed.pages],
