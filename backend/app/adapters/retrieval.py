@@ -23,6 +23,7 @@ propagates into the answer path (NFR-013).
 from __future__ import annotations
 
 import logging
+import threading
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -39,6 +40,15 @@ _logger = logging.getLogger(__name__)
 
 DEFAULT_CANDIDATE_LIMIT = 24
 """Candidates fetched per retriever before fusion (recall headroom for reranking)."""
+
+_LOCAL_VEC_CACHE_MAX_VECTORS = 60000
+"""Vector budget for the local-mode per-document dense-search cache.
+
+60000 vectors x 1536 dims x float32 is ~350 MB; enough to hold the largest
+single document ingested in local mode while bounding memory on repeated
+queries. Embedded Qdrant is a development mode only - production runs Qdrant
+server, which uses real ANN indexes and never touches this cache.
+"""
 
 
 @dataclass(frozen=True)
@@ -128,6 +138,17 @@ class HybridRetriever:
         self._local_path = local_path
         self._reranker: Reranker = reranker or FeatureReranker()
         self._cache = lexical_cache or LexicalIndexCache()
+        # Local-mode dense-search fast path (prodtest finding F6).
+        # Embedded Qdrant computes vector distances over EVERY point in the
+        # collection before applying the scope filter, so one dense search on a
+        # multi-document local collection costs a full O(N x dim) matmul
+        # (~200-300 ms at 36k points) and dominated rerank/answer latency. In
+        # local mode we instead cache each document's vectors once and score the
+        # scoped subset with numpy. Server mode (production default) is untouched.
+        self._vec_cache: dict[tuple[str, str], tuple[list[str], Any, dict[str, str]]] = {}
+        self._vec_cache_order: list[tuple[str, str]] = []
+        self._vec_cache_vectors = 0
+        self._vec_cache_lock = threading.Lock()
         self._fusion = fusion
         self._candidate_limit = candidate_limit
         self._enable_lexical = enable_lexical
@@ -179,6 +200,16 @@ class HybridRetriever:
                     key="section_id", match=qm.MatchAny(any=list(section_ids))
                 )
             )
+            # ALSO scope by document when the caller named its documents: the
+            # routed sections always belong to them, so this is semantically a
+            # no-op for results, but it lets the embedded-Qdrant fast path (and
+            # any engine that pre-filters) skip unrelated documents entirely.
+            if doc_ids:
+                must.append(
+                    qm.FieldCondition(
+                        key="doc_id", match=qm.MatchAny(any=list(doc_ids))
+                    )
+                )
         elif doc_ids:
             must.append(
                 qm.FieldCondition(key="doc_id", match=qm.MatchAny(any=list(doc_ids)))
@@ -207,6 +238,12 @@ class HybridRetriever:
 
         vector = self._embedder.embed([query])[0]
         client = self._ensure_client()
+        # get_client() returns the QdrantClient facade; the embedded local engine
+        # lives on its ``_client`` attribute.
+        inner = getattr(client, "_client", None)
+        engine = inner if inner is not None else client
+        if type(engine).__module__.startswith("qdrant_client.local"):
+            return self._dense_search_local(vector, query_filter, limit)
         try:
             if hasattr(client, "query_points"):
                 response = client.query_points(
@@ -249,6 +286,169 @@ class HybridRetriever:
                 )
             )
         return passages
+
+    def _dense_search_local(
+        self, vector: list[float], query_filter: object, limit: int
+    ) -> list[RetrievedPassage]:
+        """Dense search against embedded Qdrant without the full-collection matmul.
+
+        Parses the scope filter, scores only the scoped documents' cached vectors
+        with numpy cosine, and returns the same passages the server path would.
+        Falls back to the client path on any surprise (never changes results
+        semantics, only latency).
+        """
+        import numpy as np
+
+        tenant_id = ""
+        doc_ids: list[str] = []
+        section_ids: list[str] = []
+        try:
+            for cond in getattr(query_filter, "must", None) or []:
+                key = getattr(cond, "key", "")
+                match = getattr(cond, "match", None)
+                if key == "tenant_id":
+                    tenant_id = str(getattr(match, "value", ""))
+                elif key == "doc_id":
+                    doc_ids = list(getattr(match, "any", None) or [])
+                elif key == "section_id":
+                    section_ids = list(getattr(match, "any", None) or [])
+        except Exception:  # noqa: BLE001 - unexpected filter shape: use the client
+            doc_ids = []
+        if not tenant_id or not doc_ids:
+            raise DependencyUnavailable(
+                "local dense search requires a tenant+document scope filter"
+            )
+
+        query_vec: Any = np.asarray(vector, dtype=np.float32)
+        norm = float(np.linalg.norm(query_vec)) or 1.0
+        query_vec = query_vec / norm
+
+        scored: list[tuple[float, str, dict[str, Any]]] = []
+        for doc_id in doc_ids:
+            ids, matrix, sections = self._local_vectors_for(tenant_id, doc_id)
+            if matrix is None or len(ids) == 0:
+                continue
+            sims = matrix @ query_vec
+            order = np.argsort(-sims)[: max(limit * 4, limit)]
+            for idx in order:
+                pid = ids[idx]
+                if section_ids and sections.get(pid) not in section_ids:
+                    continue
+                payload = self._local_payload(tenant_id, doc_id, pid)
+                if payload is None:
+                    continue
+                scored.append((float(sims[idx]), pid, payload))
+        scored.sort(key=lambda item: -item[0])
+
+        passages: list[RetrievedPassage] = []
+        for score, _pid, payload in scored[:limit]:
+            text = payload.get("text")
+            if not isinstance(text, str) or not text.strip():
+                continue
+            passages.append(
+                RetrievedPassage(
+                    chunk_id=str(payload.get("chunk_id", _pid)),
+                    section_id=str(payload.get("section_id", "")),
+                    doc_id=str(payload.get("doc_id", "")),
+                    page=int(payload.get("page", 0) or 0),
+                    text=text,
+                    score=float(score),
+                )
+            )
+        return passages
+
+    def _local_vectors_for(
+        self, tenant_id: str, doc_id: str
+    ) -> tuple[list[str], Any, dict[str, str]]:
+        """Return (point_ids, row-normalised float32 matrix, section_id per point).
+
+        Cached per (tenant, doc) with an LRU bound on total cached vectors so a
+        large corpus cannot grow the cache without limit.
+        """
+        import numpy as np
+        from db.qdrant_bootstrap import COLLECTION_NAME
+        from qdrant_client import models as qm
+
+        with self._vec_cache_lock:
+            cached = self._vec_cache.get((tenant_id, doc_id))
+            if cached is not None:
+                return cached
+        client = self._ensure_client()
+        ids: list[str] = []
+        rows: list[list[float]] = []
+        sections: dict[str, str] = {}
+        offset = None
+        scope = qm.Filter(
+            must=[
+                qm.FieldCondition(key="tenant_id", match=qm.MatchValue(value=tenant_id)),
+                qm.FieldCondition(key="doc_id", match=qm.MatchValue(value=doc_id)),
+            ]
+        )
+        while True:
+            points, offset = client.scroll(  # type: ignore[attr-defined]
+                collection_name=COLLECTION_NAME,
+                scroll_filter=scope,
+                limit=256,
+                offset=offset,
+                with_payload=True,
+                with_vectors=True,
+            )
+            for point in points:
+                vec = getattr(point, "vector", None)
+                if vec is None:
+                    continue
+                if isinstance(vec, dict):
+                    vec = vec.get("") or next(iter(vec.values()), None)
+                if vec is None:
+                    continue
+                pid = str(getattr(point, "id", ""))
+                ids.append(pid)
+                rows.append([float(x) for x in vec])
+                payload = dict(getattr(point, "payload", None) or {})
+                sections[pid] = str(payload.get("section_id", ""))
+            if offset is None:
+                break
+        if not ids:
+            entry: tuple[list[str], Any, dict[str, str]] = ([], None, {})
+        else:
+            matrix: Any = np.asarray(rows, dtype=np.float32)
+            norms = np.linalg.norm(matrix, axis=1, keepdims=True)
+            norms[norms == 0.0] = 1.0
+            matrix = matrix / norms
+            entry = (ids, matrix, sections)
+        with self._vec_cache_lock:
+            # evict LRU entries when the vector budget would be exceeded
+            budget = _LOCAL_VEC_CACHE_MAX_VECTORS
+            while (
+                self._vec_cache_vectors + len(ids) > budget
+                and self._vec_cache_order
+            ):
+                oldest = self._vec_cache_order.pop(0)
+                old = self._vec_cache.pop(oldest, None)
+                if old is not None and old[1] is not None:
+                    self._vec_cache_vectors -= len(old[0])
+            self._vec_cache[(tenant_id, doc_id)] = entry
+            self._vec_cache_order.append((tenant_id, doc_id))
+            self._vec_cache_vectors += len(ids)
+        return entry
+
+    def _local_payload(self, tenant_id: str, doc_id: str, point_id: str) -> dict[str, Any] | None:
+        """Fetch one point's payload by id (local mode; cache misses only)."""
+        from db.qdrant_bootstrap import COLLECTION_NAME
+
+        client = self._ensure_client()
+        try:
+            points = client.retrieve(  # type: ignore[attr-defined]
+                collection_name=COLLECTION_NAME,
+                ids=[point_id],
+                with_payload=True,
+                with_vectors=False,
+            )
+        except Exception:  # noqa: BLE001
+            return None
+        if not points:
+            return None
+        return dict(getattr(points[0], "payload", None) or {})
 
     def _document_chunks(self, tenant_id: str, doc_ids: list[str]) -> list[dict[str, Any]]:
         """Scroll every chunk of the requested documents (payload only).

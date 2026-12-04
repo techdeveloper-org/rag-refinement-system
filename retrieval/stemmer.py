@@ -29,6 +29,8 @@ embeddings smooth away.
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 _VOWELS = frozenset("aeiou")
 
 
@@ -198,8 +200,16 @@ def _apply_rule_list(
     return word, False
 
 
+@lru_cache(maxsize=131072)
 def porter_stem(word: str) -> str:
     """Return the Porter stem of a lower-cased word.
+
+    Memoised: stemming is a pure function of the word, and the routing path
+    re-stems the same section titles/summaries/keywords on every query. The
+    uncached implementation cost ~35 us per token and dominated warm-route
+    latency (prodtest finding F6: 21k+ stems per route call, ~0.8 s on a
+    190-section document). A bounded LRU keeps memory flat while making the
+    repeated vocabulary of a document's TOC essentially free.
 
     Args:
         word: A lower-cased token.
