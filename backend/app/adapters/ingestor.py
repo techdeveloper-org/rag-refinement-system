@@ -23,6 +23,7 @@ satisfy the backend ``SectionId`` schema pattern.
 from __future__ import annotations
 
 import logging
+import threading
 from collections.abc import Callable
 from typing import Any
 
@@ -149,6 +150,14 @@ class PipelineIngestor:
         self._warmer = warmer
         self._force_ocr = False
         self._llm_refiner = llm_refiner
+        # Single-writer gate for the ingestion pipeline (prodtest finding F1).
+        # Concurrent pipeline runs each open store sessions; on the SQLite dev
+        # store the driver raised ``sqlite3.InterfaceError: bad parameter or
+        # other API misuse`` under parallel writes, surfacing as generic 500s.
+        # Ingestion is a rare, heavy operation, so serializing it is safe and
+        # keeps the store contract (one writer at a time) without changing the
+        # store adapters. Reads (route/answer) are unaffected.
+        self._pipeline_lock = threading.Lock()
 
     def _run_pipeline(self, doc: IngestInput) -> tuple[dict[str, Any], bool]:
         """Run the synchronous pipeline and detect prior-existence for dedup.
@@ -165,16 +174,17 @@ class PipelineIngestor:
             A tuple of (pipeline result dict, deduplicated flag). The dedup flag is
             True when the pipeline reports the content hash was already present.
         """
-        result = self._ingest(
-            doc,
-            parser=self._parser,
-            embedder=self._embedder,
-            section_store=self._section_store,
-            vector_store=self._vector_store,
-            llm_refiner=self._llm_refiner,
-            ocr_provider=self._ocr_provider,
-            force_ocr=self._force_ocr,
-        )
+        with self._pipeline_lock:
+            result = self._ingest(
+                doc,
+                parser=self._parser,
+                embedder=self._embedder,
+                section_store=self._section_store,
+                vector_store=self._vector_store,
+                llm_refiner=self._llm_refiner,
+                ocr_provider=self._ocr_provider,
+                force_ocr=self._force_ocr,
+            )
         deduplicated = bool(result.get("pre_existing", False))
         return result, deduplicated
 
