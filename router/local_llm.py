@@ -212,35 +212,38 @@ class HeuristicRouterLLM:
         # interpretable quantity: the IDF-weighted fraction of query terms the
         # section covers, with title hits counting double. Ranking and confidence
         # are therefore complementary (BM25 orders, coverage explains).
-        lexical_docs = [
-            LexicalDoc(
-                chunk_id=section_id,
-                section_id=section_id,
-                page=int(by_id.get(section_id, {}).get("page_start", 0) or 0),
-                text=(
-                    f"{by_id.get(section_id, {}).get('title', '')} "
-                    f"{by_id.get(section_id, {}).get('title', '')} "  # title boost
-                    f"{by_id.get(section_id, {}).get('summary', '')}"
-                ),
-                term_frequencies=dict(
-                    Counter(
-                        _tokenize(
-                            f"{by_id.get(section_id, {}).get('title', '')} "
-                            f"{by_id.get(section_id, {}).get('title', '')} "
-                            f"{by_id.get(section_id, {}).get('summary', '')}"
+        lexical_docs = []
+        for section_id in allowed_ids:
+            entry = by_id.get(section_id, {})
+            raw_page = entry.get("page_start", 0)
+            lexical_docs.append(
+                LexicalDoc(
+                    chunk_id=section_id,
+                    section_id=section_id,
+                    page=int(raw_page) if isinstance(raw_page, (int, float)) else 0,
+                    text=(
+                        f"{entry.get('title', '')} "
+                        f"{entry.get('title', '')} "  # title boost
+                        f"{entry.get('summary', '')}"
+                    ),
+                    term_frequencies=dict(
+                        Counter(
+                            _tokenize(
+                                f"{entry.get('title', '')} "
+                                f"{entry.get('title', '')} "
+                                f"{entry.get('summary', '')}"
+                            )
                         )
-                    )
-                ),
-                length=len(
-                    _tokenize(
-                        f"{by_id.get(section_id, {}).get('title', '')} "
-                        f"{by_id.get(section_id, {}).get('title', '')} "
-                        f"{by_id.get(section_id, {}).get('summary', '')}"
-                    )
-                ),
+                    ),
+                    length=len(
+                        _tokenize(
+                            f"{entry.get('title', '')} "
+                            f"{entry.get('title', '')} "
+                            f"{entry.get('summary', '')}"
+                        )
+                    ),
+                )
             )
-            for section_id in allowed_ids
-        ]
         bm25 = BM25Index([doc for doc in lexical_docs if doc.length > 0])
         bm25_scores = (
             {hit.chunk_id: hit.score for hit in bm25.score(query_terms)}

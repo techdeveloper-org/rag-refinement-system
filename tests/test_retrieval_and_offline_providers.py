@@ -25,6 +25,7 @@ from router.prompts import build_router_messages
 
 from backend.app.adapters.document_store import SqlAlchemyDocumentStore
 from backend.app.adapters.generation import ExtractiveGenerationLLM
+from backend.app.adapters.retrieval import HybridRetriever
 from backend.app.adapters.stores import (
     NullRetriever,
     QdrantChunkRetriever,
@@ -757,3 +758,218 @@ class TestStemmingAndTokenisation:
         assert "data" in tokens
         assert "की" in tokens
         assert "oblig" in tokens
+
+
+class _FakeLocalPoint:
+    """Minimal local-Qdrant point: id + vector + payload."""
+
+    def __init__(self, point_id: str, vector: list[float], payload: dict[str, Any]) -> None:
+        self.id = point_id
+        self.vector = vector
+        self.payload = payload
+
+
+class _FakeLocalEngine:
+    """Embedded-Qdrant engine stand-in for the local dense-search fast path.
+
+    Its ``__module__`` is rewritten so ``HybridRetriever._dense_search`` detects
+    it as the local engine exactly like the real ``qdrant_client.local`` class.
+    Records scroll/retrieve calls; ``query_points`` records too so tests can
+    assert the fast path bypassed the full-collection scan.
+    """
+
+    __module__ = "qdrant_client.local.qdrant_local"
+
+    def __init__(self, points: list[_FakeLocalPoint], scroll_error: bool = False) -> None:
+        self.points = points
+        self.scroll_error = scroll_error
+        self.scroll_calls: list[dict[str, Any]] = []
+        self.query_calls = 0
+
+    def scroll(self, **kwargs: Any) -> tuple[list[_FakeLocalPoint], None]:
+        self.scroll_calls.append(kwargs)
+        if self.scroll_error:
+            raise RuntimeError("scroll boom")
+        # honour the filter the fast path builds (tenant + doc)
+        matched = []
+        for point in self.points:
+            payload = point.payload
+            ok = True
+            for cond in (kwargs.get("scroll_filter").must if kwargs.get("scroll_filter") else []):
+                key = cond.key
+                match = cond.match
+                if key == "tenant_id":
+                    expected = getattr(match, "value", None)
+                    ok = ok and (expected is None or payload.get("tenant_id") == expected)
+                elif key == "doc_id":
+                    allowed = getattr(match, "any", None)
+                    if allowed is None:
+                        expected = getattr(match, "value", None)
+                        ok = ok and (expected is None or payload.get("doc_id") == expected)
+                    else:
+                        ok = ok and payload.get("doc_id") in allowed
+            if ok:
+                matched.append(point)
+        return matched, None
+
+    def retrieve(self, **kwargs: Any) -> list[_FakeLocalPoint]:
+        ids = kwargs.get("ids", [])
+        return [p for p in self.points if p.id in ids]
+
+    def query_points(self, **kwargs: Any) -> Any:
+        self.query_calls += 1
+        return type("Response", (), {"points": []})()
+
+
+class _FakeLocalFacade:
+    """QdrantClient facade: the real client wraps the local engine on _client."""
+
+    def __init__(self, engine: _FakeLocalEngine) -> None:
+        self._client = engine
+
+    def query_points(self, **kwargs: Any) -> Any:
+        return self._client.query_points(**kwargs)
+
+
+def _vec(first: float, rest_zero: bool = True) -> list[float]:
+    """A 1536-dim vector with one distinctive leading component."""
+    return [first] + [0.0] * (EMBEDDING_DIM - 1)
+
+
+class TestLocalDenseSearchFastPath:
+    """The embedded-Qdrant fast path: per-doc vector cache + numpy cosine."""
+
+    def _points(self) -> list[_FakeLocalPoint]:
+        return [
+            _FakeLocalPoint(
+                "p1",
+                _vec(1.0),
+                {
+                    "chunk_id": "chunk-1",
+                    "section_id": "sec_a",
+                    "doc_id": "doc_1",
+                    "tenant_id": "tenant",
+                    "page": 3,
+                    "text": "alpha carries the fact",
+                },
+            ),
+            _FakeLocalPoint(
+                "p2",
+                _vec(0.0),
+                {
+                    "chunk_id": "chunk-2",
+                    "section_id": "sec_b",
+                    "doc_id": "doc_1",
+                    "tenant_id": "tenant",
+                    "page": 4,
+                    "text": "beta unrelated",
+                },
+            ),
+        ]
+
+    def test_scores_scoped_documents_without_full_collection_scan(self) -> None:
+        engine = _FakeLocalEngine(self._points())
+        retriever = HybridRetriever(_StubEmbedder(), client=_FakeLocalFacade(engine))
+        passages = retriever.retrieve(
+            tenant_id="tenant",
+            query="alpha",
+            section_ids=[],
+            doc_ids=["doc_1"],
+            top_k=2,
+        )
+        assert [p.chunk_id for p in passages] == ["chunk-1", "chunk-2"]
+        assert passages[0].score > passages[1].score
+        assert passages[0].page == 3
+        # the fast path must never run the full-collection query
+        assert engine.query_calls == 0
+        assert engine.scroll_calls, "vectors must be fetched by scoped scroll"
+
+    def test_second_query_reuses_the_cached_vectors(self) -> None:
+        engine = _FakeLocalEngine(self._points())
+        retriever = HybridRetriever(_StubEmbedder(), client=_FakeLocalFacade(engine))
+        for _ in range(2):
+            retriever.retrieve(
+                tenant_id="tenant", query="alpha", section_ids=[], doc_ids=["doc_1"]
+            )
+        assert len(engine.scroll_calls) == 1, "second query must hit the cache"
+
+    def test_section_filter_narrows_cached_rows(self) -> None:
+        engine = _FakeLocalEngine(self._points())
+        retriever = HybridRetriever(_StubEmbedder(), client=_FakeLocalFacade(engine))
+        passages = retriever.retrieve(
+            tenant_id="tenant",
+            query="alpha",
+            section_ids=["sec_b"],
+            doc_ids=["doc_1"],
+            top_k=5,
+        )
+        assert [p.chunk_id for p in passages] == ["chunk-2"]
+
+    def test_skips_points_without_text(self) -> None:
+        points = self._points()
+        points.append(
+            _FakeLocalPoint(
+                "p3",
+                _vec(1.0),
+                {"chunk_id": "chunk-3", "section_id": "sec_a", "doc_id": "doc_1",
+                 "tenant_id": "tenant", "page": 5},
+            )
+        )
+        engine = _FakeLocalEngine(points)
+        retriever = HybridRetriever(_StubEmbedder(), client=_FakeLocalFacade(engine))
+        passages = retriever.retrieve(
+            tenant_id="tenant", query="alpha", section_ids=[], doc_ids=["doc_1"]
+        )
+        assert all(p.chunk_id != "chunk-3" for p in passages)
+
+    def test_other_documents_are_never_scored(self) -> None:
+        points = self._points()
+        points.append(
+            _FakeLocalPoint(
+                "p9",
+                _vec(1.0),
+                {"chunk_id": "chunk-9", "section_id": "sec_a", "doc_id": "doc_2",
+                 "tenant_id": "tenant", "page": 9, "text": "foreign document"},
+            )
+        )
+        engine = _FakeLocalEngine(points)
+        retriever = HybridRetriever(_StubEmbedder(), client=_FakeLocalFacade(engine))
+        passages = retriever.retrieve(
+            tenant_id="tenant", query="alpha", section_ids=[], doc_ids=["doc_1"]
+        )
+        assert all(p.doc_id == "doc_1" for p in passages)
+
+    def test_unscoped_filter_falls_back_to_the_client_query(self) -> None:
+        engine = _FakeLocalEngine(self._points())
+        retriever = HybridRetriever(_StubEmbedder(), client=_FakeLocalFacade(engine))
+        retriever._dense_search([1.0] + [0.0] * (EMBEDDING_DIM - 1), None, 3)
+        assert engine.query_calls == 1, "no scope -> client path"
+
+    def test_scroll_failure_falls_back_to_the_client_query(self) -> None:
+        engine = _FakeLocalEngine(self._points(), scroll_error=True)
+        retriever = HybridRetriever(_StubEmbedder(), client=_FakeLocalFacade(engine))
+        passages = retriever.retrieve(
+            tenant_id="tenant", query="alpha", section_ids=[], doc_ids=["doc_1"]
+        )
+        assert passages == []
+        assert engine.query_calls == 1
+
+    def test_cache_evicts_least_recently_used_documents(self) -> None:
+        from backend.app.adapters import retrieval as retrieval_module
+
+        engine = _FakeLocalEngine(self._points())
+        retriever = HybridRetriever(_StubEmbedder(), client=_FakeLocalFacade(engine))
+        retriever.retrieve(
+            tenant_id="tenant", query="alpha", section_ids=[], doc_ids=["doc_1"]
+        )
+        assert retriever._vec_cache_vectors == 2
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setattr(retrieval_module, "_LOCAL_VEC_CACHE_MAX_VECTORS", 1)
+            retriever.retrieve(
+                tenant_id="tenant", query="alpha", section_ids=[], doc_ids=["doc_2"]
+            )
+        # doc_1 (2 vectors) exceeds the 1-vector budget once doc_2 arrives, so
+        # the LRU eviction drops it and the cache holds only doc_2's rows.
+        assert ("tenant", "doc_1") not in retriever._vec_cache
+ 
+        assert ("tenant", "doc_2") in retriever._vec_cache

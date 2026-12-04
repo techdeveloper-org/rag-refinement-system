@@ -172,11 +172,12 @@ class BM25Index:
         for chunk in chunks:
             text = str(chunk.get("text", "") or "")
             tokens = tokenize(text)
+            raw_page = chunk.get("page", 0)
             docs.append(
                 LexicalDoc(
                     chunk_id=str(chunk.get("chunk_id", "")),
                     section_id=str(chunk.get("section_id", "")),
-                    page=int(chunk.get("page", 0) or 0),
+                    page=int(raw_page) if isinstance(raw_page, (int, float)) else 0,
                     text=text,
                     term_frequencies=dict(Counter(tokens)),
                     length=len(tokens),

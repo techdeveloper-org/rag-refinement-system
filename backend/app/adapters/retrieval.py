@@ -243,7 +243,13 @@ class HybridRetriever:
         inner = getattr(client, "_client", None)
         engine = inner if inner is not None else client
         if type(engine).__module__.startswith("qdrant_client.local"):
-            return self._dense_search_local(vector, query_filter, limit)
+            try:
+                return self._dense_search_local(vector, query_filter, limit, engine)
+            except Exception:  # noqa: BLE001 - fast path is an optimization only
+                _logger.warning(
+                    "local dense fast path failed; falling back to the client query",
+                    exc_info=True,
+                )
         try:
             if hasattr(client, "query_points"):
                 response = client.query_points(
@@ -288,7 +294,7 @@ class HybridRetriever:
         return passages
 
     def _dense_search_local(
-        self, vector: list[float], query_filter: object, limit: int
+        self, vector: list[float], query_filter: object, limit: int, engine: object
     ) -> list[RetrievedPassage]:
         """Dense search against embedded Qdrant without the full-collection matmul.
 
@@ -325,7 +331,7 @@ class HybridRetriever:
 
         scored: list[tuple[float, str, dict[str, Any]]] = []
         for doc_id in doc_ids:
-            ids, matrix, sections = self._local_vectors_for(tenant_id, doc_id)
+            ids, matrix, sections = self._local_vectors_for(tenant_id, doc_id, engine)
             if matrix is None or len(ids) == 0:
                 continue
             sims = matrix @ query_vec
@@ -334,7 +340,7 @@ class HybridRetriever:
                 pid = ids[idx]
                 if section_ids and sections.get(pid) not in section_ids:
                     continue
-                payload = self._local_payload(tenant_id, doc_id, pid)
+                payload = self._local_payload(engine, pid)
                 if payload is None:
                     continue
                 scored.append((float(sims[idx]), pid, payload))
@@ -358,7 +364,7 @@ class HybridRetriever:
         return passages
 
     def _local_vectors_for(
-        self, tenant_id: str, doc_id: str
+        self, tenant_id: str, doc_id: str, engine: object
     ) -> tuple[list[str], Any, dict[str, str]]:
         """Return (point_ids, row-normalised float32 matrix, section_id per point).
 
@@ -373,7 +379,6 @@ class HybridRetriever:
             cached = self._vec_cache.get((tenant_id, doc_id))
             if cached is not None:
                 return cached
-        client = self._ensure_client()
         ids: list[str] = []
         rows: list[list[float]] = []
         sections: dict[str, str] = {}
@@ -385,7 +390,7 @@ class HybridRetriever:
             ]
         )
         while True:
-            points, offset = client.scroll(  # type: ignore[attr-defined]
+            points, offset = engine.scroll(  # type: ignore[attr-defined]
                 collection_name=COLLECTION_NAME,
                 scroll_filter=scope,
                 limit=256,
@@ -432,13 +437,12 @@ class HybridRetriever:
             self._vec_cache_vectors += len(ids)
         return entry
 
-    def _local_payload(self, tenant_id: str, doc_id: str, point_id: str) -> dict[str, Any] | None:
+    def _local_payload(self, engine: object, point_id: str) -> dict[str, Any] | None:
         """Fetch one point's payload by id (local mode; cache misses only)."""
         from db.qdrant_bootstrap import COLLECTION_NAME
 
-        client = self._ensure_client()
         try:
-            points = client.retrieve(  # type: ignore[attr-defined]
+            points = engine.retrieve(  # type: ignore[attr-defined]
                 collection_name=COLLECTION_NAME,
                 ids=[point_id],
                 with_payload=True,

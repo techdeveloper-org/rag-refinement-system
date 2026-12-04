@@ -27,6 +27,7 @@ feature reranker on any error, so reranking never makes the answer path fail.
 
 from __future__ import annotations
 
+import importlib
 import logging
 import math
 import os
@@ -274,7 +275,10 @@ class CohereReranker:
                 query, passages, top_k, section_titles=section_titles
             )
         try:
-            import cohere  # type: ignore[import-not-found]
+            # importlib keeps this optional dependency invisible to type checkers:
+            # with a direct `import cohere`, mypy flags import-not-found where the
+            # package is absent and an unused-ignore where it is present.
+            cohere = importlib.import_module("cohere")
 
             client = cohere.Client(api_key=self._api_key)
             response = client.rerank(
