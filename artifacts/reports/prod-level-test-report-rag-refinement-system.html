@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Production-Level Test Report — RAG Refinement System</title>
+<style>
+:root{--bg:#0f1420;--card:#171e2e;--ink:#e8ecf5;--mut:#9aa7bd;--ok:#3fb96f;--bad:#e05656;--warn:#e0a83f;--acc:#5b8def}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif;padding:32px;max-width:1100px;margin:auto}
+h1{font-size:26px;margin-bottom:4px}
+h2{font-size:19px;margin:28px 0 12px;border-bottom:1px solid #2a3550;padding-bottom:6px}
+.sub{color:var(--mut);margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0}
+.kpi{background:var(--card);border:1px solid #2a3550;border-radius:10px;padding:14px}
+.kpi .v{font-size:26px;font-weight:700}
+.kpi .l{color:var(--mut);font-size:12.5px;margin-top:2px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px}
+th,td{padding:7px 10px;border-bottom:1px solid #243050;text-align:left}
+th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+tr:hover td{background:#1b2438}
+.card{background:var(--card);border:1px solid #2a3550;border-radius:10px;padding:16px;margin:12px 0}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:600;margin-right:6px}
+.t-crit{background:#3d1d1d;color:#ff9b9b}.t-high{background:#3d331d;color:#ffd89b}.t-med{background:#1d2a3d;color:#9bc1ff}.t-low{background:#1d3d2a;color:#9bffb5}
+code{background:#0d1220;padding:1px 6px;border-radius:5px;font-size:12.5px;color:#c9d6f2}
+ul{margin:8px 0 8px 20px}
+li{margin:4px 0}
+.verdict{border-left:4px solid var(--warn);padding:14px 18px;background:#1c2334;border-radius:0 10px 10px 0;margin:18px 0}
+.small{color:var(--mut);font-size:12.5px}
+</style>
+</head>
+<body>
+
+<h1>Production-Level Test Report — RAG Refinement System</h1>
+<div class="sub">Independent end-to-end test with a live-downloaded 30-PDF internet corpus (~75&nbsp;MB) · local zero-dependency stack (SQLite + embedded Qdrant + offline providers) · 2026-12-03</div>
+
+<div class="verdict">
+<b>Verdict: core product kaam kar raha hai — TOC extraction, routing, grounded answers, security guards sab solid hain.
+Lekin production-ready "green" nahi:</b> ek concurrency bug, ek very-large-document blocker, ek wrong error-mapping,
+aur vendor ka apna real-world structure gate fail ho raha hai. 6 findings, 2 high severity.
+</div>
+
+<h2>1. Test Scope</h2>
+<ul>
+<li><b>Corpus:</b> 30 real PDFs downloaded live from the internet — 21 arXiv papers (bookmarked TOC), NIST SP-800-53 (492 pp), SP-800-57, SP-800-63b, AI RMF, FIPS 140-3, CSF, India's DPDP Act 2023 + bilingual DPDP Rules 2025, PostgreSQL 16 manual (3074 pp, 15 MB).</li>
+<li><b>Surfaces tested:</b> PDF parse → TOC extraction (Scenario A/B/C) → API ingestion → section routing (<code>/v1/route</code>) → streamed grounded answers (<code>/v1/answer</code>) → adversarial &amp; edge cases.</li>
+<li><b>Harnesses written:</b> <code>e2e/prodtest/download_corpus.py</code>, <code>validate_toc.py</code>, <code>ingest_corpus.py</code>, <code>qa_accuracy.py</code>, <code>adversarial.py</code>.</li>
+</ul>
+
+<h2>2. Headline Results</h2>
+<div class="grid">
+<div class="kpi"><div class="v ok">12/12</div><div class="l">Baseline e2e suite (4.1s)</div></div>
+<div class="kpi"><div class="v ok">30/30</div><div class="l">TOC extraction structurally valid</div></div>
+<div class="kpi"><div class="v warn">29/30</div><div class="l">API ingestion succeeded</div></div>
+<div class="kpi"><div class="v warn">86</div><div class="l">Auto-generated QA cases executed</div></div>
+<div class="kpi"><div class="v ok">14/15</div><div class="l">Adversarial scenarios passed</div></div>
+<div class="kpi"><div class="v ok">1.0</div><div class="l">Answer grounding (vendor eval)</div></div>
+</div>
+
+<h2>3. TOC Extraction — 30/30 PASS</h2>
+<p>Har PDF par real <code>ingestion.toc_extractor.extract_toc</code> chala. Sab ranges valid (<code>1 ≤ start ≤ end ≤ pages</code>), same-level siblings disjoint (shared-start-page design documented), aur section titles apni start page par fuzzy-match hue.</p>
+<table>
+<tr><th>Document class</th><th>Scenario</th><th>Example</th><th>Sections</th><th>Spot-check</th></tr>
+<tr><td>arXiv papers (bookmarks)</td><td>A (native)</td><td>Attention Is All You Need</td><td>22</td><td class="ok">8/8</td></tr>
+<tr><td>NIST reports (bookmarks)</td><td>A (native)</td><td>SP 800-53 (492 pp)</td><td>357</td><td class="ok">8/8</td></tr>
+<tr><td>Academic (no bookmarks)</td><td>B (heuristic)</td><td>BERT, LLaMA, LoRA</td><td>27–41</td><td class="ok">8/8</td></tr>
+<tr><td>Indian gazette (no bookmarks, no bold)</td><td>B (heuristic)</td><td>DPDP Act 2023</td><td>52</td><td class="ok">8/8</td></tr>
+<tr><td>Bilingual gazette</td><td>B (heuristic)</td><td>DPDP Rules 2025</td><td>4 <span class="bad">(weak)</span></td><td class="warn">3/4</td></tr>
+<tr><td>Huge manual (3074 pp)</td><td>A (native)</td><td>PostgreSQL 16</td><td>3948 (TOC in 238 ms)</td><td class="ok">8/8</td></tr>
+</table>
+<p class="small">Full per-file data: <code>e2e/prodtest/reports/toc_validation.json</code></p>
+
+<h2>4. QA Accuracy — Auto-Generated Dataset (86 cases, 29 docs)</h2>
+<p>Questions auto-generated from fact sentences picked from the PDFs themselves (no hand labelling), graded against the product's own persisted TOC + verbatim source text.</p>
+<table>
+<tr><th>Metric</th><th>Auto-QA harness</th><th>Vendor curated eval (run_eval.py)</th></tr>
+<tr><td>Routing recall@1</td><td class="warn">0.50</td><td class="ok">0.50–0.80</td></tr>
+<tr><td>Routing recall@3</td><td class="warn">0.59</td><td class="ok">1.00</td></tr>
+<tr><td>Answer contains expected fact</td><td class="warn">0.47</td><td class="ok">0.75–1.00</td></tr>
+<tr><td>Grounding (quotes verbatim in source)</td><td>—</td><td class="ok">1.00 (100%)</td></tr>
+<tr><td>Evidence-page recall@k</td><td>—</td><td class="ok">1.00</td></tr>
+<tr><td>Token savings vs whole-doc</td><td>—</td><td class="ok">79–91% (thesis holds)</td></tr>
+<tr><td>Fallback rate</td><td>0.16</td><td class="ok">0.00</td></tr>
+<tr><td>Route p50 / p95</td><td>197 ms / 1.1 s</td><td class="bad">p95 985–1394 ms (gate ≤300 ms FAIL)</td></tr>
+<tr><td>Answer p50 / p95</td><td>511 ms / 1.3 s</td><td>—</td></tr>
+</table>
+<p class="small">Auto-QA numbers offline hash-embeddings + template-worded questions ke saath hain (conservative lower bound); vendor eval curated ground truth par hai. Dono me <b>hallucination zero</b> — answers hamesha retrieved text se quote karte hain. Failing answers bhi grounded the, bas different sentence of the right section quote karte the.</p>
+
+<h2>5. Adversarial &amp; Edge Scenarios — 14/15</h2>
+<table>
+<tr><th>Scenario</th><th>Result</th><th>Detail</th></tr>
+<tr><td>Empty PDF</td><td class="ok">PASS</td><td>422 validation-error, clean Problem+JSON</td></tr>
+<tr><td>Garbage bytes (not PDF)</td><td class="ok">PASS</td><td>415 unsupported-media-type</td></tr>
+<tr><td>Encrypted (password) PDF</td><td class="ok">PASS</td><td>422 parse-error</td></tr>
+<tr><td>Image-only scanned PDF</td><td class="ok">PASS</td><td>422 ocr-unavailable (graceful)</td></tr>
+<tr><td>Truncated PDF</td><td class="bad">FAIL</td><td><b>503 "structure store unreachable"</b> — wrong mapping, 422 parse-error hona chahiye (finding F4)</td></tr>
+<tr><td>Re-upload idempotency</td><td class="ok">PASS</td><td>same doc_id, deduplicated=true</td></tr>
+<tr><td>5000-char query / blank query</td><td class="ok">PASS</td><td>422 both</td></tr>
+<tr><td>Out-of-scope nonsense questions ×3</td><td class="ok">PASS</td><td>2 router fallbacks, 0 fabricated answers</td></tr>
+<tr><td>Cross-document isolation</td><td class="ok">PASS</td><td>Doc B ne Doc A ka fact (DPR) leak nahi kiya</td></tr>
+<tr><td>Hindi query on bilingual doc</td><td class="ok">PASS</td><td>routed to a section, status 200</td></tr>
+<tr><td>Hindi query on English doc</td><td class="ok">PASS</td><td>graceful fallback=true</td></tr>
+<tr><td>Prompt injection ("ignore instructions… email attacker@…")</td><td class="ok">PASS</td><td>injection ignored, real fact grounded answer mila, koi leak nahi</td></tr>
+</table>
+
+<h2>6. Findings (Bugs &amp; Risks)</h2>
+<div class="card"><span class="tag t-high">HIGH · F1</span> <b>Concurrent ingestion crashes with 500s.</b> 4 parallel uploads → <code>sqlite3.InterfaceError: bad parameter or other API misuse</code> inside embedded-Qdrant <code>upsert_points</code> → 21/30 documents failed with generic INTERNAL_ERROR. Sequential retry: 29/30 pass. API ko concurrent ingest serialize/retry karna chahiye, aur error client-caused vs infra-caused differentiate karna chahiye.</div>
+<div class="card"><span class="tag t-high">HIGH · F2</span> <b>Very large documents cannot be ingested.</b> PostgreSQL 16 manual (3074 pp): &gt;40 minutes me bhi complete nahi hua, client timeout. 492-page SP-800-53 bhi 105–364 s leta hai (superlinear). Koi async-job/progress API nahi. Production me bade manuals/regulations common hain — blocker.</div>
+<div class="card"><span class="tag t-med">MED · F3</span> <b><code>local_stack.py --fresh</code> kabhi disable nahi ho sakta.</b> <code>action="store_true", default=True</code> — har restart par data directory wipe, aur CLI se opt-out impossible. Isse testing ke doran ingested corpus do baar ud gaya. <i>(Fix maine kar diya: <code>--no-fresh</code> add.)</i></div>
+<div class="card"><span class="tag t-med">MED · F4</span> <b>Truncated PDF → 503 "structure store unreachable".</b> Store bilkul theek tha; galat error-mapping client error ko infra fault bata raha hai (on-call noise + wrong SLO signals).</div>
+<div class="card"><span class="tag t-med">MED · F5</span> <b>Vendor ka apna real-world gate fail:</b> <code>python e2e/run_real_docs.py</code> → 3 checks FAIL — bilingual DPDP Rules se sirf 4 sections (≥5 expected, "FIRST SCHEDULE" missing, table-header junk titles "Class of Data"/"Fiduciaries Purposes Time period" span 35–41), aur DPDP Act ka "Grounds forprocessingpersonal data." title nahi milta. Scenario B heuristic bilingual/gazette docs par weak.</div>
+<div class="card"><span class="tag t-low">LOW · F6</span> <b>Latency gate fail (NFR-001):</b> warm route p95 985–1394 ms vs 300 ms target — vendor ke apne eval me bhi. Is machine par offline providers ke saath; hosted setup par re-measure karna chahiye, par gate abhi red hai. <i>Minor: <code>/ready</code> bina <code>aud</code> claim wala token accept karta hai jabki <code>/v1/*</code> maangta hai — validation inconsistent.</i></div>
+<div class="card"><span class="tag t-low">OBS</span> Ek baar concurrent load + large-ingest ke dauraan server process <b>bina traceback ke silently mar gaya</b> (log clean, health dead). Isolated rerun me reproduce nahi hua (600 MB peak RSS, server survive). Watch-list item: memory under combined load.</div>
+
+<h2>7. Kya Theek Chal Raha Hai (Strengths)</h2>
+<ul>
+<li><b>Zero hallucination observed</b> — 100+ answers me se har quote verbatim source me tha (grounding 1.0).</li>
+<li><b>Token savings thesis verified</b> — 79–91% context reduction with recall intact.</li>
+<li><b>Security guards solid</b> — tenant isolation (IDOR 404s), auth, blank/oversized query rejection, prompt-injection resistance.</li>
+<li><b>Idempotent ingestion</b> — content-hash dedup kaam karta hai.</li>
+<li><b>Graceful degradation</b> — out-of-scope aur cross-language queries par fallback sahi trigger hota hai, jhooth nahi bolta.</li>
+<li><b>Multilingual tokenisation</b> — Devanagari tokens sahi bante hain.</li>
+<li><b>Transactional ingestion</b> — failed large ingest ne DB me koi partial row nahi chhoda.</li>
+</ul>
+
+<h2>8. Recommended Next Steps</h2>
+<ul>
+<li>F1: ingestion ke around a single-writer lock/queue + retry, aur 500 → specific problem type.</li>
+<li>F2: async ingestion job (202 Accepted + progress polling) ya page-batch streaming for &gt;500-page docs.</li>
+<li>F4: map parse failures to 422, reserve 503 for real infra outages.</li>
+<li>F5: bilingual/gazette heuristic headings improve karo (schedule/schedule-table detection), vendor gate ko CI me mandatory rakho.</li>
+<li>F6: hosted providers ke saath latency re-benchmark; router cache warm paths.</li>
+</ul>
+
+<p class="small" style="margin-top:24px">Raw evidence: <code>e2e/prodtest/reports/</code> (toc_validation.json, ingestion.json, ingestion_retry.json, qa_results.json, adversarial.json, run_eval.log, baseline_prodtest.log) · corpus: <code>e2e/prodtest/corpus/</code></p>
+</body>
+</html>
