@@ -371,7 +371,14 @@ _SUMMARY_KEYWORDS: int = 14
 """Number of tf-idf section keywords appended to the summary for routing."""
 
 
-def _section_keywords(texts: list[str], index: int, k: int = _SUMMARY_KEYWORDS) -> list[str]:
+def _section_keywords(
+    texts: list[str],
+    index: int,
+    k: int = _SUMMARY_KEYWORDS,
+    *,
+    per_section: list[Counter] | None = None,
+    document_frequency: Counter | None = None,
+) -> list[str]:
     """Return the ``k`` most discriminative terms of one section (routing signal).
 
     The router (title-only) cannot match a query whose vocabulary lives deep in a
@@ -384,20 +391,29 @@ def _section_keywords(texts: list[str], index: int, k: int = _SUMMARY_KEYWORDS) 
     being distinctive of this section relative to its siblings - the standard
     tf-idf section-signature construction.
 
+    Performance: tokenising every section is O(total text) and this function is
+    called once PER section, so callers that keyword many sections must pass the
+    precomputed ``per_section`` counts and ``document_frequency`` (prodtest
+    finding F2: recomputing them per call made ingestion O(N²) in section count
+    and a 3074-page manual never finished).
+
     Args:
         texts: Full text of every section, in document order.
         index: The section whose keywords are wanted.
         k: Number of keywords to return.
+        per_section: Optional precomputed per-section token Counter list.
+        document_frequency: Optional precomputed term-document-frequency Counter.
 
     Returns:
         Keywords in descending tf-idf order (empty when the section is empty).
     """
     if not texts or not (0 <= index < len(texts)):
         return []
-    per_section = [Counter(_TOKEN_RE.findall(text.lower())) for text in texts]
-    document_frequency: Counter[str] = Counter()
-    for counts in per_section:
-        document_frequency.update(counts.keys())
+    if per_section is None or document_frequency is None:
+        per_section = [Counter(_TOKEN_RE.findall(text.lower())) for text in texts]
+        document_frequency = Counter()
+        for counts in per_section:
+            document_frequency.update(counts.keys())
     total = max(len(texts), 1)
     own = per_section[index]
     if not own:
@@ -525,12 +541,27 @@ def _build_section_rows(
         ``(SectionRow, TocEntry)`` pairs sharing a deterministic ``section_id``.
     """
     pairs: list[tuple[SectionRow, TocEntry]] = []
+    corpus = keyword_texts if keyword_texts is not None else section_texts or []
+    # Tokenise the keyword corpus ONCE and share the counts across every
+    # section's tf-idf computation (O(total text) total, not O(N²) in sections).
+    per_section_counts: list[Counter] | None = None
+    doc_frequency: Counter | None = None
+    if corpus:
+        per_section_counts = [Counter(_TOKEN_RE.findall(text.lower())) for text in corpus]
+        doc_frequency = Counter()
+        for counts in per_section_counts:
+            doc_frequency.update(counts.keys())
     for ordinal, entry in enumerate(entries):
         section_id = _section_id(doc_id, ordinal)
         text = section_texts[ordinal] if section_texts and ordinal < len(section_texts) else ""
-        corpus = keyword_texts if keyword_texts is not None else section_texts or []
         snippet = _extractive_summary(entry.title, text) if text else None
-        keywords = _section_keywords(corpus, ordinal) if corpus else []
+        keywords = (
+            _section_keywords(
+                corpus, ordinal, per_section=per_section_counts, document_frequency=doc_frequency
+            )
+            if corpus
+            else []
+        )
         summary = " | ".join(
             part for part in (snippet, " ".join(keywords)) if part
         ) or None
