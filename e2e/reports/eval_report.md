@@ -1,6 +1,6 @@
 # Retrieval Quality Evaluation — real PDFs
 
-**Verdict: PASS** (9/9 gates, 14 questions over 3 real papers, 12.97s)
+**Verdict: PASS** (9/9 gates, 14 questions over 3 real papers, 9.64s)
 
 Ground truth is machine-verified against the parsed PDF text before every run (`e2e/fixtures/real/ground_truth.json`), and answer grounding is checked against an independent parse of the source PDF - not against the API's own output.
 
@@ -29,18 +29,18 @@ Ground truth is machine-verified against the parsed PDF text before every run (`
 | retrieval recall@k | 1.0 |
 | verbatim grounding rate | 1.0 |
 | router fallback rate | 0.0 |
-| route cold start | 89.17 ms |
-| route p50 / p95 | 92.25 / 235.62 ms |
-| answer p50 / p95 | 206.19 / 229.38 ms |
+| route cold start | 1385.29 ms |
+| route p50 / p95 | 45.55 / 61.3 ms |
+| answer p50 / p95 | 57.12 / 263.65 ms |
 | median token savings | 81.7% |
 
 ## Per document
 
 | Document | Pages | Sections | recall@1 | recall@3 | nDCG@3 | fact | ev.recall | grounding | fallback | p95 | savings |
 |----------|-------|----------|----------|----------|--------|------|-----------|-----------|----------|-----|---------|
-| Attention Is All You Need | 15 | 22 | 0.8 | 1.0 | 0.8839 | 1.0 | 1.0 | 1.0 | 0.0 | 65.69 ms | 91.2% |
-| Retrieval-Augmented Generation for Knowled | 19 | 29 | 0.8 | 1.0 | 0.9124 | 0.8 | 1.0 | 1.0 | 0.0 | 235.62 ms | 79.5% |
-| Lost in the Middle: How Language Models Us | 18 | 27 (heuristic) | 0.5 | 1.0 | 0.8145 | 0.75 | 1.0 | 1.0 | 0.0 | 207.42 ms | 81.7% |
+| Attention Is All You Need | 15 | 22 | 0.8 | 1.0 | 0.8839 | 1.0 | 1.0 | 1.0 | 0.0 | 44.76 ms | 91.2% |
+| Retrieval-Augmented Generation for Knowled | 19 | 29 | 0.8 | 1.0 | 0.9124 | 0.8 | 1.0 | 1.0 | 0.0 | 61.3 ms | 79.5% |
+| Lost in the Middle: How Language Models Us | 18 | 27 (heuristic) | 0.5 | 1.0 | 0.8145 | 0.75 | 1.0 | 1.0 | 0.0 | 46.37 ms | 81.7% |
 
 ## Per question
 

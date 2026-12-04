@@ -2,8 +2,8 @@
 
 - **Verdict:** PASS (12/12 checks)
 - **Target:** http://127.0.0.1:8000
-- **Duration:** 7.46s
-- **Document:** `doc_6bea7377a8d35811b38f4f20acd9bdc1`
+- **Duration:** 11.15s
+- **Document:** `doc_b67208f5cc375895b4419065143d796a`
 
 ## Checks
 
@@ -11,13 +11,13 @@
 |-------|--------|--------|
 | liveness | PASS | GET /health -> 200 |
 | readiness (authenticated) | PASS | GET /ready -> 200 {'status': 'ready', 'dependencies': {'postgres': 'up', 'qdrant': 'up'}} |
-| ingest PDF (parse->TOC->chunk->embed->index) | PASS | POST /v1/documents -> 201 doc_id=doc_6bea7377a8d35811b38f4f20acd9bdc1 in 268.8 ms |
+| ingest PDF (parse->TOC->chunk->embed->index) | PASS | POST /v1/documents -> 201 doc_id=doc_b67208f5cc375895b4419065143d796a in 769.5 ms |
 | TOC extracted with page ranges | PASS | 7 sections: ['Table of Contents', '1. Introduction and Company Overview', '2. Expense Reimbursement Policy']... |
-| document + TOC readable from Postgres (structure store) | PASS | GET /v1/documents/doc_6bea7377a8d35811b38f4f20acd9bdc1 -> 200, GET /v1/documents/doc_6bea7377a8d35811b38f4f20acd9bdc1/toc -> 200, 7 sections persisted |
+| document + TOC readable from Postgres (structure store) | PASS | GET /v1/documents/doc_b67208f5cc375895b4419065143d796a -> 200, GET /v1/documents/doc_b67208f5cc375895b4419065143d796a/toc -> 200, 7 sections persisted |
 | routing hits ground-truth section | PASS | 4/4 ground-truth queries routed to the right section |
 | answers grounded in retrieved text (fact + citation) | PASS | 4/4 answers contained the ground-truth fact from the routed section, with matching citation |
 | SSE token streaming then final event | PASS | 134 token frames streamed across 4 answers |
-| tenant isolation (IDOR guard) | PASS | tenant B GET /v1/documents/doc_6bea7377a8d35811b38f4f20acd9bdc1 -> 404 (expected 404) |
+| tenant isolation (IDOR guard) | PASS | tenant B GET /v1/documents/doc_b67208f5cc375895b4419065143d796a -> 404 (expected 404) |
 | tenant isolation on /v1/answer | PASS | tenant B POST /v1/answer -> 404 (expected 404) |
 | re-upload is idempotent (content hash) | PASS | second upload -> 200, doc_id unchanged, deduplicated=True |
 | unauthenticated request rejected | PASS | POST /v1/route without credentials -> 401 (expected 401) |
