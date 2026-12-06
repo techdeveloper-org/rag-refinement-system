@@ -6,7 +6,7 @@ import { ChatStream } from "@/components/ChatStream";
 import { ChatComposer } from "@/components/ChatComposer";
 import { EmptyState } from "@/components/EmptyState";
 import { useAnswerStream } from "@/hooks/useAnswerStream";
-import { apiBaseUrl, getSessionToken } from "@/config";
+import { apiBaseUrl, getSessionCredential } from "@/config";
 
 interface ChatScreenProps {
   client: ApiClient;
@@ -29,7 +29,7 @@ export function ChatScreen({ client, documentId, documentTitle }: ChatScreenProp
   const [toc, setToc] = useState<TocEntry[]>([]);
 
   const streamClient = useMemo(
-    () => new AnswerStreamClient({ baseUrl: apiBaseUrl(), getToken: getSessionToken }),
+    () => new AnswerStreamClient({ baseUrl: apiBaseUrl(), getCredential: getSessionCredential }),
     [],
   );
   const { turns, pending, ask, reset } = useAnswerStream(streamClient);

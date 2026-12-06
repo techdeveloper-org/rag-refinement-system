@@ -1,4 +1,5 @@
 import { toApiError } from "@/api/errors";
+import type { CredentialKind, SessionCredential } from "@/config";
 import type {
   DataAccessExport,
   Document,
@@ -15,10 +16,13 @@ import type {
 /** Resolves a JWT bearer token for the current personal-tool session. */
 export type TokenProvider = () => string | null;
 
+/** Resolves the active session credential (JWT bearer or enterprise API key). */
+export type CredentialProvider = () => SessionCredential | null;
 /** Configuration for the typed API client. */
 export interface ApiClientConfig {
   baseUrl: string;
-  getToken: TokenProvider;
+  getToken?: TokenProvider;
+  getCredential?: CredentialProvider;
   fetchImpl?: typeof fetch;
 }
 
@@ -40,19 +44,34 @@ const JSON_CONTENT_TYPE = "application/json";
  */
 export class ApiClient {
   private readonly baseUrl: string;
-  private readonly getToken: TokenProvider;
+  private readonly getToken?: TokenProvider;
+  private readonly getCredential?: CredentialProvider;
   private readonly fetchImpl: typeof fetch;
 
   public constructor(config: ApiClientConfig) {
     this.baseUrl = config.baseUrl.replace(/\/+$/u, "");
     this.getToken = config.getToken;
+    this.getCredential = config.getCredential;
     this.fetchImpl = config.fetchImpl ?? globalThis.fetch.bind(globalThis);
   }
 
-  /** Build the bearer auth header, omitting it when no token is available. */
+  /** Build the auth headers, omitting them when no credential is available. */
   private authHeader(): Record<string, string> {
-    const token = this.getToken();
-    return token === null ? {} : { Authorization: `Bearer ${token}` };
+    const credential =
+      this.getCredential !== undefined
+        ? this.getCredential()
+        : this.getToken === undefined
+          ? null
+          : (() => {
+              const token = this.getToken();
+              return token === null ? null : { kind: "jwt" as const, value: token };
+            })();
+    if (credential === null) {
+      return {};
+    }
+    return credential.kind === "api_key"
+      ? { "X-API-Key": credential.value }
+      : { Authorization: `Bearer ${credential.value}` };
   }
 
   /**
@@ -88,6 +107,30 @@ export class ApiClient {
       return (await response.json()) as unknown;
     } catch {
       return null;
+    }
+  }
+
+  /**
+   * Verify a credential against the live API before establishing a session
+   * (sign-in probe). Issues an authenticated `GET /v1/documents` with the
+   * candidate credential and raises on any non-2xx response.
+   *
+   * @param kind - Whether the credential is a JWT bearer token or an API key.
+   * @param value - The raw credential value.
+   * @throws {ApiError} When the API rejects the credential.
+   */
+  public async verifyCredential(kind: CredentialKind, value: string): Promise<void> {
+    const headers: Record<string, string> =
+      kind === "api_key"
+        ? { "X-API-Key": value }
+        : { Authorization: `Bearer ${value}` };
+    const response = await this.fetchImpl(
+      `${this.baseUrl}/v1/documents?page_size=1`,
+      { headers: { Accept: JSON_CONTENT_TYPE, ...headers } },
+    );
+    if (!response.ok) {
+      const body = await this.safeParseJson(response);
+      throw toApiError(response.status, body);
     }
   }
 

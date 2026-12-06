@@ -1,5 +1,5 @@
 import { ApiError, isProblem, syntheticProblem, toApiError } from "@/api/errors";
-import type { TokenProvider } from "@/api/client";
+import type { CredentialProvider, TokenProvider } from "@/api/client";
 import type { AnswerFinalEvent, AnswerRequest, Problem, TokenEvent } from "@/api/types";
 
 /**
@@ -25,7 +25,8 @@ export interface AnswerStreamHandlers {
 /** Configuration for the SSE answer client. */
 export interface SseClientConfig {
   baseUrl: string;
-  getToken: TokenProvider;
+  getToken?: TokenProvider;
+  getCredential?: CredentialProvider;
   fetchImpl?: typeof fetch;
 }
 
@@ -230,12 +231,14 @@ export async function* iterateSseStream(
  */
 export class AnswerStreamClient {
   private readonly baseUrl: string;
-  private readonly getToken: TokenProvider;
+  private readonly getToken?: TokenProvider;
+  private readonly getCredential?: CredentialProvider;
   private readonly fetchImpl: typeof fetch;
 
   public constructor(config: SseClientConfig) {
     this.baseUrl = config.baseUrl.replace(/\/+$/u, "");
     this.getToken = config.getToken;
+    this.getCredential = config.getCredential;
     this.fetchImpl = config.fetchImpl ?? globalThis.fetch.bind(globalThis);
   }
 
@@ -261,13 +264,25 @@ export class AnswerStreamClient {
     handlers: AnswerStreamHandlers,
     signal?: AbortSignal,
   ): Promise<void> {
-    const token = this.getToken();
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
       Accept: "text/event-stream",
     };
-    if (token !== null) {
-      headers["Authorization"] = `Bearer ${token}`;
+    const credential =
+      this.getCredential !== undefined
+        ? this.getCredential()
+        : this.getToken === undefined
+          ? null
+          : (() => {
+              const token = this.getToken();
+              return token === null ? null : { kind: "jwt" as const, value: token };
+            })();
+    if (credential !== null) {
+      if (credential.kind === "api_key") {
+        headers["X-API-Key"] = credential.value;
+      } else {
+        headers["Authorization"] = `Bearer ${credential.value}`;
+      }
     }
 
     let response: Response;
