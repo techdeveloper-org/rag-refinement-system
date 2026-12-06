@@ -102,7 +102,7 @@
   [
     "lifecycle",
     "upload PDF \u2192 2xx",
-    "PASS (got 201 {\"doc_id\":\"doc_c7b032152872591ba76e2bd4ce9fa4f8\",\"total_pages\":8,\"toc\":[{\"section_id\":\"sec_5357506c4e1f5071a685c233f37833d3\",\"level\":1,\"title\":\"Table of Contents\",\"page_start\":1,\"page_end\":1},{\"sectio)"
+    "PASS (got 201 {\"doc_id\":\"doc_a60099ec0e2c51ea8b582b9430b50c08\",\"title\":\"Acme Employee Handbook\",\"total_pages\":8,\"toc\":[{\"section_id\":\"sec_32b7bbdaabc75601a4d85774a104e596\",\"level\":1,\"title\":\"Table of Contents\",\"pag)"
   ],
   [
     "lifecycle",
@@ -112,12 +112,12 @@
   [
     "lifecycle",
     "re-upload same bytes \u2192 idempotent (same id)",
-    "PASS (doc_c7b032152872591ba76e2bd4ce9fa4f8 vs doc_c7b032152872591ba76e2bd4ce9fa4f8)"
+    "PASS (doc_a60099ec0e2c51ea8b582b9430b50c08 vs doc_a60099ec0e2c51ea8b582b9430b50c08)"
   ],
   [
     "lifecycle",
     "doc appears in list",
-    "PASS (list=['doc_98e21f112d455e5592112f5d9bf3d6c4', 'doc_35933b0f1e0b59b2ba70c30403e3833b', 'doc_f23802d7024b5ddeab12b99322c8ccb7', 'doc_81b984093d375291ad88e521c1ce24c6', 'doc_dc0968564ae15d3aa5f3b661c2236b55', 'doc_0c413ada01c45d7c9ce4bfb7390780f9', 'doc_347c861a1fea5e0eb4a7c156dde867f7', 'doc_de9b88c3ceb15cbb97b6792d96af24b8', 'doc_a4510464c5b4578bbdab77fa0b960456', 'doc_8d680a846f015f0384f011a0d5ce56e7g2', 'doc_c7b032152872591ba76e2bd4ce9fa4f8'])"
+    "PASS (list=['doc_a60099ec0e2c51ea8b582b9430b50c08'])"
   ],
   [
     "lifecycle",
@@ -137,7 +137,7 @@
   [
     "routing",
     "route 200",
-    "PASS (got 200 {\"query_id\":\"qry_K78d76zm_iBlMqHh3BRlNw\",\"relevant_sections\":[{\"section_id\":\"sec_33ce46c223d953f081c7ad0020e95fc0\",\"document_id\":\"doc_c7b032152872591ba76e2bd4ce9fa4f8\",\"title\":\"2. Expense Reimbursemen)"
+    "PASS (got 200 {\"query_id\":\"qry_fe-xw81RZ_mhn8fumwmMQQ\",\"relevant_sections\":[{\"section_id\":\"sec_c1dbd7c708e15b80bf7bc70e10960122\",\"document_id\":\"doc_a60099ec0e2c51ea8b582b9430b50c08\",\"title\":\"2. Expense Reimbursemen)"
   ],
   [
     "routing",
@@ -287,7 +287,7 @@
   [
     "sse",
     "answer grounded (mentions 30 days)",
-    "PASS ({\"query_id\":\"qry_3CIwZB-G76dtWtII-SM3OQ\",\"token\":\"Based on the routed sect\"} {\"query_id\":\"qry_3CIwZB-G76dtWtII-SM3OQ\",\"token\":\"ions, the document state\"} {\"query_id\":\"qry_3CIwZB-G76dtWtII-SM3OQ\",\"toke)"
+    "PASS ({\"query_id\":\"qry_pdkf5Be-tlNMCqvanxyi_g\",\"token\":\"Based on the routed sect\"} {\"query_id\":\"qry_pdkf5Be-tlNMCqvanxyi_g\",\"token\":\"ions, the document state\"} {\"query_id\":\"qry_pdkf5Be-tlNMCqvanxyi_g\",\"toke)"
   ],
   [
     "sse",

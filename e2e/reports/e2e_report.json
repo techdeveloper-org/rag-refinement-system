@@ -2,16 +2,16 @@
   "verdict": "PASS",
   "checks_passed": 12,
   "checks_total": 12,
-  "duration_seconds": 11.15,
+  "duration_seconds": 11.62,
   "base_url": "http://127.0.0.1:8000",
   "facts": {
     "reset": {
-      "sections": 7,
-      "documents": 1,
+      "sections": 0,
+      "documents": 0,
       "points": "skipped (embedded Qdrant locked by the running server)"
     },
-    "doc_id": "doc_b67208f5cc375895b4419065143d796a",
-    "ingest_ms": 769.5,
+    "doc_id": "doc_81d80be1e5e75251819f53df3e57b781",
+    "ingest_ms": 1124.3,
     "ingest_status_code": 201,
     "toc_titles": [
       "Table of Contents",
@@ -33,7 +33,7 @@
           0.55
         ],
         "fallback": false,
-        "routing_time_ms": 8,
+        "routing_time_ms": 9,
         "hit": true
       },
       {
@@ -46,7 +46,7 @@
           0.8994
         ],
         "fallback": false,
-        "routing_time_ms": 6,
+        "routing_time_ms": 7,
         "hit": true
       },
       {
@@ -72,22 +72,22 @@
           1.0
         ],
         "fallback": false,
-        "routing_time_ms": 5,
+        "routing_time_ms": 7,
         "hit": true
       }
     ],
     "answers": [
       {
         "query": "What is the mileage reimbursement rate for business travel?",
-        "tokens_streamed": 37,
+        "tokens_streamed": 43,
         "final_event": true,
-        "answer": "Based on the routed sections, the document states: \"The standard mileage reimbursement rate is 0.42 USD per kilometre for approved business travel.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Expense Reimbursement Policy Employees must submit expense claims within 30 calendar days of the expense date.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Alcohol is never reimbursable.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Claims submitted after 30 days require director approval.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Hotel expenses are capped at 180 USD per night in tier-one cities and 120 USD per night elsewhere.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Receipts are mandatory above 25 USD.\" [2. Expense Reimbursement Policy, pp. 3-3] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
+        "answer": "Based on the routed sections, the document states: \"The standard mileage reimbursement rate is 0.42 USD per kilometre for approved business travel.\" [2. Expense Reimbursement Policy, pp. 3-3] \"A: Expense Reimbursement Policy Employees must submit expense claims within 30 calendar days of the expense date.\" [2. Expense Reimbursement Policy, pp. 3-3] \"A: Expense Reimbursement Policy Employees must submit expense claims within 30 calendar days of the expense date.\" [2. Expense Reimbursement Policy, pp. 3-3] \"A: Expense Reimbursement Policy Employees must submit expense claims within 30 calendar days of the expense date.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Expense Reimbursement Policy Employees must submit expense claims within 30 calendar days of the expense date.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Expense Reimbursement Policy?\" [2. Expense Reimbursement Policy, pp. 3-3] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
         "expected_fact": "0.42",
         "fact_in_answer": true,
         "citation_matches_route": true,
         "citations": [
           {
-            "section_id": "sec_8a9751e363135b458be8337d3528f28a",
+            "section_id": "sec_22c68dbe24e15254861f18660b8c1b1b",
             "section_title": "2. Expense Reimbursement Policy",
             "page_start": 3,
             "page_end": 3
@@ -95,7 +95,7 @@
         ],
         "routing": {
           "sections": [
-            "sec_8a9751e363135b458be8337d3528f28a"
+            "sec_22c68dbe24e15254861f18660b8c1b1b"
           ],
           "confidence": [
             0.55
@@ -107,25 +107,25 @@
           {
             "section_title": "2. Expense Reimbursement Policy",
             "page": 3,
-            "chars": 434
+            "chars": 1019
           }
         ],
         "raw_sse_head": [
           "event: token",
-          "data: {\"query_id\":\"qry_wWEK-i4cANHB9kIfm0rUzA\",\"token\":\"Based on the routed sect\"}"
+          "data: {\"query_id\":\"qry_1K-vr0NfBqGb_P4FnvbWzA\",\"token\":\"Based on the routed sect\"}"
         ]
       },
       {
         "query": "How many days of paid annual leave do full-time employees get?",
-        "tokens_streamed": 30,
+        "tokens_streamed": 50,
         "final_event": true,
-        "answer": "Based on the routed sections, the document states: \"Leave and Working Hours Full-time employees receive 24 days of paid annual leave each calendar year, accruing 2 days per completed month of service.\" [4. Leave and Working Hours, pp. 5-5] \"Sick leave is uncapped but requires a medical certificate for absences longer than 3 consecutive working days.\" [4. Leave and Working Hours, pp. 5-5] \"Core collaboration hours are 10:00 to 16:00 local time.\" [4. Leave and Working Hours, pp. 5-5] \"Outside those hours, work is asynchronous and no response is expected.\" [4. Leave and Working Hours, pp. 5-5] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
+        "answer": "Based on the routed sections, the document states: \"A: Leave and Working Hours Full-time employees receive 24 days of paid annual leave each calendar year, accruing 2 days per completed month of service.\" [4. Leave and Working Hours, pp. 5-5] \"A: Leave and Working Hours Full-time employees receive 24 days of paid annual leave each calendar year, accruing 2 days per completed month of service.\" [4. Leave and Working Hours, pp. 5-5] \"A: Leave and Working Hours Full-time employees receive 24 days of paid annual leave each calendar year, accruing 2 days per completed month of service.\" [4. Leave and Working Hours, pp. 5-5] \"Leave and Working Hours Full-time employees receive 24 days of paid annual leave each calendar year, accruing 2 days per completed month of service.\" [4. Leave and Working Hours, pp. 5-5] \"Sick leave is uncapped but requires a medical certificate for absences longer than 3 consecutive working days.\" [4. Leave and Working Hours, pp. 5-5] \"Q: What does the document say about employees in 4.\" [4. Leave and Working Hours, pp. 5-5] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
         "expected_fact": "24 days",
         "fact_in_answer": true,
         "citation_matches_route": true,
         "citations": [
           {
-            "section_id": "sec_0d0a57e842505d82b14fbe4838a00408",
+            "section_id": "sec_49472f848097525fb7d6807f0691fbf3",
             "section_title": "4. Leave and Working Hours",
             "page_start": 5,
             "page_end": 5
@@ -133,7 +133,7 @@
         ],
         "routing": {
           "sections": [
-            "sec_0d0a57e842505d82b14fbe4838a00408"
+            "sec_49472f848097525fb7d6807f0691fbf3"
           ],
           "confidence": [
             0.8994
@@ -145,25 +145,25 @@
           {
             "section_title": "4. Leave and Working Hours",
             "page": 5,
-            "chars": 389
+            "chars": 1077
           }
         ],
         "raw_sse_head": [
           "event: token",
-          "data: {\"query_id\":\"qry_uuLJuRw1GAE9OpnoB7xebQ\",\"token\":\"Based on the routed sect\"}"
+          "data: {\"query_id\":\"qry_7SN_p03I7rgy_JA3skV5Qg\",\"token\":\"Based on the routed sect\"}"
         ]
       },
       {
         "query": "How quickly must a security incident be reported?",
-        "tokens_streamed": 35,
+        "tokens_streamed": 54,
         "final_event": true,
-        "answer": "Based on the routed sections, the document states: \"Security incidents must be reported to security@acme.example within 1 hour of discovery; the on-call engineer acknowledges within 15 minutes.\" [3. Information Security and Data Protection, pp. 4-4] \"Information Security and Data Protection All laptops must use full-disk encryption and a screen lock that engages after 5 minutes of inactivity.\" [3. Information Security and Data Protection, pp. 4-4] \"Access to production databases requires a named ticket approved by the data owner.\" [3. Information Security and Data Protection, pp. 4-4] \"Customer personal data must never be copied to removable media.\" [3. Information Security and Data Protection, pp. 4-4] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
+        "answer": "Based on the routed sections, the document states: \"Security incidents must be reported to security@acme.example within 1 hour of discovery; the on-call engineer acknowledges within 15 minutes.\" [3. Information Security and Data Protection, pp. 4-4] \"A: Information Security and Data Protection All laptops must use full-disk encryption and a screen lock that engages after 5 minutes of inactivity.\" [3. Information Security and Data Protection, pp. 4-4] \"A: Information Security and Data Protection All laptops must use full-disk encryption and a screen lock that engages after 5 minutes of inactivity.\" [3. Information Security and Data Protection, pp. 4-4] \"A: Information Security and Data Protection All laptops must use full-disk encryption and a screen lock that engages after 5 minutes of inactivity.\" [3. Information Security and Data Protection, pp. 4-4] \"Information Security and Data Protection All laptops must use full-disk encryption and a screen lock that engages after 5 minutes of inactivity.\" [3. Information Security and Data Protection, pp. 4-4] \"Information Security and Data Protection?\" [3. Information Security and Data Protection, pp. 4-4] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
         "expected_fact": "1 hour",
         "fact_in_answer": true,
         "citation_matches_route": true,
         "citations": [
           {
-            "section_id": "sec_42e8f582af635fa0982908fadbfaeb5c",
+            "section_id": "sec_746680fabb845725bcc174dd5aa800f7",
             "section_title": "3. Information Security and Data Protection",
             "page_start": 4,
             "page_end": 4
@@ -171,7 +171,7 @@
         ],
         "routing": {
           "sections": [
-            "sec_42e8f582af635fa0982908fadbfaeb5c"
+            "sec_746680fabb845725bcc174dd5aa800f7"
           ],
           "confidence": [
             0.55
@@ -183,25 +183,25 @@
           {
             "section_title": "3. Information Security and Data Protection",
             "page": 4,
-            "chars": 436
+            "chars": 1164
           }
         ],
         "raw_sse_head": [
           "event: token",
-          "data: {\"query_id\":\"qry_5iNXl4Qv9VaLpUlcg7AwpQ\",\"token\":\"Based on the routed sect\"}"
+          "data: {\"query_id\":\"qry_4w2kdqf0SnnmcOs80u55Rw\",\"token\":\"Based on the routed sect\"}"
         ]
       },
       {
         "query": "How many days per week may employees work remotely?",
-        "tokens_streamed": 32,
+        "tokens_streamed": 40,
         "final_event": true,
-        "answer": "Based on the routed sections, the document states: \"Remote Work and Equipment Employees may work remotely up to 3 days per week with manager approval.\" [5. Remote Work and Equipment, pp. 6-6] \"Remote workers must attend at least one in-office week per quarter for team planning.\" [5. Remote Work and Equipment, pp. 6-6] \"Fully remote arrangements require a director-level exception.\" [5. Remote Work and Equipment, pp. 6-6] \"Purchases above 400 USD need prior approval.\" [5. Remote Work and Equipment, pp. 6-6] \"The company provides a 1200 USD home-office stipend, refreshed every 3 years.\" [5. Remote Work and Equipment, pp. 6-6] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
+        "answer": "Based on the routed sections, the document states: \"A: Remote Work and Equipment Employees may work remotely up to 3 days per week with manager approval.\" [5. Remote Work and Equipment, pp. 6-6] \"A: Remote Work and Equipment Employees may work remotely up to 3 days per week with manager approval.\" [5. Remote Work and Equipment, pp. 6-6] \"A: Remote Work and Equipment Employees may work remotely up to 3 days per week with manager approval.\" [5. Remote Work and Equipment, pp. 6-6] \"Remote Work and Equipment Employees may work remotely up to 3 days per week with manager approval.\" [5. Remote Work and Equipment, pp. 6-6] \"Remote workers must attend at least one in-office week per quarter for team planning.\" [5. Remote Work and Equipment, pp. 6-6] \"Q: What does the document say about days in 5.\" [5. Remote Work and Equipment, pp. 6-6] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
         "expected_fact": "3 days per week",
         "fact_in_answer": true,
         "citation_matches_route": true,
         "citations": [
           {
-            "section_id": "sec_6246ae1c97da57029a9eedcde48e66c6",
+            "section_id": "sec_a9ac3cd570d957e5b8c645e17b59a959",
             "section_title": "5. Remote Work and Equipment",
             "page_start": 6,
             "page_end": 6
@@ -209,7 +209,7 @@
         ],
         "routing": {
           "sections": [
-            "sec_6246ae1c97da57029a9eedcde48e66c6"
+            "sec_a9ac3cd570d957e5b8c645e17b59a959"
           ],
           "confidence": [
             1.0
@@ -221,12 +221,12 @@
           {
             "section_title": "5. Remote Work and Equipment",
             "page": 6,
-            "chars": 372
+            "chars": 912
           }
         ],
         "raw_sse_head": [
           "event: token",
-          "data: {\"query_id\":\"qry_Wg5MbnGeC346CicP6T7jTw\",\"token\":\"Based on the routed sect\"}"
+          "data: {\"query_id\":\"qry__h5HykINouoXg_vH3qt9hA\",\"token\":\"Based on the routed sect\"}"
         ]
       }
     ]
@@ -256,9 +256,9 @@
     {
       "check": "ingest PDF (parse->TOC->chunk->embed->index)",
       "passed": true,
-      "detail": "POST /v1/documents -> 201 doc_id=doc_b67208f5cc375895b4419065143d796a in 769.5 ms",
+      "detail": "POST /v1/documents -> 201 doc_id=doc_81d80be1e5e75251819f53df3e57b781 in 1124.3 ms",
       "data": {
-        "doc_id": "doc_b67208f5cc375895b4419065143d796a",
+        "doc_id": "doc_81d80be1e5e75251819f53df3e57b781",
         "total_pages": 7,
         "ingest_status": "indexed",
         "deduplicated": false
@@ -270,49 +270,49 @@
       "detail": "7 sections: ['Table of Contents', '1. Introduction and Company Overview', '2. Expense Reimbursement Policy']...",
       "data": [
         {
-          "section_id": "sec_612ac792c0805b549a3dac9c13e2bf6d",
+          "section_id": "sec_3fa7976ec3755bbfa1c59434cae480dc",
           "level": 1,
           "title": "Table of Contents",
           "page_start": 1,
           "page_end": 1
         },
         {
-          "section_id": "sec_a90ab0bab3d25f53bc3d612f1f072115",
+          "section_id": "sec_804f4fb8ad5d51ed98dc362c41f3b37d",
           "level": 1,
           "title": "1. Introduction and Company Overview",
           "page_start": 2,
           "page_end": 2
         },
         {
-          "section_id": "sec_8a9751e363135b458be8337d3528f28a",
+          "section_id": "sec_22c68dbe24e15254861f18660b8c1b1b",
           "level": 1,
           "title": "2. Expense Reimbursement Policy",
           "page_start": 3,
           "page_end": 3
         },
         {
-          "section_id": "sec_42e8f582af635fa0982908fadbfaeb5c",
+          "section_id": "sec_746680fabb845725bcc174dd5aa800f7",
           "level": 1,
           "title": "3. Information Security and Data Protection",
           "page_start": 4,
           "page_end": 4
         },
         {
-          "section_id": "sec_0d0a57e842505d82b14fbe4838a00408",
+          "section_id": "sec_49472f848097525fb7d6807f0691fbf3",
           "level": 1,
           "title": "4. Leave and Working Hours",
           "page_start": 5,
           "page_end": 5
         },
         {
-          "section_id": "sec_6246ae1c97da57029a9eedcde48e66c6",
+          "section_id": "sec_a9ac3cd570d957e5b8c645e17b59a959",
           "level": 1,
           "title": "5. Remote Work and Equipment",
           "page_start": 6,
           "page_end": 6
         },
         {
-          "section_id": "sec_6ae82c48305f5219880313af0ae493a5",
+          "section_id": "sec_13b046f38c345859af52f60e5160dba7",
           "level": 1,
           "title": "6. Procurement and Vendor Management",
           "page_start": 7,
@@ -323,7 +323,7 @@
     {
       "check": "document + TOC readable from Postgres (structure store)",
       "passed": true,
-      "detail": "GET /v1/documents/doc_b67208f5cc375895b4419065143d796a -> 200, GET /v1/documents/doc_b67208f5cc375895b4419065143d796a/toc -> 200, 7 sections persisted",
+      "detail": "GET /v1/documents/doc_81d80be1e5e75251819f53df3e57b781 -> 200, GET /v1/documents/doc_81d80be1e5e75251819f53df3e57b781/toc -> 200, 7 sections persisted",
       "data": {
         "total_pages": 7
       }
@@ -343,7 +343,7 @@
             0.55
           ],
           "fallback": false,
-          "routing_time_ms": 8,
+          "routing_time_ms": 9,
           "hit": true
         },
         {
@@ -356,7 +356,7 @@
             0.8994
           ],
           "fallback": false,
-          "routing_time_ms": 6,
+          "routing_time_ms": 7,
           "hit": true
         },
         {
@@ -382,7 +382,7 @@
             1.0
           ],
           "fallback": false,
-          "routing_time_ms": 5,
+          "routing_time_ms": 7,
           "hit": true
         }
       ]
@@ -394,15 +394,15 @@
       "data": [
         {
           "query": "What is the mileage reimbursement rate for business travel?",
-          "tokens_streamed": 37,
+          "tokens_streamed": 43,
           "final_event": true,
-          "answer": "Based on the routed sections, the document states: \"The standard mileage reimbursement rate is 0.42 USD per kilometre for approved business travel.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Expense Reimbursement Policy Employees must submit expense claims within 30 calendar days of the expense date.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Alcohol is never reimbursable.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Claims submitted after 30 days require director approval.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Hotel expenses are capped at 180 USD per night in tier-one cities and 120 USD per night elsewhere.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Receipts are mandatory above 25 USD.\" [2. Expense Reimbursement Policy, pp. 3-3] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
+          "answer": "Based on the routed sections, the document states: \"The standard mileage reimbursement rate is 0.42 USD per kilometre for approved business travel.\" [2. Expense Reimbursement Policy, pp. 3-3] \"A: Expense Reimbursement Policy Employees must submit expense claims within 30 calendar days of the expense date.\" [2. Expense Reimbursement Policy, pp. 3-3] \"A: Expense Reimbursement Policy Employees must submit expense claims within 30 calendar days of the expense date.\" [2. Expense Reimbursement Policy, pp. 3-3] \"A: Expense Reimbursement Policy Employees must submit expense claims within 30 calendar days of the expense date.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Expense Reimbursement Policy Employees must submit expense claims within 30 calendar days of the expense date.\" [2. Expense Reimbursement Policy, pp. 3-3] \"Expense Reimbursement Policy?\" [2. Expense Reimbursement Policy, pp. 3-3] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
           "expected_fact": "0.42",
           "fact_in_answer": true,
           "citation_matches_route": true,
           "citations": [
             {
-              "section_id": "sec_8a9751e363135b458be8337d3528f28a",
+              "section_id": "sec_22c68dbe24e15254861f18660b8c1b1b",
               "section_title": "2. Expense Reimbursement Policy",
               "page_start": 3,
               "page_end": 3
@@ -410,7 +410,7 @@
           ],
           "routing": {
             "sections": [
-              "sec_8a9751e363135b458be8337d3528f28a"
+              "sec_22c68dbe24e15254861f18660b8c1b1b"
             ],
             "confidence": [
               0.55
@@ -422,25 +422,25 @@
             {
               "section_title": "2. Expense Reimbursement Policy",
               "page": 3,
-              "chars": 434
+              "chars": 1019
             }
           ],
           "raw_sse_head": [
             "event: token",
-            "data: {\"query_id\":\"qry_wWEK-i4cANHB9kIfm0rUzA\",\"token\":\"Based on the routed sect\"}"
+            "data: {\"query_id\":\"qry_1K-vr0NfBqGb_P4FnvbWzA\",\"token\":\"Based on the routed sect\"}"
           ]
         },
         {
           "query": "How many days of paid annual leave do full-time employees get?",
-          "tokens_streamed": 30,
+          "tokens_streamed": 50,
           "final_event": true,
-          "answer": "Based on the routed sections, the document states: \"Leave and Working Hours Full-time employees receive 24 days of paid annual leave each calendar year, accruing 2 days per completed month of service.\" [4. Leave and Working Hours, pp. 5-5] \"Sick leave is uncapped but requires a medical certificate for absences longer than 3 consecutive working days.\" [4. Leave and Working Hours, pp. 5-5] \"Core collaboration hours are 10:00 to 16:00 local time.\" [4. Leave and Working Hours, pp. 5-5] \"Outside those hours, work is asynchronous and no response is expected.\" [4. Leave and Working Hours, pp. 5-5] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
+          "answer": "Based on the routed sections, the document states: \"A: Leave and Working Hours Full-time employees receive 24 days of paid annual leave each calendar year, accruing 2 days per completed month of service.\" [4. Leave and Working Hours, pp. 5-5] \"A: Leave and Working Hours Full-time employees receive 24 days of paid annual leave each calendar year, accruing 2 days per completed month of service.\" [4. Leave and Working Hours, pp. 5-5] \"A: Leave and Working Hours Full-time employees receive 24 days of paid annual leave each calendar year, accruing 2 days per completed month of service.\" [4. Leave and Working Hours, pp. 5-5] \"Leave and Working Hours Full-time employees receive 24 days of paid annual leave each calendar year, accruing 2 days per completed month of service.\" [4. Leave and Working Hours, pp. 5-5] \"Sick leave is uncapped but requires a medical certificate for absences longer than 3 consecutive working days.\" [4. Leave and Working Hours, pp. 5-5] \"Q: What does the document say about employees in 4.\" [4. Leave and Working Hours, pp. 5-5] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
           "expected_fact": "24 days",
           "fact_in_answer": true,
           "citation_matches_route": true,
           "citations": [
             {
-              "section_id": "sec_0d0a57e842505d82b14fbe4838a00408",
+              "section_id": "sec_49472f848097525fb7d6807f0691fbf3",
               "section_title": "4. Leave and Working Hours",
               "page_start": 5,
               "page_end": 5
@@ -448,7 +448,7 @@
           ],
           "routing": {
             "sections": [
-              "sec_0d0a57e842505d82b14fbe4838a00408"
+              "sec_49472f848097525fb7d6807f0691fbf3"
             ],
             "confidence": [
               0.8994
@@ -460,25 +460,25 @@
             {
               "section_title": "4. Leave and Working Hours",
               "page": 5,
-              "chars": 389
+              "chars": 1077
             }
           ],
           "raw_sse_head": [
             "event: token",
-            "data: {\"query_id\":\"qry_uuLJuRw1GAE9OpnoB7xebQ\",\"token\":\"Based on the routed sect\"}"
+            "data: {\"query_id\":\"qry_7SN_p03I7rgy_JA3skV5Qg\",\"token\":\"Based on the routed sect\"}"
           ]
         },
         {
           "query": "How quickly must a security incident be reported?",
-          "tokens_streamed": 35,
+          "tokens_streamed": 54,
           "final_event": true,
-          "answer": "Based on the routed sections, the document states: \"Security incidents must be reported to security@acme.example within 1 hour of discovery; the on-call engineer acknowledges within 15 minutes.\" [3. Information Security and Data Protection, pp. 4-4] \"Information Security and Data Protection All laptops must use full-disk encryption and a screen lock that engages after 5 minutes of inactivity.\" [3. Information Security and Data Protection, pp. 4-4] \"Access to production databases requires a named ticket approved by the data owner.\" [3. Information Security and Data Protection, pp. 4-4] \"Customer personal data must never be copied to removable media.\" [3. Information Security and Data Protection, pp. 4-4] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
+          "answer": "Based on the routed sections, the document states: \"Security incidents must be reported to security@acme.example within 1 hour of discovery; the on-call engineer acknowledges within 15 minutes.\" [3. Information Security and Data Protection, pp. 4-4] \"A: Information Security and Data Protection All laptops must use full-disk encryption and a screen lock that engages after 5 minutes of inactivity.\" [3. Information Security and Data Protection, pp. 4-4] \"A: Information Security and Data Protection All laptops must use full-disk encryption and a screen lock that engages after 5 minutes of inactivity.\" [3. Information Security and Data Protection, pp. 4-4] \"A: Information Security and Data Protection All laptops must use full-disk encryption and a screen lock that engages after 5 minutes of inactivity.\" [3. Information Security and Data Protection, pp. 4-4] \"Information Security and Data Protection All laptops must use full-disk encryption and a screen lock that engages after 5 minutes of inactivity.\" [3. Information Security and Data Protection, pp. 4-4] \"Information Security and Data Protection?\" [3. Information Security and Data Protection, pp. 4-4] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
           "expected_fact": "1 hour",
           "fact_in_answer": true,
           "citation_matches_route": true,
           "citations": [
             {
-              "section_id": "sec_42e8f582af635fa0982908fadbfaeb5c",
+              "section_id": "sec_746680fabb845725bcc174dd5aa800f7",
               "section_title": "3. Information Security and Data Protection",
               "page_start": 4,
               "page_end": 4
@@ -486,7 +486,7 @@
           ],
           "routing": {
             "sections": [
-              "sec_42e8f582af635fa0982908fadbfaeb5c"
+              "sec_746680fabb845725bcc174dd5aa800f7"
             ],
             "confidence": [
               0.55
@@ -498,25 +498,25 @@
             {
               "section_title": "3. Information Security and Data Protection",
               "page": 4,
-              "chars": 436
+              "chars": 1164
             }
           ],
           "raw_sse_head": [
             "event: token",
-            "data: {\"query_id\":\"qry_5iNXl4Qv9VaLpUlcg7AwpQ\",\"token\":\"Based on the routed sect\"}"
+            "data: {\"query_id\":\"qry_4w2kdqf0SnnmcOs80u55Rw\",\"token\":\"Based on the routed sect\"}"
           ]
         },
         {
           "query": "How many days per week may employees work remotely?",
-          "tokens_streamed": 32,
+          "tokens_streamed": 40,
           "final_event": true,
-          "answer": "Based on the routed sections, the document states: \"Remote Work and Equipment Employees may work remotely up to 3 days per week with manager approval.\" [5. Remote Work and Equipment, pp. 6-6] \"Remote workers must attend at least one in-office week per quarter for team planning.\" [5. Remote Work and Equipment, pp. 6-6] \"Fully remote arrangements require a director-level exception.\" [5. Remote Work and Equipment, pp. 6-6] \"Purchases above 400 USD need prior approval.\" [5. Remote Work and Equipment, pp. 6-6] \"The company provides a 1200 USD home-office stipend, refreshed every 3 years.\" [5. Remote Work and Equipment, pp. 6-6] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
+          "answer": "Based on the routed sections, the document states: \"A: Remote Work and Equipment Employees may work remotely up to 3 days per week with manager approval.\" [5. Remote Work and Equipment, pp. 6-6] \"A: Remote Work and Equipment Employees may work remotely up to 3 days per week with manager approval.\" [5. Remote Work and Equipment, pp. 6-6] \"A: Remote Work and Equipment Employees may work remotely up to 3 days per week with manager approval.\" [5. Remote Work and Equipment, pp. 6-6] \"Remote Work and Equipment Employees may work remotely up to 3 days per week with manager approval.\" [5. Remote Work and Equipment, pp. 6-6] \"Remote workers must attend at least one in-office week per quarter for team planning.\" [5. Remote Work and Equipment, pp. 6-6] \"Q: What does the document say about days in 5.\" [5. Remote Work and Equipment, pp. 6-6] All statements above are extracted verbatim from the retrieved sections; no content outside the routed scope was used.",
           "expected_fact": "3 days per week",
           "fact_in_answer": true,
           "citation_matches_route": true,
           "citations": [
             {
-              "section_id": "sec_6246ae1c97da57029a9eedcde48e66c6",
+              "section_id": "sec_a9ac3cd570d957e5b8c645e17b59a959",
               "section_title": "5. Remote Work and Equipment",
               "page_start": 6,
               "page_end": 6
@@ -524,7 +524,7 @@
           ],
           "routing": {
             "sections": [
-              "sec_6246ae1c97da57029a9eedcde48e66c6"
+              "sec_a9ac3cd570d957e5b8c645e17b59a959"
             ],
             "confidence": [
               1.0
@@ -536,12 +536,12 @@
             {
               "section_title": "5. Remote Work and Equipment",
               "page": 6,
-              "chars": 372
+              "chars": 912
             }
           ],
           "raw_sse_head": [
             "event: token",
-            "data: {\"query_id\":\"qry_Wg5MbnGeC346CicP6T7jTw\",\"token\":\"Based on the routed sect\"}"
+            "data: {\"query_id\":\"qry__h5HykINouoXg_vH3qt9hA\",\"token\":\"Based on the routed sect\"}"
           ]
         }
       ]
@@ -549,13 +549,13 @@
     {
       "check": "SSE token streaming then final event",
       "passed": true,
-      "detail": "134 token frames streamed across 4 answers",
+      "detail": "187 token frames streamed across 4 answers",
       "data": null
     },
     {
       "check": "tenant isolation (IDOR guard)",
       "passed": true,
-      "detail": "tenant B GET /v1/documents/doc_b67208f5cc375895b4419065143d796a -> 404 (expected 404)",
+      "detail": "tenant B GET /v1/documents/doc_81d80be1e5e75251819f53df3e57b781 -> 404 (expected 404)",
       "data": null
     },
     {
