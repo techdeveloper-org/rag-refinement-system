@@ -135,6 +135,9 @@ class IngestOutcome:
         toc: Table-of-contents entries.
         ingest_status: indexed | fallback_only | ephemeral.
         deduplicated: True when identical content already existed.
+        qa_pairs_generated: Number of generated self-study Q&A pairs persisted
+            for this document (STORY-039); 0 when generation is disabled, the
+            upload was ephemeral, or the generator produced nothing.
     """
 
     doc_id: str
@@ -143,6 +146,7 @@ class IngestOutcome:
     toc: list[SectionRecord]
     ingest_status: str
     deduplicated: bool
+    qa_pairs_generated: int = 0
 
 
 @dataclass(frozen=True)

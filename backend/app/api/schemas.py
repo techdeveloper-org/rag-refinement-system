@@ -273,6 +273,7 @@ class IngestResponse(_Strict):
     toc: list[TocEntry]
     ingest_status: Literal["indexed", "fallback_only", "ephemeral"]
     deduplicated: bool
+    qa_pairs_generated: Annotated[int, Field(ge=0)] = 0
 
 
 class TocResponse(_Strict):
@@ -293,6 +294,25 @@ class Document(_Strict):
     residency_region: ResidencyRegion
     fallback_only: bool
     created_at: str | None = None
+    qa_pair_count: Annotated[int, Field(ge=0)] = 0
+
+
+class QaPairEntry(_Strict):
+    """One generated self-study question/answer pair (STORY-039)."""
+
+    qa_id: str
+    section_id: str
+    page: Annotated[int, Field(ge=1)]
+    question: str
+    answer: str
+
+
+class QaDatasetResponse(_Strict):
+    """Body of getDocumentQaDataset - a document's generated study set."""
+
+    document_id: DocumentId
+    total_count: Annotated[int, Field(ge=0)]
+    data: list[QaPairEntry]
 
 
 class Pagination(_Strict):

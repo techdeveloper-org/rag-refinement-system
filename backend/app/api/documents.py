@@ -12,14 +12,16 @@ from __future__ import annotations
 
 import asyncio
 import datetime as _dt
+import functools
 import math
 import os
 import re
 from typing import Annotated
 
+import anyio
 from fastapi import APIRouter, Depends, File, Form, Path, Query, Response, UploadFile, status
 
-from backend.app.api.dependencies import get_document_store, get_ingestor
+from backend.app.api.dependencies import get_document_store, get_ingestor, get_qa_pair_store
 from backend.app.api.helpers import build_pii_inventory
 from backend.app.api.interfaces import (
     DependencyUnavailable,
@@ -35,10 +37,13 @@ from backend.app.api.schemas import (
     ErasureReceipt,
     IngestResponse,
     Pagination,
+    QaDatasetResponse,
+    QaPairEntry,
     TocEntry,
     TocResponse,
 )
 from backend.app.errors import (
+    ProblemException,
     document_not_found,
     payload_too_large,
     service_unavailable,
@@ -48,6 +53,7 @@ from backend.app.errors import (
 from backend.app.security.auth import Principal
 from backend.app.security.rate_limit import rate_limit
 from backend.app.settings import get_settings
+from ingestion.qa_dataset import QaQueryStore
 
 router = APIRouter(prefix="/v1/documents", tags=["Documents"])
 
@@ -119,11 +125,12 @@ async def _read_capped(file: UploadFile, max_bytes: int) -> bytes:
     return b"".join(chunks)
 
 
-def _to_document_schema(record: DocumentRecord) -> Document:
+def _to_document_schema(record: DocumentRecord, qa_pair_count: int = 0) -> Document:
     """Map a structure-store document record to the API Document schema.
 
     Args:
         record: The structure-store document record.
+        qa_pair_count: Generated Q&A pairs already stored for the document.
 
     Returns:
         The corresponding :class:`Document` response model.
@@ -136,6 +143,7 @@ def _to_document_schema(record: DocumentRecord) -> Document:
         residency_region=record.residency_region,  # type: ignore[arg-type]
         fallback_only=record.fallback_only,
         created_at=record.created_at,
+        qa_pair_count=qa_pair_count,
     )
 
 
@@ -156,6 +164,34 @@ def _to_toc_entry(section: SectionRecord) -> TocEntry:
         page_end=section.page_end,
         summary=section.summary,
     )
+
+
+async def _qa_pair_counts(tenant_id: str, doc_ids: list[str]) -> dict[str, int]:
+    """Fetch generated Q&A pair counts per document, off the event loop.
+
+    The badge is an enrichment: when the pair store is unreachable the listing
+    degrades to zero rather than failing the whole document page.
+
+    Args:
+        tenant_id: Caller tenant (IDOR isolation key).
+        doc_ids: Documents to count.
+
+    Returns:
+        A ``doc_id -> pair count`` map (empty when the store is unavailable).
+    """
+    if not doc_ids:
+        return {}
+    try:
+        qa_store = get_qa_pair_store()
+    except ProblemException:
+        # No database configured (dev/test without a DSN): the badge degrades.
+        return {}
+    try:
+        return await anyio.to_thread.run_sync(
+            qa_store.qa_pair_counts, tenant_id, list(doc_ids)
+        )
+    except DependencyUnavailable:
+        return {}
 
 
 @router.post(
@@ -245,6 +281,7 @@ async def ingest_document(
         toc=[_to_toc_entry(section) for section in outcome.toc],
         ingest_status=outcome.ingest_status,  # type: ignore[arg-type]
         deduplicated=outcome.deduplicated,
+        qa_pairs_generated=outcome.qa_pairs_generated,
     )
 
 
@@ -293,8 +330,14 @@ async def list_documents(
             detail=f"Page {page} exceeds available pages (total={total_pages}).",
             errors=[{"field": "page", "message": f"must be <= {total_pages}"}],
         )
+    qa_counts = await _qa_pair_counts(
+        principal.tenant_id, [record.doc_id for record in records]
+    )
     return DocumentListResponse(
-        data=[_to_document_schema(record) for record in records],
+        data=[
+            _to_document_schema(record, qa_counts.get(record.doc_id, 0))
+            for record in records
+        ],
         pagination=Pagination(
             page=page,
             page_size=page_size,
@@ -337,7 +380,74 @@ async def get_document(
         ) from exc
     if record is None:
         raise document_not_found()
-    return _to_document_schema(record)
+    counts = await _qa_pair_counts(principal.tenant_id, [doc_id])
+    return _to_document_schema(record, counts.get(doc_id, 0))
+
+
+@router.get(
+    "/{doc_id}/qa-dataset",
+    operation_id="getDocumentQaDataset",
+    response_model=QaDatasetResponse,
+    response_model_exclude_none=True,
+)
+async def get_document_qa_dataset(
+    doc_id: _DocumentIdPath,
+    principal: Principal = Depends(rate_limit()),
+    store: DocumentStore = Depends(get_document_store),
+    qa_store: QaQueryStore = Depends(get_qa_pair_store),
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+) -> QaDatasetResponse:
+    """Return the document's generated self-study Q&A dataset (STORY-039).
+
+    Args:
+        doc_id: The document identifier.
+        principal: The authenticated, rate-limited caller.
+        store: Tenant-scoped document store (ownership guard).
+        qa_store: The Q&A pair store.
+        limit: Page size (1..500).
+        offset: Page offset.
+
+    Returns:
+        A :class:`QaDatasetResponse` with the pairs ordered by page.
+
+    Raises:
+        ProblemException: 404 when the document is absent for the tenant
+            (cross-tenant access resolves to not-found, not a leak); 503 when
+            the pair store is unreachable.
+    """
+    try:
+        record = await store.get_document(principal.tenant_id, doc_id)
+    except DependencyUnavailable as exc:
+        raise service_unavailable(str(exc) or "Document store unavailable.") from exc
+    if record is None:
+        raise document_not_found()
+    total = await anyio.to_thread.run_sync(
+        functools.partial(qa_store.qa_pair_counts, principal.tenant_id, [doc_id])
+    )
+    rows = await anyio.to_thread.run_sync(
+        functools.partial(
+            qa_store.list_qa_pairs,
+            principal.tenant_id,
+            doc_id,
+            limit=limit,
+            offset=offset,
+        )
+    )
+    return QaDatasetResponse(
+        document_id=doc_id,
+        total_count=int(total.get(doc_id, 0)),
+        data=[
+            QaPairEntry(
+                qa_id=row.qa_id,
+                section_id=row.section_id,
+                page=row.page,
+                question=row.question,
+                answer=row.answer,
+            )
+            for row in rows
+        ],
+    )
 
 
 @router.get(
