@@ -1,0 +1,17 @@
+{
+  "total": 2,
+  "passed": 2,
+  "failed": 0,
+  "results": [
+    {
+      "scenario": "10. durability",
+      "check": "document + qa_pair_count survive the restart",
+      "status": "PASS (badge=21 expected=21)"
+    },
+    {
+      "scenario": "10. durability",
+      "check": "study set served after a cold start",
+      "status": "PASS (total=21 expected=21)"
+    }
+  ]
+}
