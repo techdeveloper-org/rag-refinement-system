@@ -57,7 +57,7 @@ _MAX_ANSWER_CHARS = 1200
 _MAX_SECTION_CHARS = 6000
 """Section text truncation before it is sent to the generator provider."""
 
-_PROMPT_TEMPLATE = """You create study question/answer pairs from one section of a document.
+_PROMPT_TEMPLATE = """You create study questions from one section of a document.
 
 Section title: {title}
 Section text:
@@ -65,28 +65,75 @@ Section text:
 {text}
 \"\"\"
 
-Write {count} distinct question/answer pairs that a reader of THIS section could ask
-and that the section text alone answers completely. Rules:
-- Questions must be self-contained (no "this section", no page references).
-- Answers must be grounded ONLY in the section text, 1-3 sentences.
-- Vary the phrasing: definition, detail, and application style questions.
-- Respond with STRICT JSON only: {{"pairs": [{{"question": "...", "answer": "..."}}, ...]}}
+Distractor material (sentences from OTHER sections of the same document - use
+them only as WRONG multiple-choice options, never as answers):
+\"\"\"
+{distractors}
+\"\"\"
+
+Write {count} study items a reader of THIS section could be quizzed on. Rules:
+- Alternate the format: odd items are {{"type": "short_answer"}}, even items are
+  {{"type": "mcq"}}.
+- short_answer item: {{"type": "short_answer", "question": ..., "answer": ...}}
+  - question self-contained (no "this section", no page references);
+  - answer grounded ONLY in the section text, 1-3 sentences.
+- mcq item: {{"type": "mcq", "question": ..., "options": ["...", "...", "...", "..."],
+  "answer_index": <0-3>}}
+  - exactly 4 options; the correct one comes from the section text;
+  - the 3 distractors must be plausible but clearly wrong, drawn from the
+    distractor material or paraphrases of other facts;
+  - answer_index is the 0-based position of the correct option.
+- Respond with STRICT JSON only: {{"pairs": [...]}}
 """
+
+
+SHORT_ANSWER_TYPE = "short_answer"
+"""Discriminator for grounded open-question items (the RAG-grounding format)."""
+
+MCQ_TYPE = "mcq"
+"""Discriminator for multiple-choice items (the quiz-product format)."""
+
+MCQ_OPTION_COUNT = 4
+"""Every MCQ item carries exactly this many options."""
+
+
+@dataclass(frozen=True)
+class QaDraft:
+    """A generator's raw proposal for one study item, before ids are assigned.
+
+    Attributes:
+        question: The self-contained question text.
+        answer: The section-grounded answer (for MCQ items: the correct
+            option's text, so RAG grounding still works from the same field).
+        question_type: ``short_answer`` or ``mcq``.
+        options: The MCQ options in display order; None for short_answer.
+        answer_index: Zero-based index of the correct option; None otherwise.
+    """
+
+    question: str
+    answer: str
+    question_type: str = SHORT_ANSWER_TYPE
+    options: tuple[str, ...] | None = None
+    answer_index: int | None = None
 
 
 @dataclass(frozen=True)
 class QaPairRow:
-    """One generated question/answer pair destined for the ``qa_pairs`` table.
+    """One generated study item destined for the ``qa_pairs`` table.
 
     Attributes:
         qa_id: Deterministic id (``qa_<hex>``) derived from doc + question, so a
             re-ingest re-upserts the same Qdrant points idempotently.
         doc_id: Owning document.
         tenant_id: Owning tenant (IDOR isolation key).
-        section_id: Section the pair was generated from (routing/citation key).
+        section_id: Section the item was generated from (routing/citation key).
         page: One-based page the section starts on.
         question: The generated, self-contained question.
-        answer: The generated, section-grounded answer.
+        answer: The generated, section-grounded answer (for MCQ items this is
+            the correct option's text).
+        question_type: ``short_answer`` or ``mcq``.
+        options: The four MCQ options in display order; None for short_answer.
+        answer_index: Zero-based index of the correct option; None otherwise.
     """
 
     qa_id: str
@@ -96,14 +143,31 @@ class QaPairRow:
     page: int
     question: str
     answer: str
+    question_type: str = SHORT_ANSWER_TYPE
+    options: tuple[str, ...] | None = None
+    answer_index: int | None = None
 
 
 @runtime_checkable
 class QaGenerator(Protocol):
-    """Port for per-section question/answer generation."""
+    """Port for per-section study-item generation (short-answer + MCQ)."""
 
-    def generate(self, title: str, text: str, count: int) -> list[tuple[str, str]]:
-        """Propose up to ``count`` (question, answer) pairs for one section."""
+    def generate(
+        self,
+        title: str,
+        text: str,
+        count: int,
+        distractor_texts: list[str] | None = None,
+    ) -> list[QaDraft]:
+        """Propose up to ``count`` study items for one section.
+
+        Args:
+            title: Section title.
+            text: Section body text.
+            count: Maximum items to return.
+            distractor_texts: Sentences from OTHER sections of the same
+                document, offered as WRONG multiple-choice option material.
+        """
         ...  # pragma: no cover - Protocol definition only
 
 
@@ -170,17 +234,28 @@ class OfflineQaGenerator:
 
         self._stopwords = _OFFLINE_STOPWORDS
 
-    def generate(self, title: str, text: str, count: int) -> list[tuple[str, str]]:
-        """Propose up to ``count`` keyword-grounded pairs for one section.
+    def generate(
+        self,
+        title: str,
+        text: str,
+        count: int,
+        distractor_texts: list[str] | None = None,
+    ) -> list[QaDraft]:
+        """Propose up to ``count`` keyword-grounded study items for a section.
+
+        Items alternate short_answer / mcq. MCQ distractors come from the
+        supplied other-section sentences (deterministically chosen), falling
+        back to other sentences of the same section.
 
         Args:
             title: Section title (used to name the subject in each question).
             text: Section body text.
-            count: Maximum pairs to return.
+            count: Maximum items to return.
+            distractor_texts: Other sections' sentences for wrong options.
 
         Returns:
-            Up to ``count`` (question, answer) tuples; empty when the text is too
-            short to ground a question.
+            Up to ``count`` items; empty when the text is too short to ground
+            a question.
         """
         body = _clean(text)
         if len(body) < 80 or count <= 0:
@@ -202,21 +277,94 @@ class OfflineQaGenerator:
                 continue
             seen.add(token)
             ranked.append(token)
-        pairs: list[tuple[str, str]] = []
+        distractor_pool = _distractor_sentences(distractor_texts, exclude=_clean(title))
+        items: list[QaDraft] = []
         for keyword in ranked:
-            if len(pairs) >= count:
+            if len(items) >= count:
                 break
             support = next((s for s in sentences if keyword in s.lower()), None)
             if support is None or len(support) < 25:
                 continue
             answer = support if len(support) <= _MAX_ANSWER_CHARS else support[:_MAX_ANSWER_CHARS]
-            pairs.append(
-                (
-                    f"What does the document say about {keyword} in {title}?",
-                    answer,
+            question = f"What does the document say about {keyword} in {title}?"
+            if len(items) % 2 == 1:
+                options = _build_mcq_options(answer, distractor_pool, sentences)
+                if options is None:
+                    items.append(QaDraft(question=question, answer=answer))
+                    continue
+                items.append(
+                    QaDraft(
+                        question=question,
+                        answer=answer,
+                        question_type=MCQ_TYPE,
+                        options=options,
+                        answer_index=options.index(answer),
+                    )
                 )
-            )
-        return pairs
+                continue
+            items.append(QaDraft(question=question, answer=answer))
+        return items
+
+
+def _distractor_sentences(
+    distractor_texts: list[str] | None, exclude: str
+) -> list[str]:
+    """Collect plausible-but-wrong MCQ option sentences from other sections.
+
+    Args:
+        distractor_texts: Other sections' body texts (already excluding the
+            section being asked about, when the caller can help it).
+        exclude: Title whose appearances disqualify a sentence (keeps the
+            correct answer from being diluted by same-title echoes).
+
+    Returns:
+        Cleaned, length-bounded sentences in deterministic order.
+    """
+    pool: list[str] = []
+    seen: set[str] = set()
+    for text in distractor_texts or []:
+        for raw in re.split(r"(?<=[.!?])\s+", _clean(text)):
+            sentence = " ".join(raw.split())
+            if len(sentence) < 25 or len(sentence) > _MAX_ANSWER_CHARS:
+                continue
+            if exclude and exclude.lower() in sentence.lower():
+                continue
+            key = sentence.casefold()
+            if key in seen:
+                continue
+            seen.add(key)
+            pool.append(sentence)
+    return pool
+
+
+def _build_mcq_options(
+    answer: str, distractors: list[str], same_section: list[str]
+) -> tuple[str, ...] | None:
+    """Assemble four distinct MCQ options with the correct answer among them.
+
+    Args:
+        answer: The correct option text (a grounded section sentence).
+        distractors: Wrong-option sentences from other sections.
+        same_section: The current section's sentences (fallback pool).
+
+    Returns:
+        A tuple of ``MCQ_OPTION_COUNT`` distinct strings, or None when fewer
+        than three usable distractors exist (a 2-option MCQ is not a quiz).
+    """
+    candidates: list[str] = []
+    for source in (distractors, same_section):
+        for sentence in source:
+            if sentence.casefold() == answer.casefold():
+                continue
+            if any(sentence.casefold() == c.casefold() for c in candidates):
+                continue
+            candidates.append(sentence)
+            if len(candidates) == MCQ_OPTION_COUNT - 1:
+                options = (*candidates, answer)
+                # Deterministic rotation so the correct option's position varies.
+                rotate = len(answer) % MCQ_OPTION_COUNT
+                return options[-rotate:] + options[:-rotate] if rotate else options
+    return None
 
 
 class GeminiQaGenerator:
@@ -246,17 +394,24 @@ class GeminiQaGenerator:
         self._model = model
         self._timeout = timeout_seconds
 
-    def generate(self, title: str, text: str, count: int) -> list[tuple[str, str]]:
+    def generate(
+        self,
+        title: str,
+        text: str,
+        count: int,
+        distractor_texts: list[str] | None = None,
+    ) -> list[QaDraft]:
         """Call Gemini once (one retry) and parse the JSON proposals.
 
         Args:
             title: Section title.
             text: Section body text (truncated to a provider-safe budget).
-            count: Maximum pairs requested.
+            count: Maximum items requested.
+            distractor_texts: Other sections' sentences for wrong MCQ options.
 
         Returns:
-            Up to ``count`` validated (question, answer) tuples; empty on any
-            transport or parse failure (Q&A generation must never break ingest).
+            Up to ``count`` validated items; empty on any transport or parse
+            failure (Q&A generation must never break ingest).
         """
         import httpx
 
@@ -264,6 +419,8 @@ class GeminiQaGenerator:
             title=_clean(title)[:200],
             text=_clean(text)[:_MAX_SECTION_CHARS],
             count=max(1, count),
+            distractors="\n".join(_clean(d)[:300] for d in (distractor_texts or [])[:12])
+            or "(none available - invent plausible-but-wrong paraphrases)",
         )
         url = _GEMINI_URL_TEMPLATE.format(model=self._model)
         body = {
@@ -296,16 +453,19 @@ class GeminiQaGenerator:
         return []
 
 
-def _parse_pairs(raw: str, count: int) -> list[tuple[str, str]]:
-    """Parse a strict-JSON generator response into validated pairs.
+def _parse_pairs(raw: str, count: int) -> list[QaDraft]:
+    """Parse a strict-JSON generator response into validated study items.
+
+    Accepts both item shapes: ``{"question", "answer"}`` (short_answer,
+    the legacy shape) and ``{"question", "options", "answer_index"}`` (mcq).
+    Malformed entries are skipped silently.
 
     Args:
         raw: The model's text output (expected ``{"pairs": [...]}``).
-        count: Maximum pairs to return.
+        count: Maximum items to return.
 
     Returns:
-        Up to ``count`` cleaned (question, answer) tuples; malformed entries are
-        skipped silently.
+        Up to ``count`` cleaned drafts.
     """
     try:
         start, end = raw.find("{"), raw.rfind("}")
@@ -317,26 +477,47 @@ def _parse_pairs(raw: str, count: int) -> list[tuple[str, str]]:
             return []
     except (ValueError, TypeError):
         return []
-    pairs: list[tuple[str, str]] = []
-    for item in proposals:
-        if not isinstance(item, dict) or len(pairs) >= count:
+    items: list[QaDraft] = []
+    for proposal in proposals:
+        if not isinstance(proposal, dict) or len(items) >= count:
             break
-        question = _clean(item.get("question", ""))
-        answer = _clean(item.get("answer", ""))
-        if (
-            not question
-            or not answer
-            or len(question) > _MAX_QUESTION_CHARS
-            or len(answer) < 10
-        ):
+        question = _clean(proposal.get("question", ""))
+        if not question or len(question) > _MAX_QUESTION_CHARS:
             continue
-        pairs.append(
-            (
-                question[:_MAX_QUESTION_CHARS],
-                answer[:_MAX_ANSWER_CHARS],
+        options_raw = proposal.get("options")
+        if isinstance(options_raw, list) and options_raw:
+            # MCQ shape.
+            options = tuple(_clean(str(o)) for o in options_raw)
+            answer_index = proposal.get("answer_index")
+            if (
+                len(options) != MCQ_OPTION_COUNT
+                or not all(options)
+                or len(set(o.casefold() for o in options)) != MCQ_OPTION_COUNT
+                or not isinstance(answer_index, int)
+                or not 0 <= answer_index < MCQ_OPTION_COUNT
+            ):
+                continue
+            items.append(
+                QaDraft(
+                    question=question[:_MAX_QUESTION_CHARS],
+                    answer=options[answer_index][:_MAX_ANSWER_CHARS],
+                    question_type=MCQ_TYPE,
+                    options=options,
+                    answer_index=answer_index,
+                )
+            )
+            continue
+        # short_answer shape (also the legacy {"question", "answer"} shape).
+        answer = _clean(proposal.get("answer", ""))
+        if not answer or len(answer) < 10:
+            continue
+        items.append(
+            QaDraft(
+                question=question[:_MAX_QUESTION_CHARS],
+                answer=answer[:_MAX_ANSWER_CHARS],
             )
         )
-    return pairs
+    return items
 
 
 def qa_id_for(doc_id: str, question: str) -> str:
@@ -367,20 +548,25 @@ def qa_point(row: QaPairRow, vector: list[float]) -> dict[str, object]:
         A point dict ``{id, vector, payload}`` whose payload carries the chunk
         contract keys plus ``kind="qa_pair"`` and ``answer``.
     """
+    payload: dict[str, object] = {
+        "chunk_id": row.qa_id,
+        "kind": QA_POINT_KIND,
+        "section_id": row.section_id,
+        "doc_id": row.doc_id,
+        "tenant_id": row.tenant_id,
+        "page": row.page,
+        "question": row.question,
+        "answer": row.answer,
+        "question_type": row.question_type,
+        "text": f"Q: {row.question}\nA: {row.answer}",
+    }
+    if row.question_type == MCQ_TYPE and row.options is not None:
+        payload["options"] = list(row.options)
+        payload["answer_index"] = row.answer_index
     return {
         "id": row.qa_id,
         "vector": vector,
-        "payload": {
-            "chunk_id": row.qa_id,
-            "kind": QA_POINT_KIND,
-            "section_id": row.section_id,
-            "doc_id": row.doc_id,
-            "tenant_id": row.tenant_id,
-            "page": row.page,
-            "question": row.question,
-            "answer": row.answer,
-            "text": f"Q: {row.question}\nA: {row.answer}",
-        },
+        "payload": payload,
     }
 
 
@@ -413,11 +599,13 @@ def build_qa_dataset(
         contained: Q&A generation is an enrichment, never an ingest breaker.
     """
     rows: list[QaPairRow] = []
-    for section_id, title, page, text in sections:
-        if not text or not text.strip():
-            continue
+    cleaned = [(sid, t, p, txt) for sid, t, p, txt in sections if txt and txt.strip()]
+    for _position, (section_id, title, page, text) in enumerate(cleaned):
+        # Other sections' texts feed the MCQ distractor pool: a wrong option
+        # drawn from the SAME document is far more discriminating than noise.
+        distractors = [other for sid, _t, _p, other in cleaned if sid != section_id]
         try:
-            proposals = generator.generate(title, text, pairs_per_section)
+            proposals = generator.generate(title, text, pairs_per_section, distractors)
         except Exception:
             _logger.warning(
                 "Q&A generator raised for doc_id=%s section=%s; skipping section",
@@ -426,16 +614,19 @@ def build_qa_dataset(
                 exc_info=True,
             )
             continue
-        for question, answer in proposals:
+        for draft in proposals:
             rows.append(
                 QaPairRow(
-                    qa_id=qa_id_for(doc_id, question),
+                    qa_id=qa_id_for(doc_id, draft.question),
                     doc_id=doc_id,
                     tenant_id=tenant_id,
                     section_id=section_id,
                     page=page,
-                    question=question,
-                    answer=answer,
+                    question=draft.question,
+                    answer=draft.answer,
+                    question_type=draft.question_type,
+                    options=draft.options,
+                    answer_index=draft.answer_index,
                 )
             )
     if not rows:
