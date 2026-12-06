@@ -24,7 +24,6 @@ via settings and the offline generator needs no network at all (CI default).
 
 from __future__ import annotations
 
-import hashlib
 import json
 import logging
 import re
@@ -499,8 +498,3 @@ def select_qa_generator(provider: str, api_key: str | None, model: str) -> QaGen
     if api_key:
         return GeminiQaGenerator(api_key, model=model)
     return OfflineQaGenerator()
-
-
-def content_hash_short(text: str) -> str:
-    """Stable short hash used only for logging/debug correlation."""
-    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:8]  # noqa: S324 - non-crypto tag
