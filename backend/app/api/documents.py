@@ -13,13 +13,16 @@ from __future__ import annotations
 import asyncio
 import datetime as _dt
 import functools
+import json
 import math
 import os
 import re
+from collections.abc import AsyncIterator
 from typing import Annotated
 
 import anyio
 from fastapi import APIRouter, Depends, File, Form, Path, Query, Response, UploadFile, status
+from fastapi.responses import StreamingResponse
 
 from backend.app.api.dependencies import get_document_store, get_ingestor, get_qa_pair_store
 from backend.app.api.helpers import build_pii_inventory
@@ -192,6 +195,73 @@ async def _qa_pair_counts(tenant_id: str, doc_ids: list[str]) -> dict[str, int]:
         )
     except DependencyUnavailable:
         return {}
+
+
+@router.post(
+    "/ingest-stream",
+    operation_id="ingestDocumentStream",
+    response_class=StreamingResponse,
+)
+async def ingest_document_stream(
+    file: UploadFile = File(...),
+    title: str | None = Form(default=None),
+    domain: str | None = Form(default=None, max_length=100, pattern=r"^[a-zA-Z0-9._-]+$"),
+    no_retention: bool = Form(default=False),
+    residency_region: str = Form(default="GLOBAL"),
+    ocr: bool = Form(default=False),
+    force_reingest: bool = Form(default=False),
+    principal: Principal = Depends(rate_limit()),
+    ingestor: Ingestor = Depends(get_ingestor),
+) -> StreamingResponse:
+    """Upload and ingest a PDF, streaming pipeline progress as SSE events.
+
+    Same contract as ``ingestDocument`` (validation, idempotency, errors) but
+    the client watches the pipeline live: ``progress`` events for each stage
+    (parse/toc/sections/embedding/indexing/qa_dataset), then one ``final``
+    event carrying the ingest result, or one ``error`` event with the problem
+    code (the stream has already started, so errors travel in-band).
+
+    Args:
+        file: The uploaded PDF (must be application/pdf).
+        title: Optional human title (PDF metadata title used when omitted).
+        domain: Optional domain label.
+        no_retention: Purge artifacts after processing (FR-027).
+        residency_region: Data-residency region (FR-028).
+        ocr: Force OCR fallback (Scenario C, FR-017).
+        force_reingest: Re-run the pipeline even when the hash exists.
+        principal: The authenticated, rate-limited caller.
+        ingestor: The ingestion pipeline (must support streaming).
+
+    Returns:
+        A :class:`StreamingResponse` of ``text/event-stream`` frames.
+    """
+    stream_method = getattr(ingestor, "ingest_document_stream", None)
+    if stream_method is None:
+        raise service_unavailable(
+            "The configured ingestor does not support streaming ingestion."
+        )
+    if not _is_pdf_content_type(file.content_type):
+        raise unsupported_media_type()
+    try:
+        content = await _read_capped(file, get_settings().max_upload_bytes)
+    except ProblemException:
+        raise
+
+    async def event_stream() -> AsyncIterator[bytes]:
+        async for event in stream_method(
+            tenant_id=principal.tenant_id,
+            content=content,
+            filename=file.filename or "upload.pdf",
+            title=title,
+            domain=domain,
+            no_retention=no_retention,
+            residency_region=residency_region,
+            ocr=ocr,
+            force_reingest=force_reingest,
+        ):
+            yield f"event: {event['event']}\ndata: {json.dumps(event, default=str)}\n\n".encode()
+
+    return StreamingResponse(event_stream(), media_type="text/event-stream")
 
 
 @router.post(
@@ -444,6 +514,9 @@ async def get_document_qa_dataset(
                 page=row.page,
                 question=row.question,
                 answer=row.answer,
+                question_type=row.question_type,  # type: ignore[arg-type]
+                options=list(row.options) if row.options is not None else None,
+                answer_index=row.answer_index,
             )
             for row in rows
         ],

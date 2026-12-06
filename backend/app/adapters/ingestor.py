@@ -23,8 +23,9 @@ satisfy the backend ``SectionId`` schema pattern.
 from __future__ import annotations
 
 import logging
+import queue
 import threading
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
 from typing import Any
 
 import anyio
@@ -169,7 +170,9 @@ class PipelineIngestor:
         # store adapters. Reads (route/answer) are unaffected.
         self._pipeline_lock = threading.Lock()
 
-    def _run_pipeline(self, doc: IngestInput) -> tuple[dict[str, Any], bool]:
+    def _run_pipeline(
+        self, doc: IngestInput, progress: Callable[[str, dict[str, Any]], None] | None = None
+    ) -> tuple[dict[str, Any], bool]:
         """Run the synchronous pipeline and detect prior-existence for dedup.
 
         The ``pre_existing`` flag is read from the pipeline result dict rather than
@@ -179,6 +182,9 @@ class PipelineIngestor:
 
         Args:
             doc: The composed ingest input.
+            progress: Optional observer receiving ``(step, detail)`` events from
+                the pipeline stages (parse/toc/sections/embedding/indexing/
+                qa_dataset/done).
 
         Returns:
             A tuple of (pipeline result dict, deduplicated flag). The dedup flag is
@@ -197,9 +203,184 @@ class PipelineIngestor:
                 qa_generator=self._qa_generator,
                 qa_store=self._qa_store,
                 qa_pairs_per_section=self._qa_pairs_per_section,
+                progress=progress,
             )
         deduplicated = bool(result.get("pre_existing", False))
         return result, deduplicated
+
+    def _raise_pipeline_problem(self, exc: Exception) -> None:
+        """Re-raise pipeline failures as their API problem types.
+
+        Shared by the buffered ingest and the streaming ingest so both surface
+        identical error codes. Unmapped exceptions are returned untouched (the
+        caller re-raises them).
+
+        Args:
+            exc: The exception raised by the pipeline thread.
+        """
+        from backend.app.errors import ProblemException
+
+        if isinstance(exc, ProblemException | DependencyUnavailable):
+            raise exc
+        if isinstance(exc, EmbedderDimensionError):
+            raise ProblemException(
+                status_code=500,
+                code="EMBEDDER_MISCONFIGURATION",
+                title="Embedder misconfiguration",
+                detail=str(exc),
+            ) from exc
+        if isinstance(exc, OcrUnavailableError):
+            raise ProblemException(
+                status_code=422,
+                code="OCR_UNAVAILABLE",
+                title="Unprocessable Content",
+                detail=str(exc),
+            ) from exc
+        if isinstance(exc, ParseError):
+            raise ProblemException(
+                status_code=422,
+                code="PARSE_ERROR",
+                title="Unprocessable Content",
+                detail=str(exc),
+            ) from exc
+        if isinstance(exc, OSError):
+            _logger.error("Dependency unavailable during ingest: %s", exc, exc_info=True)
+            raise DependencyUnavailable("Ingestion pipeline dependency failed") from exc
+
+    async def ingest_document_stream(
+        self,
+        tenant_id: str,
+        content: bytes,
+        filename: str,
+        title: str | None,
+        domain: str | None,
+        no_retention: bool,
+        residency_region: str,
+        ocr: bool,
+        force_reingest: bool = False,
+    ) -> AsyncIterator[dict[str, Any]]:
+        """Run the ingest, streaming each pipeline stage as it completes.
+
+        Yields ``{"event": "progress", "step": ..., ...counts}`` dicts as the
+        pipeline advances (parse -> toc -> sections -> embedding -> indexing ->
+        qa_dataset), then exactly one terminal event: ``{"event": "final",
+        "outcome": <IngestOutcome-shaped dict>}`` on success or
+        ``{"event": "error", "code": ..., "detail": ...}`` on failure. The
+        HTTP status is already 200 when the stream starts, so errors must travel
+        in-band - the client renders them from the error event.
+
+        Yields:
+            Progress, final and error event dicts in order.
+        """
+        from backend.app.errors import ProblemException
+
+        self._force_ocr = bool(ocr)
+        doc = IngestInput(
+            data=content,
+            tenant_id=tenant_id,
+            title=title,
+            domain=domain,
+            no_retention=no_retention,
+            residency_region=residency_region,
+            force_reingest=force_reingest,
+        )
+        # The observer fires from the worker thread, so the bridge must be a
+        # thread-safe queue - anyio memory streams are not thread-safe.
+        bridge: queue.Queue[dict[str, Any] | None] = queue.Queue()
+
+        def observe(step: str, detail: dict[str, Any]) -> None:
+            bridge.put({"event": "progress", "step": step, **detail})
+
+        async def emit_error(code: str, title: str, detail: str) -> None:
+            bridge.put({"event": "error", "code": code, "title": title, "detail": detail})
+
+        async def runner() -> None:
+            try:
+                try:
+                    result, deduplicated = await anyio.to_thread.run_sync(
+                        self._run_pipeline, doc, observe
+                    )
+                except Exception as exc:
+                    try:
+                        self._raise_pipeline_problem(exc)
+                    except ProblemException as mapped:
+                        await emit_error(
+                            mapped.code, mapped.title, mapped.detail or mapped.title
+                        )
+                        return
+                    except DependencyUnavailable as mapped:
+                        await emit_error(
+                            "DEPENDENCY_UNAVAILABLE",
+                            "Dependency unavailable",
+                            str(mapped) or "The ingestion pipeline failed.",
+                        )
+                        return
+                    await emit_error(
+                        "INGEST_FAILED",
+                        "Ingestion failed",
+                        f"{type(exc).__name__}: {exc}",
+                    )
+                    return
+                doc_id_str = str(result["doc_id"])
+                try:
+                    from router.graph import invalidate_toc_cache
+
+                    invalidate_toc_cache(doc_id_str)
+                except ImportError:
+                    pass
+                except Exception as exc:  # noqa: BLE001 - cache clear is best-effort
+                    _logger.warning(
+                        "Failed to invalidate router TOC cache after ingest: %s",
+                        exc,
+                        exc_info=True,
+                    )
+                fallback_only = bool(result.get("fallback_only", False))
+                if (
+                    self._warmer is not None
+                    and not deduplicated
+                    and not no_retention
+                    and not fallback_only
+                ):
+                    try:
+                        await anyio.to_thread.run_sync(self._warmer, tenant_id, doc_id_str)
+                    except Exception:  # noqa: BLE001 - warm-up is an optimization only
+                        _logger.warning(
+                            "retrieval warm-up failed; first query will build the index",
+                            exc_info=True,
+                            extra={"doc_id": doc_id_str},
+                        )
+                bridge.put(
+                    {
+                        "event": "final",
+                        "outcome": {
+                            "doc_id": doc_id_str,
+                            "title": result.get("title") or title,
+                            "total_pages": int(result.get("total_pages") or 0),
+                            "ingest_status": _ingest_status(
+                                no_retention=no_retention, fallback_only=fallback_only
+                            ),
+                            "deduplicated": deduplicated,
+                            "qa_pairs_generated": int(
+                                result.get("qa_pairs_generated") or 0
+                            ),
+                        },
+                    }
+                )
+            finally:
+                # Unblocks the consumer even when the runner dies unexpectedly.
+                bridge.put(None)
+
+        async with anyio.create_task_group() as task_group:
+            task_group.start_soon(runner)
+            while True:
+                try:
+                    event = bridge.get_nowait()
+                except queue.Empty:
+                    await anyio.sleep(0.02)
+                    continue
+                if event is None:
+                    break
+                yield event
 
     async def ingest_document(
         self,
@@ -243,38 +424,8 @@ class PipelineIngestor:
         )
         try:
             result, deduplicated = await anyio.to_thread.run_sync(self._run_pipeline, doc)
-        except DependencyUnavailable:
-            raise
-        except EmbedderDimensionError as exc:
-            from backend.app.errors import ProblemException
-            raise ProblemException(
-                status_code=500,
-                code="EMBEDDER_MISCONFIGURATION",
-                title="Embedder misconfiguration",
-                detail=str(exc),
-            ) from exc
-        except OcrUnavailableError as exc:
-            from backend.app.errors import ProblemException
-            raise ProblemException(
-                status_code=422,
-                code="OCR_UNAVAILABLE",
-                title="Unprocessable Content",
-                detail=str(exc),
-            ) from exc
-        except ParseError as exc:
-            from backend.app.errors import ProblemException
-            raise ProblemException(
-                status_code=422,
-                code="PARSE_ERROR",
-                title="Unprocessable Content",
-                detail=str(exc),
-            ) from exc
-        except (AssertionError, ValueError, TypeError):
-            raise
-        except OSError as exc:
-            _logger.error("Dependency unavailable during ingest: %s", exc, exc_info=True)
-            raise DependencyUnavailable("Ingestion pipeline dependency failed") from exc
-        except Exception:
+        except Exception as exc:
+            self._raise_pipeline_problem(exc)
             raise
 
         doc_id_str = str(result["doc_id"])

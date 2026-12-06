@@ -27,6 +27,7 @@ import logging
 import math
 import uuid
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Protocol, runtime_checkable
 
@@ -310,6 +311,27 @@ class IngestResult:
             "pre_existing": self.pre_existing,
             "title": self.title,
         }
+
+
+def _report(
+    progress: Callable[[str, dict[str, Any]], None] | None,
+    step: str,
+    **detail: Any,
+) -> None:
+    """Emit one pipeline-progress event, never failing the ingest on errors.
+
+    Args:
+        progress: Optional observer callback ``(step, detail)``.
+        step: Machine-readable stage name (``parse``, ``toc``, ``sections``,
+            ``embedding``, ``indexing``, ``qa_dataset``, ``done``).
+        detail: Stage payload (counts, page ranges, flags).
+    """
+    if progress is None:
+        return
+    try:
+        progress(step, dict(detail))
+    except Exception:
+        _log.warning("progress observer raised at step=%s; continuing", step, exc_info=True)
 
 
 def _deterministic_doc_id(
@@ -754,6 +776,7 @@ def ingest_document(
     qa_generator: QaGenerator | None = None,
     qa_store: QaPairStore | None = None,
     qa_pairs_per_section: int = DEFAULT_QA_PER_SECTION,
+    progress: Callable[[str, dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     """Ingest a document end-to-end and return the contract result dict.
 
@@ -845,6 +868,7 @@ def ingest_document(
     # metadata title, so a UI upload without a form field still shows a name in
     # the library instead of a raw doc_id.
     effective_title = doc.title or parsed.metadata_title
+    _report(progress, "parse", page_count=parsed.page_count)
     ocr_result = apply_ocr(
         doc.data,
         [page.text for page in parsed.pages],
@@ -856,6 +880,12 @@ def ingest_document(
         parsed = _with_ocr_text(parsed, ocr_result.pages)
     toc = extract_toc(parsed, llm_refiner=llm_refiner)
     toc_dicts = _toc_to_dicts(toc.entries)
+    _report(
+        progress,
+        "toc",
+        sections=len(toc.entries),
+        fallback_only=toc.fallback_only,
+    )
 
     fallback_only_flag = toc.fallback_only
     section_rows_written = 0
@@ -921,6 +951,7 @@ def ingest_document(
             rows=[row for row, _ in pairs],
             residency_region=doc.residency_region,
         )
+        _report(progress, "sections", sections=section_rows_written)
 
         # The response TOC mirrors what was PERSISTED (including the summary used
         # by the router), so clients see the same structure the router will see.
@@ -930,6 +961,7 @@ def ingest_document(
 
         if chunks:
             texts = [chunk.text for chunk in chunks]
+            _report(progress, "embedding", chunks=len(chunks))
             all_vectors: list[list[float]] = []
             for _i in range(0, len(texts), _EMBED_BATCH_SIZE):
                 all_vectors.extend(embedder.embed(texts[_i:_i + _EMBED_BATCH_SIZE]))
@@ -940,6 +972,7 @@ def ingest_document(
             ]
             try:
                 chunks_upserted = vector_store.upsert_points(points)
+                _report(progress, "indexing", chunks=chunks_upserted)
             except Exception:
                 # Compensating rollback: Postgres is already committed, but
                 # Qdrant upsert failed. Attempt to remove any partially-written
@@ -990,6 +1023,7 @@ def ingest_document(
                 qa_store=qa_store,
                 pairs_per_section=qa_pairs_per_section,
             )
+            _report(progress, "qa_dataset", pairs=qa_pairs_generated)
     else:
         if existing is not None and doc.no_retention:
             # Fix #165: skip upsert for no_retention duplicates to avoid overwriting
@@ -1029,7 +1063,7 @@ def ingest_document(
                 residency_region=doc.residency_region,
             )
 
-    return IngestResult(
+    result_dict = IngestResult(
         doc_id=doc_id,
         toc=toc_dicts,
         section_rows_written=section_rows_written,
@@ -1040,3 +1074,5 @@ def ingest_document(
         pre_existing=existing is not None,
         title=effective_title,
     ).as_dict()
+    _report(progress, "done", doc_id=doc_id, qa_pairs=qa_pairs_generated)
+    return result_dict

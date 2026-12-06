@@ -305,6 +305,9 @@ class QaPairEntry(_Strict):
     page: Annotated[int, Field(ge=1)]
     question: str
     answer: str
+    question_type: Literal["short_answer", "mcq"] = "short_answer"
+    options: list[str] | None = None
+    answer_index: Annotated[int, Field(ge=0, le=3)] | None = None
 
 
 class QaDatasetResponse(_Strict):
