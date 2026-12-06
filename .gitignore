@@ -112,3 +112,4 @@ e2e/prodtest/edge_pdfs/
 e2e/prodtest/state.json
 e2e/prodtest/*.pid
 e2e/prodtest/reports/*.log
+e2e/.prodtest_local/

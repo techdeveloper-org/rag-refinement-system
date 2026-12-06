@@ -94,8 +94,10 @@ def main() -> int:
     parser.add_argument(
         "--fresh",
         action="store_true",
-        default=True,
-        help="wipe the local data directory before starting (reproducible runs)",
+        default=False,
+        help="wipe the local data directory before starting (reproducible runs). "
+        "Default false: a plain stop/start cycle PERSISTS documents, vectors and "
+        "the generated Q&A dataset, which is what the durability checks assert.",
     )
     parser.add_argument(
         "--no-fresh",
