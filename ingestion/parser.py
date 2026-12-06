@@ -95,6 +95,7 @@ class ParsedDocument:
     pages: tuple[Page, ...]
     native_toc: tuple[tuple[int, str, int], ...]
     content_hash: str
+    metadata_title: str | None = None
 
 
 @runtime_checkable
@@ -194,11 +195,16 @@ class PyMuPDFParser:
                 (int(level), str(title), int(page))
                 for level, title, page in doc.get_toc(simple=True)
             )
+            # The PDF metadata title is the document's own name; the upload form
+            # title is optional, so this is what the library card shows when the
+            # caller did not name the file.
+            metadata_title = str(doc.metadata.get("title") or "").strip() or None
             return ParsedDocument(
                 page_count=len(pages_list),
                 pages=tuple(pages_list),
                 native_toc=native_toc,
                 content_hash=content_hash(data),
+                metadata_title=metadata_title,
             )
         finally:
             doc.close()

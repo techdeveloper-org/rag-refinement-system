@@ -289,13 +289,15 @@ class IngestResult:
     fallback_only: bool = False
     total_pages: int = 0
     pre_existing: bool = False
+    title: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
         """Return the result as the plain dict the contract specifies.
 
         Returns:
-            ``{doc_id, toc, section_rows_written, chunks_upserted, fallback_only,
-            total_pages, pre_existing}``.
+            ``{doc_id, toc, section_rows_written, chunks_upserted,
+            qa_pairs_generated, fallback_only, total_pages, pre_existing,
+            title}``.
         """
         return {
             "doc_id": self.doc_id,
@@ -306,6 +308,7 @@ class IngestResult:
             "fallback_only": self.fallback_only,
             "total_pages": self.total_pages,
             "pre_existing": self.pre_existing,
+            "title": self.title,
         }
 
 
@@ -838,6 +841,10 @@ def ingest_document(
         raise ParseError(
             "PDF parses to zero readable pages (file may be truncated or corrupt)"
         )
+    # Effective display title: the caller's label wins; otherwise the PDF's own
+    # metadata title, so a UI upload without a form field still shows a name in
+    # the library instead of a raw doc_id.
+    effective_title = doc.title or parsed.metadata_title
     ocr_result = apply_ocr(
         doc.data,
         [page.text for page in parsed.pages],
@@ -905,7 +912,7 @@ def ingest_document(
         section_rows_written = section_store.upsert_document_and_replace_sections(
             doc_id=doc_id,
             tenant_id=doc.tenant_id,
-            title=doc.title,
+            title=effective_title,
             domain=doc.domain,
             total_pages=parsed.page_count,
             content_hash_value=hash_value,
@@ -1013,7 +1020,7 @@ def ingest_document(
             section_store.upsert_document(
                 doc_id=doc_id,
                 tenant_id=doc.tenant_id,
-                title=doc.title,
+                title=effective_title,
                 domain=doc.domain,
                 total_pages=parsed.page_count,
                 content_hash_value=None if doc.no_retention else hash_value,
@@ -1031,4 +1038,5 @@ def ingest_document(
         fallback_only=fallback_only_flag,
         total_pages=parsed.page_count,
         pre_existing=existing is not None,
+        title=effective_title,
     ).as_dict()

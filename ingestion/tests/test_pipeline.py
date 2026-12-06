@@ -414,4 +414,5 @@ def test_result_dict_has_full_contract_shape(scenario_a_doc: ParsedDocument) -> 
         "fallback_only",
         "total_pages",
         "pre_existing",
+        "title",
     }
