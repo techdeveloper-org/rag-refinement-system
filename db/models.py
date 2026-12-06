@@ -310,6 +310,15 @@ class QaPair(Base):
     page: Mapped[int] = mapped_column(Integer, nullable=False)
     question: Mapped[str] = mapped_column(Text, nullable=False)
     answer: Mapped[str] = mapped_column(Text, nullable=False)
+    # Question format. 'short_answer' pairs ground RAG answers; 'mcq' pairs are
+    # directly consumable by a quiz product (options + correct option index).
+    question_type: Mapped[str] = mapped_column(
+        Text, nullable=False, default="short_answer"
+    )
+    # MCQ only: the options in display order; answer_index points at the correct
+    # one. NULL for short_answer pairs.
+    options: Mapped[list[str] | None] = mapped_column(JSONB, nullable=True)
+    answer_index: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[_dt.datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )

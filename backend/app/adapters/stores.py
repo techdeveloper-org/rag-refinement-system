@@ -182,6 +182,9 @@ class SqlAlchemySectionStore:
                                     "page": row.page,
                                     "question": row.question,
                                     "answer": row.answer,
+                                    "question_type": row.question_type,
+                                    "options": list(row.options) if row.options else None,
+                                    "answer_index": row.answer_index,
                                 }
                                 for row in rows
                             ],
@@ -261,6 +264,9 @@ class SqlAlchemySectionStore:
                         page=row.page,
                         question=row.question,
                         answer=row.answer,
+                        question_type=row.question_type,
+                        options=tuple(row.options) if row.options is not None else None,
+                        answer_index=row.answer_index,
                     )
                     for row in rows
                 ]
