@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ApiClient } from "@/api/client";
 import { ApiError } from "@/api/errors";
-import type { DocumentId, QaDatasetResponse } from "@/api/types";
+import type { DocumentId, QaDatasetResponse, QaPairEntry } from "@/api/types";
 
 interface QaDatasetPanelProps {
   client: ApiClient;
@@ -72,23 +72,8 @@ export function QaDatasetPanel({ client, documentId }: QaDatasetPanelProps): JSX
         <>
           <ul className="mt-md flex list-none flex-col gap-sm">
             {visible.map((pair) => (
-              <li
-                key={pair.qa_id}
-                className="rounded-md border border-border-subtle bg-surface-alt p-md"
-              >
-                <p className="flex items-start gap-sm text-body-sm font-semibold text-text-primary">
-                  <span aria-hidden="true" className="text-accent">Q</span>
-                  <span>
-                    {pair.question}
-                    <span className="ml-sm font-normal text-caption text-text-secondary">
-                      p.{pair.page}
-                    </span>
-                  </span>
-                </p>
-                <p className="mt-xs flex items-start gap-sm text-body-sm text-text-secondary">
-                  <span aria-hidden="true" className="font-bold text-teal">A</span>
-                  <span>{pair.answer}</span>
-                </p>
+              <li key={pair.qa_id}>
+                <QaPairCard pair={pair} />
               </li>
             ))}
           </ul>
@@ -110,5 +95,76 @@ export function QaDatasetPanel({ client, documentId }: QaDatasetPanelProps): JSX
         </p>
       )}
     </section>
+  );
+}
+
+const OPTION_LETTERS = ["A", "B", "C", "D"] as const;
+
+interface QaPairCardProps {
+  pair: QaPairEntry;
+}
+
+/**
+ * One study item. short_answer pairs render the grounded answer; mcq pairs
+ * render the four options with the correct one marked - the dataset is
+ * quiz-ready (options plus answer_index travel with every pair).
+ *
+ * @param pair - The generated study item.
+ */
+function QaPairCard({ pair }: QaPairCardProps): JSX.Element {
+  const options = pair.options;
+  const isMcq = pair.question_type === "mcq" && options !== undefined && options.length > 0;
+  return (
+    <div className="rounded-md border border-border-subtle bg-surface-alt p-md">
+      <p className="flex items-start gap-sm text-body-sm font-semibold text-text-primary">
+        <span aria-hidden="true" className="text-accent">
+          {isMcq ? "?" : "Q"}
+        </span>
+        <span>
+          {pair.question}
+          <span className="ml-sm font-normal text-caption text-text-secondary">
+            p.{pair.page}
+          </span>
+        </span>
+      </p>
+      {isMcq && options !== undefined ? (
+        <ol className="mt-sm flex list-none flex-col gap-xs">
+          {options.map((option: string, index: number) => {
+            const correct = index === pair.answer_index;
+            return (
+              <li
+                key={index}
+                className={
+                  "flex items-start gap-sm rounded-sm px-sm py-xs text-body-sm " +
+                  (correct
+                    ? "bg-teal-soft font-medium text-text-primary"
+                    : "text-text-secondary")
+                }
+              >
+                <span
+                  aria-hidden="true"
+                  className={"font-bold " + (correct ? "text-teal" : "text-text-secondary")}
+                >
+                  {OPTION_LETTERS[index] ?? "?"}
+                </span>
+                <span>
+                  {option}
+                  {correct ? (
+                    <span className="ml-sm text-caption font-semibold text-teal">correct</span>
+                  ) : null}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <p className="mt-xs flex items-start gap-sm text-body-sm text-text-secondary">
+          <span aria-hidden="true" className="font-bold text-teal">
+            A
+          </span>
+          <span>{pair.answer}</span>
+        </p>
+      )}
+    </div>
   );
 }

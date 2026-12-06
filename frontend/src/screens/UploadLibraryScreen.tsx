@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ApiClient } from "@/api/client";
 import { ApiError } from "@/api/errors";
-import type { Document, DocumentListResponse, IngestRequestFields } from "@/api/types";
+import type {
+  Document,
+  DocumentListResponse,
+  IngestProgressEvent,
+  IngestRequestFields,
+  IngestResponse,
+} from "@/api/types";
 import { UploadDropzone } from "@/components/UploadDropzone";
 import { DocumentLibrary } from "@/components/DocumentLibrary";
 import { Toast } from "@/components/Toast";
@@ -34,6 +40,7 @@ export function UploadLibraryScreen({ client, onOpenDocument }: UploadLibraryScr
   const [uploading, setUploading] = useState<boolean>(false);
   const [page, setPage] = useState<number>(1);
   const [toast, setToast] = useState<ToastState | null>(null);
+  const [pipelineEvents, setPipelineEvents] = useState<IngestProgressEvent[]>([]);
 
   const loadPage = useCallback(
     async (targetPage: number): Promise<void> => {
@@ -84,8 +91,20 @@ export function UploadLibraryScreen({ client, onOpenDocument }: UploadLibraryScr
   const handleUpload = useCallback(
     async (file: File, fields: IngestRequestFields): Promise<void> => {
       setUploading(true);
+      setPipelineEvents([]);
       try {
-        const result = await client.ingestDocument(file, fields);
+        // Stream the ingest so the user watches every pipeline stage live; the
+        // buffered endpoint remains the fallback (older server or a mocked
+        // client without the streaming method).
+        let result: IngestResponse;
+        const streamable = client as unknown as Record<string, unknown>;
+        if (typeof streamable.ingestDocumentStream === "function") {
+          result = await client.ingestDocumentStream(file, fields, (event) => {
+            setPipelineEvents((prev) => [...prev, event]);
+          });
+        } else {
+          result = await client.ingestDocument(file, fields);
+        }
         if (result.deduplicated) {
           await openExistingDocument(result.doc_id);
           return;
@@ -110,6 +129,7 @@ export function UploadLibraryScreen({ client, onOpenDocument }: UploadLibraryScr
         setToast({ tone: "error", message });
       } finally {
         setUploading(false);
+        setPipelineEvents([]);
       }
     },
     [client, loadPage, page, openExistingDocument],
@@ -163,7 +183,8 @@ export function UploadLibraryScreen({ client, onOpenDocument }: UploadLibraryScr
 
       <UploadDropzone
         uploading={uploading}
-        progressLabel="Parsing TOC..."
+        progressLabel="Ingesting..."
+        pipelineEvents={pipelineEvents}
         onUpload={(file, fields) => void handleUpload(file, fields)}
       />
 

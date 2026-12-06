@@ -90,6 +90,9 @@ export interface QaPairEntry {
   page: number;
   question: string;
   answer: string;
+  question_type?: "short_answer" | "mcq";
+  options?: string[];
+  answer_index?: number;
 }
 
 /** A document's generated study set (`GET /v1/documents/{id}/qa-dataset`). */
@@ -97,6 +100,16 @@ export interface QaDatasetResponse {
   document_id: DocumentId;
   total_count: number;
   data: QaPairEntry[];
+}
+
+/** One live pipeline-stage event from the streaming ingest (STORY-040). */
+export interface IngestProgressEvent {
+  step: "parse" | "toc" | "sections" | "embedding" | "indexing" | "qa_dataset" | "done";
+  page_count?: number;
+  sections?: number;
+  chunks?: number;
+  pairs?: number;
+  fallback_only?: boolean;
 }
 
 /** Erasure receipt (`DELETE /v1/documents/{id}`, DPDP right to erasure). */

@@ -8,6 +8,7 @@ import type {
   IngestRequestFields,
   IngestResponse,
   QaDatasetResponse,
+  IngestProgressEvent,
   ResidencyRegion,
   RouteRequest,
   RouteResponse,
@@ -168,6 +169,114 @@ export class ApiClient {
       method: "POST",
       body: form,
     });
+  }
+
+  /**
+   * Upload and ingest a PDF while streaming pipeline progress
+   * (`POST /v1/documents/ingest-stream`, SSE).
+   *
+   * Emits one callback per pipeline stage (parse/toc/sections/embedding/
+   * indexing/qa_dataset) and resolves with the final ingest result. In-band
+   * error events (the stream has already started) surface as {@link ApiError}.
+   *
+   * @param file - The PDF file to ingest (application/pdf).
+   * @param fields - Optional ingestion fields (same as ingestDocument).
+   * @param onProgress - Called with each progress event `{step, ...detail}`.
+   * @returns The IngestResponse carried by the final event.
+   * @throws {ApiError} On transport failure or an in-band error event.
+   */
+  public async ingestDocumentStream(
+    file: File,
+    fields: IngestRequestFields = {},
+    onProgress: (event: IngestProgressEvent) => void,
+  ): Promise<IngestResponse> {
+    const form = new FormData();
+    form.append("file", file);
+    if (fields.title !== undefined) {
+      form.append("title", fields.title);
+    }
+    if (fields.domain !== undefined) {
+      form.append("domain", fields.domain);
+    }
+    if (fields.no_retention !== undefined) {
+      form.append("no_retention", String(fields.no_retention));
+    }
+    if (fields.residency_region !== undefined) {
+      form.append("residency_region", fields.residency_region);
+    }
+    if (fields.ocr !== undefined) {
+      form.append("ocr", String(fields.ocr));
+    }
+    const credential = this.getCredential !== undefined ? this.getCredential() : null;
+    const headers: Record<string, string> = { Accept: "text/event-stream" };
+    if (credential !== null) {
+      if (credential.kind === "api_key") {
+        headers["X-API-Key"] = credential.value;
+      } else {
+        headers["Authorization"] = `Bearer ${credential.value}`;
+      }
+    }
+    const response = await this.fetchImpl(
+      `${this.baseUrl}/v1/documents/ingest-stream`,
+      {
+        method: "POST",
+        headers,
+        body: form,
+      },
+    );
+    if (!response.ok || response.body === null) {
+      const body = await this.safeParseJson(response);
+      throw toApiError(response.status, body);
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let finalEvent: IngestResponse | null = null;
+    let errorEvent: { code: string; detail?: string } | null = null;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) {
+        break;
+      }
+      buffer += decoder.decode(value, { stream: true });
+      let boundary = buffer.indexOf("\n\n");
+      while (boundary !== -1) {
+        const frame = buffer.slice(0, boundary);
+        buffer = buffer.slice(boundary + 2);
+        boundary = buffer.indexOf("\n\n");
+        const eventName = /^event: (.+)$/m.exec(frame)?.[1] ?? "message";
+        const dataLine = /^data: (.+)$/m.exec(frame)?.[1];
+        if (dataLine === undefined) {
+          continue;
+        }
+        const payload = JSON.parse(dataLine) as Record<string, unknown>;
+        if (eventName === "progress") {
+          onProgress(payload as unknown as IngestProgressEvent);
+        } else if (eventName === "final") {
+          finalEvent = payload.outcome as unknown as IngestResponse;
+        } else if (eventName === "error") {
+          errorEvent = {
+            code: String(payload.code ?? "INGEST_FAILED"),
+            detail: payload.detail === undefined ? undefined : String(payload.detail),
+          };
+        }
+      }
+    }
+    if (errorEvent !== null) {
+      throw toApiError(422, {
+        code: errorEvent.code,
+        title: errorEvent.code,
+        detail: errorEvent.detail,
+      });
+    }
+    if (finalEvent === null) {
+      throw toApiError(502, {
+        code: "INGEST_STREAM_TRUNCATED",
+        title: "Ingestion stream ended early",
+      });
+    }
+    return finalEvent;
   }
 
   /** List ingested documents, paginated (`GET /v1/documents`). */

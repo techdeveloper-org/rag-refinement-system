@@ -1,12 +1,15 @@
 import { useRef, useState } from "react";
 import type { ChangeEvent, DragEvent } from "react";
-import type { IngestRequestFields, ResidencyRegion } from "@/api/types";
+import type { IngestProgressEvent, IngestRequestFields, ResidencyRegion } from "@/api/types";
 import { RESIDENCY_REGIONS } from "@/api/client";
 import { UploadIcon } from "@/components/icons";
+import { IngestStepper } from "@/components/IngestStepper";
 
 interface UploadDropzoneProps {
   uploading?: boolean;
   progressLabel?: string;
+  /** Live pipeline events from the streaming ingest (STORY-040). */
+  pipelineEvents?: IngestProgressEvent[];
   onUpload: (file: File, fields: IngestRequestFields) => void;
 }
 
@@ -21,9 +24,16 @@ interface UploadDropzoneProps {
  *
  * @param uploading - Whether an upload is in progress.
  * @param progressLabel - Client-side progress caption (e.g. "Parsing TOC... 40%").
+ * @param pipelineEvents - Live pipeline stage events; when present the stepper
+ *   renders under the progress bar so the user sees exactly which stage runs.
  * @param onUpload - Called with the selected file and the chosen ingest fields.
  */
-export function UploadDropzone({ uploading = false, progressLabel, onUpload }: UploadDropzoneProps): JSX.Element {
+export function UploadDropzone({
+  uploading = false,
+  progressLabel,
+  pipelineEvents,
+  onUpload,
+}: UploadDropzoneProps): JSX.Element {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState<boolean>(false);
   const [noRetention, setNoRetention] = useState<boolean>(false);
@@ -113,9 +123,13 @@ export function UploadDropzone({ uploading = false, progressLabel, onUpload }: U
         {uploading ? (
           <div aria-live="polite" aria-busy="true" className="w-full">
             <p className="text-body-sm text-text-secondary">{progressLabel ?? "Uploading..."}</p>
-            <div className="mt-xs h-2 w-full overflow-hidden rounded-full bg-conf-track">
-              <div className="h-full w-1/2 animate-pulse bg-primary" />
-            </div>
+            {pipelineEvents !== undefined && pipelineEvents.length > 0 ? (
+              <IngestStepper events={pipelineEvents} />
+            ) : (
+              <div className="mt-xs h-2 w-full overflow-hidden rounded-full bg-conf-track">
+                <div className="h-full w-1/2 animate-pulse bg-primary" />
+              </div>
+            )}
           </div>
         ) : null}
       </div>
