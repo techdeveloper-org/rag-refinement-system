@@ -9,9 +9,10 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: "bg-primary text-text-on-primary hover:bg-primary-dark",
-  secondary: "bg-surface-alt text-text-primary hover:bg-surface-sunken border border-border",
-  ghost: "bg-transparent text-primary hover:bg-surface-alt",
+  primary:
+    "bg-gradient-brand text-text-on-primary shadow-elevation-1 hover:shadow-elevation-2 hover:brightness-110",
+  secondary: "bg-surface text-text-primary hover:bg-surface-alt border border-border-subtle shadow-elevation-1",
+  ghost: "bg-transparent text-primary hover:bg-accent-soft",
   destructive: "bg-error text-text-on-primary hover:opacity-90",
 };
 

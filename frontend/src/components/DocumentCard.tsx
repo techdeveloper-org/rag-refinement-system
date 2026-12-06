@@ -47,16 +47,23 @@ export function DocumentCard({
   const domain = document.domain ?? "uncategorized";
 
   return (
-    <article className="flex flex-col gap-sm rounded-md bg-surface-alt p-md shadow-elevation-1">
+    <article className="card-lift flex flex-col gap-sm rounded-lg border border-border-subtle bg-surface p-md shadow-elevation-1">
       <div className="flex items-start justify-between gap-sm">
-        <h3 className="text-body font-semibold text-text-primary truncate">{title}</h3>
-        <span className={`shrink-0 rounded-full px-sm text-caption font-semibold ${badge.className}`}>
+        <h3 className="min-w-0 truncate text-body font-semibold text-text-primary">{title}</h3>
+        <span className={`shrink-0 rounded-full px-sm py-xs text-caption font-semibold ${badge.className}`}>
           {badge.label}
         </span>
       </div>
       <p className="text-body-sm text-text-secondary">
         {document.total_pages} pages &middot; {domain}
       </p>
+
+      {(document.qa_pair_count ?? 0) > 0 ? (
+        <p className="flex w-fit items-center gap-xs rounded-full bg-accent-soft px-sm py-xs text-caption font-bold text-accent-deep">
+          <span aria-hidden="true">✦</span>
+          {document.qa_pair_count} Q&A pairs
+        </p>
+      ) : null}
 
       <div className="mt-sm flex items-center gap-sm">
         <Button variant="secondary" onClick={() => onOpen(document)}>

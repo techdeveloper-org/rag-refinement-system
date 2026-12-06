@@ -7,6 +7,7 @@ import type {
   DocumentListResponse,
   IngestRequestFields,
   IngestResponse,
+  QaDatasetResponse,
   ResidencyRegion,
   RouteRequest,
   RouteResponse,
@@ -194,6 +195,13 @@ export class ApiClient {
   /** Retrieve the extracted/pseudo TOC (`GET /v1/documents/{id}/toc`). */
   public async getDocumentToc(id: DocumentId): Promise<TocResponse> {
     return this.requestJson<TocResponse>(`/v1/documents/${encodeURIComponent(id)}/toc`);
+  }
+
+  /** Retrieve the generated self-study Q&A dataset (`GET /v1/documents/{id}/qa-dataset`). */
+  public async getQaDataset(id: DocumentId): Promise<QaDatasetResponse> {
+    return this.requestJson<QaDatasetResponse>(
+      `/v1/documents/${encodeURIComponent(id)}/qa-dataset`,
+    );
   }
 
   /** Export the personal data held for a document (`GET /v1/documents/{id}/data`). */

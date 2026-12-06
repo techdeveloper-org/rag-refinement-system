@@ -4,6 +4,7 @@ import { ApiError } from "@/api/errors";
 import type { DocumentId, SectionId, TocEntry, TocResponse } from "@/api/types";
 import { TocSidebar } from "@/components/TocSidebar";
 import { FallbackBanner } from "@/components/FallbackBanner";
+import { QaDatasetPanel } from "@/components/QaDatasetPanel";
 import { LoadingSkeleton } from "@/components/LoadingSkeleton";
 import { ErrorState } from "@/components/ErrorState";
 import { Button } from "@/components/Button";
@@ -82,8 +83,8 @@ export function DocumentViewScreen({
             {toc.fallback_only ? (
               <FallbackBanner message="This document has no usable structure - queries will search the whole document." />
             ) : null}
-            <div className="flex items-center justify-between gap-md">
-              <h1 className="text-heading-1 font-bold text-text-primary">{documentTitle}</h1>
+            <div className="flex flex-wrap items-center justify-between gap-md">
+              <h1 className="text-heading-1 font-bold tracking-tight text-text-primary">{documentTitle}</h1>
               <Button onClick={onStartChat}>Ask a question</Button>
             </div>
             {selected !== null ? (
@@ -96,6 +97,9 @@ export function DocumentViewScreen({
                 Select a section to see its page range, or start a chat to ask a question.
               </p>
             )}
+            <div className="mt-lg max-w-2xl">
+              <QaDatasetPanel client={client} documentId={documentId} />
+            </div>
           </section>
         </>
       ) : null}

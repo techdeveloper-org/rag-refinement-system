@@ -57,7 +57,7 @@ export function UploadDropzone({ uploading = false, progressLabel, onUpload }: U
     <div
       className={[
         "rounded-md border-2 border-dashed bg-surface-alt p-lg",
-        dragOver ? "border-primary bg-surface-sunken" : "border-border",
+        dragOver ? "border-accent bg-accent-soft" : "border-border-subtle",
       ].join(" ")}
       onDragOver={(event) => {
         event.preventDefault();
@@ -79,7 +79,7 @@ export function UploadDropzone({ uploading = false, progressLabel, onUpload }: U
           type="button"
           onClick={openPicker}
           aria-label="Drag a PDF here, or browse files"
-          className="min-h-[44px] rounded-md bg-primary px-lg text-body font-semibold text-text-on-primary hover:bg-primary-dark"
+          className="min-h-[44px] rounded-md bg-gradient-brand px-lg text-body font-semibold text-text-on-primary shadow-elevation-1 hover:shadow-elevation-2 hover:brightness-110"
         >
           Drag a PDF here, or browse files
         </button>

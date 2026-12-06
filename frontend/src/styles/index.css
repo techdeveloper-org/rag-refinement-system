@@ -15,6 +15,40 @@
     margin: 0;
     line-height: var(--line-height-normal);
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    /* Ambient hero wash: the app always sits on the soft brand gradient rather
+       than flat white, so every screen feels like one continuous product. */
+    background-image: var(--gradient-hero);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3 {
+    letter-spacing: -0.015em;
+  }
+
+  ::selection {
+    background: rgba(109, 74, 224, 0.22);
+  }
+
+  /* Slim, quiet scrollbars that match the palette (Chromium + Firefox). */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-subtle) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--color-border-subtle);
+    border-radius: var(--radius-full);
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--color-border);
+    background-clip: content-box;
   }
 
   /* Visually-hidden utility for skip links and screen-reader-only text. */
@@ -39,5 +73,38 @@
     overflow: visible;
     clip: auto;
     white-space: normal;
+  }
+}
+
+@layer components {
+  /* Gradient brand wordmark text for hero headings. */
+  .brand-gradient-text {
+    background: var(--gradient-brand);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Elevated, breathing card: lifts on hover, respects reduced motion. */
+  .card-lift {
+    transition:
+      transform var(--duration-normal) var(--easing-standard),
+      box-shadow var(--duration-normal) var(--easing-standard);
+  }
+  .card-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--elevation-3);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card-lift:hover {
+      transform: none;
+    }
+  }
+
+  /* Frosted sticky header blur (backdrop over the ambient gradient). */
+  .glass-header {
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
 }

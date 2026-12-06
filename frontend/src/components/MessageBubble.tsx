@@ -22,7 +22,7 @@ export function MessageBubble({ role, text, streaming = false }: MessageBubblePr
   if (role === "user") {
     return (
       <div className="flex justify-end">
-        <div className="max-w-chat rounded-md bg-primary px-md py-sm text-body text-text-on-primary">
+        <div className="max-w-chat rounded-lg bg-gradient-brand px-md py-sm text-body text-text-on-primary shadow-elevation-1">
           {text}
         </div>
       </div>
@@ -34,13 +34,13 @@ export function MessageBubble({ role, text, streaming = false }: MessageBubblePr
       <div
         aria-live="polite"
         aria-busy={streaming}
-        className="max-w-chat rounded-md bg-surface-alt px-md py-sm text-body text-text-primary"
+        className="max-w-chat rounded-lg border border-border-subtle bg-surface px-md py-sm text-body text-text-primary shadow-elevation-1"
       >
         <span>{text}</span>
         {streaming ? (
           <span
             aria-hidden="true"
-            className="ml-xs inline-block w-[2px] h-[1.1em] align-middle bg-primary animate-pulse"
+            className="ml-xs inline-block w-[2px] h-[1.1em] align-middle bg-accent animate-pulse"
           />
         ) : null}
       </div>

@@ -95,7 +95,14 @@ export function UploadLibraryScreen({ client, onOpenDocument }: UploadLibraryScr
         } else if (result.ingest_status === "ephemeral") {
           setToast({ tone: "info", message: "Processed in no-retention mode (not stored)." });
         } else {
-          setToast({ tone: "success", message: `Indexed - ${result.toc.length} sections found.` });
+          const qaCount = result.qa_pairs_generated ?? 0;
+          setToast({
+            tone: "success",
+            message:
+              qaCount > 0
+                ? `Indexed - ${result.toc.length} sections, ${qaCount} Q&A pairs generated.`
+                : `Indexed - ${result.toc.length} sections found.`,
+          });
         }
         await loadPage(page);
       } catch (error) {
@@ -143,6 +150,16 @@ export function UploadLibraryScreen({ client, onOpenDocument }: UploadLibraryScr
       {toast !== null ? (
         <Toast tone={toast.tone} message={toast.message} onDismiss={() => setToast(null)} />
       ) : null}
+
+      <div>
+        <h1 className="text-heading-2 font-bold tracking-tight text-text-primary">
+          Your <span className="brand-gradient-text">document library</span>
+        </h1>
+        <p className="mt-xs text-body-sm text-text-secondary">
+          Drop a PDF — it is parsed, routed, embedded, and turned into a study set of
+          question/answer pairs you can quiz.
+        </p>
+      </div>
 
       <UploadDropzone
         uploading={uploading}

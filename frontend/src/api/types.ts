@@ -55,6 +55,7 @@ export interface Document {
   residency_region: ResidencyRegion;
   fallback_only: boolean;
   created_at: string;
+  qa_pair_count?: number;
 }
 
 /** Pagination envelope (Pagination schema). */
@@ -79,6 +80,23 @@ export interface IngestResponse {
   toc: TocEntry[];
   ingest_status: IngestStatus;
   deduplicated: boolean;
+  qa_pairs_generated?: number;
+}
+
+/** One generated self-study question/answer pair (STORY-039). */
+export interface QaPairEntry {
+  qa_id: string;
+  section_id: string;
+  page: number;
+  question: string;
+  answer: string;
+}
+
+/** A document's generated study set (`GET /v1/documents/{id}/qa-dataset`). */
+export interface QaDatasetResponse {
+  document_id: DocumentId;
+  total_count: number;
+  data: QaPairEntry[];
 }
 
 /** Erasure receipt (`DELETE /v1/documents/{id}`, DPDP right to erasure). */

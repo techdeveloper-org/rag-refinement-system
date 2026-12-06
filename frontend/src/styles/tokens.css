@@ -49,6 +49,22 @@
   --color-focus-ring:      #1B5FD4;
   --color-overlay:         rgba(22, 32, 46, 0.48);
 
+  /* ----- Colors: accents (STORY-040 visual refresh) ----- */
+  --color-accent:          #6D4AE0;
+  --color-accent-deep:     #4F2DBF;
+  --color-accent-soft:     #F0EDFC;
+  --color-teal:            #0B6B62;
+  --color-teal-soft:       #E3F4F3;
+  --color-gold:            #B7791F;
+
+  /* ----- Gradients (brand moments: hero, header mark, primary CTA) ----- */
+  --gradient-brand:        linear-gradient(135deg, #1B5FD4 0%, #6D4AE0 100%);
+  --gradient-brand-deep:   linear-gradient(135deg, #14479E 0%, #4F2DBF 100%);
+  --gradient-hero:         radial-gradient(1200px 500px at 15% -10%, rgba(109, 74, 224, 0.14), transparent 60%),
+                           radial-gradient(900px 420px at 110% 0%, rgba(27, 95, 212, 0.12), transparent 55%),
+                           linear-gradient(180deg, #FBFCFE 0%, #F4F6FA 100%);
+  --gradient-card-edge:    linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0));
+
   /* ----- Typography: family ----- */
   --font-family-base: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-family-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;

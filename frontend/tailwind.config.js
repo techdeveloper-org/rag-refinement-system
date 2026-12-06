@@ -33,6 +33,17 @@ export default {
         "conf-low": "var(--color-conf-low)",
         "conf-track": "var(--color-conf-track)",
         "focus-ring": "var(--color-focus-ring)",
+        accent: "var(--color-accent)",
+        "accent-deep": "var(--color-accent-deep)",
+        "accent-soft": "var(--color-accent-soft)",
+        teal: "var(--color-teal)",
+        "teal-soft": "var(--color-teal-soft)",
+        gold: "var(--color-gold)",
+      },
+      backgroundImage: {
+        "gradient-brand": "var(--gradient-brand)",
+        "gradient-brand-deep": "var(--gradient-brand-deep)",
+        "gradient-hero": "var(--gradient-hero)",
       },
       fontFamily: {
         base: "var(--font-family-base)",
