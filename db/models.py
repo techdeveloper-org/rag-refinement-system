@@ -286,3 +286,35 @@ class ApiKey(Base):
     __table_args__ = (
         Index("idx_api_keys_tenant_id", "tenant_id"),
     )
+
+
+class QaPair(Base):
+    """Generated study question/answer pair (STORY-039).
+
+    Every ingested document gains a self-study dataset: per section, an LLM
+    (Gemini when configured, deterministic offline otherwise) proposes questions
+    a reader could ask, with answers grounded in that section's text. Pairs are
+    persisted here for display/export while the QUESTION embedding goes into
+    Qdrant (payload ``kind="qa_pair"``) so question-style queries retrieve the
+    stored answer through the normal section-scoped dense path.
+
+    Only generated content is stored - never the API key that produced it.
+    """
+
+    __tablename__ = "qa_pairs"
+
+    qa_id: Mapped[str] = mapped_column(Text, primary_key=True)
+    doc_id: Mapped[str] = mapped_column(Text, nullable=False)
+    tenant_id: Mapped[str] = mapped_column(Text, nullable=False)
+    section_id: Mapped[str] = mapped_column(Text, nullable=False)
+    page: Mapped[int] = mapped_column(Integer, nullable=False)
+    question: Mapped[str] = mapped_column(Text, nullable=False)
+    answer: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[_dt.datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    __table_args__ = (
+        Index("idx_qa_pairs_doc_id", "doc_id"),
+        Index("idx_qa_pairs_tenant_id", "tenant_id"),
+    )

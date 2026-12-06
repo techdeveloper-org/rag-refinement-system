@@ -19,7 +19,7 @@ import threading
 import uuid
 from typing import Any
 
-from db.models import Document, Section
+from db.models import Document, QaPair, Section
 from sqlalchemy import create_engine, delete, func, insert, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
@@ -28,6 +28,7 @@ from backend.app.api.interfaces import DependencyUnavailable, RetrievedPassage
 from backend.app.errors import ProblemException
 from ingestion.embedder import Embedder
 from ingestion.pipeline import SectionRow
+from ingestion.qa_dataset import QaPairRow
 
 
 def _point_uuid(chunk_id: str) -> str:
@@ -143,6 +144,126 @@ class SqlAlchemySectionStore:
         try:
             with self._session_factory() as session:
                 return int(session.execute(stmt).scalar_one())
+        except SQLAlchemyError as exc:
+            raise DependencyUnavailable("structure store unreachable") from exc
+
+    def replace_qa_pairs(self, tenant_id: str, doc_id: str, rows: list[QaPairRow]) -> int:
+        """Replace all generated Q&A pairs for one document (STORY-039).
+
+        Args:
+            tenant_id: Owning tenant (IDOR isolation key).
+            doc_id: Owning document.
+            rows: The freshly generated pairs.
+
+        Returns:
+            The number of rows persisted.
+
+        Raises:
+            DependencyUnavailable: When the structure store cannot be reached.
+        """
+        try:
+            with self._session_factory() as session:
+                with session.begin():
+                    session.execute(
+                        delete(QaPair).where(
+                            QaPair.tenant_id == tenant_id,
+                            QaPair.doc_id == doc_id,
+                        )
+                    )
+                    if rows:
+                        session.execute(
+                            insert(QaPair),
+                            [
+                                {
+                                    "qa_id": row.qa_id,
+                                    "doc_id": doc_id,
+                                    "tenant_id": tenant_id,
+                                    "section_id": row.section_id,
+                                    "page": row.page,
+                                    "question": row.question,
+                                    "answer": row.answer,
+                                }
+                                for row in rows
+                            ],
+                        )
+            return len(rows)
+        except SQLAlchemyError as exc:
+            raise DependencyUnavailable("structure store unreachable") from exc
+
+    def qa_pair_counts(self, tenant_id: str, doc_ids: list[str]) -> dict[str, int]:
+        """Count generated Q&A pairs per document in one grouped query.
+
+        Args:
+            tenant_id: Owning tenant (IDOR isolation key).
+            doc_ids: Documents to count.
+
+        Returns:
+            A ``doc_id -> pair count`` map; absent ids count as zero.
+
+        Raises:
+            DependencyUnavailable: When the structure store cannot be reached.
+        """
+        if not doc_ids:
+            return {}
+        stmt = (
+            select(QaPair.doc_id, func.count())
+            .where(
+                QaPair.tenant_id == tenant_id,
+                QaPair.doc_id.in_(doc_ids),
+            )
+            .group_by(QaPair.doc_id)
+        )
+        try:
+            with self._session_factory() as session:
+                return {
+                    str(doc_id): int(count)
+                    for doc_id, count in session.execute(stmt).all()
+                }
+        except SQLAlchemyError as exc:
+            raise DependencyUnavailable("structure store unreachable") from exc
+
+    def list_qa_pairs(
+        self, tenant_id: str, doc_id: str, *, limit: int = 200, offset: int = 0
+    ) -> list[QaPairRow]:
+        """List a document's generated Q&A pairs (display/export surface).
+
+        Args:
+            tenant_id: Owning tenant (IDOR isolation key).
+            doc_id: Owning document.
+            limit: Page size ceiling.
+            offset: Page offset.
+
+        Returns:
+            The pairs ordered by page then insertion id.
+
+        Raises:
+            DependencyUnavailable: When the structure store cannot be reached.
+        """
+        stmt = (
+            select(QaPair)
+            .where(
+                QaPair.tenant_id == tenant_id,
+                QaPair.doc_id == doc_id,
+            )
+            .order_by(QaPair.page, QaPair.qa_id)
+            .limit(limit)
+            .offset(offset)
+        )
+        try:
+            with self._session_factory() as session:
+                rows = session.execute(stmt).scalars().all()
+                return [
+                    QaPairRow(
+                        qa_id=row.qa_id,
+                        doc_id=row.doc_id,
+                        tenant_id=row.tenant_id,
+                        section_id=row.section_id,
+                        page=row.page,
+                        question=row.question,
+                        answer=row.answer,
+                    )
+                    for row in rows
+                ]
         except SQLAlchemyError as exc:
             raise DependencyUnavailable("structure store unreachable") from exc
 

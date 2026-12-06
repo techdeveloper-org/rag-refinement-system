@@ -19,8 +19,8 @@ from __future__ import annotations
 import datetime as _dt
 import logging
 
-from db.models import ERASURE_STORE_VALUES, Document, ErasureOutbox, Section
-from sqlalchemy import func, select
+from db.models import ERASURE_STORE_VALUES, Document, ErasureOutbox, QaPair, Section
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
@@ -296,6 +296,15 @@ class SqlAlchemyDocumentStore:
                     if row is None:
                         return False
                     row.tombstoned_at = _dt.datetime.now(_dt.UTC)
+                    # The generated Q&A pairs are derived from the document's
+                    # content, so DPDP erasure (FR-025) purges them in the same
+                    # transaction as the tombstone - no deferred window.
+                    await session.execute(
+                        delete(QaPair).where(
+                            QaPair.doc_id == doc_id,
+                            QaPair.tenant_id == tenant_id,
+                        )
+                    )
                     for store in ERASURE_STORE_VALUES:
                         session.add(
                             ErasureOutbox(
