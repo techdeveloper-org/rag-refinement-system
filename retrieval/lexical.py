@@ -252,15 +252,21 @@ class LexicalIndexCache:
 
     Building an index is O(total chunk tokens) and the corpus only changes on
     ingest/tombstone, so caching keeps hybrid search's added latency in the
-    sub-millisecond range after the first query for a document.
+    sub-second range after the first query for a document.
+
+    The TTL is *sliding*: every cache hit refreshes the entry's timestamp, so a
+document that is being actively queried never expires mid-traffic. Before this,
+a fixed 300 s TTL forced a full index rebuild (tens of seconds on a
+multi-thousand-page document, prodtest finding F5) every five minutes even for
+the hottest document.
     """
 
-    def __init__(self, ttl_seconds: float = 300.0, max_entries: int = 64) -> None:
+    def __init__(self, ttl_seconds: float = 900.0, max_entries: int = 64) -> None:
         """Initialize the cache.
 
         Args:
-            ttl_seconds: Entry lifetime.
-            max_entries: Maximum cached documents (oldest evicted first).
+            ttl_seconds: Entry lifetime since last access (sliding).
+            max_entries: Maximum cached documents (least recently used evicted first).
         """
         self._ttl = ttl_seconds
         self._max = max_entries
@@ -268,7 +274,7 @@ class LexicalIndexCache:
         self._lock = threading.Lock()
 
     def get(self, tenant_id: str, doc_id: str) -> BM25Index | None:
-        """Return a cached index when fresh.
+        """Return a cached index when fresh, refreshing its access timestamp.
 
         Args:
             tenant_id: Owning tenant.
@@ -278,14 +284,18 @@ class LexicalIndexCache:
             The cached index or None when absent/expired.
         """
         key = (tenant_id, doc_id)
+        now = time.monotonic()
         with self._lock:
             entry = self._entries.get(key)
             if entry is None:
                 return None
             created_at, index = entry
-            if time.monotonic() - created_at > self._ttl:
+            if now - created_at > self._ttl:
                 self._entries.pop(key, None)
                 return None
+            # Sliding TTL: this access keeps a hot document's index resident, so
+            # steady-state routing never pays a multi-second rebuild.
+            self._entries[key] = (now, index)
             return index
 
     def put(self, tenant_id: str, doc_id: str, index: BM25Index) -> None:
@@ -299,6 +309,8 @@ class LexicalIndexCache:
         key = (tenant_id, doc_id)
         with self._lock:
             if len(self._entries) >= self._max and key not in self._entries:
+                # Evict the least recently *accessed* entry (sliding timestamps
+                # make this an LRU, not a FIFO of build times).
                 oldest = min(self._entries.items(), key=lambda item: item[1][0])[0]
                 self._entries.pop(oldest, None)
             self._entries[key] = (time.monotonic(), index)
