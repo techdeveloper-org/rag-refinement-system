@@ -104,6 +104,9 @@ e2e/fixtures/real/*.pdf
 # Prod-test harness runtime artifacts: downloaded third-party corpus (never
 # redistribute), generated edge PDFs, local state (holds a dev JWT) and logs.
 e2e/.prodtest/
+e2e/*.pid
+e2e/.tok_*
+e2e/.persist_doc
 e2e/prodtest/corpus/
 e2e/prodtest/edge_pdfs/
 e2e/prodtest/state.json
