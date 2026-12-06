@@ -1,0 +1,342 @@
+[
+  [
+    "probes",
+    "GET /health 200",
+    "PASS"
+  ],
+  [
+    "probes",
+    "health carries version",
+    "PASS"
+  ],
+  [
+    "probes",
+    "GET /ready 200",
+    "PASS ({\"status\":\"ready\",\"dependencies\":{}})"
+  ],
+  [
+    "probes",
+    "GET /metrics 200",
+    "PASS"
+  ],
+  [
+    "probes",
+    "metrics is Prometheus text",
+    "PASS"
+  ],
+  [
+    "probes",
+    "GET /docs 200 (OpenAPI UI)",
+    "PASS"
+  ],
+  [
+    "probes",
+    "OpenAPI declares contract paths",
+    "PASS (missing=set())"
+  ],
+  [
+    "auth",
+    "missing credentials \u2192 401",
+    "PASS (got 401)"
+  ],
+  [
+    "auth",
+    "401 is RFC7807 problem+json",
+    "PASS"
+  ],
+  [
+    "auth",
+    "unknown API key \u2192 401",
+    "PASS (got 401)"
+  ],
+  [
+    "auth",
+    "malformed bearer \u2192 401",
+    "PASS (got 401)"
+  ],
+  [
+    "auth",
+    "wrong signing secret \u2192 401",
+    "PASS (got 401)"
+  ],
+  [
+    "auth",
+    "wrong issuer \u2192 401",
+    "PASS (got 401)"
+  ],
+  [
+    "auth",
+    "wrong audience \u2192 401",
+    "PASS (got 401)"
+  ],
+  [
+    "auth",
+    "expired token \u2192 401",
+    "PASS (got 401)"
+  ],
+  [
+    "auth",
+    "alg=none token rejected \u2192 401",
+    "PASS (got 401)"
+  ],
+  [
+    "auth",
+    "token without tenant claim \u2192 401/403",
+    "PASS (got 401)"
+  ],
+  [
+    "auth",
+    "valid JWT accepted",
+    "PASS (got 200)"
+  ],
+  [
+    "auth",
+    "unregistered API key cannot list docs \u2192 401",
+    "PASS (got 401)"
+  ],
+  [
+    "auth",
+    "FINDING: registered-in-code API key path is unit-tested only; live store empty at startup",
+    "PASS"
+  ],
+  [
+    "lifecycle",
+    "upload PDF \u2192 2xx",
+    "PASS (got 201 {\"doc_id\":\"doc_c7b032152872591ba76e2bd4ce9fa4f8\",\"total_pages\":8,\"toc\":[{\"section_id\":\"sec_5357506c4e1f5071a685c233f37833d3\",\"level\":1,\"title\":\"Table of Contents\",\"page_start\":1,\"page_end\":1},{\"sectio)"
+  ],
+  [
+    "lifecycle",
+    "upload returns document id",
+    "PASS"
+  ],
+  [
+    "lifecycle",
+    "re-upload same bytes \u2192 idempotent (same id)",
+    "PASS (doc_c7b032152872591ba76e2bd4ce9fa4f8 vs doc_c7b032152872591ba76e2bd4ce9fa4f8)"
+  ],
+  [
+    "lifecycle",
+    "doc appears in list",
+    "PASS (list=['doc_98e21f112d455e5592112f5d9bf3d6c4', 'doc_35933b0f1e0b59b2ba70c30403e3833b', 'doc_f23802d7024b5ddeab12b99322c8ccb7', 'doc_81b984093d375291ad88e521c1ce24c6', 'doc_dc0968564ae15d3aa5f3b661c2236b55', 'doc_0c413ada01c45d7c9ce4bfb7390780f9', 'doc_347c861a1fea5e0eb4a7c156dde867f7', 'doc_de9b88c3ceb15cbb97b6792d96af24b8', 'doc_a4510464c5b4578bbdab77fa0b960456', 'doc_8d680a846f015f0384f011a0d5ce56e7g2', 'doc_c7b032152872591ba76e2bd4ce9fa4f8'])"
+  ],
+  [
+    "lifecycle",
+    "GET document by id 200",
+    "PASS (got 200)"
+  ],
+  [
+    "lifecycle",
+    "TOC endpoint 200",
+    "PASS (got 200)"
+  ],
+  [
+    "lifecycle",
+    "TOC has multiple sections",
+    "PASS (n=7)"
+  ],
+  [
+    "routing",
+    "route 200",
+    "PASS (got 200 {\"query_id\":\"qry_K78d76zm_iBlMqHh3BRlNw\",\"relevant_sections\":[{\"section_id\":\"sec_33ce46c223d953f081c7ad0020e95fc0\",\"document_id\":\"doc_c7b032152872591ba76e2bd4ce9fa4f8\",\"title\":\"2. Expense Reimbursemen)"
+  ],
+  [
+    "routing",
+    "has relevant_sections",
+    "PASS"
+  ],
+  [
+    "routing",
+    "has page_ranges",
+    "PASS"
+  ],
+  [
+    "routing",
+    "has rationale",
+    "PASS"
+  ],
+  [
+    "routing",
+    "has routing_time_ms",
+    "PASS"
+  ],
+  [
+    "routing",
+    "has confidence per section",
+    "PASS"
+  ],
+  [
+    "routing",
+    "on-topic query \u2192 fallback False",
+    "PASS (fallback=False)"
+  ],
+  [
+    "routing",
+    "nonsense query \u2192 graceful fallback True",
+    "PASS (fallback=True)"
+  ],
+  [
+    "routing",
+    "fallback response still 200 with scope",
+    "PASS"
+  ],
+  [
+    "routing",
+    "unknown document (valid format) \u2192 404 problem+json",
+    "PASS (got 404)"
+  ],
+  [
+    "routing",
+    "malformed document id \u2192 422 (schema validation)",
+    "PASS (got 422)"
+  ],
+  [
+    "routing",
+    "missing document_id \u2192 422/400",
+    "PASS (got 422)"
+  ],
+  [
+    "routing",
+    "empty query \u2192 422/400",
+    "PASS (got 422)"
+  ],
+  [
+    "idor",
+    "other tenant GET doc \u2192 404/403",
+    "PASS (got 404)"
+  ],
+  [
+    "idor",
+    "other tenant GET toc \u2192 404/403",
+    "PASS (got 404)"
+  ],
+  [
+    "idor",
+    "other tenant route \u2192 404/403",
+    "PASS (got 404)"
+  ],
+  [
+    "idor",
+    "other tenant JWT GET doc \u2192 404/403",
+    "PASS (got 404 {\"type\":\"https://api.rag-refinement.example.com/problems/document-not-found\",\"title\":\"Not Found\",\"status\":404,\"code\":\"DO)"
+  ],
+  [
+    "idor",
+    "other tenant list leaks nothing",
+    "PASS"
+  ],
+  [
+    "malformed",
+    "empty upload \u2192 4xx",
+    "PASS (got 422)"
+  ],
+  [
+    "malformed",
+    "non-PDF bytes \u2192 4xx",
+    "PASS (got 415)"
+  ],
+  [
+    "malformed",
+    "mid-corrupted PDF \u2192 no 5xx (repair-or-reject)",
+    "PASS (got 201)"
+  ],
+  [
+    "malformed",
+    "mid-corrupted PDF handled gracefully (201 repair or 4xx)",
+    "PASS (got 201)"
+  ],
+  [
+    "malformed",
+    "PDF-header-only garbage \u2192 4xx (no 5xx, RFC7807)",
+    "PASS (got 422)"
+  ],
+  [
+    "malformed",
+    "wrong content-type rejected with 415 problem+json",
+    "PASS (got 415)"
+  ],
+  [
+    "malformed",
+    "invalid JSON body \u2192 4xx problem+json",
+    "PASS (got 422)"
+  ],
+  [
+    "malformed",
+    "oversized upload (>50MiB) \u2192 413",
+    "PASS (got 413)"
+  ],
+  [
+    "sse",
+    "answer endpoint 200",
+    "PASS (got 200)"
+  ],
+  [
+    "sse",
+    "content-type is text/event-stream",
+    "PASS (text/event-stream; charset=utf-8)"
+  ],
+  [
+    "sse",
+    "stream emitted multiple event types",
+    "PASS (events={'final', 'token'})"
+  ],
+  [
+    "sse",
+    "stream non-empty",
+    "PASS"
+  ],
+  [
+    "sse",
+    "answer grounded (mentions 30 days)",
+    "PASS ({\"query_id\":\"qry_3CIwZB-G76dtWtII-SM3OQ\",\"token\":\"Based on the routed sect\"} {\"query_id\":\"qry_3CIwZB-G76dtWtII-SM3OQ\",\"token\":\"ions, the document state\"} {\"query_id\":\"qry_3CIwZB-G76dtWtII-SM3OQ\",\"toke)"
+  ],
+  [
+    "sse",
+    "API key (not JWT) on answer \u2192 401/403",
+    "PASS (got 401)"
+  ],
+  [
+    "dpdp",
+    "data export 200",
+    "PASS (got 200)"
+  ],
+  [
+    "dpdp",
+    "data export cross-tenant \u2192 404/403",
+    "PASS (got 404)"
+  ],
+  [
+    "dpdp",
+    "cross-tenant DELETE \u2192 404/403",
+    "PASS (got 404)"
+  ],
+  [
+    "dpdp",
+    "owner DELETE \u2192 2xx (202 = async erasure)",
+    "PASS (got 202)"
+  ],
+  [
+    "dpdp",
+    "post-erasure GET \u2192 404",
+    "PASS (got 404)"
+  ],
+  [
+    "dpdp",
+    "post-erasure route \u2192 404",
+    "PASS (got 404)"
+  ],
+  [
+    "cors",
+    "preflight from allowed origin \u2192 2xx",
+    "PASS (got 200)"
+  ],
+  [
+    "cors",
+    "allowed origin echoed",
+    "PASS (http://localhost:5173)"
+  ],
+  [
+    "cors",
+    "disallowed origin not echoed",
+    "PASS"
+  ]
+]
