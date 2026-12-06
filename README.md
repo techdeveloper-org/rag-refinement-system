@@ -165,6 +165,7 @@ Copy `.env.example` → `.env` and fill in values:
 | `QDRANT_URL` | Yes | Qdrant base URL (e.g. `http://localhost:6333`) |
 | `JWT_SECRET` | Yes (for JWT auth) | HMAC-SHA JWT signing secret |
 | `API_KEY_SALT` | Yes (for API keys) | Salt for API key hashing |
+| `API_KEYS` | No | Bootstrap enterprise API keys — comma-separated `plaintext\|tenant\|subject` entries; stored hashed in the `api_keys` table, visible to every replica, survive restarts |
 | `LLM_PROVIDER` | No | `anthropic` (default) or `offline` — deterministic local router + extractive grounded answers, no API key |
 | `EMBEDDING_PROVIDER` | No | `openai` (default, ADR-6 chain) or `offline` — deterministic hashing embedder, no key/model download |
 | `QDRANT_LOCAL_PATH` | No | Directory for **embedded** Qdrant (no server/Docker needed) |
