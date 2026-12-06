@@ -156,6 +156,10 @@ class Document(Base):
             "content_hash",
             unique=True,
             postgresql_where=content_hash.isnot(None) & tombstoned_at.is_(None),
+            # Mirror the Postgres partial predicate on SQLite (dev/e2e mode) so a
+            # tombstoned row and its post-erasure re-ingest generation can share
+            # a content hash there too (prodtest finding F2).
+            sqlite_where=content_hash.isnot(None) & tombstoned_at.is_(None),
         ),
         Index("idx_documents_tenant_id", "tenant_id"),
         Index("idx_documents_domain", "domain"),
@@ -163,6 +167,7 @@ class Document(Base):
             "idx_documents_content_hash",
             "content_hash",
             postgresql_where=content_hash.isnot(None),
+            sqlite_where=content_hash.isnot(None),
         ),
     )
 

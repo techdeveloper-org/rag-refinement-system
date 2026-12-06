@@ -28,7 +28,7 @@ SECTION_ID_PREFIX = "sec_"
 """Prefix required by the section id patterns ``^sec_[A-Za-z0-9]+$``."""
 
 
-def doc_id_for(tenant_id: str, content_hash: str) -> str:
+def doc_id_for(tenant_id: str, content_hash: str, generation: int = 0) -> str:
     """Derive the canonical, prefixed ``doc_id`` for a tenant + content hash.
 
     Deterministic and hyphen-free: a re-upload of identical content for the same
@@ -38,12 +38,21 @@ def doc_id_for(tenant_id: str, content_hash: str) -> str:
     Args:
         tenant_id: Owning tenant (part of the id seed, IDOR isolation key).
         content_hash: SHA-256 content hash of the upload.
+        generation: Post-erasure re-ingest generation (0 = never erased). When a
+            tenant re-uploads identical content AFTER a DPDP erasure, the original
+            ``doc_id`` is permanently tombstoned (a tombstone must never be
+            resurrected), so the re-ingest maps to a fresh, still-deterministic id
+            ``doc_<digest>g<generation>``. The generation is the count of
+            tombstoned rows for the same tenant + content hash, so successive
+            erase/re-upload cycles each get their own id.
 
     Returns:
-        A canonical document id of the form ``doc_<32 hex chars>``.
+        A canonical document id of the form ``doc_<32 hex chars>`` (optionally
+        suffixed with ``g<n>`` for post-erasure re-ingests).
     """
     digest = uuid.uuid5(_ID_NAMESPACE, f"{tenant_id}:{content_hash}").hex
-    return f"{DOC_ID_PREFIX}{digest}"
+    base = f"{DOC_ID_PREFIX}{digest}"
+    return base if generation <= 0 else f"{base}g{generation}"
 
 
 def section_id_for(doc_id: str, ordinal: int) -> str:

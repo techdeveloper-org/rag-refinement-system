@@ -301,22 +301,27 @@ class IngestResult:
         }
 
 
-def _deterministic_doc_id(tenant_id: str, content_hash_value: str) -> str:
+def _deterministic_doc_id(
+    tenant_id: str, content_hash_value: str, generation: int = 0
+) -> str:
     """Derive the canonical, prefixed ``doc_id`` from tenant + content hash.
 
     Thin wrapper over the single source of truth ``ingestion.ids.doc_id_for`` so
     the pipeline and backend adapter never diverge. Ensures a re-upload of
     identical content for the same tenant maps to the same document id even before
-    the store dedup lookup (defense in depth, OAQ-1).
+    the store dedup lookup (defense in depth, OAQ-1). ``generation`` maps a
+    post-erasure re-upload to a fresh ``doc_<digest>g<n>`` id so the tombstone's
+    identity is never resurrected while the user can still re-ingest their file.
 
     Args:
         tenant_id: Owning tenant.
         content_hash_value: SHA-256 content hash.
+        generation: Count of tombstoned prior generations (0 = never erased).
 
     Returns:
-        A deterministic ``doc_<32 hex>`` id matching ``^doc_[A-Za-z0-9]{6,}$``.
+        A deterministic ``doc_<32 hex>[g<n>]`` id matching ``^doc_[A-Za-z0-9]{6,}$``.
     """
-    return doc_id_for(tenant_id, content_hash_value)
+    return doc_id_for(tenant_id, content_hash_value, generation)
 
 
 def _section_id(doc_id: str, ordinal: int) -> str:
@@ -770,7 +775,16 @@ def ingest_document(
 
     hash_value = content_hash(doc.data)
     existing = section_store.find_doc_id_by_hash(doc.tenant_id, hash_value)
-    doc_id = existing or _deterministic_doc_id(doc.tenant_id, hash_value)
+    generation = 0
+    if existing is None and not doc.no_retention:
+        # Post-erasure re-ingest: the deterministic id of erased content is
+        # permanently tombstoned, so advance to the next generation instead of
+        # dead-ending in DOCUMENT_CONFLICT (prodtest finding F2). Optional protocol
+        # hook: stores without it (in-memory fakes) report generation 0.
+        generation_counter = getattr(section_store, "erasure_generation", None)
+        if generation_counter is not None:
+            generation = generation_counter(doc.tenant_id, hash_value)
+    doc_id = existing or _deterministic_doc_id(doc.tenant_id, hash_value, generation)
 
     if existing is not None and not doc.no_retention and not getattr(doc, "force_reingest", False):
         _log.info("Skipping re-ingest for pre-existing doc_id=%s tenant=%s", doc_id, doc.tenant_id)

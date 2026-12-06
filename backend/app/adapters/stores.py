@@ -20,7 +20,7 @@ import uuid
 from typing import Any
 
 from db.models import Document, Section
-from sqlalchemy import create_engine, delete, insert, select
+from sqlalchemy import create_engine, delete, func, insert, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -112,6 +112,37 @@ class SqlAlchemySectionStore:
         try:
             with self._session_factory() as session:
                 return session.execute(stmt).scalar_one_or_none()
+        except SQLAlchemyError as exc:
+            raise DependencyUnavailable("structure store unreachable") from exc
+
+    def erasure_generation(self, tenant_id: str, content_hash_value: str) -> int:
+        """Count tombstoned generations for this tenant + content hash.
+
+        Used to derive a fresh, still-deterministic ``doc_<digest>g<n>`` id when a
+        tenant re-uploads content whose previous incarnation was DPDP-erased: the
+        tombstone can never be resurrected (409 guard), so the re-ingest maps to
+        the next generation instead of dead-ending (prodtest finding F2).
+
+        Args:
+            tenant_id: Owning tenant.
+            content_hash_value: SHA-256 content hash of the upload.
+
+        Returns:
+            The number of tombstoned rows sharing this tenant + content hash
+            (0 when the content was never erased).
+        """
+        stmt = (
+            select(func.count())
+            .select_from(Document)
+            .where(
+                Document.tenant_id == tenant_id,
+                Document.content_hash == content_hash_value,
+                Document.tombstoned_at.is_not(None),
+            )
+        )
+        try:
+            with self._session_factory() as session:
+                return int(session.execute(stmt).scalar_one())
         except SQLAlchemyError as exc:
             raise DependencyUnavailable("structure store unreachable") from exc
 
