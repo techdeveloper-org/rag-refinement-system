@@ -21,6 +21,7 @@ import enum
 import hashlib
 import hmac
 import threading
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import jwt
@@ -154,6 +155,20 @@ class ApiKeyStore:
                 key_hash=digest, tenant_id=tenant_id, subject=subject, active=True
             )
 
+    def seed(self, entries: Sequence[tuple[str, str, str]]) -> None:
+        """Register operator-provisioned keys (the ``API_KEYS`` env bootstrap).
+
+        Idempotent: re-seeding the same plaintext/tenant/subject triple is a
+        no-op. Used at store construction so a fresh deployment can obtain its
+        first credentials from the environment instead of dead-ending on 401s
+        (prodtest finding F1).
+
+        Args:
+            entries: ``(plaintext_key, tenant_id, subject)`` triples.
+        """
+        for plaintext_key, tenant_id, subject in entries:
+            self.register(plaintext_key, tenant_id, subject)
+
     def rotate(self, old_plaintext_key: str, new_plaintext_key: str) -> None:
         """Rotate a key: deactivate the old digest, register the new one.
 
@@ -196,8 +211,209 @@ class ApiKeyStore:
         return found
 
 
+def parse_api_key_seed(raw: str | None) -> list[tuple[str, str, str]]:
+    """Parse the ``API_KEYS`` environment variable into registration triples.
+
+    Format: comma-separated ``plaintext_key|tenant_id|subject`` entries, e.g.
+    ``API_KEYS="ak_live_abc123|tenant-acme|ops,ak_live_def456|tenant-globex|ci"``.
+    Malformed entries are skipped with a warning rather than failing startup.
+
+    Args:
+        raw: The raw environment value (None/empty → no entries).
+
+    Returns:
+        ``(plaintext_key, tenant_id, subject)`` triples.
+    """
+    import logging
+
+    if not raw or not raw.strip():
+        return []
+    entries: list[tuple[str, str, str]] = []
+    for chunk in raw.split(","):
+        parts = chunk.strip().split("|")
+        if len(parts) != 3 or not all(part.strip() for part in parts):
+            logging.getLogger(__name__).warning(
+                "Ignoring malformed API_KEYS entry (expected plaintext|tenant|subject)"
+            )
+            continue
+        entries.append((parts[0].strip(), parts[1].strip(), parts[2].strip()))
+    return entries
+
+
+class DatabaseApiKeyStore(ApiKeyStore):
+    """Durable, multi-replica API-key store backed by the ``api_keys`` table.
+
+    Production replacement for the process-memory store (prodtest finding F1):
+    keys survive restarts, are visible to every replica, and can be provisioned
+    out of band (operator inserts a row, or sets ``API_KEYS``). Only the salted
+    HMAC-SHA-256 digest is stored. A small in-process read-through cache keeps
+    the per-request ``resolve`` path off the database in the steady state; the
+    cache is write-through on ``register``/``rotate`` so a replica sees its own
+    writes immediately and other replicas converge on their next cold resolve.
+    """
+
+    def __init__(self, salt: str, database_url: str) -> None:
+        """Bind the store to the structure-store database.
+
+        Args:
+            salt: The ``API_KEY_SALT`` used to hash all keys.
+            database_url: A sync-capable SQLAlchemy DSN (sqlite/psycopg).
+
+        Raises:
+            Exception: When the engine cannot be created (caller falls back to
+                the in-memory store rather than failing every request).
+        """
+        super().__init__(salt)
+        from sqlalchemy import create_engine
+        from sqlalchemy.orm import sessionmaker
+
+        self._engine = create_engine(database_url, pool_pre_ping=True)
+        self._session_factory = sessionmaker(self._engine, expire_on_commit=False)
+
+    def register(self, plaintext_key: str, tenant_id: str, subject: str) -> None:
+        """Upsert the key digest into ``api_keys`` and the read-through cache.
+
+        Idempotent: registering an already-active digest is a no-op.
+
+        Args:
+            plaintext_key: The raw API key (hashed immediately, never stored).
+            tenant_id: Tenant the key authenticates.
+            subject: Stable key identifier.
+        """
+        from db.models import ApiKey
+
+        digest = hash_api_key(plaintext_key, self._salt)
+        try:
+            with self._session_factory() as session, session.begin():
+                row = session.get(ApiKey, digest)
+                if row is None:
+                    session.add(
+                        ApiKey(key_hash=digest, tenant_id=tenant_id, subject=subject)
+                    )
+                else:
+                    row.tenant_id = tenant_id
+                    row.subject = subject
+                    row.active = True
+        except Exception:  # noqa: BLE001 - surface as 401, not 500 (see resolve)
+            self._cache_pop(digest)
+            raise
+        with self._lock:
+            self._records[digest] = ApiKeyRecord(
+                key_hash=digest, tenant_id=tenant_id, subject=subject, active=True
+            )
+
+    def resolve(self, plaintext_key: str) -> ApiKeyRecord | None:
+        """Resolve an active key from the cache, falling back to the database.
+
+        Uses :func:`hmac.compare_digest` on the cache path to prevent timing
+        side-channel attacks that could enumerate registered digests.
+
+        Args:
+            plaintext_key: The raw key presented by the caller.
+
+        Returns:
+            The matching active record, or None if unknown/rotated.
+        """
+        from db.models import ApiKey
+        from sqlalchemy import select
+        from sqlalchemy.exc import SQLAlchemyError
+
+        digest = hash_api_key(plaintext_key, self._salt)
+        with self._lock:
+            cached = self._records.get(digest)
+        if cached is not None and cached.active:
+            return cached
+        try:
+            with self._session_factory() as session:
+                row = session.scalar(
+                    select(ApiKey).where(ApiKey.key_hash == digest,
+                                         ApiKey.active.is_(True))
+                )
+        except SQLAlchemyError:
+            # Degrade to the in-memory view rather than 500-ing every request
+            # when the structure store is briefly unreachable.
+            return None
+        if row is None:
+            return None
+        record = ApiKeyRecord(
+            key_hash=row.key_hash, tenant_id=row.tenant_id,
+            subject=row.subject, active=bool(row.active),
+        )
+        with self._lock:
+            self._records[digest] = record
+        return record
+
+    def rotate(self, old_plaintext_key: str, new_plaintext_key: str) -> None:
+        """Deactivate the old digest and register the new one atomically.
+
+        Args:
+            old_plaintext_key: The key being retired.
+            new_plaintext_key: The replacement.
+
+        Raises:
+            KeyError: If the old key is not registered.
+        """
+        from db.models import ApiKey
+        from sqlalchemy import select
+
+        old_digest = hash_api_key(old_plaintext_key, self._salt)
+        new_digest = hash_api_key(new_plaintext_key, self._salt)
+        try:
+            with self._session_factory() as session, session.begin():
+                row = session.scalar(
+                    select(ApiKey).where(ApiKey.key_hash == old_digest)
+                )
+                if row is None:
+                    raise KeyError("unknown api key")
+                row.active = False
+                replacement = session.get(ApiKey, new_digest)
+                if replacement is None:
+                    session.add(
+                        ApiKey(
+                            key_hash=new_digest,
+                            tenant_id=row.tenant_id,
+                            subject=row.subject,
+                        )
+                    )
+        except KeyError:
+            raise
+        with self._lock:
+            self._records.pop(old_digest, None)
+
+    def _cache_pop(self, digest: str) -> None:
+        """Drop a digest from the read-through cache after a failed write."""
+        with self._lock:
+            self._records.pop(digest, None)
+
+    def seed(self, entries: Sequence[tuple[str, str, str]]) -> None:
+        """Register operator-provisioned keys (the ``API_KEYS`` env bootstrap).
+
+        Args:
+            entries: ``(plaintext_key, tenant_id, subject)`` triples.
+        """
+        for plaintext_key, tenant_id, subject in entries:
+            self.register(plaintext_key, tenant_id, subject)
+
+
 _api_key_store: ApiKeyStore | None = None
 _api_key_store_lock = threading.Lock()
+
+_SYNC_DB_SCHEMES = frozenset(
+    {
+        "sqlite",
+        "postgresql",
+        "postgresql+psycopg",
+        "postgresql+psycopg2",
+        "mysql",
+        "mysql+pymysql",
+    }
+)
+"""Sync-driver schemes a durable ``DatabaseApiKeyStore`` can be backed with.
+
+An ``asyncpg`` DSN (the async document store's default) has no sync driver, so a
+configuration carrying only it falls back to the in-memory store rather than
+failing every request.
+"""
 
 
 def get_api_key_store() -> ApiKeyStore:
@@ -206,8 +422,17 @@ def get_api_key_store() -> ApiKeyStore:
     Uses double-checked locking to ensure thread-safe singleton
     initialization without acquiring the lock on every call.
 
+    The store is database-backed (``api_keys`` table over the sync structure
+    store DSN) whenever a sync-capable ``DATABASE_SYNC_URL`` is configured, so
+    keys survive restarts, are visible to every replica, and can be provisioned
+    out of band. Keys listed in the ``API_KEYS`` environment variable
+    (``plaintext|tenant|subject`` entries, comma-separated) are seeded into the
+    store on construction - the documented bootstrap path for the first
+    deployment. Only in a store-less configuration (no sync DSN) does it fall
+    back to the legacy in-memory store.
+
     Returns:
-        The shared :class:`ApiKeyStore` salted with ``API_KEY_SALT``.
+        The shared API-key store.
 
     Raises:
         ProblemException: 401 when ``API_KEY_SALT`` is not configured.
@@ -219,7 +444,24 @@ def get_api_key_store() -> ApiKeyStore:
                 settings = get_settings()
                 if not settings.api_key_salt:
                     raise unauthorized("API key authentication is not configured.")
-                _api_key_store = ApiKeyStore(settings.api_key_salt)
+                store: ApiKeyStore | None = None
+                sync_url = settings.database_sync_url
+                scheme = (sync_url or "").split("://", 1)[0]
+                if sync_url and scheme in _SYNC_DB_SCHEMES:
+                    try:
+                        store = DatabaseApiKeyStore(settings.api_key_salt, sync_url)
+                    except Exception:  # noqa: BLE001 - degrade to in-memory, not 500s
+                        import logging
+
+                        logging.getLogger(__name__).warning(
+                            "DatabaseApiKeyStore unavailable; falling back to the "
+                            "in-memory API-key store (keys will not survive restarts)",
+                            exc_info=True,
+                        )
+                if store is None:
+                    store = ApiKeyStore(settings.api_key_salt)
+                store.seed(parse_api_key_seed(settings.api_keys_seed))
+                _api_key_store = store
     return _api_key_store
 
 

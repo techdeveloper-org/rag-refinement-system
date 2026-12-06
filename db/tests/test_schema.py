@@ -228,12 +228,17 @@ def test_model_columns_match_ddl_columns() -> None:
         )
 
 
-def test_metadata_registers_all_three_tables() -> None:
-    """SQLAlchemy metadata knows exactly the three structure-store tables."""
+def test_metadata_registers_all_four_tables() -> None:
+    """SQLAlchemy metadata knows exactly the four structure-store tables.
+
+    ``api_keys`` joined in prodtest finding F1: durable hashed-at-rest enterprise
+    API keys replace the per-process in-memory store.
+    """
     assert set(Base.metadata.tables) == {
         "documents",
         "sections",
         "erasure_outbox",
+        "api_keys",
     }
 
 

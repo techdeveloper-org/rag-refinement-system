@@ -83,6 +83,17 @@ class Settings(BaseSettings):
 
     api_key_salt: str | None = Field(default=None, alias="API_KEY_SALT")
 
+    api_keys_seed: str | None = Field(
+        default=None,
+        alias="API_KEYS",
+        description=(
+            "Bootstrap enterprise API keys, comma-separated plaintext|tenant|subject "
+            'entries, e.g. API_KEYS="ak_live_abc123|tenant-acme|ops". Seeded into '
+            "the durable api_keys store at startup (idempotent); the plaintext is "
+            "hashed immediately and never persisted."
+        ),
+    )
+
     llm_provider: str = Field(
         default="anthropic",
         alias="LLM_PROVIDER",

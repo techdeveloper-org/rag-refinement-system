@@ -259,3 +259,30 @@ class ErasureOutbox(Base):
         Index("idx_erasure_outbox_status", "status"),
         Index("idx_erasure_outbox_doc_id", "doc_id"),
     )
+
+
+class ApiKey(Base):
+    """Hashed-at-rest enterprise API key (STORY-038, prodtest finding F1).
+
+    The previous in-memory ``ApiKeyStore`` meant a fresh deployment started with
+    zero keys and ``X-API-Key`` could never succeed, and no replica could see
+    keys registered against another replica. This table is the production
+    replacement: only the salted HMAC-SHA-256 digest is stored - the plaintext
+    key is never persisted. Keys are provisioned out of band (operator CLI /
+    secret manager) and seeded from the ``API_KEYS`` environment variable at
+    startup.
+    """
+
+    __tablename__ = "api_keys"
+
+    key_hash: Mapped[str] = mapped_column(Text, primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(Text, nullable=False)
+    subject: Mapped[str] = mapped_column(Text, nullable=False)
+    active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    created_at: Mapped[_dt.datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    __table_args__ = (
+        Index("idx_api_keys_tenant_id", "tenant_id"),
+    )
