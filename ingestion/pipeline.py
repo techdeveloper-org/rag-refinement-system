@@ -40,6 +40,12 @@ from ingestion.ids import (
 )
 from ingestion.ocr import OcrProvider, apply_ocr
 from ingestion.parser import ParsedDocument, ParseError, Parser, content_hash
+from ingestion.qa_dataset import (
+    DEFAULT_QA_PER_SECTION,
+    QaGenerator,
+    QaPairStore,
+    build_qa_dataset,
+)
 from ingestion.toc_extractor import LlmRefiner, TocEntry, extract_toc
 from ingestion.tokenization import TOKEN_RE as _TOKEN_RE
 
@@ -279,6 +285,7 @@ class IngestResult:
     toc: list[dict[str, Any]] = field(default_factory=list)
     section_rows_written: int = 0
     chunks_upserted: int = 0
+    qa_pairs_generated: int = 0
     fallback_only: bool = False
     total_pages: int = 0
     pre_existing: bool = False
@@ -295,6 +302,7 @@ class IngestResult:
             "toc": self.toc,
             "section_rows_written": self.section_rows_written,
             "chunks_upserted": self.chunks_upserted,
+            "qa_pairs_generated": self.qa_pairs_generated,
             "fallback_only": self.fallback_only,
             "total_pages": self.total_pages,
             "pre_existing": self.pre_existing,
@@ -740,6 +748,9 @@ def ingest_document(
     llm_refiner: LlmRefiner | None = None,
     ocr_provider: OcrProvider | None = None,
     force_ocr: bool = False,
+    qa_generator: QaGenerator | None = None,
+    qa_store: QaPairStore | None = None,
+    qa_pairs_per_section: int = DEFAULT_QA_PER_SECTION,
 ) -> dict[str, Any]:
     """Ingest a document end-to-end and return the contract result dict.
 
@@ -758,6 +769,13 @@ def ingest_document(
         ocr_provider: Optional OCR provider used when the PDF is scanned or when
             ``force_ocr`` is set (FR-017).
         force_ocr: Run OCR even when extractable text exists.
+        qa_generator: Optional STORY-039 Q&A dataset generator. When wired, every
+            persisted document gains per-section generated question/answer pairs
+            (Gemini when configured, deterministic offline otherwise) embedded
+            into the same vector space so question-style queries retrieve the
+            stored answers. None disables the dataset entirely.
+        qa_store: Optional durable pair store for the generated dataset.
+        qa_pairs_per_section: Maximum pairs generated per section.
 
     Returns:
         ``{doc_id, toc, section_rows_written, chunks_upserted, fallback_only}``.
@@ -835,6 +853,7 @@ def ingest_document(
     fallback_only_flag = toc.fallback_only
     section_rows_written = 0
     chunks_upserted = 0
+    qa_pairs_generated = 0
 
     ingest_status = (
         "ephemeral" if doc.no_retention
@@ -930,6 +949,40 @@ def ingest_document(
                         _rollback_exc,
                     )
                 raise
+
+        # STORY-039: generate the self-study Q&A dataset over the persisted
+        # sections. Runs only after the chunk upsert succeeded; any failure inside
+        # build_qa_dataset is contained there so the ingest itself never fails
+        # because of the enrichment.
+        qa_pairs_generated = 0
+        if qa_generator is not None:
+            if fallback_only_flag:
+                qa_sections = [(
+                    whole_document_section_id(doc_id),
+                    WHOLE_DOCUMENT_SECTION_TITLE,
+                    1,
+                    " ".join(page.text for page in parsed.pages),
+                )]
+            else:
+                qa_sections = [
+                    (
+                        row.section_id,
+                        entry.title,
+                        entry.page_start,
+                        body_texts[ordinal] if ordinal < len(body_texts) else "",
+                    )
+                    for ordinal, (row, entry) in enumerate(pairs)
+                ]
+            qa_pairs_generated = build_qa_dataset(
+                doc_id=doc_id,
+                tenant_id=doc.tenant_id,
+                sections=qa_sections,
+                generator=qa_generator,
+                embedder=embedder,
+                vector_store=vector_store,
+                qa_store=qa_store,
+                pairs_per_section=qa_pairs_per_section,
+            )
     else:
         if existing is not None and doc.no_retention:
             # Fix #165: skip upsert for no_retention duplicates to avoid overwriting
@@ -974,6 +1027,7 @@ def ingest_document(
         toc=toc_dicts,
         section_rows_written=section_rows_written,
         chunks_upserted=chunks_upserted,
+        qa_pairs_generated=qa_pairs_generated,
         fallback_only=fallback_only_flag,
         total_pages=parsed.page_count,
         pre_existing=existing is not None,

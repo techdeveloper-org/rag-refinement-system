@@ -166,6 +166,10 @@ Copy `.env.example` → `.env` and fill in values:
 | `JWT_SECRET` | Yes (for JWT auth) | HMAC-SHA JWT signing secret |
 | `API_KEY_SALT` | Yes (for API keys) | Salt for API key hashing |
 | `API_KEYS` | No | Bootstrap enterprise API keys — comma-separated `plaintext\|tenant\|subject` entries; stored hashed in the `api_keys` table, visible to every replica, survive restarts |
+| `QA_GENERATOR_PROVIDER` | No | Self-study Q&A dataset generator — `auto` (default: Gemini when a key is set, deterministic offline otherwise), `gemini`, `offline`, or `off` |
+| `QA_PAIRS_PER_SECTION` | No | Max question/answer pairs generated per document section (default 3) |
+| `GEMINI_API_KEY` | No | Google Gemini API key for Q&A dataset generation (never persisted or logged) |
+| `GEMINI_MODEL` | No | Gemini model id for Q&A generation (default `gemini-2.5-flash`) |
 | `LLM_PROVIDER` | No | `anthropic` (default) or `offline` — deterministic local router + extractive grounded answers, no API key |
 | `EMBEDDING_PROVIDER` | No | `openai` (default, ADR-6 chain) or `offline` — deterministic hashing embedder, no key/model download |
 | `QDRANT_LOCAL_PATH` | No | Directory for **embedded** Qdrant (no server/Docker needed) |

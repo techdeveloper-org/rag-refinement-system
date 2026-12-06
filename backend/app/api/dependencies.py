@@ -39,6 +39,7 @@ from backend.app.api.interfaces import (
 from backend.app.errors import service_unavailable
 from backend.app.settings import get_settings
 from ingestion.embedder import Embedder
+from ingestion.qa_dataset import QaQueryStore
 
 logger = logging.getLogger(__name__)
 
@@ -164,10 +165,21 @@ def _ingestor_singleton() -> Ingestor:
                 azure_key=os.environ.get("AZURE_DOC_INTELLIGENCE_KEY"),
                 prefer_tesseract=(os.environ.get("OCR_PROVIDER", "").lower() == "tesseract"),
             )
+            section_store = SqlAlchemySectionStore.from_database_url(sync_url)
+            from ingestion.qa_dataset import select_qa_generator
+
+            def build_qa_generator() -> object | None:
+                """Resolve the configured Q&A dataset generator (STORY-039)."""
+                return select_qa_generator(
+                    settings.qa_generator_provider,
+                    settings.gemini_api_key,
+                    settings.gemini_model,
+                )
+
             _ingestor_cache = PipelineIngestor(
                 parser=PyMuPDFParser(),
                 embedder=build_embedder(),
-                section_store=SqlAlchemySectionStore.from_database_url(sync_url),
+                section_store=section_store,
                 vector_store=QdrantVectorStore(
                     url=settings.qdrant_url,
                     local_path=settings.qdrant_local_path,
@@ -175,6 +187,11 @@ def _ingestor_singleton() -> Ingestor:
                 ingest=ingest_document,
                 ocr_provider=ocr_provider,
                 warmer=_warm_retrieval_index,
+                qa_generator=build_qa_generator(),
+                # The structure store doubles as the Q&A pair store: pairs are
+                # per-document rows replaced on every successful ingest.
+                qa_store=section_store,
+                qa_pairs_per_section=max(1, settings.qa_pairs_per_section),
             )
     return _ingestor_cache
 
@@ -260,6 +277,39 @@ def get_ingestor() -> Ingestor:
         An :class:`Ingestor` implementation backed by ``ingestion.ingest_document``.
     """
     return _ingestor_singleton()
+
+
+_qa_pair_store_cache: object | None = None
+
+
+def get_qa_pair_store() -> QaQueryStore:
+    """Provide the process-wide Q&A pair store (STORY-039).
+
+    The synchronous structure store owns the ``qa_pairs`` table; sharing its
+    engine/session factory with ingestion keeps the two write paths consistent.
+
+    Returns:
+        A store exposing ``qa_pair_counts`` and ``list_qa_pairs``.
+
+    Raises:
+        ProblemException: 503 when no sync database URL is configured.
+    """
+    global _qa_pair_store_cache
+    with _singleton_lock:
+        if _qa_pair_store_cache is None:
+            settings = get_settings()
+            sync_url = settings.database_sync_url
+            if not sync_url and settings.database_url:
+                from sqlalchemy.engine.url import make_url as _make_url
+
+                _parsed = _make_url(settings.database_url)
+                sync_url = str(_parsed.set(drivername="postgresql+psycopg"))
+            if not sync_url:
+                raise service_unavailable("The Q&A pair store is not configured.")
+            from backend.app.adapters.stores import SqlAlchemySectionStore
+
+            _qa_pair_store_cache = SqlAlchemySectionStore.from_database_url(sync_url)
+    return _qa_pair_store_cache  # type: ignore[return-value]
 
 
 def get_generation_llm() -> GenerationLLM:

@@ -126,6 +126,9 @@ class PipelineIngestor:
         llm_refiner: LlmRefiner | None = None,
         ocr_provider: object | None = None,
         warmer: Callable[[str, str], object] | None = None,
+        qa_generator: object | None = None,
+        qa_store: object | None = None,
+        qa_pairs_per_section: int = 3,
     ) -> None:
         """Bind the adapter to the pipeline and its collaborators.
 
@@ -140,6 +143,10 @@ class PipelineIngestor:
             warmer: Optional callable ``(tenant_id, doc_id) -> bool`` run after a
                 successful ingest to precompute the retrieval index, so the first
                 query does not pay the cold-start build (NFR-001).
+            qa_generator: Optional STORY-039 Q&A dataset generator wired through
+                to the pipeline (Gemini or the deterministic offline one).
+            qa_store: Optional durable pair store for the generated dataset.
+            qa_pairs_per_section: Maximum pairs generated per section.
         """
         self._parser = parser
         self._embedder = embedder
@@ -150,6 +157,9 @@ class PipelineIngestor:
         self._warmer = warmer
         self._force_ocr = False
         self._llm_refiner = llm_refiner
+        self._qa_generator = qa_generator
+        self._qa_store = qa_store
+        self._qa_pairs_per_section = qa_pairs_per_section
         # Single-writer gate for the ingestion pipeline (prodtest finding F1).
         # Concurrent pipeline runs each open store sessions; on the SQLite dev
         # store the driver raised ``sqlite3.InterfaceError: bad parameter or
@@ -184,6 +194,9 @@ class PipelineIngestor:
                 llm_refiner=self._llm_refiner,
                 ocr_provider=self._ocr_provider,
                 force_ocr=self._force_ocr,
+                qa_generator=self._qa_generator,
+                qa_store=self._qa_store,
+                qa_pairs_per_section=self._qa_pairs_per_section,
             )
         deduplicated = bool(result.get("pre_existing", False))
         return result, deduplicated
@@ -308,4 +321,5 @@ class PipelineIngestor:
                 no_retention=no_retention, fallback_only=fallback_only
             ),
             deduplicated=deduplicated,
+            qa_pairs_generated=int(result.get("qa_pairs_generated") or 0),
         )

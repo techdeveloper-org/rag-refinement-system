@@ -410,6 +410,7 @@ def test_result_dict_has_full_contract_shape(scenario_a_doc: ParsedDocument) -> 
         "toc",
         "section_rows_written",
         "chunks_upserted",
+        "qa_pairs_generated",
         "fallback_only",
         "total_pages",
         "pre_existing",

@@ -113,6 +113,35 @@ class Settings(BaseSettings):
         ),
     )
 
+    qa_generator_provider: str = Field(
+        default="auto",
+        alias="QA_GENERATOR_PROVIDER",
+        description=(
+            "Self-study Q&A dataset generator (STORY-039). 'auto' (default) uses "
+            "Gemini when GEMINI_API_KEY is configured and the deterministic "
+            "offline generator otherwise; 'gemini' forces the hosted generator; "
+            "'offline' forces the deterministic one; 'off' disables the dataset."
+        ),
+    )
+    qa_pairs_per_section: int = Field(
+        default=3,
+        alias="QA_PAIRS_PER_SECTION",
+        description="Maximum question/answer pairs generated per document section.",
+    )
+    gemini_api_key: str | None = Field(
+        default=None,
+        alias="GEMINI_API_KEY",
+        description=(
+            "Google Gemini API key used by the Q&A dataset generator. Read from "
+            "the environment only; never persisted or logged."
+        ),
+    )
+    gemini_model: str = Field(
+        default="gemini-2.5-flash",
+        alias="GEMINI_MODEL",
+        description="Gemini model id used for Q&A dataset generation.",
+    )
+
     @property
     def is_offline_llm(self) -> bool:
         """Return True when the deterministic local LLM providers are selected.
