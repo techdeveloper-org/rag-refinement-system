@@ -163,7 +163,16 @@ class PyMuPDFParser:
                 f"({MAX_PDF_BYTES:,} bytes). Please split the document."
             )
 
-        doc = fitz.open(stream=data, filetype="pdf")
+        try:
+            doc = fitz.open(stream=data, filetype="pdf")
+        except fitz.FileDataError as exc:
+            # A structurally invalid PDF (e.g. a %PDF header with no objects) raises
+            # here instead of yielding a zero-page document. Left uncaught it escaped
+            # as an unhandled 500 and tore the connection down (prodtest finding F3);
+            # surface it as the client error it is, on the existing ParseError path.
+            raise ParseError(
+                "File is not a readable PDF (corrupt, truncated or not PDF at all)"
+            ) from exc
         if doc.needs_pass or doc.is_encrypted:
             doc.close()
             raise ParseError(
