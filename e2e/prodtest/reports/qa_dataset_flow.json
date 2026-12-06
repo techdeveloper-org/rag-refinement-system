@@ -1,17 +1,132 @@
 {
-  "total": 2,
-  "passed": 2,
+  "total": 25,
+  "passed": 25,
   "failed": 0,
   "results": [
     {
-      "scenario": "10. durability",
-      "check": "document + qa_pair_count survive the restart",
-      "status": "PASS (badge=21 expected=21)"
+      "scenario": "1. generation",
+      "check": "upload accepted (201)",
+      "status": "PASS (status=201)"
     },
     {
-      "scenario": "10. durability",
-      "check": "study set served after a cold start",
-      "status": "PASS (total=21 expected=21)"
+      "scenario": "1. generation",
+      "check": "qa_pairs_generated > 0 on the ingest response",
+      "status": "PASS (qa_pairs_generated=21)"
+    },
+    {
+      "scenario": "2. endpoint",
+      "check": "GET qa-dataset -> 200",
+      "status": "PASS (status=200)"
+    },
+    {
+      "scenario": "2. endpoint",
+      "check": "total_count matches returned data page 1 of pairs",
+      "status": "PASS (total=21 returned=21)"
+    },
+    {
+      "scenario": "2. endpoint",
+      "check": "pair field contract (qa_id/section_id/page/question/answer)",
+      "status": "PASS"
+    },
+    {
+      "scenario": "2. endpoint",
+      "check": "pairs ordered by page",
+      "status": "PASS (pages=[1, 1, 1, 2, 2, 2])"
+    },
+    {
+      "scenario": "2. endpoint",
+      "check": "questions and answers are non-trivial",
+      "status": "PASS"
+    },
+    {
+      "scenario": "3. badges",
+      "check": "get_document reports qa_pair_count",
+      "status": "PASS (api=21 ingest=21)"
+    },
+    {
+      "scenario": "3. badges",
+      "check": "list_documents reports qa_pair_count",
+      "status": "PASS (badge=21)"
+    },
+    {
+      "scenario": "4. answers",
+      "check": "a generated question is answered (non-empty SSE stream)",
+      "status": "PASS (chars=669)"
+    },
+    {
+      "scenario": "4. answers",
+      "check": "answer grounds on the stored pair's answer",
+      "status": "PASS (keyword overlap=3/3)"
+    },
+    {
+      "scenario": "5. dedup",
+      "check": "re-upload is idempotent (deduplicated=True)",
+      "status": "PASS (status=200)"
+    },
+    {
+      "scenario": "5. dedup",
+      "check": "re-upload does not regenerate pairs",
+      "status": "PASS (qa_pairs_generated=0)"
+    },
+    {
+      "scenario": "5. dedup",
+      "check": "qa_pairs rows unchanged after dedup",
+      "status": "PASS (before=21 after=21)"
+    },
+    {
+      "scenario": "6. erasure",
+      "check": "DELETE document -> 202 (accepted)",
+      "status": "PASS (status=202)"
+    },
+    {
+      "scenario": "6. erasure",
+      "check": "qa-dataset for erased doc -> 404",
+      "status": "PASS (status=404)"
+    },
+    {
+      "scenario": "6. erasure",
+      "check": "qa_pairs rows purged from the store",
+      "status": "PASS (remaining=0)"
+    },
+    {
+      "scenario": "7. reingest",
+      "check": "post-erasure re-upload accepted (201)",
+      "status": "PASS (status=201)"
+    },
+    {
+      "scenario": "7. reingest",
+      "check": "new generation doc id differs from the erased one",
+      "status": "PASS (doc_5f267023f0af50b588785bad6e0a574fg1)"
+    },
+    {
+      "scenario": "7. reingest",
+      "check": "fresh dataset generated for the new generation",
+      "status": "PASS (new=21 original=21)"
+    },
+    {
+      "scenario": "7. reingest",
+      "check": "new generation's study set is served",
+      "status": "PASS (total=21)"
+    },
+    {
+      "scenario": "8. auth+idor",
+      "check": "unauthenticated qa-dataset -> 401",
+      "status": "PASS (status=401)"
+    },
+    {
+      "scenario": "8. auth+idor",
+      "check": "cross-tenant qa-dataset -> 404 (no leak)",
+      "status": "PASS (status=404)"
+    },
+    {
+      "scenario": "8. auth+idor",
+      "check": "cross-tenant DELETE -> 404",
+      "status": "PASS (status=404)"
+    },
+    {
+      "scenario": "8. auth+idor",
+      "check": "durable document available for the restart check",
+      "status": "PASS (doc=doc_5f267023f0af50b588785bad6e0a574fg1 status=200 qa=21)"
     }
   ]
 }
