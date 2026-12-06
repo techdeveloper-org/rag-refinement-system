@@ -32,6 +32,7 @@ from retrieval.fusion import reciprocal_rank_fusion, weighted_score_fusion
 from retrieval.lexical import BM25Index, LexicalIndexCache, tokenize
 from retrieval.query import TocQueryRewriter, pseudo_relevance_expansion
 from retrieval.rerank import FeatureReranker, Reranker
+from router.local_llm import SINGLE_TERM_EVIDENCE_PENALTY
 
 from backend.app.api.interfaces import DependencyUnavailable, RetrievedPassage
 from ingestion.embedder import Embedder
@@ -633,9 +634,29 @@ class HybridRetriever:
         for hit in hits:
             best[hit.section_id] = max(best.get(hit.section_id, 0.0), hit.score)
         top = max(best.values()) or 1.0
-        return {
+        normalised = {
             section_id: round(score / top, 4) for section_id, score in best.items()
         }
+        # Single-term evidence is noise, not routing evidence (prodtest finding #4):
+        # with >= 2 query terms, a section whose ENTIRE match is one query term
+        # (e.g. "quantum" appearing once in a 9 000-page statute) must not clear
+        # the evidence floor in FR-013 fusion and override the router's fallback.
+        # Damp AFTER normalisation so an all-noise match set yields no promotable
+        # section and the router's graceful degradation survives. Sections matching
+        # 2+ terms and single-term queries are unaffected.
+        if len(set(terms)) >= 2:
+            # Distinct query TERMS matching the section (a term appearing in many
+            # chunks of one section is still a single term of evidence).
+            matched_sections: dict[str, int] = {}
+            for term in dict.fromkeys(terms):
+                for section_id in {hit.section_id for hit in index.score([term])}:
+                    matched_sections[section_id] = matched_sections.get(section_id, 0) + 1
+            for section_id in best:
+                if matched_sections.get(section_id, 0) <= 1:
+                    normalised[section_id] = round(
+                        normalised.get(section_id, 0.0) * SINGLE_TERM_EVIDENCE_PENALTY, 4
+                    )
+        return normalised
 
     def warm(self, tenant_id: str, doc_id: str) -> bool:
         """Precompute and cache a document's BM25 index (post-ingest warm-up).

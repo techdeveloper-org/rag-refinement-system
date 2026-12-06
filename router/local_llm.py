@@ -68,6 +68,22 @@ at all - never whether it clears the caller's threshold.
 """
 
 
+SINGLE_TERM_EVIDENCE_PENALTY = 0.3
+"""Damping applied when a multi-term query matches only ONE query term.
+
+A single incidental word overlap (e.g. the query's "quantum" landing in a chapter
+title of a 9 000-page statute) is not meaningful routing evidence. Without this
+damping the IDF-weighted coverage of one rare term can clear the 0.5
+``LOW_CONFIDENCE_FLOOR`` and silently suppress the graceful-degradation fallback on
+large documents (prodtest finding #4). Sections matching 2+ terms - and every
+single-term query - are unaffected.
+
+The same penalty is applied by ``backend.app.adapters.retrieval`` to the BM25
+evidence scores used in FR-013 fusion, so a one-word chunk match cannot promote a
+section past the evidence floor and override a router fallback either.
+"""
+
+
 def _tokenize(text: str) -> list[str]:
     """Tokenise with the SAME stemmed tokenizer the retrieval index uses.
 
@@ -267,6 +283,14 @@ class HeuristicRouterLLM:
                 elif term in body_terms:
                     coverage += term_weights[term]
             confidence = min(1.0, coverage / total_mass)
+            matched_terms = sum(
+                1 for term in unique_query_terms if term in title_terms or term in body_terms
+            )
+            if len(unique_query_terms) >= 2 and matched_terms <= 1:
+                # A multi-term query matching exactly one term is noise, not
+                # evidence: damp below the 0.5 floor so the graph falls back to
+                # full-document retrieval instead of pretending to be confident.
+                confidence *= SINGLE_TERM_EVIDENCE_PENALTY
             title_hits = [term for term in unique_query_terms if term in title_terms]
             title_ratio = len(title_hits) / len(unique_query_terms) if unique_query_terms else 0.0
             rank_score = bm25_scores.get(section_id, 0.0) + coverage
