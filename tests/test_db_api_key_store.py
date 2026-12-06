@@ -11,11 +11,10 @@ from __future__ import annotations
 import pytest
 from db.models import Base
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
 
 from backend.app.security.auth import (
-    DatabaseApiKeyStore,
     ApiKeyStore,
+    DatabaseApiKeyStore,
     parse_api_key_seed,
 )
 
@@ -23,7 +22,6 @@ from backend.app.security.auth import (
 @pytest.fixture
 def db_store(tmp_path: object) -> DatabaseApiKeyStore:
     """A DatabaseApiKeyStore over a fresh on-disk SQLite database."""
-    path = getattr(tmp_path, "path") if hasattr(tmp_path, "path") else tmp_path  # type: ignore[attr-defined]
     url = f"sqlite:///{tmp_path}/keys.db"  # type: ignore[operator]
     engine = create_engine(url)
     Base.metadata.create_all(engine)

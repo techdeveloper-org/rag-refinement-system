@@ -352,12 +352,12 @@ class HeuristicRouterLLM:
         top_section_id = str(ranked[0]["section_id"])
         top_entry = by_id.get(top_section_id, {})
         top_text = f"{top_entry.get('title', '')} {top_entry.get('summary', '')}"
-        matched_terms = sorted(set(query_terms) & set(_tokenize(top_text)))
+        top_matched_terms = sorted(set(query_terms) & set(_tokenize(top_text)))
         top_title = str(top_entry.get("title", top_section_id))
         rationale = (
             f"Offline lexical router ranked {len(ranked)} section(s) by IDF-weighted "
             f"term overlap with the query; strongest match '{top_title}' shared "
-            f"term(s): {', '.join(matched_terms) if matched_terms else 'none'}."
+            f"term(s): {', '.join(top_matched_terms) if top_matched_terms else 'none'}."
         )
         return json.dumps(
             {"ranked_sections": ranked, "rationale": rationale[:2000]}
