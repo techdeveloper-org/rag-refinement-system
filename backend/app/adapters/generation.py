@@ -327,14 +327,26 @@ class ExtractiveGenerationLLM:
             Tuples of ``(score, sentence, title, page_start, page_end)``.
         """
         candidates: list[tuple[float, str, str, int, int]] = []
+        seen_sentences: set[str] = set()
         for section in sections:
             context = (section.context or "").strip()
             if not context:
                 continue
             for raw in self._SENTENCE_RE.split(context):
                 sentence = " ".join(raw.split())
+                # Q&A-pair passages carry "Q: .../A: ..." markers; strip them so
+                # the quoted evidence reads like document prose and the dedupe
+                # below catches the chunk that carries the same fact.
+                sentence = re.sub(r"^(?:[QA]):\s*", "", sentence, flags=re.IGNORECASE)
                 if len(sentence) < 25:
                     continue
+                # The same fact can arrive twice - once from a document chunk and
+                # once from a generated Q&A pair covering it. Quoting it twice
+                # reads like padding, so keep the first occurrence only.
+                key = sentence.casefold()
+                if key in seen_sentences:
+                    continue
+                seen_sentences.add(key)
                 candidates.append(
                     (0.0, sentence, section.title, section.page_start, section.page_end)
                 )
