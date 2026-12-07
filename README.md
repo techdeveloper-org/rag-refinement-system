@@ -170,6 +170,7 @@ Copy `.env.example` → `.env` and fill in values:
 | `QA_PAIRS_PER_SECTION` | No | Max question/answer pairs generated per document section (default 3) |
 | `GEMINI_API_KEY` | No | Google Gemini API key for Q&A dataset generation (never persisted or logged) |
 | `GEMINI_MODEL` | No | Gemini model id for Q&A generation (default `gemini-2.5-flash`) |
+| `ERASURE_SWEEP_INTERVAL_SECONDS` | No | Seconds between erasure-outbox reconciliation sweeps that delete tombstoned documents' vectors and residual rows (default 60; `0` disables the in-process sweeper) |
 | `LLM_PROVIDER` | No | `anthropic` (default) or `offline` — deterministic local router + extractive grounded answers, no API key |
 | `EMBEDDING_PROVIDER` | No | `openai` (default, ADR-6 chain) or `offline` — deterministic hashing embedder, no key/model download |
 | `QDRANT_LOCAL_PATH` | No | Directory for **embedded** Qdrant (no server/Docker needed) |

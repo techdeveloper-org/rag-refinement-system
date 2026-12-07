@@ -640,28 +640,34 @@ class QdrantVectorStore:
             )
         return len(points)
 
-    def delete_points_for_doc(self, doc_id: str) -> None:
+    def delete_points_for_doc(self, doc_id: str, tenant_id: str | None = None) -> None:
         """Delete all Qdrant points whose payload ``doc_id`` matches ``doc_id``.
 
         Used as a compensating rollback when a Postgres commit succeeds but a
-        subsequent Qdrant upsert fails, to prevent orphaned vectors (issue #208).
-        The deletion is best-effort; callers must not rely on it for correctness
-        since re-ingest via deterministic point ids is idempotent.
+        subsequent Qdrant upsert fails, and by the erasure sweep to remove a
+        tombstoned document's vectors (OAQ-2). The deletion is best-effort;
+        callers must not rely on it for correctness since re-ingest via
+        deterministic point ids is idempotent.
 
         Args:
             doc_id: The document id whose chunk points should be deleted.
+            tenant_id: Optional additional payload filter (defense in depth;
+                ``doc_id`` is already globally unique).
         """
         from db.qdrant_bootstrap import COLLECTION_NAME
         from qdrant_client import models as qm
 
+        must: list[qm.Condition] = [
+            qm.FieldCondition(key="doc_id", match=qm.MatchValue(value=doc_id))
+        ]
+        if tenant_id:
+            must.append(
+                qm.FieldCondition(key="tenant_id", match=qm.MatchValue(value=tenant_id))
+            )
         client = self._ensure_client()
         client.delete(  # type: ignore[attr-defined]
             collection_name=COLLECTION_NAME,
-            points_selector=qm.FilterSelector(
-                filter=qm.Filter(
-                    must=[qm.FieldCondition(key="doc_id", match=qm.MatchValue(value=doc_id))]
-                )
-            ),
+            points_selector=qm.FilterSelector(filter=qm.Filter(must=must)),
         )
 
 

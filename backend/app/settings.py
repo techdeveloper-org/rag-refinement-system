@@ -123,11 +123,6 @@ class Settings(BaseSettings):
             "'offline' forces the deterministic one; 'off' disables the dataset."
         ),
     )
-    qa_pairs_per_section: int = Field(
-        default=3,
-        alias="QA_PAIRS_PER_SECTION",
-        description="Maximum question/answer pairs generated per document section.",
-    )
     gemini_api_key: str | None = Field(
         default=None,
         alias="GEMINI_API_KEY",
@@ -140,6 +135,23 @@ class Settings(BaseSettings):
         default="gemini-2.5-flash",
         alias="GEMINI_MODEL",
         description="Gemini model id used for Q&A dataset generation.",
+    )
+
+    erasure_sweep_interval_seconds: float = Field(
+        default=60.0,
+        alias="ERASURE_SWEEP_INTERVAL_SECONDS",
+        description=(
+            "Interval between erasure-outbox reconciliation sweeps (OAQ-2, "
+            "DPDP FR-025). 0 disables the background sweeper (e.g. when an "
+            "external worker owns erasure)."
+        ),
+    )
+    qa_pairs_per_section: int = Field(
+        default=3,
+        alias="QA_PAIRS_PER_SECTION",
+        description="Maximum question/answer pairs generated per document section.",
+        ge=1,
+        le=20,
     )
 
     @property

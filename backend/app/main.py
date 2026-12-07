@@ -15,12 +15,14 @@ Notes on test isolation: ``configure_tracing()`` accepts an injectable
 
 from __future__ import annotations
 
+import asyncio
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.orm import Session, sessionmaker
 
 from backend.app.api.answer import router as answer_router
 from backend.app.api.documents import router as documents_router
@@ -28,8 +30,61 @@ from backend.app.api.observability import router as observability_router
 from backend.app.api.routing import router as routing_router
 from backend.app.errors import register_exception_handlers
 from backend.app.health import router as health_router
-from backend.app.productization.tracing import configure_tracing
-from backend.app.settings import get_settings
+
+_logger = logging.getLogger(__name__)
+
+
+def _sync_session_factory_for_sweep() -> sessionmaker[Session] | None:
+    """Build the synchronous session factory for the erasure sweep (OAQ-2).
+
+    Returns:
+        A SQLAlchemy sessionmaker bound to the sync database URL, or None when
+        no sync URL is configured (the sweeper then stays disabled).
+    """
+    from backend.app.settings import get_settings
+
+    settings = get_settings()
+    sync_url = settings.database_sync_url
+    if not sync_url and settings.database_url:
+        from sqlalchemy.engine.url import make_url
+
+        sync_url = str(make_url(settings.database_url).set(drivername="postgresql+psycopg"))
+    if not sync_url:
+        return None
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+
+    engine = create_engine(sync_url, pool_pre_ping=True)
+    return sessionmaker(engine, expire_on_commit=False)
+
+
+def _vector_delete_for_sweep() -> Callable[[str, str], None]:
+    """Build the vector-store delete callable for the erasure sweep.
+
+    Returns:
+        A ``(doc_id, tenant_id) -> None`` callable backed by QdrantVectorStore,
+        or a no-op when Qdrant is not configured (embedded/local only).
+    """
+    from backend.app.adapters.stores import QdrantVectorStore
+    from backend.app.settings import get_settings
+
+    settings = get_settings()
+    if not settings.qdrant_url and not settings.qdrant_local_path:
+
+        def _noop(doc_id: str, tenant_id: str) -> None:
+            return None
+
+        return _noop
+
+    store = QdrantVectorStore(
+        url=settings.qdrant_url,
+        local_path=settings.qdrant_local_path,
+    )
+    return store.delete_points_for_doc
+
+
+from backend.app.productization.tracing import configure_tracing  # noqa: E402
+from backend.app.settings import get_settings  # noqa: E402
 
 _logger = logging.getLogger(__name__)
 
@@ -53,7 +108,35 @@ async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
     Yields:
         Control to the running application.
     """
+    # Erasure reconciliation sweep (OAQ-2, DPDP FR-025): drain pending outbox
+    # rows so a tombstoned document's vectors and residual rows are actually
+    # deleted, not just made invisible. Interval 0 disables (external worker).
+    sweep_task: asyncio.Task[None] | None = None
+    try:
+        settings = get_settings()
+        if settings.erasure_sweep_interval_seconds > 0:
+            from backend.app.productization.erasure_sweep import run_sweeper_forever
+
+            session_factory = _sync_session_factory_for_sweep()
+            if session_factory is not None:
+                sweep_task = asyncio.create_task(
+                    run_sweeper_forever(
+                        session_factory,
+                        _vector_delete_for_sweep(),
+                        settings.erasure_sweep_interval_seconds,
+                    )
+                )
+    except Exception:  # noqa: BLE001 - startup must not fail without a store
+        _logger.warning(
+            "erasure sweeper not started (store unavailable at startup)", exc_info=True
+        )
     yield
+    if sweep_task is not None:
+        sweep_task.cancel()
+        try:
+            await sweep_task
+        except (asyncio.CancelledError, Exception):  # noqa: BLE001 - shutdown best-effort
+            _logger.debug("erasure sweeper stopped")
     try:
         from backend.app.api.dependencies import _dispose_engines
 
