@@ -21,14 +21,22 @@ dependencies = [
     # >=0.0.27 fixes the multipart-parsing DoS (CVE-2026-40347, CVE-2026-42561).
     "python-multipart>=0.0.27",
     # Transitive via FastAPI; floor at >=1.0.1 for the Host-header URL
-    # reconstruction fix (PYSEC-2026-161).
-    "starlette>=1.0.1",
+    # reconstruction fix (PYSEC-2026-161), and >=1.3.1 for the request.url
+    # authority-confusion fix - a path not starting with "/" moved the URL
+    # authority boundary during re-parsing (PYSEC-2026-248/249,
+    # CVE-2026-54282, GHSA-jp82-jpqv-5vv3).
+    "starlette>=1.3.1",
     # Transitive via pydantic-settings; floor at >=1.2.2 for the set_key/
     # unset_key symlink file-overwrite fix (CVE-2026-28684).
     "python-dotenv>=1.2.2",
     # Async task/IO library used by the ingestion adapter to run the
     # synchronous pipeline off the event loop (anyio.to_thread.run_sync).
-    "anyio>=4.3,<5.0",
+    # Floor at >=4.14.2 for the anyio 4.14.x security batch: process-pool
+    # workers blocking on undrained stderr (PYSEC-2026-4024, CVE-2026-64847),
+    # run_process retaining parent supplementary groups (PYSEC-2026-4023) and
+    # TLSStream IDNA 2003 host encoding enabling certificate spoofing
+    # (PYSEC-2026-4025).
+    "anyio>=4.14.2,<5.0",
     # SQLAlchemy async engine for the document and section stores.
     "sqlalchemy[asyncio]>=2.0,<3.0",
     # asyncpg: async PostgreSQL driver required by SQLAlchemy async engine.

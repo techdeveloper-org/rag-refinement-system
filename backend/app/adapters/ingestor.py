@@ -301,14 +301,21 @@ class PipelineIngestor:
                         self._run_pipeline, doc, observe
                     )
                 except Exception as exc:
+                    # Map to the API problem types; anything unmapped (ValueError,
+                    # TypeError, AssertionError) must STILL become an in-band error
+                    # event - re-raising here would tear the already-started SSE
+                    # stream down without telling the client why.
+                    mapped: ProblemException | DependencyUnavailable | None = None
                     try:
                         self._raise_pipeline_problem(exc)
-                    except ProblemException as mapped:
+                    except (ProblemException, DependencyUnavailable) as caught:
+                        mapped = caught
+                    if isinstance(mapped, ProblemException):
                         await emit_error(
                             mapped.code, mapped.title, mapped.detail or mapped.title
                         )
                         return
-                    except DependencyUnavailable as mapped:
+                    if isinstance(mapped, DependencyUnavailable):
                         await emit_error(
                             "DEPENDENCY_UNAVAILABLE",
                             "Dependency unavailable",

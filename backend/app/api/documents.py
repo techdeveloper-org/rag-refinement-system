@@ -204,7 +204,7 @@ async def _qa_pair_counts(tenant_id: str, doc_ids: list[str]) -> dict[str, int]:
 )
 async def ingest_document_stream(
     file: UploadFile = File(...),
-    title: str | None = Form(default=None),
+    title: str | None = Form(default=None, max_length=300),
     domain: str | None = Form(default=None, max_length=100, pattern=r"^[a-zA-Z0-9._-]+$"),
     no_retention: bool = Form(default=False),
     residency_region: str = Form(default="GLOBAL"),
@@ -242,10 +242,18 @@ async def ingest_document_stream(
         )
     if not _is_pdf_content_type(file.content_type):
         raise unsupported_media_type()
+    if residency_region not in _RESIDENCY_REGIONS:
+        raise validation_error(
+            errors=[{"field": "residency_region", "message": "must be IN, EU, US, or GLOBAL"}]
+        )
     try:
         content = await _read_capped(file, get_settings().max_upload_bytes)
     except ProblemException:
         raise
+    if not content:
+        raise validation_error(errors=[{"field": "file", "message": "file is empty"}])
+    if not content.startswith(b"%PDF-"):
+        raise unsupported_media_type("The uploaded file does not appear to be a valid PDF.")
 
     async def event_stream() -> AsyncIterator[bytes]:
         async for event in stream_method(
@@ -273,7 +281,7 @@ async def ingest_document_stream(
 async def ingest_document(
     response: Response,
     file: UploadFile = File(...),
-    title: str | None = Form(default=None),
+    title: str | None = Form(default=None, max_length=300),
     domain: str | None = Form(default=None, max_length=100, pattern=r"^[a-zA-Z0-9._-]+$"),
     no_retention: bool = Form(default=False),
     residency_region: str = Form(default="GLOBAL"),

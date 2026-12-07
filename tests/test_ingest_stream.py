@@ -104,3 +104,21 @@ class TestIngestDocumentStream:
         events = await self._collect(_ingestor(_down))
         errors = [event for event in events if event["event"] == "error"]
         assert errors and errors[0]["code"] == "DEPENDENCY_UNAVAILABLE"
+
+    async def test_unmapped_exception_travels_in_band(self) -> None:
+        """ValueError/TypeError must NOT tear the stream down without an event.
+
+        The pipeline raises bare ValueError for empty content and a bad tenant;
+        the streaming path has already sent HTTP 200, so these must arrive as
+        an in-band INGEST_FAILED error event instead of a torn-down connection.
+        """
+
+        def _bad(doc: Any, **kwargs: Any) -> dict[str, Any]:
+            raise ValueError("Document content is empty; cannot ingest zero-byte file.")
+
+        events = await self._collect(_ingestor(_bad))
+        errors = [event for event in events if event["event"] == "error"]
+        assert len(errors) == 1
+        assert errors[0]["code"] == "INGEST_FAILED"
+        assert "empty" in (errors[0]["detail"] or "").lower()
+        assert not [event for event in events if event["event"] == "final"]
