@@ -28,8 +28,40 @@ PID_PATH = E2E_DIR / "api.pid"
 
 
 def _pids_on_port(port: int) -> set[int]:
-    """Return the pids of processes listening on the given local TCP port."""
+    """Return the pids of processes listening on the given local TCP port.
+
+    Cross-platform: Windows uses ``netstat -ano`` (the LISTENING format the
+    parser below expects); POSIX prefers ``lsof``/``ss`` since Linux netstat
+    does not share the Windows flag set or output shape.
+    """
     pids: set[int] = set()
+    if os.name != "nt":
+        for command in (
+            ["lsof", "-ti", f"tcp:{port}"],
+            ["ss", "-ltnp", f"sport = :{port}"],
+        ):
+            try:
+                out = subprocess.run(  # noqa: S603 - fixed argv, no shell
+                    command,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                ).stdout
+            except OSError:
+                continue
+            if command[0] == "lsof":
+                pids.update(
+                    int(token) for token in out.split() if token.isdigit()
+                )
+            else:
+                # ss -ltnp prints users:(("python",pid=1234,...)) inside the
+                # process column.
+                for token in out.replace("pid=", " ").replace(",", " ").split():
+                    if token.isdigit():
+                        pids.add(int(token))
+            if pids:
+                return pids
+        return pids
     try:
         out = subprocess.run(
             ["netstat", "-ano", "-p", "tcp"],  # noqa: S607 - Windows system tool
@@ -52,7 +84,11 @@ def _pids_on_port(port: int) -> set[int]:
 
 
 def stop(port: int) -> None:
-    """Stop any process listening on the port plus the recorded pid."""
+    """Stop any process listening on the port plus the recorded pid.
+
+    Cross-platform: Windows uses ``taskkill /T`` (kills the child uvicorn
+    tree), POSIX sends SIGTERM directly (uvicorn handles it and exits).
+    """
     targets = set(_pids_on_port(port))
     if PID_PATH.exists():
         try:
@@ -62,11 +98,19 @@ def stop(port: int) -> None:
     for pid in sorted(targets):
         if pid <= 0:
             continue
-        subprocess.run(  # noqa: S603 - fixed argv, no shell
-            ["taskkill", "/F", "/T", "/PID", str(pid)],  # noqa: S607 - Windows tool
-            capture_output=True,
-            check=False,
-        )
+        if os.name == "nt":
+            subprocess.run(  # noqa: S603 - fixed argv, no shell
+                ["taskkill", "/F", "/T", "/PID", str(pid)],  # noqa: S607 - Windows tool
+                capture_output=True,
+                check=False,
+            )
+        else:
+            import signal
+
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
     PID_PATH.unlink(missing_ok=True)
 
 
