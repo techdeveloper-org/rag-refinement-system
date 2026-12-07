@@ -26,6 +26,7 @@ import asyncio
 import datetime as _dt
 import logging
 from collections.abc import Callable
+from typing import Any
 
 from db.models import ErasureOutbox, QaPair, Section
 from sqlalchemy import delete, select
@@ -43,6 +44,8 @@ _BATCH_SIZE = 64
 def sweep_pending_outbox(
     session_factory: sessionmaker[Session],
     delete_vectors_for_doc: VectorDelete,
+    *,
+    object_store_mode: str = "none",
 ) -> int:
     """Process one batch of pending erasure-outbox rows.
 
@@ -51,6 +54,11 @@ def sweep_pending_outbox(
             (the same database that holds ``erasure_outbox``).
         delete_vectors_for_doc: Callable ``(doc_id, tenant_id) -> None`` that
             removes the document's vectors from the vector store.
+        object_store_mode: ``none`` when this service never persists raw bytes
+            (object_store rows are delegated and marked done); ``external``
+            when the deployment stores raw bytes externally - object_store rows
+            are then left for the external worker and not claimed here, because
+            marking them done would fake erasure compliance.
 
     Returns:
         The number of rows processed (done or marked error).
@@ -64,10 +72,16 @@ def sweep_pending_outbox(
     processed = 0
     with session_factory() as session:
         try:
+            claimable: list[Any] = [ErasureOutbox.status.in_(["pending", "error"])]
+            if object_store_mode == "external":
+                # Raw bytes live in an external store: those rows belong to the
+                # external worker, so this sweep must not claim (or complete)
+                # them.
+                claimable.append(ErasureOutbox.store != "object_store")
             rows = (
                 session.execute(
                     select(ErasureOutbox)
-                    .where(ErasureOutbox.status.in_(["pending", "error"]))
+                    .where(*claimable)
                     .order_by(ErasureOutbox.outbox_id)
                     .limit(_BATCH_SIZE)
                     .with_for_update(skip_locked=True)
@@ -131,6 +145,8 @@ async def run_sweeper_forever(
     session_factory: sessionmaker[Session],
     delete_vectors_for_doc: VectorDelete,
     interval_seconds: float,
+    *,
+    object_store_mode: str = "none",
 ) -> None:
     """Periodically drain the erasure outbox until the process stops.
 
@@ -138,12 +154,18 @@ async def run_sweeper_forever(
         session_factory: Synchronous sessionmaker for the structure store.
         delete_vectors_for_doc: Callable ``(doc_id, tenant_id) -> None``.
         interval_seconds: Seconds between passes; values <= 0 disable the loop.
+        object_store_mode: Passed through to :func:`sweep_pending_outbox`.
     """
     if interval_seconds <= 0:
         return
     while True:
         try:
-            await asyncio.to_thread(sweep_pending_outbox, session_factory, delete_vectors_for_doc)
+            await asyncio.to_thread(
+                sweep_pending_outbox,
+                session_factory,
+                delete_vectors_for_doc,
+                object_store_mode=object_store_mode,
+            )
         except Exception:  # noqa: BLE001 - the sweeper must never crash the app
             _logger.warning("erasure sweep pass failed; retrying next interval", exc_info=True)
         await asyncio.sleep(interval_seconds)

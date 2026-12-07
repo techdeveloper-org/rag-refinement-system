@@ -123,3 +123,22 @@ class TestSweepPendingOutbox:
 
     def test_empty_outbox_is_a_noop(self, session_factory: sessionmaker) -> None:
         assert sweep_pending_outbox(session_factory, lambda d, t: None) == 0
+
+    def test_external_object_store_mode_skips_object_rows(
+        self, session_factory: sessionmaker
+    ) -> None:
+        """ERASURE_OBJECT_STORE_MODE=external leaves object_store rows untouched."""
+        _seed(session_factory, "doc_abc123456", "tenant_a")
+        processed = sweep_pending_outbox(
+            session_factory,
+            lambda d, t: None,
+            object_store_mode="external",
+        )
+        # qdrant + postgres processed; the object_store row stays pending for
+        # the external worker that owns raw-byte deletion.
+        assert processed == 2
+        with session_factory() as session:
+            object_row = session.execute(
+                select(ErasureOutbox).where(ErasureOutbox.store == "object_store")
+            ).scalar_one()
+            assert object_row.status == "pending"

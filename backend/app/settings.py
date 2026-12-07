@@ -51,6 +51,16 @@ class Settings(BaseSettings):
 
     app_name: str = Field(default="rag-refinement-system")
     app_version: str = Field(default="0.1.0")
+    app_env: Literal["development", "production"] = Field(
+        default="development",
+        alias="APP_ENV",
+        description=(
+            "Deployment posture. 'production' enables fail-fast startup checks: "
+            "placeholder or weak JWT/API-key secrets are rejected, a wildcard "
+            "CORS allow-list is rejected, and the interactive docs/OpenAPI are "
+            "disabled."
+        ),
+    )
 
     database_url: str | None = Field(default=None, alias="DATABASE_URL")
     database_sync_url: str | None = Field(default=None, alias="DATABASE_SYNC_URL")
@@ -144,6 +154,19 @@ class Settings(BaseSettings):
             "Interval between erasure-outbox reconciliation sweeps (OAQ-2, "
             "DPDP FR-025). 0 disables the background sweeper (e.g. when an "
             "external worker owns erasure)."
+        ),
+    )
+    erasure_object_store_mode: Literal["none", "external"] = Field(
+        default="none",
+        alias="ERASURE_OBJECT_STORE_MODE",
+        description=(
+            "What holds the document's raw bytes. 'none' (default): this "
+            "service never persists raw uploads, so the sweep marks "
+            "object_store outbox rows done. 'external': the deployment stores "
+            "raw bytes in an external object store, so the sweep skips those "
+            "rows (leaves them pending) for the external worker that owns raw "
+            "byte deletion - marking them done here would fake erasure "
+            "compliance."
         ),
     )
     qa_pairs_per_section: int = Field(
@@ -243,6 +266,64 @@ class Settings(BaseSettings):
                 "CORS is configured to allow all origins ('*'). "
                 "Set CORS_ALLOWED_ORIGINS to restrict access in production.",
                 stacklevel=2,
+            )
+        return self
+
+    @model_validator(mode="after")
+    def enforce_production_posture(self) -> Settings:
+        """Fail fast on insecure configuration when APP_ENV=production.
+
+        A deployment that copied ``.env.example`` without replacing the
+        placeholder JWT secret would otherwise run production traffic with a
+        key any attacker can read on GitHub - the exact failure mode this
+        guard exists to prevent. Development keeps working unchanged so tests
+        and local runs are unaffected.
+
+        Returns:
+            This settings instance when the production posture is acceptable.
+
+        Raises:
+            ValueError: On a placeholder/weak secret or wildcard CORS in
+                production.
+        """
+        if self.app_env != "production":
+            return self
+        problems: list[str] = []
+        placeholder_markers = (
+            "replace-with",
+            "change-me",
+            "changeme",
+            "__inject_from_secret_manager__",
+            "test-secret",
+            "local-dev-only",
+            "example",
+        )
+        if not self.jwt_secret:
+            problems.append("JWT_SECRET must be set in production")
+        else:
+            lowered = self.jwt_secret.lower()
+            if any(marker in lowered for marker in placeholder_markers):
+                problems.append("JWT_SECRET looks like a placeholder value")
+            elif len(self.jwt_secret) < 32:
+                problems.append(
+                    "JWT_SECRET must be at least 32 characters (HMAC signing key)"
+                )
+        if not self.api_key_salt:
+            problems.append("API_KEY_SALT must be set in production")
+        else:
+            lowered = self.api_key_salt.lower()
+            if any(marker in lowered for marker in placeholder_markers):
+                problems.append("API_KEY_SALT looks like a placeholder value")
+            elif len(self.api_key_salt) < 16:
+                problems.append("API_KEY_SALT must be at least 16 characters")
+        if "*" in self.cors_allowed_origins:
+            problems.append(
+                "CORS_ALLOWED_ORIGINS must not contain '*' in production - "
+                "list the exact frontend origins"
+            )
+        if problems:
+            raise ValueError(
+                "Refusing to start with APP_ENV=production: " + "; ".join(problems)
             )
         return self
 

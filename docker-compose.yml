@@ -54,6 +54,13 @@ services:
       EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-openai}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set for security}
       API_KEY_SALT: ${API_KEY_SALT:?API_KEY_SALT must be set for API key authentication}
+      APP_ENV: ${APP_ENV:-production}
+      ERASURE_SWEEP_INTERVAL_SECONDS: ${ERASURE_SWEEP_INTERVAL_SECONDS:-60}
+      ERASURE_OBJECT_STORE_MODE: ${ERASURE_OBJECT_STORE_MODE:-none}
+      QA_GENERATOR_PROVIDER: ${QA_GENERATOR_PROVIDER:-auto}
+      QA_PAIRS_PER_SECTION: ${QA_PAIRS_PER_SECTION:-3}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
     depends_on:
       postgres:
         condition: service_healthy

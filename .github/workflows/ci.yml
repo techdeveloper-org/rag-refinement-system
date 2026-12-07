@@ -172,3 +172,29 @@ jobs:
         run: npm ci
       - name: npm audit (production deps, blocking)
         run: npm audit --omit=dev --audit-level=low
+
+  integration:
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dev dependencies
+        run: pip install ".[dev]"
+      - name: Live e2e suite (fresh local stack)
+        run: |
+          python e2e/local_stack.py start --fresh --port 8000 --data-dir e2e/.local
+          python e2e/run_e2e.py
+      - name: Q&A dataset integration battery
+        run: |
+          python e2e/prodtest/qa_dataset_flow.py --port 8000 --skip-restart
+      - name: Erasure + dataset durability across a restart (no wipe)
+        run: |
+          python e2e/local_stack.py stop --port 8000
+          python e2e/local_stack.py start --port 8000 --data-dir e2e/.local
+          python e2e/prodtest/qa_dataset_flow.py --port 8000 --verify-durable
+      - name: Stop the stack
+        if: always()
+        run: python e2e/local_stack.py stop --port 8000

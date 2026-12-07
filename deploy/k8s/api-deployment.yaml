@@ -45,6 +45,12 @@ spec:
               value: rag-refinement-prod
             - name: READINESS_TIMEOUT_SECONDS
               value: "2.0"
+            - name: APP_ENV
+              value: production
+            - name: ERASURE_SWEEP_INTERVAL_SECONDS
+              value: "60"
+            - name: ERASURE_OBJECT_STORE_MODE
+              value: none # set to external ONLY if the deployment persists raw upload bytes
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

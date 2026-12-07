@@ -124,6 +124,7 @@ async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
                         session_factory,
                         _vector_delete_for_sweep(),
                         settings.erasure_sweep_interval_seconds,
+                        object_store_mode=settings.erasure_object_store_mode,
                     )
                 )
     except Exception:  # noqa: BLE001 - startup must not fail without a store
@@ -154,11 +155,19 @@ def create_app() -> FastAPI:
     """
     settings = get_settings()
     configure_tracing()
+    # Production posture: the interactive docs and the machine-readable OpenAPI
+    # schema are an information-disclosure surface (route inventory, field
+    # names, error shapes) with no production value once clients are built, so
+    # APP_ENV=production turns them off.
+    production = settings.app_env == "production"
     app = FastAPI(
         title=settings.app_name,
         version=settings.app_version,
         description="TOC-routed retrieval layer backend.",
         lifespan=_lifespan,
+        docs_url=None if production else "/docs",
+        redoc_url=None if production else "/redoc",
+        openapi_url=None if production else "/openapi.json",
     )
     # When CORS is configured with a wildcard origin ("*"), modern browsers
     # reject responses that also carry Access-Control-Allow-Credentials: true
