@@ -247,10 +247,10 @@ export function UploadLibraryScreen({ client, onOpenDocument }: UploadLibraryScr
       ) : null}
 
       <div>
-        <h1 className="text-heading-2 font-bold tracking-tight text-text-primary">
-          Your <span className="brand-gradient-text">document library</span>
+        <h1 className="font-display text-heading-2 font-bold tracking-tight text-text-primary">
+          Your <span className="hl-mark">document library</span>
         </h1>
-        <p className="mt-xs text-body-sm text-text-secondary">
+        <p className="mt-xs max-w-xl text-body-sm text-text-secondary">
           Drop a PDF — it is parsed, routed, embedded, and turned into a study set of
           question/answer pairs you can quiz.
         </p>

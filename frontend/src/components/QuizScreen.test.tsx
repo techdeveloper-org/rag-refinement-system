@@ -91,7 +91,7 @@ describe("QuizScreen (STORY-042)", () => {
     await user.click(screen.getByRole("button", { name: "Next question" }));
     await user.click(screen.getByRole("radio", { name: /Alpha/ }));
     await user.click(screen.getByRole("button", { name: "Submit now" }));
-    await waitFor(() => expect(screen.getByText(/Score: 1\/2/)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/1\/2/)).toBeInTheDocument());
     // The failing question reveals the correct answer and its citation.
     expect(screen.getByText(/B\. Beta/)).toBeInTheDocument();
     expect(screen.getByText(/pages 4–4/)).toBeInTheDocument();
@@ -140,7 +140,7 @@ describe("QuizScreen (STORY-042)", () => {
     await user.click(screen.getByRole("button", { name: "Next question" }));
     await user.click(screen.getByRole("radio", { name: /Alpha/ }));
     await user.click(screen.getByRole("button", { name: "Submit now" }));
-    await waitFor(() => expect(screen.getByText(/Score: 1\/2/)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/1\/2/)).toBeInTheDocument());
     const citation = screen.getByRole("button", { name: /Warranty · pages 4–4/ });
     await user.click(citation);
     expect(onJumpToSection).toHaveBeenCalledWith(RESULT.results[1]?.citation);

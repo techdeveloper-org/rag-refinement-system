@@ -41,7 +41,10 @@ describe("DocumentLibrary (FR-024, GRC-003 badges)", () => {
     render(<DocumentLibrary list={listOf([INDEXED_DOC])} {...NOOP} />);
     expect(screen.getByText("Motor Manual")).toBeInTheDocument();
     expect(screen.getByText("Indexed")).toBeInTheDocument();
-    expect(screen.getByText("200 pages · legal")).toBeInTheDocument();
+    // Page count lives in the glyph block, the domain in the meta line
+    // (STORY-040: premium tile structure).
+    expect(screen.getByText("200")).toBeInTheDocument();
+    expect(screen.getByText("legal")).toBeInTheDocument();
   });
 
   it("renders a Fallback-only badge for fallback_only documents", () => {

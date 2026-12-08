@@ -16,8 +16,7 @@
     line-height: var(--line-height-normal);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    /* Ambient hero wash: the app always sits on the soft brand gradient rather
-       than flat white, so every screen feels like one continuous product. */
+    /* Ambient wash: warm paper with soft brand glows - the "study table". */
     background-image: var(--gradient-hero);
     background-attachment: fixed;
     min-height: 100vh;
@@ -94,6 +93,80 @@
   .card-lift:hover {
     transform: translateY(-2px);
     box-shadow: var(--elevation-3);
+  }
+  /* Card hover also warms its border so tiles feel alive, not just lifted. */
+  .card-lift {
+    transition:
+      transform var(--duration-normal) var(--easing-standard),
+      box-shadow var(--duration-normal) var(--easing-standard),
+      border-color var(--duration-normal) var(--easing-standard);
+  }
+  .card-lift:hover {
+    border-color: var(--color-border-subtle);
+  }
+
+  /* ===== SIGNATURE: the highlighter mark ================================
+     A marker-swipe highlight behind key phrases - slightly translucent,
+     skewed like a real pen stroke, anchored low so it reads as an
+     annotation. Used sparingly: hero key phrase, quiz score, streaks. */
+  .hl-mark {
+    position: relative;
+    display: inline;
+    white-space: nowrap;
+    /* Own stacking context so the ::before swipe (z-index -1) cannot slip
+       behind an ancestor's background. */
+    isolation: isolate;
+  }
+  .hl-mark::before {
+    content: "";
+    position: absolute;
+    left: -0.15em;
+    right: -0.15em;
+    bottom: 0.02em;
+    height: 0.46em;
+    background: linear-gradient(
+      100deg,
+      rgba(245, 213, 101, 0) 0%,
+      var(--color-highlight) 6%,
+      var(--color-highlight) 94%,
+      rgba(245, 213, 101, 0) 100%
+    );
+    transform: skewX(-8deg) rotate(-0.4deg);
+    border-radius: 2px 6px 3px 4px;
+    z-index: -1;
+  }
+
+  /* Staggered entrance for lists/cards: delay = index x 30ms capped at
+     300ms total (set inline via --stagger-i), spring overshoot easing. */
+  .rise-in {
+    animation: rise-in var(--duration-slow) var(--easing-spring) both;
+    animation-delay: calc(var(--stagger-i, 0) * 30ms);
+  }
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rise-in {
+      animation: none;
+    }
+    .hl-mark::before {
+      transform: none;
+    }
+  }
+
+  /* Score ring (quiz results): the conic progress with a paper knob. */
+  .score-ring {
+    background: conic-gradient(
+      var(--color-success) calc(var(--score-pct, 0) * 1%),
+      var(--color-surface-sunken) 0
+    );
   }
   @media (prefers-reduced-motion: reduce) {
     .card-lift:hover {

@@ -15,11 +15,23 @@ interface DocumentCardProps {
  * "Fallback-only" (fallback). The Scenario-B "Pseudo" distinction is not
  * contract-visible and is intentionally not shown.
  */
-function ingestBadge(doc: Document): { label: string; className: string } {
+function ingestBadge(doc: Document): {
+  label: string;
+  className: string;
+  glyphClass: string;
+} {
   if (doc.fallback_only) {
-    return { label: "Fallback-only", className: "bg-fallback text-text-on-primary" };
+    return {
+      label: "Fallback-only",
+      className: "bg-fallback text-text-on-primary",
+      glyphClass: "border-fallback/40 bg-fallback-soft text-fallback",
+    };
   }
-  return { label: "Indexed", className: "bg-success text-text-on-primary" };
+  return {
+    label: "Indexed",
+    className: "bg-success text-text-on-primary",
+    glyphClass: "border-success/40 bg-success-soft text-success",
+  };
 }
 
 /**
@@ -47,20 +59,29 @@ export function DocumentCard({
   const domain = document.domain ?? "uncategorized";
 
   return (
-    <article className="card-lift flex flex-col gap-sm rounded-lg border border-border-subtle bg-surface p-md shadow-elevation-1">
-      <div className="flex items-start justify-between gap-sm">
-        <h3 className="min-w-0 truncate text-body font-semibold text-text-primary">{title}</h3>
+    <article className="card-lift rise-in flex flex-col gap-sm rounded-lg border border-border-subtle bg-surface p-md shadow-elevation-1">
+      <div className="flex items-start gap-sm">
+        {/* Doc-type glyph: a tiny paper page, tinted by ingest state. */}
+        <span
+          aria-hidden="true"
+          className={`flex h-10 w-8 shrink-0 items-end justify-center rounded-sm border pb-1 text-[10px] font-bold ${badge.glyphClass}`}
+        >
+          {document.total_pages > 999 ? "999+" : document.total_pages}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-body font-semibold text-text-primary">{title}</h3>
+          <p className="mt-xs truncate text-caption text-text-secondary">
+            {domain}
+          </p>
+        </div>
         <span className={`shrink-0 rounded-full px-sm py-xs text-caption font-semibold ${badge.className}`}>
           {badge.label}
         </span>
       </div>
-      <p className="text-body-sm text-text-secondary">
-        {document.total_pages} pages &middot; {domain}
-      </p>
 
       {(document.qa_pair_count ?? 0) > 0 ? (
-        <p className="flex w-fit items-center gap-xs rounded-full bg-accent-soft px-sm py-xs text-caption font-bold text-accent-deep">
-          <span aria-hidden="true">✦</span>
+        <p className="flex w-fit items-center gap-xs rounded-full bg-highlight-soft px-sm py-xs text-caption font-bold text-text-primary ring-1 ring-inset ring-highlight-edge">
+          <span aria-hidden="true">&#10024;</span>
           {document.qa_pair_count} Q&A pairs
         </p>
       ) : null}

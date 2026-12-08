@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import type { CSSProperties } from "react";
 import type { ApiClient } from "@/api/client";
 import { ApiError } from "@/api/errors";
 import type {
@@ -222,10 +223,33 @@ export function QuizScreen({ client, documentId, onClose, onJumpToSection }: Qui
   if (phase.kind === "results") {
     const percent = Math.round((phase.result.score / phase.result.total) * 100);
     return (
-      <section aria-label="Quiz results" className="rounded-xl border border-border-default bg-surface-raised p-md">
-        <h2 className="text-heading-2 font-bold text-text-primary">
-          Score: {phase.result.score}/{phase.result.total} ({percent}%)
-        </h2>
+      <section aria-label="Quiz results" className="rise-in rounded-xl border border-border-default bg-surface-raised p-md shadow-elevation-1">
+        {/* The one place the highlight earns its keep: your score, marked. */}
+        <div className="flex items-center gap-lg">
+          <div
+            role="img"
+            aria-label={`Score ${phase.result.score} out of ${phase.result.total}, ${percent} percent`}
+            className="score-ring flex h-20 w-20 shrink-0 items-center justify-center rounded-full"
+            style={{ "--score-pct": percent } as CSSProperties}
+          >
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-surface-raised text-heading-3 font-bold text-text-primary">
+              {percent}%
+            </span>
+          </div>
+          <div>
+            <h2 className="font-display text-heading-2 font-bold text-text-primary">
+              <span className="hl-mark">
+                {phase.result.score}/{phase.result.total}
+              </span>{" "}
+              correct
+            </h2>
+            <p className="mt-xs text-body-sm text-text-secondary">
+              {percent >= 70
+                ? "Strong run - the sections you missed are marked below."
+                : "Every answer cites its section, so you can reread and retry."}
+            </p>
+          </div>
+        </div>
         <ol className="mt-md flex flex-col gap-md">
           {phase.result.results.map((item: QuizResultItem) => (
             <li
@@ -290,15 +314,35 @@ export function QuizScreen({ client, documentId, onClose, onJumpToSection }: Qui
   const chosen = active.choices[question.question_id];
   const last = active.index + 1 >= active.quiz.questions.length;
   const answeredCount = Object.keys(active.choices).length;
+  const progressPct = Math.round(((active.index + 1) / active.quiz.questions.length) * 100);
 
   return (
-    <section aria-label="Quiz question" className="rounded-xl border border-border-default bg-surface-raised p-md">
-      <p className="text-body-sm text-text-secondary">
-        Question {active.index + 1} of {active.quiz.questions.length}
-        {" \u00b7 "}
-        {answeredCount} answered
-      </p>
-      <h2 className="mt-sm text-heading-3 font-bold text-text-primary">{question.question}</h2>
+    <section aria-label="Quiz question" className="rise-in rounded-xl border border-border-default bg-surface-raised p-md shadow-elevation-2">
+      {/* Progress rail: the mark is literal here - how far through the quiz. */}
+      <div className="flex items-center justify-between gap-md">
+        <p className="text-body-sm font-medium text-text-secondary">
+          Question {active.index + 1} of {active.quiz.questions.length}
+        </p>
+        <p className="text-caption font-semibold text-text-secondary">
+          {answeredCount} answered
+        </p>
+      </div>
+      <div
+        role="progressbar"
+        aria-valuenow={progressPct}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label="Quiz progress"
+        className="mt-xs h-1.5 w-full overflow-hidden rounded-full bg-surface-sunken"
+      >
+        <div
+          className="h-full rounded-full bg-gradient-brand transition-[width] duration-500 ease-standard"
+          style={{ width: `${progressPct}%` }}
+        />
+      </div>
+      <h2 className="mt-md font-display text-heading-3 font-bold leading-snug text-text-primary">
+        {question.question}
+      </h2>
       <div role="radiogroup" aria-label="Answer options" className="mt-md flex flex-col gap-sm">
         {question.options.map((option, index) => {
           const selected = chosen === index;
@@ -309,13 +353,23 @@ export function QuizScreen({ client, documentId, onClose, onJumpToSection }: Qui
               role="radio"
               aria-checked={selected}
               onClick={() => choose(question.question_id, index)}
-              className={`rounded-lg border px-md py-sm text-left text-body-sm transition-colors ${
+              style={{ "--stagger-i": index } as CSSProperties}
+              className={`rise-in min-h-[44px] rounded-lg border px-md py-sm text-left text-body-sm transition-[border-color,background-color,box-shadow,transform] duration-150 ease-standard hover:-translate-y-px ${
                 selected
-                  ? "border-accent-primary bg-accent-primary/10 font-medium text-text-primary"
-                  : "border-border-default bg-surface-base text-text-primary hover:bg-surface-hover"
+                  ? "border-accent-primary bg-accent-soft font-medium text-text-primary shadow-elevation-1 ring-1 ring-accent-primary"
+                  : "border-border-default bg-surface-base text-text-primary hover:border-border-subtle hover:bg-surface-alt"
               }`}
             >
-              <span className="mr-sm font-semibold">{String.fromCharCode(65 + index)}.</span>
+              <span
+                aria-hidden="true"
+                className={`mr-sm inline-flex h-6 w-6 items-center justify-center rounded-full text-caption font-bold ${
+                  selected
+                    ? "bg-gradient-brand text-text-on-primary"
+                    : "bg-surface-sunken text-text-secondary"
+                }`}
+              >
+                {String.fromCharCode(65 + index)}
+              </span>
               {option}
             </button>
           );

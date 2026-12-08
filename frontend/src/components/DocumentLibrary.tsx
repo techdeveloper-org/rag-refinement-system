@@ -1,4 +1,5 @@
 import type { Document, DocumentListResponse } from "@/api/types";
+import type { CSSProperties } from "react";
 import { DocumentCard } from "@/components/DocumentCard";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/Button";
@@ -46,18 +47,23 @@ export function DocumentLibrary({
 
   return (
     <section aria-label="Your documents" className="flex flex-col gap-md">
-      <h2 className="text-heading-2 font-semibold text-text-primary">
+      <h2 className="font-display text-heading-2 font-semibold text-text-primary">
         Your documents ({pagination.total_count})
       </h2>
       <div className="grid grid-cols-1 gap-md sm:grid-cols-2 lg:grid-cols-3">
-        {data.map((doc) => (
-          <DocumentCard
+        {data.map((doc, index) => (
+          <div
             key={doc.doc_id}
-            document={doc}
-            onOpen={onOpen}
-            onDelete={onDelete}
-            onExportData={onExportData}
-          />
+            // Staggered entrance: delay = index x 30ms (capped by the CSS rule).
+            style={{ "--stagger-i": Math.min(index, 8) } as CSSProperties}
+          >
+            <DocumentCard
+              document={doc}
+              onOpen={onOpen}
+              onDelete={onDelete}
+              onExportData={onExportData}
+            />
+          </div>
         ))}
       </div>
       <div className="flex items-center justify-center gap-md">

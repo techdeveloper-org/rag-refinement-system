@@ -12,14 +12,14 @@
    ========================================================================== */
 
 :root {
-  /* ----- Colors: surfaces ----- */
-  --color-surface:         #FFFFFF;
-  --color-surface-alt:     #F4F6FA;
-  --color-surface-sunken:  #EAEEF5;
+  /* ----- Colors: surfaces ("scholar's studio": warm paper, not cold white) ----- */
+  --color-surface:         #FDFCF8;
+  --color-surface-alt:     #F5F3EC;
+  --color-surface-sunken:  #EBE8DE;
 
-  /* ----- Colors: text ----- */
-  --color-text-primary:    #16202E;
-  --color-text-secondary:  #586273;
+  /* ----- Colors: text (ink, warmed to sit on paper) ----- */
+  --color-text-primary:    #1A2130;
+  --color-text-secondary:  #5A6070;
   --color-text-on-primary: #FFFFFF;
 
   /* ----- Colors: brand / action ----- */
@@ -36,6 +36,9 @@
   --color-success:         #1B7A40;
   --color-warning:         #8A5A00;
   --color-fallback:        #8A5A00;
+  /* Soft washes for tinted glyph blocks and pill backgrounds (8% tints). */
+  --color-success-soft:    #E4F2E8;
+  --color-fallback-soft:   #F3ECDD;
 
   /* ----- Colors: routing-confidence scale (semantic) -----
      Bound to RoutingSummary.confidence[] / RelevantSection.confidence.
@@ -49,24 +52,32 @@
   --color-focus-ring:      #1B5FD4;
   --color-overlay:         rgba(22, 32, 46, 0.48);
 
-  /* ----- Colors: accents (STORY-040 visual refresh) ----- */
+  /* ----- Colors: accents (STORY-040 refresh, scholar's-studio tuning) ----- */
   --color-accent:          #6D4AE0;
   --color-accent-deep:     #4F2DBF;
   --color-accent-soft:     #F0EDFC;
   --color-teal:            #0B6B62;
   --color-teal-soft:       #E3F4F3;
   --color-gold:            #B7791F;
+  /* Signature: the highlighter mark. Warm marker yellow used ONLY where the
+     design wants a human "I marked this" moment - hero key phrase, quiz
+     score, streaks. Color = meaning, never decoration. */
+  --color-highlight:       #F5D565;
+  --color-highlight-soft:  #FBF3D0;
+  --color-highlight-edge:  #E8C64A;
 
   /* ----- Gradients (brand moments: hero, header mark, primary CTA) ----- */
   --gradient-brand:        linear-gradient(135deg, #1B5FD4 0%, #6D4AE0 100%);
   --gradient-brand-deep:   linear-gradient(135deg, #14479E 0%, #4F2DBF 100%);
-  --gradient-hero:         radial-gradient(1200px 500px at 15% -10%, rgba(109, 74, 224, 0.14), transparent 60%),
-                           radial-gradient(900px 420px at 110% 0%, rgba(27, 95, 212, 0.12), transparent 55%),
-                           linear-gradient(180deg, #FBFCFE 0%, #F4F6FA 100%);
+  --gradient-hero:         radial-gradient(1200px 500px at 12% -10%, rgba(109, 74, 224, 0.10), transparent 58%),
+                           radial-gradient(900px 420px at 108% 0%, rgba(245, 213, 101, 0.16), transparent 52%),
+                           linear-gradient(180deg, #FEFDFB 0%, #F5F3EC 100%);
   --gradient-card-edge:    linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0));
 
-  /* ----- Typography: family ----- */
+  /* ----- Typography: family. Fraunces (soft scholarly serif) carries display
+     moments; Inter carries the UI. Pairing contrast = classification axis. */
   --font-family-base: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-family-display: "Fraunces", Georgia, "Times New Roman", serif;
   --font-family-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
 
   /* ----- Typography: fluid type scale (Perfect Fourth 1.333, desktop-first) ----- */
@@ -104,17 +115,22 @@
   --radius-lg:    12px;
   --radius-full:  9999px;
 
-  /* ----- Elevation (shadow) ----- */
+  /* ----- Elevation: 3-layer ink shadows (contact + key + ambient per tier).
+     Ink-toned rather than pure black so shadows sit warm on paper. ----- */
   --elevation-0:  none;
-  --elevation-1:  0 1px 2px rgba(22, 32, 46, 0.06), 0 1px 1px rgba(22, 32, 46, 0.04);
-  --elevation-2:  0 2px 8px rgba(22, 32, 46, 0.10), 0 1px 3px rgba(22, 32, 46, 0.06);
-  --elevation-3:  0 8px 24px rgba(22, 32, 46, 0.16), 0 2px 6px rgba(22, 32, 46, 0.08);
+  --elevation-1:  0 1px 2px rgba(26, 33, 48, 0.07), 0 2px 4px rgba(26, 33, 48, 0.05), 0 0 8px rgba(26, 33, 48, 0.03);
+  --elevation-2:  0 2px 4px rgba(26, 33, 48, 0.08), 0 4px 12px rgba(26, 33, 48, 0.07), 0 0 16px rgba(26, 33, 48, 0.04);
+  --elevation-3:  0 4px 8px rgba(26, 33, 48, 0.10), 0 8px 24px rgba(26, 33, 48, 0.09), 0 0 32px rgba(26, 33, 48, 0.05);
 
   /* ----- Motion ----- */
   --duration-fast:    120ms;
   --duration-normal:  200ms;
   --duration-slow:    320ms;
   --easing-standard:  cubic-bezier(0.2, 0, 0, 1);
+  /* Spring entrance with slight overshoot; matched exit. Utility transitions
+     stay on --easing-standard at 80-150ms per the motion budget. */
+  --easing-spring:    cubic-bezier(0.34, 1.56, 0.64, 1);
+  --easing-exit:      cubic-bezier(0.36, 0, 0.66, 0);
 
   /* ----- Z-index scale ----- */
   --z-base:     0;

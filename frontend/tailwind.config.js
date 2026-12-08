@@ -28,6 +28,8 @@ export default {
         success: "var(--color-success)",
         warning: "var(--color-warning)",
         fallback: "var(--color-fallback)",
+        "success-soft": "var(--color-success-soft)",
+        "fallback-soft": "var(--color-fallback-soft)",
         "conf-high": "var(--color-conf-high)",
         "conf-med": "var(--color-conf-med)",
         "conf-low": "var(--color-conf-low)",
@@ -36,6 +38,9 @@ export default {
         accent: "var(--color-accent)",
         "accent-deep": "var(--color-accent-deep)",
         "accent-soft": "var(--color-accent-soft)",
+        highlight: "var(--color-highlight)",
+        "highlight-soft": "var(--color-highlight-soft)",
+        "highlight-edge": "var(--color-highlight-edge)",
         teal: "var(--color-teal)",
         "teal-soft": "var(--color-teal-soft)",
         gold: "var(--color-gold)",
@@ -47,6 +52,7 @@ export default {
       },
       fontFamily: {
         base: "var(--font-family-base)",
+        display: "var(--font-family-display)",
         mono: "var(--font-family-mono)",
       },
       fontSize: {
@@ -88,6 +94,11 @@ export default {
         "elevation-1": "var(--elevation-1)",
         "elevation-2": "var(--elevation-2)",
         "elevation-3": "var(--elevation-3)",
+      },
+      transitionTimingFunction: {
+        standard: "var(--easing-standard)",
+        spring: "var(--easing-spring)",
+        exit: "var(--easing-exit)",
       },
       zIndex: {
         sticky: "100",

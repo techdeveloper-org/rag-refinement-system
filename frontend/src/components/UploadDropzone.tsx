@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import type { ChangeEvent, DragEvent } from "react";
 import type { IngestProgressEvent, IngestRequestFields, ResidencyRegion } from "@/api/types";
 import { RESIDENCY_REGIONS } from "@/api/client";
-import { UploadIcon } from "@/components/icons";
 import { IngestStepper } from "@/components/IngestStepper";
 
 interface UploadDropzoneProps {
@@ -84,32 +83,43 @@ export function UploadDropzone({
         onChange={handleFileChange}
       />
       <div className="flex flex-col items-center gap-md text-center">
-        <UploadIcon className="w-8 h-8 text-primary" />
+        {/* Drop-zone focal: a paper-page glyph with a marker swipe, not a bare
+            icon - it reads as 'your PDF becomes a study set'. */}
+        <span
+          aria-hidden="true"
+          className="relative flex h-14 w-11 items-end justify-center rounded-md border-2 border-border-subtle bg-surface pb-2 shadow-elevation-1"
+        >
+          <span className="hl-mark h-1.5 w-6" />
+        </span>
         <button
           type="button"
           onClick={openPicker}
           aria-label="Drag a PDF here, or browse files"
-          className="min-h-[44px] rounded-md bg-gradient-brand px-lg text-body font-semibold text-text-on-primary shadow-elevation-1 hover:shadow-elevation-2 hover:brightness-110"
+          className="min-h-[44px] rounded-lg bg-gradient-brand px-lg text-body font-semibold text-text-on-primary shadow-elevation-1 transition-[box-shadow,filter] duration-150 ease-standard hover:shadow-elevation-2 hover:brightness-110"
         >
           Drag a PDF here, or browse files
         </button>
-        <p className="text-body-sm text-text-secondary">PDF up to 50 MB / 1000 pages.</p>
+        <p className="text-body-sm text-text-secondary">
+          Parsed, routed, embedded and turned into a quiz-ready study set. PDF up
+          to 50 MB / 1000 pages.
+        </p>
 
         <div className="flex flex-wrap items-center justify-center gap-lg">
-          <label className="flex items-center gap-sm text-body-sm text-text-primary">
+          <label className="flex min-h-[44px] items-center gap-sm text-body-sm text-text-primary">
             <input
               type="checkbox"
               checked={noRetention}
               onChange={(event) => setNoRetention(event.target.checked)}
+              className="h-4 w-4 accent-accent"
             />
             No-retention mode
           </label>
-          <label className="flex items-center gap-sm text-body-sm text-text-primary">
+          <label className="flex min-h-[44px] items-center gap-sm text-body-sm text-text-primary">
             Residency:
             <select
               value={residency}
               onChange={(event) => setResidency(event.target.value as ResidencyRegion)}
-              className="min-h-[44px] rounded-sm border border-border bg-surface px-sm text-body-sm"
+              className="min-h-[44px] rounded-md border border-border bg-surface px-sm text-body-sm"
             >
               {RESIDENCY_REGIONS.map((region) => (
                 <option key={region} value={region}>

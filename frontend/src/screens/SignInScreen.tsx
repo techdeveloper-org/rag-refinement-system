@@ -98,9 +98,9 @@ export function SignInScreen({ client, onSignedIn }: SignInScreenProps): JSX.Ele
         <p className="inline-flex items-center gap-sm rounded-full border border-border-subtle bg-surface px-md py-xs text-caption font-semibold text-accent">
           Smart Context RAG Optimizer
         </p>
-        <h1 className="mt-md text-heading-1 font-bold leading-tight text-text-primary">
+        <h1 className="mt-md font-display text-heading-1 font-bold leading-tight text-text-primary">
           Ask your documents.{" "}
-          <span className="brand-gradient-text">Get cited answers.</span>
+          <span className="hl-mark">Get cited answers.</span>
         </h1>
         <p className="mt-sm max-w-lg text-body text-text-secondary">
           The router reads your document's structure first, scopes retrieval to the
