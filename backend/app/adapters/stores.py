@@ -963,8 +963,17 @@ class QuizSessionStore:
         ids = [str(qid) for qid in row.question_ids]
         return row.doc_id, ids, completed, expired
 
-    def complete_session(self, tenant_id: str, session_id: str) -> None:
-        """Mark a session completed (a session grades exactly once)."""
+    def complete_session(
+        self, tenant_id: str, session_id: str, score: int | None = None
+    ) -> None:
+        """Mark a session completed, recording its attempt score.
+
+        Args:
+            tenant_id: Owning tenant (IDOR isolation key).
+            session_id: The graded session.
+            score: The attempt's correct-answer count; NULL when the session is
+                completed without a grade (defensive path).
+        """
         import datetime as _dt
 
         stmt = (
@@ -973,11 +982,58 @@ class QuizSessionStore:
                 QuizSession.tenant_id == tenant_id,
                 QuizSession.session_id == session_id,
             )
-            .values(completed_at=_dt.datetime.now(_dt.UTC))
+            .values(
+                completed_at=_dt.datetime.now(_dt.UTC),
+                score=score,
+            )
         )
         try:
             with self._session_factory() as session:
                 session.execute(stmt)
                 session.commit()
+        except SQLAlchemyError as exc:
+            raise DependencyUnavailable("structure store unreachable") from exc
+
+    def list_completed_sessions(
+        self, tenant_id: str, doc_id: str, *, limit: int = 20
+    ) -> list[dict[str, object]]:
+        """List a document's graded quiz attempts, newest first.
+
+        Args:
+            tenant_id: Owning tenant (IDOR isolation key).
+            doc_id: The quizzed document.
+            limit: Page size ceiling.
+
+        Returns:
+            Attempt dicts (``session_id, score, total, created_at``) ordered
+            newest first; empty when the tenant does not own the document.
+        """
+        stmt = (
+            select(
+                QuizSession.session_id,
+                QuizSession.score,
+                QuizSession.total,
+                QuizSession.created_at,
+            )
+            .where(
+                QuizSession.tenant_id == tenant_id,
+                QuizSession.doc_id == doc_id,
+                QuizSession.completed_at.is_not(None),
+            )
+            .order_by(QuizSession.created_at.desc(), QuizSession.session_id.desc())
+            .limit(limit)
+        )
+        try:
+            with self._session_factory() as session:
+                rows = session.execute(stmt).all()
+                return [
+                    {
+                        "session_id": row.session_id,
+                        "score": row.score,
+                        "total": row.total,
+                        "created_at": row.created_at,
+                    }
+                    for row in rows
+                ]
         except SQLAlchemyError as exc:
             raise DependencyUnavailable("structure store unreachable") from exc

@@ -49,7 +49,9 @@ from backend.app.api.schemas import (
     Pagination,
     QaDatasetResponse,
     QaPairEntry,
+    QuizAttempt,
     QuizCitation,
+    QuizHistoryResponse,
     QuizQuestion,
     QuizResultItem,
     QuizResultResponse,
@@ -885,7 +887,9 @@ async def submit_document_quiz(
     if not results:
         raise document_not_found("This quiz's questions are no longer available.")
     await anyio.to_thread.run_sync(
-        functools.partial(quiz_store.complete_session, principal.tenant_id, session_id)
+        functools.partial(
+            quiz_store.complete_session, principal.tenant_id, session_id, score
+        )
     )
     return QuizResultResponse(
         session_id=session_id,
@@ -893,4 +897,64 @@ async def submit_document_quiz(
         score=score,
         total=len(results),
         results=results,
+    )
+
+
+@router.get(
+    "/{doc_id}/quiz/history",
+    operation_id="getDocumentQuizHistory",
+    response_model=QuizHistoryResponse,
+    response_model_exclude_none=True,
+)
+async def get_document_quiz_history(
+    doc_id: _DocumentIdPath,
+    limit: int = Query(default=20, ge=1, le=50),
+    principal: Principal = Depends(rate_limit()),
+    store: DocumentStore = Depends(get_document_store),
+    quiz_store: QuizSessionStore = Depends(get_quiz_session_store),
+) -> QuizHistoryResponse:
+    """List a document's graded quiz attempts, newest first (STORY-042).
+
+    Args:
+        doc_id: The document identifier.
+        limit: Page size ceiling (1..50).
+        principal: The authenticated, rate-limited caller.
+        store: Tenant-scoped document store (ownership guard).
+        quiz_store: The quiz session store.
+
+    Returns:
+        A :class:`QuizHistoryResponse` with the attempts and best score.
+
+    Raises:
+        ProblemException: 404 when the document is absent for the tenant;
+            503 when a store is unreachable.
+    """
+    try:
+        record = await store.get_document(principal.tenant_id, doc_id)
+    except DependencyUnavailable as exc:
+        raise service_unavailable(str(exc) or "Document store unavailable.") from exc
+    if record is None:
+        raise document_not_found()
+    rows = await anyio.to_thread.run_sync(
+        functools.partial(
+            quiz_store.list_completed_sessions,
+            principal.tenant_id,
+            doc_id,
+            limit=limit,
+        )
+    )
+    attempts = [
+        QuizAttempt(
+            session_id=str(row["session_id"]),
+            score=int(row["score"]) if isinstance(row["score"], int) else None,
+            total=int(row["total"]) if isinstance(row["total"], int) else 0,
+            created_at=row["created_at"],  # type: ignore[arg-type]
+        )
+        for row in rows
+    ]
+    scores = [attempt.score for attempt in attempts if attempt.score is not None]
+    return QuizHistoryResponse(
+        document_id=doc_id,
+        attempts=attempts,
+        best_score=max(scores) if scores else None,
     )

@@ -9,6 +9,8 @@ feature the way a real user moves through it, over real HTTP only (no fakes):
   4. Q&A-grounded answers     a question phrased like a generated pair is
                               answered from the study set with a citation
   5. Dedup re-upload          same bytes -> same doc, dataset NOT duplicated
+  5b. Quiz lifecycle          start (no answer leak) -> grade + citations ->
+                              409 resubmit -> history + best score -> IDOR
   6. Erasure cascade          DELETE purges the qa_pairs rows (direct SQLite)
   7. Post-erasure re-ingest   new generation doc id -> fresh dataset
   8. Auth + IDOR              401 unauthenticated; 404 cross-tenant
@@ -239,6 +241,77 @@ def run_primary_stack(base_url: str, data_dir: Path) -> None:
             "qa_pairs rows unchanged after dedup",
             sorted(before_rows) == sorted(after_rows),
             f"before={len(before_rows)} after={len(after_rows)}",
+        )
+
+        # --- 5b. Quiz session lifecycle (STORY-042) --------------------------
+        quiz = client.post(
+            f"{base_url}/v1/documents/{doc_id}/quiz",
+            headers={"Authorization": f"Bearer {token_a}"},
+            params={"count": 4},
+        )
+        check(
+            "5b. quiz",
+            "quiz start returns questions without answers",
+            quiz.status_code == 201
+            and quiz.json().get("total", 0) > 0
+            and not any(
+                "answer" in q or "answer_index" in q for q in quiz.json().get("questions", [])
+            ),
+            f"status={quiz.status_code}",
+        )
+        quiz_session = quiz.json().get("session_id", "")
+        quiz_questions = quiz.json().get("questions", [])
+        submit = client.post(
+            f"{base_url}/v1/documents/{doc_id}/quiz/{quiz_session}/submit",
+            headers={"Authorization": f"Bearer {token_a}"},
+            json={"answers": [
+                {"question_id": q["question_id"], "choice": 0} for q in quiz_questions
+            ]},
+        )
+        graded = submit.json() if submit.status_code == 200 else {}
+        check(
+            "5b. quiz",
+            "submit grades server-side with citations",
+            submit.status_code == 200
+            and graded.get("score") is not None
+            and all("citation" in r for r in graded.get("results", [])),
+            f"status={submit.status_code} score={graded.get('score')}",
+        )
+        resubmit = client.post(
+            f"{base_url}/v1/documents/{doc_id}/quiz/{quiz_session}/submit",
+            headers={"Authorization": f"Bearer {token_a}"},
+            json={"answers": [
+                {"question_id": q["question_id"], "choice": 0} for q in quiz_questions
+            ]},
+        )
+        check(
+            "5b. quiz",
+            "resubmission rejected (409 QUIZ_ALREADY_GRADED)",
+            resubmit.status_code == 409 and resubmit.json().get("code") == "QUIZ_ALREADY_GRADED",
+            f"status={resubmit.status_code}",
+        )
+        history = client.get(
+            f"{base_url}/v1/documents/{doc_id}/quiz/history",
+            headers={"Authorization": f"Bearer {token_a}"},
+        )
+        history_body = history.json() if history.status_code == 200 else {}
+        check(
+            "5b. quiz",
+            "history lists the graded attempt with its score",
+            history.status_code == 200
+            and len(history_body.get("attempts", [])) == 1
+            and history_body.get("best_score") == graded.get("score"),
+            f"status={history.status_code} best={history_body.get('best_score')}",
+        )
+        cross = client.get(
+            f"{base_url}/v1/documents/{doc_id}/quiz/history",
+            headers={"Authorization": f"Bearer {token_b}"},
+        )
+        check(
+            "5b. quiz",
+            "history is tenant-scoped (cross-tenant 404)",
+            cross.status_code == 404,
+            f"status={cross.status_code}",
         )
 
         # --- 6. Erasure purges the pairs -------------------------------------

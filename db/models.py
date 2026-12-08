@@ -352,6 +352,8 @@ class QuizSession(Base):
         DateTime(timezone=True), nullable=True
     )
     expires_at: Mapped[_dt.datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    # Attempt score, recorded when the session is graded; NULL until then.
+    score: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     __table_args__ = (
         Index("idx_quiz_sessions_tenant_id", "tenant_id"),

@@ -292,3 +292,18 @@ export interface QuizResultResponse {
   total: number;
   results: QuizResultItem[];
 }
+
+/** One graded quiz attempt in a document's history. */
+export interface QuizAttempt {
+  session_id: string;
+  score?: number;
+  total: number;
+  created_at: string;
+}
+
+/** Body of getDocumentQuizHistory - a document's graded attempts. */
+export interface QuizHistoryResponse {
+  document_id: DocumentId;
+  attempts: QuizAttempt[];
+  best_score?: number;
+}

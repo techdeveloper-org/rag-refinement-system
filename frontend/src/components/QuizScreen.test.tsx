@@ -55,13 +55,18 @@ const RESULT: QuizResultResponse = {
   ],
 };
 
-function fakeClient(start: unknown, submit?: unknown) {
+function fakeClient(start: unknown, submit?: unknown, history?: unknown) {
   return {
     startQuiz: vi.fn(() =>
       start instanceof ApiError ? Promise.reject(start) : Promise.resolve(start as QuizStartResponse),
     ),
     submitQuiz: vi.fn(() =>
       submit instanceof ApiError ? Promise.reject(submit) : Promise.resolve(submit as QuizResultResponse),
+    ),
+    getQuizHistory: vi.fn(() =>
+      history === undefined
+        ? Promise.reject(new Error("no history"))
+        : Promise.resolve(history as import("@/api/types").QuizHistoryResponse),
     ),
   } as unknown as import("@/api/client").ApiClient;
 }
@@ -139,5 +144,40 @@ describe("QuizScreen (STORY-042)", () => {
     const citation = screen.getByRole("button", { name: /Warranty · pages 4–4/ });
     await user.click(citation);
     expect(onJumpToSection).toHaveBeenCalledWith(RESULT.results[1]?.citation);
+  });
+
+  it("shows past attempts and the best score on the setup screen", async () => {
+    const client = fakeClient(START, undefined, {
+      document_id: "doc_abc123",
+      attempts: [
+        {
+          session_id: "quiz_0002",
+          score: 3,
+          total: 5,
+          created_at: new Date("2026-12-08T09:30:00Z").toISOString(),
+        },
+        {
+          session_id: "quiz_0001",
+          score: 1,
+          total: 5,
+          created_at: new Date("2026-12-07T09:30:00Z").toISOString(),
+        },
+      ],
+      best_score: 3,
+    });
+    render(<QuizScreen client={client} documentId="doc_abc123" onClose={() => undefined} />);
+    await waitFor(() => expect(screen.getByText("Your attempts")).toBeInTheDocument());
+    expect(screen.getByText(/best 3\/5/)).toBeInTheDocument();
+    expect(screen.getByText("3/5")).toBeInTheDocument();
+    expect(screen.getByText("1/5")).toBeInTheDocument();
+  });
+
+  it("hides the history panel when there are no attempts", () => {
+    const client = fakeClient(START, undefined, {
+      document_id: "doc_abc123",
+      attempts: [],
+    });
+    render(<QuizScreen client={client} documentId="doc_abc123" onClose={() => undefined} />);
+    expect(screen.queryByText("Your attempts")).not.toBeInTheDocument();
   });
 });

@@ -69,11 +69,22 @@ def prepare_store(data_dir: Path) -> None:
     """Create the SQLite schema and bootstrap the embedded Qdrant collection."""
     from db.models import Base
     from db.qdrant_bootstrap import bootstrap_collection, get_client
-    from sqlalchemy import create_engine
+    from sqlalchemy import create_engine, inspect, text
 
     sqlite_path = (data_dir / "rag.db").as_posix()
     engine = create_engine(f"sqlite:///{sqlite_path}")
     Base.metadata.create_all(engine)
+    # create_all only adds MISSING TABLES, never columns to existing ones -
+    # model changes like the quiz attempt score (migration 009) would leave a
+    # persistent local database out of sync. Sync columns idempotently.
+    inspector = inspect(engine)
+    if inspector.has_table("quiz_sessions"):
+        existing = {col["name"] for col in inspector.get_columns("quiz_sessions")}
+        for column in ("score",):
+            if column not in existing:
+                with engine.begin() as conn:
+                    conn.execute(text(f"ALTER TABLE quiz_sessions ADD COLUMN {column} INTEGER"))
+                print(f"sqlite schema sync: quiz_sessions.{column} added")
     engine.dispose()
 
     client = get_client(path=(data_dir / "qdrant").as_posix())

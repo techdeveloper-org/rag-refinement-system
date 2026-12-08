@@ -1,9 +1,10 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ApiClient } from "@/api/client";
 import { ApiError } from "@/api/errors";
 import type {
   DocumentId,
   QuizCitation,
+  QuizHistoryResponse,
   QuizResultItem,
   QuizResultResponse,
   QuizStartResponse,
@@ -27,6 +28,20 @@ type QuizPhase =
   | { kind: "results"; result: QuizResultResponse }
   | { kind: "error"; message: string };
 
+/** Format an attempt timestamp as a short local date-time. */
+function formatAttempt(timestamp: string): string {
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) {
+    return timestamp;
+  }
+  return date.toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 /**
  * QuizScreen (STORY-042): interactive quiz over the document's auto-generated
  * MCQ study set. Starts a server-side session (answers withheld), collects
@@ -40,6 +55,24 @@ type QuizPhase =
 export function QuizScreen({ client, documentId, onClose, onJumpToSection }: QuizScreenProps): JSX.Element {
   const [phase, setPhase] = useState<QuizPhase>({ kind: "setup" });
   const [count, setCount] = useState<number>(10);
+  const [history, setHistory] = useState<QuizHistoryResponse | null>(null);
+
+  const loadHistory = useCallback(async (): Promise<void> => {
+    try {
+      setHistory(await client.getQuizHistory(documentId));
+    } catch {
+      // History is a nice-to-have; the quiz works without it.
+      setHistory(null);
+    }
+  }, [client, documentId]);
+
+  useEffect(() => {
+    void loadHistory();
+  }, [loadHistory]);
+
+  const refreshAfterGrade = useCallback((): void => {
+    void loadHistory();
+  }, [loadHistory]);
 
   const start = useCallback(async (): Promise<void> => {
     setPhase({ kind: "grading" });
@@ -94,13 +127,14 @@ export function QuizScreen({ client, documentId, onClose, onJumpToSection }: Qui
     try {
       const result = await client.submitQuiz(documentId, current.quiz.session_id, answers);
       setPhase({ kind: "results", result });
+      refreshAfterGrade();
     } catch (error) {
       setPhase({
         kind: "error",
         message: error instanceof ApiError ? error.problem.detail ?? error.problem.title : "Could not submit the quiz.",
       });
     }
-  }, [client, documentId, phase]);
+  }, [client, documentId, phase, refreshAfterGrade]);
 
   if (phase.kind === "setup") {
     return (
@@ -129,6 +163,36 @@ export function QuizScreen({ client, documentId, onClose, onJumpToSection }: Qui
           <Button onClick={() => void start()}>Start quiz</Button>
           <Button onClick={onClose}>Back to document</Button>
         </div>
+        {history !== null && history.attempts.length > 0 ? (
+          <div className="mt-md rounded-lg border border-border-default bg-surface-base p-sm">
+            <p className="text-body-sm font-medium text-text-primary">
+              Your attempts
+              {history.best_score !== undefined ? (
+                <span className="ml-sm text-text-secondary">
+                  best {history.best_score}/
+                  {history.attempts[0]?.total ?? ""}
+                </span>
+              ) : null}
+            </p>
+            <ul className="mt-xs flex flex-col gap-xs">
+              {history.attempts.map((attempt) => (
+                <li
+                  key={attempt.session_id}
+                  className="flex items-center justify-between text-body-sm text-text-secondary"
+                >
+                  <span>{formatAttempt(attempt.created_at)}</span>
+                  <span className={
+                    attempt.score !== undefined && attempt.score * 2 >= attempt.total
+                      ? "font-medium text-text-primary"
+                      : ""
+                  }>
+                    {attempt.score ?? "-"}/{attempt.total}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </section>
     );
   }

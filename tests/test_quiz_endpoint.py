@@ -71,6 +71,8 @@ class FakeQuizSessions:
     def create_session(
         self, tenant_id: str, doc_id: str, question_ids: list[str], ttl_seconds: int
     ) -> str:
+        import datetime as _dt
+
         self._counter += 1
         session_id = f"quiz_{self._counter:04d}"
         self.sessions[session_id] = {
@@ -79,6 +81,8 @@ class FakeQuizSessions:
             "question_ids": list(question_ids),
             "expired": self.expire_all,
             "completed": False,
+            "score": None,
+            "created_at": _dt.datetime.now(_dt.UTC),
         }
         return session_id
 
@@ -95,10 +99,31 @@ class FakeQuizSessions:
             bool(session["expired"]),
         )
 
-    def complete_session(self, tenant_id: str, session_id: str) -> None:
+    def complete_session(
+        self, tenant_id: str, session_id: str, score: int | None = None
+    ) -> None:
         session = self.sessions.get(session_id)
         if session is not None and session["tenant_id"] == tenant_id:
             session["completed"] = True
+            session["score"] = score
+
+    def list_completed_sessions(
+        self, tenant_id: str, doc_id: str, *, limit: int = 20
+    ) -> list[dict[str, object]]:
+        attempts = [
+            {
+                "session_id": session_id,
+                "score": session["score"],
+                "total": len(session["question_ids"]),
+                "created_at": session["created_at"],
+            }
+            for session_id, session in self.sessions.items()
+            if session["tenant_id"] == tenant_id
+            and session["doc_id"] == doc_id
+            and session["completed"]
+        ]
+        attempts.sort(key=lambda item: str(item["created_at"]), reverse=True)
+        return attempts[:limit]
 
 
 @pytest.fixture
@@ -321,3 +346,65 @@ class TestQuizSubmit:
         ).json()
         assert body["total"] == 2  # unknown answer does not grow the graded set
         assert body["score"] >= 1
+
+
+class TestQuizHistory:
+    """GET /v1/documents/{doc_id}/quiz/history."""
+
+    def _start_and_submit(
+        self, client: TestClient, count: int, choice: int
+    ) -> dict[str, object]:
+        started = client.post(
+            f"/v1/documents/{_DOC}/quiz", headers=_AUTH, params={"count": count}
+        ).json()
+        answers = [
+            {"question_id": q["question_id"], "choice": choice}
+            for q in started["questions"]  # type: ignore[union-attr]
+        ]
+        return client.post(
+            f"/v1/documents/{_DOC}/quiz/{started['session_id']}/submit",
+            headers=_AUTH,
+            json={"answers": answers},
+        ).json()
+
+    def test_history_lists_graded_attempts_with_scores(
+        self, quiz_client: TestClient
+    ) -> None:
+        self._start_and_submit(quiz_client, count=3, choice=2)
+        self._start_and_submit(quiz_client, count=2, choice=0)
+        response = quiz_client.get(f"/v1/documents/{_DOC}/quiz/history", headers=_AUTH)
+        assert response.status_code == 200
+        body = response.json()
+        assert body["document_id"] == _DOC
+        assert len(body["attempts"]) == 2
+        assert body["best_score"] == 3
+        assert all(a["total"] in (2, 3) for a in body["attempts"])
+
+    def test_history_excludes_unfinished_sessions(
+        self, quiz_client: TestClient
+    ) -> None:
+        quiz_client.post(
+            f"/v1/documents/{_DOC}/quiz", headers=_AUTH, params={"count": 2}
+        )  # started, never submitted
+        response = quiz_client.get(f"/v1/documents/{_DOC}/quiz/history", headers=_AUTH)
+        assert response.status_code == 200
+        body = response.json()
+        assert body["attempts"] == []
+        # best_score is None and the response model excludes None members.
+        assert body.get("best_score") is None
+
+    def test_history_is_tenant_scoped(self, quiz_client: TestClient) -> None:
+        self._start_and_submit(quiz_client, count=2, choice=2)
+        other = {"Authorization": f"Bearer {make_jwt(TENANT_B)}"}
+        response = quiz_client.get(f"/v1/documents/{_DOC}/quiz/history", headers=other)
+        assert response.status_code == 404
+
+    def test_history_limit_respected(self, quiz_client: TestClient) -> None:
+        for _ in range(4):
+            self._start_and_submit(quiz_client, count=1, choice=0)
+        response = quiz_client.get(
+            f"/v1/documents/{_DOC}/quiz/history",
+            headers=_AUTH,
+            params={"limit": 2},
+        )
+        assert len(response.json()["attempts"]) == 2

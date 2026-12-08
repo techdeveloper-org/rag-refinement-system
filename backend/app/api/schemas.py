@@ -13,6 +13,7 @@ VALIDATION_ERROR (AC-ADV-001).
 
 from __future__ import annotations
 
+import datetime as _dt
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -422,3 +423,20 @@ class QuizResultResponse(_Strict):
     score: Annotated[int, Field(ge=0)]
     total: Annotated[int, Field(ge=1)]
     results: list[QuizResultItem]
+
+
+class QuizAttempt(_Strict):
+    """One graded quiz attempt in a document's history."""
+
+    session_id: str
+    score: Annotated[int | None, Field(ge=0)] = None
+    total: Annotated[int, Field(ge=1)]
+    created_at: _dt.datetime
+
+
+class QuizHistoryResponse(_Strict):
+    """Body of getDocumentQuizHistory - a document's graded attempts."""
+
+    document_id: DocumentId
+    attempts: list[QuizAttempt]
+    best_score: Annotated[int | None, Field(ge=0)] = None

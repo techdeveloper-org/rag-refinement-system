@@ -8,6 +8,7 @@ import type {
   IngestRequestFields,
   IngestResponse,
   QaDatasetResponse,
+  QuizHistoryResponse,
   QuizResultResponse,
   QuizStartResponse,
   IngestProgressEvent,
@@ -335,6 +336,24 @@ export class ApiClient {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ answers }),
       },
+    );
+  }
+
+  /**
+   * List a document's graded quiz attempts, newest first
+   * (`GET /v1/documents/{id}/quiz/history`).
+   *
+   * @param docId - The quizzed document.
+   * @param limit - Page size ceiling (1..50).
+   * @returns The attempts and the best score across them.
+   * @throws {ApiError} 404 when the document is absent for the tenant.
+   */
+  public async getQuizHistory(
+    docId: DocumentId,
+    limit: number = 20,
+  ): Promise<QuizHistoryResponse> {
+    return this.requestJson<QuizHistoryResponse>(
+      `/v1/documents/${encodeURIComponent(docId)}/quiz/history?limit=${limit}`,
     );
   }
 
