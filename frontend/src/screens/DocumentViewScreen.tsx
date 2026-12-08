@@ -98,6 +98,23 @@ export function DocumentViewScreen({
                   client={client}
                   documentId={documentId}
                   onClose={() => setQuizOpen(false)}
+                  onJumpToSection={(citation) => {
+                    // Deep-link: close the quiz and select the cited section
+                    // in the TOC so the page-range panel focuses it.
+                    setQuizOpen(false);
+                    const entry = toc?.toc.find(
+                      (candidate) => candidate.section_id === citation.section_id,
+                    );
+                    setSelected(
+                      entry ?? {
+                        section_id: citation.section_id,
+                        level: 1,
+                        title: citation.title,
+                        page_start: citation.page_start,
+                        page_end: citation.page_end,
+                      },
+                    );
+                  }}
                 />
               </div>
             ) : null}

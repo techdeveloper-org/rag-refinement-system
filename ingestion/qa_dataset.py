@@ -51,6 +51,14 @@ _GEMINI_URL_TEMPLATE = (
 _MAX_QUESTION_CHARS = 300
 """Question length ceiling; longer proposals are dropped as malformed."""
 
+_CLOZE_SENTENCE_CHARS = 200
+"""Max sentence length for a cloze MCQ; longer sentences render badly as
+quiz stems and get skipped in favour of a short_answer item."""
+
+_MAX_STUDY_ANSWER_CHARS = 280
+"""Display budget for a short_answer study item; answers are trimmed to a
+sentence/clause boundary so study cards stay readable."""
+
 _MAX_ANSWER_CHARS = 1200
 """Answer length ceiling; longer answers are truncated to this budget."""
 
@@ -277,7 +285,17 @@ class OfflineQaGenerator:
                 continue
             seen.add(token)
             ranked.append(token)
-        distractor_pool = _distractor_sentences(distractor_texts, exclude=_clean(title))
+        # Cloze distractors draw from the document's own vocabulary: this
+        # section's ranked tokens plus the other sections' tokens, so options
+        # are short, plausible and same-genre (not whole-sentence blobs).
+        keyword_pool = list(ranked)
+        seen_pool = set(ranked)
+        for text in distractor_texts or []:
+            for match in TOKEN_RE.finditer(_clean(text).lower()):
+                token = match.group(0)
+                if len(token) >= 4 and token not in self._stopwords and token not in seen_pool:
+                    seen_pool.add(token)
+                    keyword_pool.append(token)
         items: list[QaDraft] = []
         for keyword in ranked:
             if len(items) >= count:
@@ -285,85 +303,98 @@ class OfflineQaGenerator:
             support = next((s for s in sentences if keyword in s.lower()), None)
             if support is None or len(support) < 25:
                 continue
-            answer = support if len(support) <= _MAX_ANSWER_CHARS else support[:_MAX_ANSWER_CHARS]
             question = f"What does the document say about {keyword} in {title}?"
             if len(items) % 2 == 1:
-                options = _build_mcq_options(answer, distractor_pool, sentences)
-                if options is None:
-                    items.append(QaDraft(question=question, answer=answer))
+                # MCQ slot: prefer a cloze question (blanked keyword with short
+                # options); fall back to a short_answer item when the section
+                # offers no clean cloze - a 2-option MCQ is not a quiz.
+                cloze = _cloze_mcq(support, keyword, keyword_pool, title)
+                if cloze is not None:
+                    items.append(cloze)
                     continue
-                items.append(
-                    QaDraft(
-                        question=question,
-                        answer=answer,
-                        question_type=MCQ_TYPE,
-                        options=options,
-                        answer_index=options.index(answer),
-                    )
-                )
+                items.append(QaDraft(question=question, answer=_trim_answer(support)))
                 continue
-            items.append(QaDraft(question=question, answer=answer))
+            items.append(QaDraft(question=question, answer=_trim_answer(support)))
         return items
 
 
-def _distractor_sentences(
-    distractor_texts: list[str] | None, exclude: str
-) -> list[str]:
-    """Collect plausible-but-wrong MCQ option sentences from other sections.
+def _trim_answer(sentence: str) -> str:
+    """Trim a study answer to a readable display budget.
+
+    Keeps the answer verbatim-grounded while cutting run-on sentences at a
+    clause boundary near the budget, so study cards and quiz results stay
+    readable instead of showing a 1200-character blob.
+    """
+    if len(sentence) <= _MAX_STUDY_ANSWER_CHARS:
+        return sentence
+    window = sentence[:_MAX_STUDY_ANSWER_CHARS]
+    cut = max(window.rfind(". "), window.rfind("; "), window.rfind(", "))
+    if cut > 40:
+        return window[: cut + 1].strip()
+    return window.rstrip() + "…"
+
+
+def _cloze_mcq(
+    sentence: str, keyword: str, keyword_pool: list[str], title: str
+) -> QaDraft | None:
+    """Build a cloze-style MCQ from a section sentence.
+
+    The sentence's keyword is blanked out and the options are short tokens
+    from the same document's vocabulary - the classic fill-the-blank quiz
+    format. Distractors are picked by length similarity (plausibility) and
+    determinism, and the answer's position rotates deterministically.
 
     Args:
-        distractor_texts: Other sections' body texts (already excluding the
-            section being asked about, when the caller can help it).
-        exclude: Title whose appearances disqualify a sentence (keeps the
-            correct answer from being diluted by same-title echoes).
+        sentence: The grounded sentence containing ``keyword``.
+        keyword: The token to blank out.
+        keyword_pool: Same-document vocabulary for the wrong options.
+        title: The section title, named in the question stem.
 
     Returns:
-        Cleaned, length-bounded sentences in deterministic order.
+        An MCQ :class:`QaDraft`, or None when the sentence is too long for a
+        clean stem or fewer than three distinct distractors exist.
     """
-    pool: list[str] = []
+    if len(sentence) > _CLOZE_SENTENCE_CHARS:
+        return None
+    pattern = re.compile(re.escape(keyword), re.IGNORECASE)
+    match = pattern.search(sentence)
+    if match is None:
+        return None
+    answer = match.group(0)
+    stem = sentence[: match.start()] + "_____" + sentence[match.end() :]
+    stem_lower = stem.casefold()
+    # Distractors: same-document tokens closest in length to the answer,
+    # casefold-distinct from it, absent from the stem (a distractor that
+    # already appears in the sentence gives the answer away), and distinct
+    # from each other.
+    candidates = [
+        token
+        for token in keyword_pool
+        if token.casefold() != answer.casefold()
+        and token.casefold() not in stem_lower
+    ]
+    candidates.sort(key=lambda token: (abs(len(token) - len(answer)), token))
+    distractors: list[str] = []
     seen: set[str] = set()
-    for text in distractor_texts or []:
-        for raw in re.split(r"(?<=[.!?])\s+", _clean(text)):
-            sentence = " ".join(raw.split())
-            if len(sentence) < 25 or len(sentence) > _MAX_ANSWER_CHARS:
-                continue
-            if exclude and exclude.lower() in sentence.lower():
-                continue
-            key = sentence.casefold()
-            if key in seen:
-                continue
-            seen.add(key)
-            pool.append(sentence)
-    return pool
-
-
-def _build_mcq_options(
-    answer: str, distractors: list[str], same_section: list[str]
-) -> tuple[str, ...] | None:
-    """Assemble four distinct MCQ options with the correct answer among them.
-
-    Args:
-        answer: The correct option text (a grounded section sentence).
-        distractors: Wrong-option sentences from other sections.
-        same_section: The current section's sentences (fallback pool).
-
-    Returns:
-        A tuple of ``MCQ_OPTION_COUNT`` distinct strings, or None when fewer
-        than three usable distractors exist (a 2-option MCQ is not a quiz).
-    """
-    candidates: list[str] = []
-    for source in (distractors, same_section):
-        for sentence in source:
-            if sentence.casefold() == answer.casefold():
-                continue
-            if any(sentence.casefold() == c.casefold() for c in candidates):
-                continue
-            candidates.append(sentence)
-            if len(candidates) == MCQ_OPTION_COUNT - 1:
-                options = (*candidates, answer)
-                # Deterministic rotation so the correct option's position varies.
-                rotate = len(answer) % MCQ_OPTION_COUNT
-                return options[-rotate:] + options[:-rotate] if rotate else options
+    for token in candidates:
+        key = token.casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        distractors.append(token)
+        if len(distractors) == MCQ_OPTION_COUNT - 1:
+            options = (*distractors, answer)
+            rotate = len(answer) % MCQ_OPTION_COUNT
+            ordered = options[-rotate:] + options[:-rotate] if rotate else options
+            return QaDraft(
+                question=(
+                    f'Fill the blank from "{title}": {stem}'
+                ),
+                answer=answer,
+                question_type=MCQ_TYPE,
+                options=ordered,
+                answer_index=ordered.index(answer),
+            )
     return None
 
 

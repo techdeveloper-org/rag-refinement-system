@@ -3,6 +3,7 @@ import type { ApiClient } from "@/api/client";
 import { ApiError } from "@/api/errors";
 import type {
   DocumentId,
+  QuizCitation,
   QuizResultItem,
   QuizResultResponse,
   QuizStartResponse,
@@ -14,6 +15,8 @@ interface QuizScreenProps {
   documentId: DocumentId;
   /** Navigate back to the document view. */
   onClose: () => void;
+  /** Jump to a result's source section in the document's TOC. */
+  onJumpToSection?: (citation: QuizCitation) => void;
 }
 
 /** The three quiz phases: pick a size, answer, review. */
@@ -34,7 +37,7 @@ type QuizPhase =
  * @param documentId - The document being quizzed.
  * @param onClose - Return to the document view.
  */
-export function QuizScreen({ client, documentId, onClose }: QuizScreenProps): JSX.Element {
+export function QuizScreen({ client, documentId, onClose, onJumpToSection }: QuizScreenProps): JSX.Element {
   const [phase, setPhase] = useState<QuizPhase>({ kind: "setup" });
   const [count, setCount] = useState<number>(10);
 
@@ -175,8 +178,22 @@ export function QuizScreen({ client, documentId, onClose }: QuizScreenProps): JS
                 </p>
               ) : null}
               <p className="mt-xs text-body-sm text-text-secondary">
-                Source: {item.citation.title} &middot; pages {item.citation.page_start}
-                &ndash;{item.citation.page_end}
+                Source:{" "}
+                {onJumpToSection !== undefined ? (
+                  <button
+                    type="button"
+                    onClick={() => onJumpToSection(item.citation)}
+                    className="rounded font-medium text-accent-primary underline decoration-dotted underline-offset-2 hover:bg-surface-hover"
+                  >
+                    {item.citation.title} &middot; pages {item.citation.page_start}
+                    &ndash;{item.citation.page_end}
+                  </button>
+                ) : (
+                  <span>
+                    {item.citation.title} &middot; pages {item.citation.page_start}
+                    &ndash;{item.citation.page_end}
+                  </span>
+                )}
               </p>
             </li>
           ))}

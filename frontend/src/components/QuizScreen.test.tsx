@@ -116,4 +116,28 @@ describe("QuizScreen (STORY-042)", () => {
     );
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
   });
+
+  it("deep-links a result's citation back to the document section", async () => {
+    const user = userEvent.setup();
+    const client = fakeClient(START, RESULT);
+    const onJumpToSection = vi.fn();
+    render(
+      <QuizScreen
+        client={client}
+        documentId="doc_abc123"
+        onClose={() => undefined}
+        onJumpToSection={onJumpToSection}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Start quiz" }));
+    await waitFor(() => expect(screen.getByRole("radio", { name: /Everything/ })).toBeInTheDocument());
+    await user.click(screen.getByRole("radio", { name: /Everything/ }));
+    await user.click(screen.getByRole("button", { name: "Next question" }));
+    await user.click(screen.getByRole("radio", { name: /Alpha/ }));
+    await user.click(screen.getByRole("button", { name: "Submit now" }));
+    await waitFor(() => expect(screen.getByText(/Score: 1\/2/)).toBeInTheDocument());
+    const citation = screen.getByRole("button", { name: /Warranty · pages 4–4/ });
+    await user.click(citation);
+    expect(onJumpToSection).toHaveBeenCalledWith(RESULT.results[1]?.citation);
+  });
 });

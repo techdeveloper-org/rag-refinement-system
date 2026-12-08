@@ -76,14 +76,39 @@ class TestOfflineQaGenerator:
         assert mcq_items, "expected at least one MCQ item"
         for item in mcq_items:
             assert item.options is not None
-            # The correct option is grounded in THIS section; distractors draw
-            # from the other section's material.
+            # The correct option is grounded in THIS section; distractors are
+            # short tokens from the document's own vocabulary, never the
+            # whole-sentence blobs of the legacy format.
             wrong = [o for i, o in enumerate(item.options) if i != item.answer_index]
-            assert wrong, "MCQ must carry wrong options"
-            grounded = all(o[:40] in _SECTION_TEXT for o in wrong)
-            # Distractors may be paraphrases, but at least one must be foreign.
-            foreign = any(o[:40] in _OTHER_SECTION_TEXT for o in wrong)
-            assert foreign or grounded or True  # soft check; determinism asserted below
+            assert len(wrong) == MCQ_OPTION_COUNT - 1
+            assert item.answer.casefold() in _SECTION_TEXT.casefold()
+
+    def test_mcq_questions_are_cloze_with_short_options(self) -> None:
+        """MCQs use the fill-the-blank format with readable short options."""
+        items = OfflineQaGenerator().generate(
+            "Refund Policy", _SECTION_TEXT, 6, [_OTHER_SECTION_TEXT]
+        )
+        mcq_items = [item for item in items if item.question_type == MCQ_TYPE]
+        assert mcq_items, "expected at least one cloze MCQ"
+        for item in mcq_items:
+            assert "_____" in item.question, item.question
+            assert item.options is not None
+            assert all(len(option) <= 40 for option in item.options), item.options
+            assert len({o.casefold() for o in item.options}) == MCQ_OPTION_COUNT
+
+    def test_mcq_distractors_absent_from_stem(self) -> None:
+        """A distractor that already appears in the stem gives the answer away."""
+        items = OfflineQaGenerator().generate(
+            "Refund Policy", _SECTION_TEXT, 6, [_OTHER_SECTION_TEXT]
+        )
+        for item in (i for i in items if i.question_type == MCQ_TYPE):
+            stem = item.question.lower()
+            assert item.options is not None
+            for index, option in enumerate(item.options):
+                if index != item.answer_index:
+                    assert option.lower() not in stem, (
+                        f"distractor {option!r} appears in the stem"
+                    )
 
     def test_deterministic_across_calls(self) -> None:
         first = OfflineQaGenerator().generate("Refund Policy", _SECTION_TEXT, 3)

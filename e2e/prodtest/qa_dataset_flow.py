@@ -159,9 +159,13 @@ def run_primary_stack(base_url: str, data_dir: Path) -> None:
         check("2. endpoint", "pair field contract (qa_id/section_id/page/question/answer)", fields_ok)
         pages = [pair["page"] for pair in pairs]
         check("2. endpoint", "pairs ordered by page", pages == sorted(pages), f"pages={pages[:6]}")
-        grounded = all(
-            len(pair["question"]) > 8 and len(pair["answer"]) > 10 for pair in pairs
-        )
+        def _pair_nontrivial(pair: dict) -> bool:
+            """Short-answer items carry a sentence; MCQ answers are short tokens."""
+            if pair.get("question_type") == "mcq":
+                return len(pair["question"]) > 8 and len(pair["answer"]) >= 3 and bool(pair.get("options"))
+            return len(pair["question"]) > 8 and len(pair["answer"]) > 10
+
+        grounded = all(_pair_nontrivial(pair) for pair in pairs)
         check("2. endpoint", "questions and answers are non-trivial", grounded)
 
         # --- 3. Document badges ----------------------------------------------
@@ -188,7 +192,13 @@ def run_primary_stack(base_url: str, data_dir: Path) -> None:
         )
 
         # --- 4. Q&A-grounded answers -----------------------------------------
-        target = pairs[0]
+        # The answer must ground on the stored answer's content (Q&A retrieval).
+        # Cloze MCQ answers are single tokens, so ground against the first
+        # short_answer pair when one exists (that is what RAG answers with).
+        target = next(
+            (p for p in pairs if p.get("question_type") != "mcq"),
+            pairs[0],
+        )
         answer_text, _ = sse_answer(
             client, base_url, token_a, doc_id, target["question"]
         )
