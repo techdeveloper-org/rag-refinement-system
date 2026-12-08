@@ -138,11 +138,12 @@ export function UploadLibraryScreen({ client, onOpenDocument }: UploadLibraryScr
         // A password-protected PDF surfaces as a 422 parse-error whose detail
         // explains the pdf_password option. Park the upload and ask for the
         // password inline instead of leaving the user with a dead-end toast.
-        if (
+        const isLocked =
           problem !== null &&
           problem.status === 422 &&
-          message.includes("password-protected")
-        ) {
+          (message.includes("password-protected") ||
+            message.includes("does not decrypt"));
+        if (isLocked) {
           setPendingUnlock({ file, fields });
           setUnlockPassword("");
         }

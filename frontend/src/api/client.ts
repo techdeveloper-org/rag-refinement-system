@@ -239,7 +239,7 @@ export class ApiClient {
     const decoder = new TextDecoder();
     let buffer = "";
     let finalEvent: IngestResponse | null = null;
-    let errorEvent: { code: string; detail?: string } | null = null;
+    let errorEvent: { code: string; title?: string; detail?: string } | null = null;
     for (;;) {
       const { done, value } = await reader.read();
       if (done) {
@@ -264,15 +264,21 @@ export class ApiClient {
         } else if (eventName === "error") {
           errorEvent = {
             code: String(payload.code ?? "INGEST_FAILED"),
+            title: payload.title === undefined ? undefined : String(payload.title),
             detail: payload.detail === undefined ? undefined : String(payload.detail),
           };
         }
       }
     }
     if (errorEvent !== null) {
+      // In-band errors have HTTP 200 already on the wire, so re-raise as a
+      // full RFC 7807 problem (isProblem requires type/title/status/code) at
+      // the status the backend would have returned for this failure.
       throw toApiError(422, {
+        type: `https://api.rag-refinement.example.com/problems/${errorEvent.code.toLowerCase()}`,
+        title: errorEvent.title ?? errorEvent.code,
+        status: 422,
         code: errorEvent.code,
-        title: errorEvent.code,
         detail: errorEvent.detail,
       });
     }

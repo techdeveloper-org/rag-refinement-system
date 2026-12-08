@@ -88,6 +88,7 @@ class IngestInput:
     no_retention: bool = False
     force_reingest: bool = False
     residency_region: str = "GLOBAL"
+    filename: str | None = None
 
 
 @dataclass
@@ -763,6 +764,21 @@ def _chunk_point(chunk: Chunk, vector: list[float]) -> dict[str, Any]:
     }
 
 
+def _title_from_filename(filename: str | None) -> str | None:
+    """Derive a human display title from an upload filename.
+
+    ``edge_encrypted.pdf`` becomes ``Edge encrypted``; empty/None yields None so
+    the contract keeps an absent title instead of an empty string.
+    """
+    if not filename:
+        return None
+    stem = filename.rsplit(".", 1)[0].strip()
+    if not stem:
+        return None
+    words = " ".join(stem.replace("_", " ").replace("-", " ").split())
+    return words.capitalize() or None
+
+
 def ingest_document(
     doc: IngestInput,
     *,
@@ -870,8 +886,11 @@ def ingest_document(
         )
     # Effective display title: the caller's label wins; otherwise the PDF's own
     # metadata title, so a UI upload without a form field still shows a name in
-    # the library instead of a raw doc_id.
-    effective_title = doc.title or parsed.metadata_title
+    # the library instead of a raw doc_id. Encrypted PDFs often carry no readable
+    # metadata at all, so the uploaded filename is the last-resort fallback.
+    effective_title = (
+        doc.title or parsed.metadata_title or _title_from_filename(doc.filename)
+    )
     _report(progress, "parse", page_count=parsed.page_count)
     ocr_result = apply_ocr(
         doc.data,

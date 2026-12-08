@@ -416,3 +416,16 @@ def test_result_dict_has_full_contract_shape(scenario_a_doc: ParsedDocument) -> 
         "pre_existing",
         "title",
     }
+
+
+class TestTitleFallback:
+    """Effective title derivation: caller label > PDF metadata > filename."""
+
+    def test_filename_fallback_when_no_metadata(self) -> None:
+        """An encrypted-style PDF without metadata title falls back to the filename."""
+        from ingestion.pipeline import _title_from_filename
+
+        assert _title_from_filename("edge_encrypted.pdf") == "Edge encrypted"
+        assert _title_from_filename("quarterly-report-2026.PDF") == "Quarterly report 2026"
+        assert _title_from_filename(None) is None
+        assert _title_from_filename(".pdf") is None

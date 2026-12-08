@@ -286,6 +286,7 @@ class PipelineIngestor:
             no_retention=no_retention,
             residency_region=residency_region,
             force_reingest=force_reingest,
+            filename=filename,
         )
         # The observer fires from the worker thread, so the bridge must be a
         # thread-safe queue - anyio memory streams are not thread-safe.
@@ -435,6 +436,7 @@ class PipelineIngestor:
             no_retention=no_retention,
             residency_region=residency_region,
             force_reingest=force_reingest,
+            filename=filename,
         )
         try:
             result, deduplicated = await anyio.to_thread.run_sync(self._run_pipeline, doc)

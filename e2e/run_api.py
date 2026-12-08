@@ -145,9 +145,16 @@ def start(port: int) -> int:
     env = dict(os.environ)
     env["PYTHONUNBUFFERED"] = "1"
     log = LOG_PATH.open("w", encoding="utf-8")
+    # Windows: the selector loop survives client disconnects (an escaping
+    # WinError 64 kills the Proactor accept loop and the whole server); see
+    # e2e/dev_server.py. POSIX keeps plain uvicorn.
+    if os.name == "nt":
+        argv = [sys.executable, str(ROOT / "e2e" / "dev_server.py"), "--port", str(port)]
+    else:
+        argv = [sys.executable, "-m", "uvicorn", "backend.app.main:app",
+                "--host", "127.0.0.1", "--port", str(port)]
     proc = subprocess.Popen(  # noqa: S603 - fixed argv, no shell
-        [sys.executable, "-m", "uvicorn", "backend.app.main:app",
-         "--host", "127.0.0.1", "--port", str(port)],
+        argv,
         cwd=str(ROOT), env=env, stdout=log, stderr=subprocess.STDOUT,
         creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0),
     )
