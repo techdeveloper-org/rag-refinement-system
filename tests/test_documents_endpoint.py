@@ -279,3 +279,44 @@ def test_export_data_shape_matches_openapi(
     body = response.json()
     for required in ("doc_id", "generated_at", "document", "sections", "pii_fields"):
         assert required in body
+
+
+def test_data_export_includes_quiz_attempts_and_pairs(
+    client: TestClient, auth_headers: dict[str, str], fakes: dict[str, object]
+) -> None:
+    """DPDP access includes derived study content when the stores hold any."""
+    from ingestion.qa_dataset import QaPairRow
+
+    qa = fakes["qa_pairs"]
+    qa.rows.setdefault("doc_abc123", []).append(
+        QaPairRow(
+            qa_id="qa_export1",
+            doc_id="doc_abc123",
+            tenant_id="tenant_a",
+            section_id="sec_warranty",
+            page=2,
+            question="What does the warranty cover?",
+            answer="Ninety days of parts coverage.",
+            question_type="short_answer",
+            options=None,
+            answer_index=None,
+        )
+    )
+    quiz = fakes["quiz_sessions"]
+    import datetime as _dt
+
+    quiz.sessions["quiz_e1"] = {
+        "tenant_id": "tenant_a",
+        "doc_id": "doc_abc123",
+        "question_ids": ["qa_export1"],
+        "expired": False,
+        "completed": True,
+        "score": 1,
+        "created_at": _dt.datetime.now(_dt.UTC),
+    }
+    response = client.get("/v1/documents/doc_abc123/data", headers=auth_headers)
+    assert response.status_code == 200
+    body = response.json()
+    assert body["qa_pairs"][0]["qa_id"] == "qa_export1"
+    assert body["quiz_attempts"][0]["score"] == 1
+    assert body["quiz_attempts"][0]["total"] == 1

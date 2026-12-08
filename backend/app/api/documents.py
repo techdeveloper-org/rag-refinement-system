@@ -652,6 +652,8 @@ async def export_document_data(
     doc_id: _DocumentIdPath,
     principal: Principal = Depends(rate_limit(sensitive=True)),
     store: DocumentStore = Depends(get_document_store),
+    qa_store: QaQueryStore = Depends(get_qa_pair_store),
+    quiz_store: QuizSessionStore = Depends(get_quiz_session_store),
 ) -> DataAccessExport:
     """Export the personal data held for a document (DPDP access, STORY-034).
 
@@ -681,12 +683,52 @@ async def export_document_data(
         ) from exc
     if record is None:
         raise document_not_found()
+    try:
+        pairs, attempts = await asyncio.gather(
+            anyio.to_thread.run_sync(
+                functools.partial(qa_store.list_qa_pairs, principal.tenant_id, doc_id)
+            ),
+            anyio.to_thread.run_sync(
+                functools.partial(
+                    quiz_store.list_completed_sessions, principal.tenant_id, doc_id
+                )
+            ),
+        )
+    except DependencyUnavailable:
+        # The export is a core DPDP access right: a derived-content store being
+        # down must not block the caller's own document data - omit the
+        # optional study sections instead of failing the whole export.
+        pairs, attempts = [], []
     return DataAccessExport(
         doc_id=doc_id,
         generated_at=_now_iso(),
         document=_to_document_schema(record),
         sections=[_to_toc_entry(section) for section in sections],
         pii_fields=build_pii_inventory(record, sections),
+        qa_pairs=[
+            QaPairEntry(
+                qa_id=row.qa_id,
+                section_id=row.section_id,
+                page=row.page,
+                question=row.question,
+                answer=row.answer,
+                question_type=row.question_type,  # type: ignore[arg-type]
+                options=list(row.options) if row.options is not None else None,
+                answer_index=row.answer_index,
+            )
+            for row in pairs
+        ]
+        or None,
+        quiz_attempts=[
+            QuizAttempt(
+                session_id=str(row["session_id"]),
+                score=int(row["score"]) if isinstance(row["score"], int) else None,
+                total=int(row["total"]) if isinstance(row["total"], int) else 0,
+                created_at=row["created_at"],  # type: ignore[arg-type]
+            )
+            for row in attempts
+        ]
+        or None,
     )
 
 

@@ -20,6 +20,8 @@ from backend.app.api.dependencies import (
     get_document_store,
     get_generation_llm,
     get_ingestor,
+    get_qa_pair_store,
+    get_quiz_session_store,
     get_router,
 )
 from backend.app.api.interfaces import (
@@ -295,6 +297,8 @@ def fakes() -> dict[str, object]:
         "router": FakeRouter(),
         "ingestor": FakeIngestor(),
         "llm": FakeGenerationLLM(),
+        "qa_pairs": FakeQaPairStore(),
+        "quiz_sessions": FakeQuizSessionStore(),
     }
 
 
@@ -313,6 +317,8 @@ def client(fakes: dict[str, object]):
     app.dependency_overrides[get_router] = lambda: fakes["router"]
     app.dependency_overrides[get_ingestor] = lambda: fakes["ingestor"]
     app.dependency_overrides[get_generation_llm] = lambda: fakes["llm"]
+    app.dependency_overrides[get_qa_pair_store] = lambda: fakes["qa_pairs"]
+    app.dependency_overrides[get_quiz_session_store] = lambda: fakes["quiz_sessions"]
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
@@ -326,3 +332,56 @@ def auth_headers() -> dict[str, str]:
         A headers dict carrying a valid JWT for tenant A.
     """
     return {"Authorization": f"Bearer {make_jwt(TENANT_A)}"}
+
+
+class FakeQaPairStore:
+    """Q&A pair store fake holding an optional rows dict for tests."""
+
+    def __init__(self) -> None:
+        self.rows: dict[str, list[object]] = {}
+
+    def qa_pair_counts(self, tenant_id: str, doc_ids: list[str]) -> dict[str, int]:
+        return {doc_id: len(self.rows.get(doc_id, [])) for doc_id in doc_ids}
+
+    def list_qa_pairs(
+        self, tenant_id: str, doc_id: str, *, limit: int = 200, offset: int = 0
+    ) -> list[object]:
+        return self.rows.get(doc_id, [])
+
+
+class FakeQuizSessionStore:
+    """Quiz session store fake with an optional in-memory session map."""
+
+    def __init__(self) -> None:
+        self.sessions: dict[str, dict[str, object]] = {}
+
+    def create_session(
+        self, tenant_id: str, doc_id: str, question_ids: list[str], ttl_seconds: int
+    ) -> str:
+        return "quiz_fake"
+
+    def load_session(
+        self, tenant_id: str, session_id: str
+    ) -> tuple[str, list[str], bool, bool]:
+        return "", [], False, False
+
+    def complete_session(
+        self, tenant_id: str, session_id: str, score: int | None = None
+    ) -> None:
+        return None
+
+    def list_completed_sessions(
+        self, tenant_id: str, doc_id: str, *, limit: int = 20
+    ) -> list[dict[str, object]]:
+        return [
+            {
+                "session_id": session_id,
+                "score": session.get("score"),
+                "total": len(session["question_ids"]),
+                "created_at": session["created_at"],
+            }
+            for session_id, session in self.sessions.items()
+            if session["tenant_id"] == tenant_id
+            and session["doc_id"] == doc_id
+            and session["completed"]
+        ][:limit]

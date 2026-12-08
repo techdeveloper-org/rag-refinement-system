@@ -351,6 +351,11 @@ class DataAccessExport(_Strict):
     document: Document
     sections: list[TocEntry]
     pii_fields: list[PiiField]
+    # Derived study content held for the caller's document: the generated
+    # Q&A dataset and the caller's graded quiz attempts. Omitted when the
+    # document has none, so legacy consumers see the original shape.
+    qa_pairs: list[QaPairEntry] | None = None
+    quiz_attempts: list[QuizAttempt] | None = None
 
 
 class ErasureReceipt(_Strict):
