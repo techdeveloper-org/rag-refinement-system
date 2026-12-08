@@ -15,7 +15,7 @@ from __future__ import annotations
 import hashlib
 import logging
 from dataclasses import dataclass, field
-from typing import Protocol, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
 from ingestion.unicode_text import normalize_text
 
@@ -106,11 +106,15 @@ class Parser(Protocol):
     lets tests inject a deterministic fake without PyMuPDF or real files.
     """
 
-    def parse(self, data: bytes) -> ParsedDocument:
+    def parse(self, data: bytes, password: str | None = None) -> ParsedDocument:
         """Parse raw PDF bytes into a structural document.
 
         Args:
             data: Raw PDF file bytes.
+            password: Optional user password for password-protected PDFs. When
+                the document is encrypted and this is None the parse fails with
+                a client-facing hint; when provided, the parser authenticates
+                with it and proceeds (never persisted or logged).
 
         Returns:
             A ParsedDocument with pages, layout blocks, native TOC, and hash.
@@ -137,11 +141,13 @@ class PyMuPDFParser:
     in environments where PyMuPDF is not installed.
     """
 
-    def parse(self, data: bytes) -> ParsedDocument:
+    def parse(self, data: bytes, password: str | None = None) -> ParsedDocument:
         """Parse PDF bytes into pages, blocks, and the native bookmark TOC.
 
         Args:
             data: Raw PDF file bytes.
+            password: Optional password for encrypted PDFs; when the document
+                needs one and this is None (or wrong) a ParseError is raised.
 
         Returns:
             A ParsedDocument with per-block typography features and the native
@@ -149,7 +155,8 @@ class PyMuPDFParser:
 
         Raises:
             RuntimeError: When PyMuPDF (``fitz``) is not importable.
-            ParseError: When the PDF is password-protected or exceeds MAX_PDF_BYTES.
+            ParseError: When the PDF is password-protected without a usable
+                password or exceeds MAX_PDF_BYTES.
         """
         try:
             import fitz
@@ -175,11 +182,37 @@ class PyMuPDFParser:
                 "File is not a readable PDF (corrupt, truncated or not PDF at all)"
             ) from exc
         if doc.needs_pass or doc.is_encrypted:
+            if password:
+                # authenticate() returns >0 on success (the lib versions differ on
+                # the exact return convention, so treat any non-zero as granted).
+                if doc.authenticate(password):
+                    # Authenticated in place: subsequent page access works. The
+                    # decrypted bytes are never written anywhere - parsing happens
+                    # on the in-memory stream only.
+                    return self._parse_document(doc, data)
+                doc.close()
+                raise ParseError(
+                    "The provided password does not decrypt this document. "
+                    "Check the password and try again."
+                )
             doc.close()
             raise ParseError(
                 "Document is password-protected and cannot be parsed. "
-                "Please provide an unencrypted version."
+                "Provide the document password with the upload (pdf_password) "
+                "to ingest it."
             )
+        return self._parse_document(doc, data)
+
+    def _parse_document(self, doc: Any, data: bytes) -> ParsedDocument:
+        """Parse an already-opened (and, when needed, authenticated) document.
+
+        ``doc`` is an opened ``fitz.Document`` (typed as ``Any`` because fitz is
+        imported lazily inside the methods that use it).
+        """
+        # fitz is already present (``parse`` opened ``doc`` with it); import it
+        # here for the FitzError type below.
+        import fitz  # noqa: PLC0415 - lazy module import mirrors parse()
+
         try:
             pages_list: list[Page] = []
             for index in range(doc.page_count):

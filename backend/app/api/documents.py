@@ -210,6 +210,7 @@ async def ingest_document_stream(
     residency_region: str = Form(default="GLOBAL"),
     ocr: bool = Form(default=False),
     force_reingest: bool = Form(default=False),
+    pdf_password: str | None = Form(default=None, max_length=128),
     principal: Principal = Depends(rate_limit()),
     ingestor: Ingestor = Depends(get_ingestor),
 ) -> StreamingResponse:
@@ -229,6 +230,8 @@ async def ingest_document_stream(
         residency_region: Data-residency region (FR-028).
         ocr: Force OCR fallback (Scenario C, FR-017).
         force_reingest: Re-run the pipeline even when the hash exists.
+        pdf_password: Optional password for a password-protected PDF; used only
+            in-memory during parsing, never persisted or logged.
         principal: The authenticated, rate-limited caller.
         ingestor: The ingestion pipeline (must support streaming).
 
@@ -266,6 +269,7 @@ async def ingest_document_stream(
             residency_region=residency_region,
             ocr=ocr,
             force_reingest=force_reingest,
+            pdf_password=pdf_password,
         ):
             yield f"event: {event['event']}\ndata: {json.dumps(event, default=str)}\n\n".encode()
 
@@ -287,6 +291,7 @@ async def ingest_document(
     residency_region: str = Form(default="GLOBAL"),
     ocr: bool = Form(default=False),
     force_reingest: bool = Form(default=False),
+    pdf_password: str | None = Form(default=None, max_length=128),
     principal: Principal = Depends(rate_limit()),
     ingestor: Ingestor = Depends(get_ingestor),
 ) -> IngestResponse:
@@ -303,6 +308,9 @@ async def ingest_document(
         no_retention: Purge artifacts after processing (FR-027).
         residency_region: Data-residency region (FR-028).
         ocr: Force OCR fallback (Scenario C, FR-017).
+        pdf_password: Optional password for a password-protected PDF. Used
+            only to authenticate the document in memory during parsing; it is
+            never persisted, logged, or echoed back.
         principal: The authenticated, rate-limited caller.
         ingestor: The ingestion pipeline.
 
@@ -342,6 +350,7 @@ async def ingest_document(
             residency_region=residency_region,
             ocr=ocr,
             force_reingest=force_reingest,
+            pdf_password=pdf_password,
         )
     except DependencyUnavailable as exc:
         raise service_unavailable(str(exc) or "Ingestion dependency unavailable.") from exc

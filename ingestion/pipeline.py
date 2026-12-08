@@ -777,6 +777,7 @@ def ingest_document(
     qa_store: QaPairStore | None = None,
     qa_pairs_per_section: int = DEFAULT_QA_PER_SECTION,
     progress: Callable[[str, dict[str, Any]], None] | None = None,
+    pdf_password: str | None = None,
 ) -> dict[str, Any]:
     """Ingest a document end-to-end and return the contract result dict.
 
@@ -802,6 +803,9 @@ def ingest_document(
             stored answers. None disables the dataset entirely.
         qa_store: Optional durable pair store for the generated dataset.
         qa_pairs_per_section: Maximum pairs generated per section.
+        pdf_password: Optional password for password-protected PDFs. Forwarded
+            to the parser, which authenticates the document in memory; the
+            password is never persisted, logged, or included in any artifact.
 
     Returns:
         ``{doc_id, toc, section_rows_written, chunks_upserted, fallback_only}``.
@@ -845,7 +849,7 @@ def ingest_document(
                 pre_existing=True,
             ).as_dict()
         # Fallback for third-party stores without load_toc: re-derive from bytes.
-        reparsed = parser.parse(doc.data)
+        reparsed = parser.parse(doc.data, pdf_password)
         retoc = extract_toc(reparsed, llm_refiner=llm_refiner)
         return IngestResult(
             doc_id=doc_id,
@@ -855,7 +859,7 @@ def ingest_document(
             fallback_only=retoc.fallback_only,
         ).as_dict()
 
-    parsed = parser.parse(doc.data)
+    parsed = parser.parse(doc.data, pdf_password)
     if parsed.page_count <= 0:
         # A truncated/corrupt file can open in PyMuPDF yet report zero pages.
         # Persisting it would violate sections_page_range_valid (page_end >= 1)

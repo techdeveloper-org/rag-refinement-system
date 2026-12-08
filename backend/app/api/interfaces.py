@@ -265,8 +265,13 @@ class Ingestor(Protocol):
         residency_region: str,
         ocr: bool,
         force_reingest: bool = False,
+        pdf_password: str | None = None,
     ) -> IngestOutcome:
-        """Run parse -> TOC -> chunk -> embed -> upsert; idempotent on hash."""
+        """Run parse -> TOC -> chunk -> embed -> upsert; idempotent on hash.
+
+        ``pdf_password`` unlocks password-protected PDFs in-memory during the
+        parse; implementations must never persist or log it.
+        """
         ...
 
 

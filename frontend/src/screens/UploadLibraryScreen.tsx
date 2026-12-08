@@ -24,6 +24,12 @@ interface ToastState {
   message: string;
 }
 
+/** A file waiting for its document password so the ingest can be retried. */
+interface PendingUnlock {
+  file: File;
+  fields: IngestRequestFields;
+}
+
 /**
  * UploadLibrary screen (FR-001, FR-024, FR-025, FR-026, FR-027, FR-028). Hosts
  * the UploadDropzone and the paginated DocumentLibrary. Upload outcomes
@@ -41,6 +47,8 @@ export function UploadLibraryScreen({ client, onOpenDocument }: UploadLibraryScr
   const [page, setPage] = useState<number>(1);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [pipelineEvents, setPipelineEvents] = useState<IngestProgressEvent[]>([]);
+  const [pendingUnlock, setPendingUnlock] = useState<PendingUnlock | null>(null);
+  const [unlockPassword, setUnlockPassword] = useState<string>("");
 
   const loadPage = useCallback(
     async (targetPage: number): Promise<void> => {
@@ -125,7 +133,19 @@ export function UploadLibraryScreen({ client, onOpenDocument }: UploadLibraryScr
         }
         await loadPage(page);
       } catch (error) {
-        const message = error instanceof ApiError ? error.problem.detail ?? error.problem.title : "Upload failed.";
+        const problem = error instanceof ApiError ? error.problem : null;
+        const message = problem?.detail ?? problem?.title ?? "Upload failed.";
+        // A password-protected PDF surfaces as a 422 parse-error whose detail
+        // explains the pdf_password option. Park the upload and ask for the
+        // password inline instead of leaving the user with a dead-end toast.
+        if (
+          problem !== null &&
+          problem.status === 422 &&
+          message.includes("password-protected")
+        ) {
+          setPendingUnlock({ file, fields });
+          setUnlockPassword("");
+        }
         setToast({ tone: "error", message });
       } finally {
         setUploading(false);
@@ -165,10 +185,64 @@ export function UploadLibraryScreen({ client, onOpenDocument }: UploadLibraryScr
     [client],
   );
 
+  /** Retry the parked upload with the entered document password. */
+  const handleUnlockRetry = useCallback((): void => {
+    if (pendingUnlock === null || unlockPassword.trim() === "") {
+      return;
+    }
+    const { file, fields } = pendingUnlock;
+    setPendingUnlock(null);
+    setToast(null);
+    void handleUpload(file, { ...fields, pdf_password: unlockPassword });
+  }, [pendingUnlock, unlockPassword, handleUpload]);
+
   return (
     <main id="main-content" className="mx-auto flex max-w-5xl flex-col gap-xl px-md py-xl">
       {toast !== null ? (
         <Toast tone={toast.tone} message={toast.message} onDismiss={() => setToast(null)} />
+      ) : null}
+
+      {pendingUnlock !== null ? (
+        <form
+          className="rounded-xl border border-border-default bg-surface-raised p-md shadow-sm"
+          onSubmit={(event) => {
+            event.preventDefault();
+            handleUnlockRetry();
+          }}
+        >
+          <p className="text-body-sm font-medium text-text-primary">
+            {pendingUnlock.file.name} is password-protected
+          </p>
+          <p className="mt-xs text-body-sm text-text-secondary">
+            Enter the document password to unlock and ingest it. The password is
+            used in memory only and is never stored.
+          </p>
+          <div className="mt-sm flex gap-sm">
+            <input
+              type="password"
+              value={unlockPassword}
+              onChange={(event) => setUnlockPassword(event.target.value)}
+              placeholder="Document password"
+              aria-label="Document password"
+              autoComplete="off"
+              className="w-full rounded-lg border border-border-default bg-surface-base px-sm py-xs text-body-sm text-text-primary outline-none focus:border-accent-primary"
+            />
+            <button
+              type="submit"
+              disabled={uploading || unlockPassword.trim() === ""}
+              className="rounded-lg bg-accent-primary px-md py-xs text-body-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Unlock &amp; ingest
+            </button>
+            <button
+              type="button"
+              onClick={() => setPendingUnlock(null)}
+              className="rounded-lg border border-border-default px-md py-xs text-body-sm font-medium text-text-secondary hover:bg-surface-hover"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
       ) : null}
 
       <div>

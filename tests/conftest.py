@@ -182,6 +182,7 @@ class FakeIngestor:
     def __init__(self) -> None:
         """Default to a fresh (non-deduplicated) ingest outcome."""
         self.deduplicated = False
+        self.last_pdf_password: str | None = None
 
     async def ingest_document(
         self,
@@ -194,8 +195,10 @@ class FakeIngestor:
         residency_region: str,
         ocr: bool,
         force_reingest: bool = False,
+        pdf_password: str | None = None,
     ) -> IngestOutcome:
         """Return a deterministic ingest outcome."""
+        self.last_pdf_password = pdf_password
         return IngestOutcome(
             doc_id="doc_new123",
             title=title or "Ingested",

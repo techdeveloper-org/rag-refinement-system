@@ -165,6 +165,9 @@ export class ApiClient {
     if (fields.ocr !== undefined) {
       form.append("ocr", String(fields.ocr));
     }
+    if (fields.pdf_password !== undefined) {
+      form.append("pdf_password", fields.pdf_password);
+    }
     return this.requestJson<IngestResponse>("/v1/documents", {
       method: "POST",
       body: form,
@@ -206,6 +209,9 @@ export class ApiClient {
     }
     if (fields.ocr !== undefined) {
       form.append("ocr", String(fields.ocr));
+    }
+    if (fields.pdf_password !== undefined) {
+      form.append("pdf_password", fields.pdf_password);
     }
     const credential = this.getCredential !== undefined ? this.getCredential() : null;
     const headers: Record<string, string> = { Accept: "text/event-stream" };

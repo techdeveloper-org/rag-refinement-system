@@ -56,8 +56,11 @@ class FakeParser:
         self._template = template
         self.calls = 0
 
-    def parse(self, data: bytes) -> ParsedDocument:
+    def parse(self, data: bytes, password: str | None = None) -> ParsedDocument:
         """Return the template document with a hash derived from ``data``.
+
+        Args:
+            password: Accepted for Parser protocol parity; ignored by the fake.
 
         Args:
             data: Raw bytes (hashed for idempotency).

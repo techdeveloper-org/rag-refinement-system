@@ -48,6 +48,36 @@ def test_ingest_new_document_returns_201(
     assert body["ingest_status"] == "indexed"
 
 
+def test_ingest_forwards_pdf_password_to_ingestor(
+    client: TestClient, auth_headers: dict[str, str], fakes: dict[str, object]
+) -> None:
+    """The optional pdf_password form field reaches the ingestor untouched."""
+    ingestor = fakes["ingestor"]
+    response = client.post(
+        "/v1/documents",
+        headers=auth_headers,
+        files={"file": ("vault.pdf", b"%PDF-1.4 encrypted", "application/pdf")},
+        data={"pdf_password": "vault-secret-99"},
+    )
+    assert response.status_code == 201
+    assert ingestor.last_pdf_password == "vault-secret-99"  # noqa: S105 - test fixture
+
+
+def test_ingest_without_pdf_password_passes_none(
+    client: TestClient, auth_headers: dict[str, str], fakes: dict[str, object]
+) -> None:
+    """Omitting pdf_password forwards None (not an empty string)."""
+    ingestor = fakes["ingestor"]
+    response = client.post(
+        "/v1/documents",
+        headers=auth_headers,
+        files={"file": ("plain.pdf", b"%PDF-1.4 body", "application/pdf")},
+        data={},
+    )
+    assert response.status_code == 201
+    assert ingestor.last_pdf_password is None
+
+
 def test_ingest_deduplicated_returns_200(
     client: TestClient, auth_headers: dict[str, str], fakes: dict[str, object]
 ) -> None:

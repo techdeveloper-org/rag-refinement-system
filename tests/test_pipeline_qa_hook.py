@@ -20,7 +20,7 @@ _LONG_TEXT = (
 class _FakeParser:
     """One-page PDF stand-in with enough text to ground questions."""
 
-    def parse(self, data: bytes) -> ParsedDocument:
+    def parse(self, data: bytes, password: str | None = None) -> ParsedDocument:
         return ParsedDocument(
             page_count=1,
             pages=(Page(number=1, text=_LONG_TEXT, blocks=(), image_count=0),),

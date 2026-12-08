@@ -189,6 +189,8 @@ export interface IngestRequestFields {
   no_retention?: boolean;
   residency_region?: ResidencyRegion;
   ocr?: boolean;
+  /** Password for password-protected PDFs; used in-memory only, never stored. */
+  pdf_password?: string;
 }
 
 /** A relevant section on the routing-only path (RelevantSection schema). */

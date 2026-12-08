@@ -204,6 +204,7 @@ class PipelineIngestor:
                 qa_store=self._qa_store,
                 qa_pairs_per_section=self._qa_pairs_per_section,
                 progress=progress,
+                pdf_password=getattr(self, "_pdf_password", None),
             )
         deduplicated = bool(result.get("pre_existing", False))
         return result, deduplicated
@@ -258,6 +259,7 @@ class PipelineIngestor:
         residency_region: str,
         ocr: bool,
         force_reingest: bool = False,
+        pdf_password: str | None = None,
     ) -> AsyncIterator[dict[str, Any]]:
         """Run the ingest, streaming each pipeline stage as it completes.
 
@@ -275,6 +277,7 @@ class PipelineIngestor:
         from backend.app.errors import ProblemException
 
         self._force_ocr = bool(ocr)
+        self._pdf_password = pdf_password
         doc = IngestInput(
             data=content,
             tenant_id=tenant_id,
@@ -400,6 +403,7 @@ class PipelineIngestor:
         residency_region: str,
         ocr: bool,
         force_reingest: bool = False,
+        pdf_password: str | None = None,
     ) -> IngestOutcome:
         """Run the real ingestion pipeline and map its result to IngestOutcome.
 
@@ -412,6 +416,8 @@ class PipelineIngestor:
             no_retention: When True, persist nothing (DPDP no-retention mode).
             residency_region: Data-residency region (document metadata, FR-028).
             ocr: OCR-fallback flag (contract parity; structure is content-derived).
+            pdf_password: Optional password for encrypted PDFs; forwarded to the
+                parser only, never persisted or logged.
 
         Returns:
             An :class:`IngestOutcome` mirroring the openapi IngestResponse.
@@ -420,6 +426,7 @@ class PipelineIngestor:
         # atomically inside the Postgres transaction that runs before Qdrant
         # upsert, eliminating the DPDP split-brain window (issue #205).
         self._force_ocr = bool(ocr)
+        self._pdf_password = pdf_password
         doc = IngestInput(
             data=content,
             tenant_id=tenant_id,

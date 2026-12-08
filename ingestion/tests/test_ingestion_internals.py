@@ -10,6 +10,7 @@ No real PDF, OpenAI key, or database is used.
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -21,8 +22,11 @@ from ingestion.chunker import (
     chunk_document,
     chunk_section,
 )
-from ingestion.parser import Page, ParsedDocument, PyMuPDFParser
+from ingestion.parser import Page, ParsedDocument, ParseError, PyMuPDFParser
 from ingestion.toc_extractor import TocEntry, _median
+
+# Repo-local scratch path for the encrypted fixture (removed after each test).
+_ENCRYPTED_PDF_PATH = Path(__file__).resolve().parent / ".enc_fixture.pdf"
 
 
 def _doc(pages: list[Page], native_toc: tuple = ()) -> ParsedDocument:
@@ -322,3 +326,60 @@ class TestGenerationPrompt:
         content = messages[0]["content"]
         assert "passage one" in content
         assert "what is the warranty?" in content
+
+
+class TestEncryptedPdfPasswords:
+    """STORY-041: encrypted PDFs unlock with a caller-supplied password.
+
+    A password-protected PDF previously hard-failed the whole ingest; the
+    caller had no way to recover. The parser now authenticates with the
+    password passed alongside the upload and proceeds with parsing.
+    """
+
+    @staticmethod
+    def _encrypted_pdf_bytes(user_pw: str) -> bytes:
+        """Build a real AES-encrypted one-page PDF with PyMuPDF."""
+        import fitz
+
+        doc = fitz.open()
+        page = doc.new_page()
+        page.insert_text((72, 72), "Confidential retention policy: 35 days.")
+        doc.save(
+            _ENCRYPTED_PDF_PATH,
+            encryption=fitz.PDF_ENCRYPT_AES_256,
+            owner_pw=user_pw,
+            user_pw=user_pw,
+        )
+        doc.close()
+        return _ENCRYPTED_PDF_PATH.read_bytes()
+
+    def test_encrypted_without_password_fails_with_hint(self) -> None:
+        """No password: a ParseError explains the pdf_password option."""
+        data = self._encrypted_pdf_bytes("vault-secret-99")
+        try:
+            with pytest.raises(ParseError, match="pdf_password"):
+                PyMuPDFParser().parse(data)
+        finally:
+            _ENCRYPTED_PDF_PATH.unlink(missing_ok=True)
+
+    def test_wrong_password_fails_without_echo(self) -> None:
+        """A wrong password fails; the message must not echo the password."""
+        data = self._encrypted_pdf_bytes("vault-secret-99")
+        try:
+            with pytest.raises(ParseError, match="does not decrypt") as excinfo:
+                PyMuPDFParser().parse(data, password="wrong-guess-11")  # noqa: S106 - test fixture
+            assert "vault-secret-99" not in str(excinfo.value)
+        finally:
+            _ENCRYPTED_PDF_PATH.unlink(missing_ok=True)
+
+    def test_correct_password_parses_the_document(self) -> None:
+        """The right password authenticates in-memory and parsing proceeds."""
+        data = self._encrypted_pdf_bytes("vault-secret-99")
+        try:
+            parsed = PyMuPDFParser().parse(data, password="vault-secret-99")  # noqa: S106 - test fixture
+            assert parsed.page_count == 1
+            assert any(
+                "35 days" in page.text for page in parsed.pages
+            ), "authenticated page text must be readable"
+        finally:
+            _ENCRYPTED_PDF_PATH.unlink(missing_ok=True)
