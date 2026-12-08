@@ -1,0 +1,254 @@
+import { useCallback, useState } from "react";
+import type { ApiClient } from "@/api/client";
+import { ApiError } from "@/api/errors";
+import type {
+  DocumentId,
+  QuizResultItem,
+  QuizResultResponse,
+  QuizStartResponse,
+} from "@/api/types";
+import { Button } from "@/components/Button";
+
+interface QuizScreenProps {
+  client: ApiClient;
+  documentId: DocumentId;
+  /** Navigate back to the document view. */
+  onClose: () => void;
+}
+
+/** The three quiz phases: pick a size, answer, review. */
+type QuizPhase =
+  | { kind: "setup" }
+  | { kind: "active"; quiz: QuizStartResponse; index: number; choices: Record<string, number> }
+  | { kind: "grading" }
+  | { kind: "results"; result: QuizResultResponse }
+  | { kind: "error"; message: string };
+
+/**
+ * QuizScreen (STORY-042): interactive quiz over the document's auto-generated
+ * MCQ study set. Starts a server-side session (answers withheld), collects
+ * one choice per question, then grades server-side and reveals the answers
+ * with a section citation per question so the reader can verify in context.
+ *
+ * @param client - The typed API client.
+ * @param documentId - The document being quizzed.
+ * @param onClose - Return to the document view.
+ */
+export function QuizScreen({ client, documentId, onClose }: QuizScreenProps): JSX.Element {
+  const [phase, setPhase] = useState<QuizPhase>({ kind: "setup" });
+  const [count, setCount] = useState<number>(10);
+
+  const start = useCallback(async (): Promise<void> => {
+    setPhase({ kind: "grading" });
+    try {
+      const quiz = await client.startQuiz(documentId, count);
+      setPhase({ kind: "active", quiz, index: 0, choices: {} });
+    } catch (error) {
+      setPhase({
+        kind: "error",
+        message: error instanceof ApiError ? error.problem.detail ?? error.problem.title : "Could not start the quiz.",
+      });
+    }
+  }, [client, documentId, count]);
+
+  const choose = useCallback(
+    (questionId: string, choice: number): void => {
+      setPhase((current) => {
+        if (current.kind !== "active") {
+          return current;
+        }
+        return {
+          ...current,
+          choices: { ...current.choices, [questionId]: choice },
+        };
+      });
+    },
+    [],
+  );
+
+  const advance = useCallback((): void => {
+    setPhase((current) => {
+      if (current.kind !== "active") {
+        return current;
+      }
+      if (current.index + 1 < current.quiz.questions.length) {
+        return { ...current, index: current.index + 1 };
+      }
+      return current;
+    });
+  }, []);
+
+  const submit = useCallback(async (): Promise<void> => {
+    const current = phase;
+    if (current.kind !== "active") {
+      return;
+    }
+    const answers = current.quiz.questions.map((question) => ({
+      question_id: question.question_id,
+      choice: current.choices[question.question_id] ?? 0,
+    }));
+    setPhase({ kind: "grading" });
+    try {
+      const result = await client.submitQuiz(documentId, current.quiz.session_id, answers);
+      setPhase({ kind: "results", result });
+    } catch (error) {
+      setPhase({
+        kind: "error",
+        message: error instanceof ApiError ? error.problem.detail ?? error.problem.title : "Could not submit the quiz.",
+      });
+    }
+  }, [client, documentId, phase]);
+
+  if (phase.kind === "setup") {
+    return (
+      <section aria-label="Quiz setup" className="rounded-xl border border-border-default bg-surface-raised p-md">
+        <h2 className="text-heading-2 font-bold text-text-primary">Quiz yourself</h2>
+        <p className="mt-xs text-body-sm text-text-secondary">
+          Multiple-choice questions generated from this document. Answers are graded
+          server-side and revealed with the section they came from.
+        </p>
+        <div className="mt-md flex flex-wrap items-center gap-md">
+          <label className="text-body-sm text-text-secondary" htmlFor="quiz-count">
+            Questions
+          </label>
+          <select
+            id="quiz-count"
+            value={count}
+            onChange={(event) => setCount(Number(event.target.value))}
+            className="rounded-lg border border-border-default bg-surface-base px-sm py-xs text-body-sm text-text-primary"
+          >
+            {[5, 10, 15, 20].map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+          <Button onClick={() => void start()}>Start quiz</Button>
+          <Button onClick={onClose}>Back to document</Button>
+        </div>
+      </section>
+    );
+  }
+
+  if (phase.kind === "grading") {
+    return (
+      <section aria-label="Quiz in progress" className="rounded-xl border border-border-default bg-surface-raised p-md">
+        <p className="text-body text-text-secondary">Working&hellip;</p>
+      </section>
+    );
+  }
+
+  if (phase.kind === "error") {
+    return (
+      <section aria-label="Quiz error" className="rounded-xl border border-border-default bg-surface-raised p-md">
+        <p className="text-body text-error" role="alert">
+          {phase.message}
+        </p>
+        <div className="mt-md flex gap-sm">
+          <Button onClick={() => setPhase({ kind: "setup" })}>Try again</Button>
+          <Button onClick={onClose}>Back to document</Button>
+        </div>
+      </section>
+    );
+  }
+
+  if (phase.kind === "results") {
+    const percent = Math.round((phase.result.score / phase.result.total) * 100);
+    return (
+      <section aria-label="Quiz results" className="rounded-xl border border-border-default bg-surface-raised p-md">
+        <h2 className="text-heading-2 font-bold text-text-primary">
+          Score: {phase.result.score}/{phase.result.total} ({percent}%)
+        </h2>
+        <ol className="mt-md flex flex-col gap-md">
+          {phase.result.results.map((item: QuizResultItem) => (
+            <li
+              key={item.question_id}
+              className="rounded-lg border border-border-default bg-surface-base p-sm"
+            >
+              <p className="text-body-sm font-medium text-text-primary">
+                {item.correct ? "\u2713" : "\u2717"} {item.question}
+              </p>
+              {!item.correct ? (
+                <p className="mt-xs text-body-sm text-text-secondary">
+                  You chose {String.fromCharCode(65 + item.chosen)} &mdash; the correct
+                  answer is <strong className="text-text-primary">{String.fromCharCode(65 + item.correct_index)}. {item.correct_option}</strong>.
+                </p>
+              ) : null}
+              <p className="mt-xs text-body-sm text-text-secondary">
+                Source: {item.citation.title} &middot; pages {item.citation.page_start}
+                &ndash;{item.citation.page_end}
+              </p>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-md flex gap-sm">
+          <Button onClick={() => setPhase({ kind: "setup" })}>New quiz</Button>
+          <Button onClick={onClose}>Back to document</Button>
+        </div>
+      </section>
+    );
+  }
+
+  // phase.kind === "active"
+  const active = phase;
+  const question = active.quiz.questions[active.index];
+  if (question === undefined) {
+    // Defensive: an out-of-range index (server shrank the set mid-flight).
+    return (
+      <section aria-label="Quiz error" className="rounded-xl border border-border-default bg-surface-raised p-md">
+        <p className="text-body text-error" role="alert">
+          This question is unavailable.
+        </p>
+        <div className="mt-md flex gap-sm">
+          <Button onClick={() => setPhase({ kind: "setup" })}>Try again</Button>
+          <Button onClick={onClose}>Back to document</Button>
+        </div>
+      </section>
+    );
+  }
+  const chosen = active.choices[question.question_id];
+  const last = active.index + 1 >= active.quiz.questions.length;
+  const answeredCount = Object.keys(active.choices).length;
+
+  return (
+    <section aria-label="Quiz question" className="rounded-xl border border-border-default bg-surface-raised p-md">
+      <p className="text-body-sm text-text-secondary">
+        Question {active.index + 1} of {active.quiz.questions.length}
+        {" \u00b7 "}
+        {answeredCount} answered
+      </p>
+      <h2 className="mt-sm text-heading-3 font-bold text-text-primary">{question.question}</h2>
+      <div role="radiogroup" aria-label="Answer options" className="mt-md flex flex-col gap-sm">
+        {question.options.map((option, index) => {
+          const selected = chosen === index;
+          return (
+            <button
+              key={index}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => choose(question.question_id, index)}
+              className={`rounded-lg border px-md py-sm text-left text-body-sm transition-colors ${
+                selected
+                  ? "border-accent-primary bg-accent-primary/10 font-medium text-text-primary"
+                  : "border-border-default bg-surface-base text-text-primary hover:bg-surface-hover"
+              }`}
+            >
+              <span className="mr-sm font-semibold">{String.fromCharCode(65 + index)}.</span>
+              {option}
+            </button>
+          );
+        })}
+      </div>
+      <div className="mt-md flex items-center justify-between gap-sm">
+        <Button
+          onClick={advance}
+          disabled={chosen === undefined || last}
+        >
+          {last ? "Review & submit" : "Next question"}
+        </Button>
+        <Button onClick={() => void submit()}>Submit now</Button>
+      </div>
+    </section>
+  );
+}

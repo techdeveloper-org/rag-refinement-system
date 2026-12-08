@@ -5,6 +5,7 @@ import type { DocumentId, SectionId, TocEntry, TocResponse } from "@/api/types";
 import { TocSidebar } from "@/components/TocSidebar";
 import { FallbackBanner } from "@/components/FallbackBanner";
 import { QaDatasetPanel } from "@/components/QaDatasetPanel";
+import { QuizScreen } from "@/components/QuizScreen";
 import { LoadingSkeleton } from "@/components/LoadingSkeleton";
 import { ErrorState } from "@/components/ErrorState";
 import { Button } from "@/components/Button";
@@ -37,6 +38,7 @@ export function DocumentViewScreen({
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<ApiError | null>(null);
   const [selected, setSelected] = useState<TocEntry | null>(null);
+  const [quizOpen, setQuizOpen] = useState<boolean>(false);
 
   useEffect(() => {
     let active = true;
@@ -85,8 +87,20 @@ export function DocumentViewScreen({
             ) : null}
             <div className="flex flex-wrap items-center justify-between gap-md">
               <h1 className="text-heading-1 font-bold tracking-tight text-text-primary">{documentTitle}</h1>
-              <Button onClick={onStartChat}>Ask a question</Button>
+              <div className="flex gap-sm">
+                <Button onClick={() => setQuizOpen(true)}>Quiz me</Button>
+                <Button onClick={onStartChat}>Ask a question</Button>
+              </div>
             </div>
+            {quizOpen ? (
+              <div className="mt-lg max-w-2xl">
+                <QuizScreen
+                  client={client}
+                  documentId={documentId}
+                  onClose={() => setQuizOpen(false)}
+                />
+              </div>
+            ) : null}
             {selected !== null ? (
               <p className="mt-md text-body text-text-secondary">
                 Selected section <strong className="text-text-primary">{selected.title}</strong> &middot;

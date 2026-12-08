@@ -246,3 +246,49 @@ export interface ValidationProblemError {
 export interface ValidationProblem extends Problem {
   errors?: ValidationProblemError[];
 }
+
+/** One quiz question as served at start - answers withheld server-side. */
+export interface QuizQuestion {
+  question_id: string;
+  question: string;
+  options: string[];
+  section_id: SectionId;
+  page: number;
+}
+
+/** Body of startDocumentQuiz. */
+export interface QuizStartResponse {
+  session_id: string;
+  document_id: DocumentId;
+  total: number;
+  expires_in_seconds: number;
+  questions: QuizQuestion[];
+}
+
+/** The section a quiz question came from (post-submission citation). */
+export interface QuizCitation {
+  section_id: SectionId;
+  title: string;
+  page_start: number;
+  page_end: number;
+}
+
+/** Per-question grading outcome, with the answer now revealed. */
+export interface QuizResultItem {
+  question_id: string;
+  question: string;
+  chosen: number;
+  correct: boolean;
+  correct_index: number;
+  correct_option: string;
+  citation: QuizCitation;
+}
+
+/** Body of submitDocumentQuiz - score plus per-question outcomes. */
+export interface QuizResultResponse {
+  session_id: string;
+  document_id: DocumentId;
+  score: number;
+  total: number;
+  results: QuizResultItem[];
+}

@@ -8,6 +8,8 @@ import type {
   IngestRequestFields,
   IngestResponse,
   QaDatasetResponse,
+  QuizResultResponse,
+  QuizStartResponse,
   IngestProgressEvent,
   ResidencyRegion,
   RouteRequest,
@@ -289,6 +291,51 @@ export class ApiClient {
       });
     }
     return finalEvent;
+  }
+
+  /**
+   * Start a quiz session over a document's MCQ dataset
+   * (`POST /v1/documents/{id}/quiz`).
+   *
+   * The correct answers never travel with the start payload; grading happens
+   * server-side on submit.
+   *
+   * @param docId - The document to quiz on.
+   * @param count - How many questions to sample (1..20).
+   * @returns The session id and the sampled questions.
+   * @throws {ApiError} 404 when the document has no MCQ pairs yet.
+   */
+  public async startQuiz(docId: DocumentId, count: number = 10): Promise<QuizStartResponse> {
+    return this.requestJson<QuizStartResponse>(
+      `/v1/documents/${encodeURIComponent(docId)}/quiz?count=${count}`,
+      { method: "POST" },
+    );
+  }
+
+  /**
+   * Submit a quiz session for server-side grading
+   * (`POST /v1/documents/{id}/quiz/{sessionId}/submit`).
+   *
+   * @param docId - The quizzed document.
+   * @param sessionId - The session from startQuiz.
+   * @param answers - The chosen option index per question id.
+   * @returns Score, per-question outcomes and section citations.
+   * @throws {ApiError} 404 for an unknown/expired session; 409 when already
+   *   graded.
+   */
+  public async submitQuiz(
+    docId: DocumentId,
+    sessionId: string,
+    answers: ReadonlyArray<{ question_id: string; choice: number }>,
+  ): Promise<QuizResultResponse> {
+    return this.requestJson<QuizResultResponse>(
+      `/v1/documents/${encodeURIComponent(docId)}/quiz/${encodeURIComponent(sessionId)}/submit`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ answers }),
+      },
+    );
   }
 
   /** List ingested documents, paginated (`GET /v1/documents`). */
