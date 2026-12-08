@@ -16,8 +16,8 @@ import functools
 import json
 import math
 import os
-import random
 import re
+import secrets
 from collections.abc import AsyncIterator
 from typing import Annotated
 
@@ -753,7 +753,8 @@ async def start_document_quiz(
         raise document_not_found(
             "This document has no multiple-choice study questions yet."
         )
-    sampled = random.sample(mcq_rows, min(count, len(mcq_rows)))
+    # SystemRandom keeps the sampling unpredictable (and Bandit-clean).
+    sampled = secrets.SystemRandom().sample(mcq_rows, min(count, len(mcq_rows)))
     section_index = {
         section.section_id: section
         for section in await store.get_sections(principal.tenant_id, doc_id)
