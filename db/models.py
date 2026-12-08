@@ -327,3 +327,33 @@ class QaPair(Base):
         Index("idx_qa_pairs_doc_id", "doc_id"),
         Index("idx_qa_pairs_tenant_id", "tenant_id"),
     )
+
+
+class QuizSession(Base):
+    """A server-side quiz attempt over a document's MCQ dataset (STORY-042).
+
+    The sampled question ids live only server-side so the correct answers are
+    never part of the quiz-start payload; grading happens on submit against
+    the recorded list. Sessions expire (a stale start cannot be submitted) and
+    are purged with the document on erasure (derived content).
+    """
+
+    __tablename__ = "quiz_sessions"
+
+    session_id: Mapped[str] = mapped_column(Text, primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(Text, nullable=False)
+    doc_id: Mapped[str] = mapped_column(Text, nullable=False)
+    question_ids: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
+    total: Mapped[int] = mapped_column(Integer, nullable=False)
+    created_at: Mapped[_dt.datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    completed_at: Mapped[_dt.datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    expires_at: Mapped[_dt.datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+    __table_args__ = (
+        Index("idx_quiz_sessions_tenant_id", "tenant_id"),
+        Index("idx_quiz_sessions_doc_id", "doc_id"),
+    )

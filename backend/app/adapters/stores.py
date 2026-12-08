@@ -19,8 +19,8 @@ import threading
 import uuid
 from typing import Any
 
-from db.models import Document, QaPair, Section
-from sqlalchemy import create_engine, delete, func, insert, select
+from db.models import Document, QaPair, QuizSession, Section
+from sqlalchemy import create_engine, delete, func, insert, select, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -862,3 +862,122 @@ class QdrantChunkRetriever:
                 )
             )
         return passages
+
+
+class QuizSessionStore:
+    """Durable quiz sessions over a document's MCQ dataset (STORY-042).
+
+    The sampled question ids are recorded server-side at quiz start, so the
+    correct answers never travel to the client before submission and grading
+    is server-side. Sessions expire; grading a completed or expired session is
+    rejected. Sessions are purged with the document on erasure.
+    """
+
+    def __init__(self, session_factory: sessionmaker[Session]) -> None:
+        self._session_factory = session_factory
+
+    @classmethod
+    def from_database_url(cls, database_url: str) -> QuizSessionStore:
+        """Build a quiz session store from a synchronous PostgreSQL DSN."""
+        engine_kwargs: dict[str, object] = {"pool_pre_ping": True}
+        if not database_url.startswith("sqlite"):
+            engine_kwargs.update(
+                pool_size=2,
+                max_overflow=3,
+                pool_timeout=30,
+                pool_recycle=3600,
+            )
+        engine = create_engine(database_url, **engine_kwargs)
+        factory = sessionmaker(engine, expire_on_commit=False)
+        return cls(factory)
+
+    def create_session(
+        self, tenant_id: str, doc_id: str, question_ids: list[str], ttl_seconds: int
+    ) -> str:
+        """Record a new quiz session and return its id.
+
+        Args:
+            tenant_id: Owning tenant (IDOR isolation key).
+            doc_id: The quizzed document.
+            question_ids: The sampled qa_ids, in quiz order.
+            ttl_seconds: How long the session stays submittable.
+
+        Returns:
+            The fresh session id.
+        """
+        import datetime as _dt
+
+        session_id = f"quiz_{uuid.uuid4().hex}"
+        now = _dt.datetime.now(_dt.UTC)
+        stmt = insert(QuizSession).values(
+            session_id=session_id,
+            tenant_id=tenant_id,
+            doc_id=doc_id,
+            question_ids=question_ids,
+            total=len(question_ids),
+            created_at=now,
+            expires_at=now + _dt.timedelta(seconds=ttl_seconds),
+        )
+        try:
+            with self._session_factory() as session:
+                session.execute(stmt)
+                session.commit()
+        except SQLAlchemyError as exc:
+            raise DependencyUnavailable("structure store unreachable") from exc
+        return session_id
+
+    def load_session(
+        self, tenant_id: str, session_id: str
+    ) -> tuple[str, list[str], bool, bool]:
+        """Load a session's doc, question ids and state (tenant-scoped).
+
+        Args:
+            tenant_id: Owning tenant (IDOR isolation key).
+            session_id: The session to load.
+
+        Returns:
+            ``(doc_id, question_ids, completed, expired)``; the tuple is
+            ``("", [], False, False)`` when the session does not exist for the
+            tenant (cross-tenant lookups resolve as missing, not a leak).
+        """
+        import datetime as _dt
+
+        stmt = select(QuizSession).where(
+            QuizSession.tenant_id == tenant_id,
+            QuizSession.session_id == session_id,
+        )
+        try:
+            with self._session_factory() as session:
+                row = session.execute(stmt).scalar_one_or_none()
+        except SQLAlchemyError as exc:
+            raise DependencyUnavailable("structure store unreachable") from exc
+        if row is None:
+            return "", [], False, False
+        completed = row.completed_at is not None
+        # SQLite (the local stack) returns naive datetimes; Postgres returns
+        # aware ones. Normalize before comparing so both behave identically.
+        expires_at = row.expires_at
+        if expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=_dt.UTC)
+        expired = expires_at <= _dt.datetime.now(_dt.UTC)
+        ids = [str(qid) for qid in row.question_ids]
+        return row.doc_id, ids, completed, expired
+
+    def complete_session(self, tenant_id: str, session_id: str) -> None:
+        """Mark a session completed (a session grades exactly once)."""
+        import datetime as _dt
+
+        stmt = (
+            update(QuizSession)
+            .where(
+                QuizSession.tenant_id == tenant_id,
+                QuizSession.session_id == session_id,
+            )
+            .values(completed_at=_dt.datetime.now(_dt.UTC))
+        )
+        try:
+            with self._session_factory() as session:
+                session.execute(stmt)
+                session.commit()
+        except SQLAlchemyError as exc:
+            raise DependencyUnavailable("structure store unreachable") from exc

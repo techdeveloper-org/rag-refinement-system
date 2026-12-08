@@ -16,6 +16,7 @@ import functools
 import json
 import math
 import os
+import random
 import re
 from collections.abc import AsyncIterator
 from typing import Annotated
@@ -24,7 +25,13 @@ import anyio
 from fastapi import APIRouter, Depends, File, Form, Path, Query, Response, UploadFile, status
 from fastapi.responses import StreamingResponse
 
-from backend.app.api.dependencies import get_document_store, get_ingestor, get_qa_pair_store
+from backend.app.adapters.stores import QuizSessionStore
+from backend.app.api.dependencies import (
+    get_document_store,
+    get_ingestor,
+    get_qa_pair_store,
+    get_quiz_session_store,
+)
 from backend.app.api.helpers import build_pii_inventory
 from backend.app.api.interfaces import (
     DependencyUnavailable,
@@ -42,6 +49,12 @@ from backend.app.api.schemas import (
     Pagination,
     QaDatasetResponse,
     QaPairEntry,
+    QuizCitation,
+    QuizQuestion,
+    QuizResultItem,
+    QuizResultResponse,
+    QuizStartResponse,
+    QuizSubmitRequest,
     TocEntry,
     TocResponse,
 )
@@ -672,4 +685,211 @@ async def export_document_data(
         document=_to_document_schema(record),
         sections=[_to_toc_entry(section) for section in sections],
         pii_fields=build_pii_inventory(record, sections),
+    )
+
+
+_QUIZ_TTL_SECONDS = 3600
+"""A quiz session stays submittable for one hour after it starts."""
+
+
+def _quiz_already_graded() -> ProblemException:
+    """Build a 409 QUIZ_ALREADY_GRADED problem."""
+    return ProblemException(
+        status_code=status.HTTP_409_CONFLICT,
+        code="QUIZ_ALREADY_GRADED",
+        title="Conflict",
+        detail="This quiz was already submitted.",
+        problem_type="quiz-already-graded",
+    )
+
+
+@router.post(
+    "/{doc_id}/quiz",
+    operation_id="startDocumentQuiz",
+    response_model=QuizStartResponse,
+    response_model_exclude_none=True,
+    status_code=201,
+)
+async def start_document_quiz(
+    doc_id: _DocumentIdPath,
+    count: int = Query(default=10, ge=1, le=20),
+    principal: Principal = Depends(rate_limit()),
+    store: DocumentStore = Depends(get_document_store),
+    qa_store: QaQueryStore = Depends(get_qa_pair_store),
+    quiz_store: QuizSessionStore = Depends(get_quiz_session_store),
+) -> QuizStartResponse:
+    """Start a quiz session over the document's MCQ dataset (STORY-042).
+
+    Samples ``count`` MCQ pairs at random and records them server-side. The
+    response carries questions + options but never the correct answers -
+    grading happens server-side on submit, so the client cannot read the key.
+
+    Args:
+        doc_id: The document identifier.
+        count: How many questions to sample (1..20).
+        principal: The authenticated, rate-limited caller.
+        store: Tenant-scoped document store (ownership guard).
+        qa_store: The Q&A pair store.
+        quiz_store: The quiz session store.
+
+    Returns:
+        A :class:`QuizStartResponse` with the sampled questions.
+
+    Raises:
+        ProblemException: 404 when the document or its MCQ dataset is absent
+            for the tenant; 503 when a store is unreachable.
+    """
+    try:
+        record = await store.get_document(principal.tenant_id, doc_id)
+    except DependencyUnavailable as exc:
+        raise service_unavailable(str(exc) or "Document store unavailable.") from exc
+    if record is None:
+        raise document_not_found()
+    rows = await anyio.to_thread.run_sync(
+        functools.partial(qa_store.list_qa_pairs, principal.tenant_id, doc_id)
+    )
+    mcq_rows = [row for row in rows if row.question_type == "mcq" and row.options]
+    if not mcq_rows:
+        raise document_not_found(
+            "This document has no multiple-choice study questions yet."
+        )
+    sampled = random.sample(mcq_rows, min(count, len(mcq_rows)))
+    section_index = {
+        section.section_id: section
+        for section in await store.get_sections(principal.tenant_id, doc_id)
+    }
+    questions: list[QuizQuestion] = []
+    for row in sampled:
+        # Skip sampled pairs whose section vanished (defensive; qa_pairs are
+        # generated from persisted sections).
+        if row.section_id not in section_index:
+            continue
+        questions.append(
+            QuizQuestion(
+                question_id=row.qa_id,
+                question=row.question,
+                options=list(row.options or ()),
+                section_id=row.section_id,
+                page=row.page,
+            )
+        )
+    if not questions:
+        raise document_not_found("This document's quiz sections are unavailable.")
+    session_id = await anyio.to_thread.run_sync(
+        functools.partial(
+            quiz_store.create_session,
+            principal.tenant_id,
+            doc_id,
+            [q.question_id for q in questions],
+            _QUIZ_TTL_SECONDS,
+        )
+    )
+    return QuizStartResponse(
+        session_id=session_id,
+        document_id=doc_id,
+        total=len(questions),
+        expires_in_seconds=_QUIZ_TTL_SECONDS,
+        questions=questions,
+    )
+
+
+@router.post(
+    "/{doc_id}/quiz/{session_id}/submit",
+    operation_id="submitDocumentQuiz",
+    response_model=QuizResultResponse,
+    response_model_exclude_none=True,
+)
+async def submit_document_quiz(
+    doc_id: _DocumentIdPath,
+    session_id: str,
+    submission: QuizSubmitRequest,
+    principal: Principal = Depends(rate_limit()),
+    store: DocumentStore = Depends(get_document_store),
+    qa_store: QaQueryStore = Depends(get_qa_pair_store),
+    quiz_store: QuizSessionStore = Depends(get_quiz_session_store),
+) -> QuizResultResponse:
+    """Grade a quiz session server-side and reveal the answers (STORY-042).
+
+    Args:
+        doc_id: The document identifier.
+        session_id: The session returned by startDocumentQuiz.
+        submission: The caller's chosen option per question.
+        principal: The authenticated, rate-limited caller.
+        store: Tenant-scoped document store (ownership guard).
+        qa_store: The Q&A pair store.
+        quiz_store: The quiz session store.
+
+    Returns:
+        A :class:`QuizResultResponse` with the score, per-question outcomes
+        and section citations.
+
+    Raises:
+        ProblemException: 404 for an unknown/expired session (never leaks
+            whether a session id exists for another tenant); 409 when the
+            session was already graded.
+    """
+    try:
+        record = await store.get_document(principal.tenant_id, doc_id)
+    except DependencyUnavailable as exc:
+        raise service_unavailable(str(exc) or "Document store unavailable.") from exc
+    if record is None:
+        raise document_not_found()
+    session_doc, question_ids, completed, expired = await anyio.to_thread.run_sync(
+        functools.partial(quiz_store.load_session, principal.tenant_id, session_id)
+    )
+    if session_doc != doc_id or expired:
+        # A session from another document/tenant or an expired one is uniformly
+        # "not found" - no state distinction to probe with.
+        raise document_not_found("No such quiz session for this document.")
+    if completed:
+        raise _quiz_already_graded()
+    pairs = await anyio.to_thread.run_sync(
+        functools.partial(qa_store.list_qa_pairs, principal.tenant_id, doc_id)
+    )
+    by_id = {row.qa_id: row for row in pairs}
+    section_index = {
+        section.section_id: section
+        for section in await store.get_sections(principal.tenant_id, doc_id)
+    }
+    chosen_by_id = {answer.question_id: answer.choice for answer in submission.answers}
+    results: list[QuizResultItem] = []
+    score = 0
+    for question_id in question_ids:
+        row = by_id.get(question_id)
+        if row is None or not row.options or row.answer_index is None:
+            # The pair was purged mid-session (erasure) - drop it from grading.
+            continue
+        chosen = chosen_by_id.get(question_id)
+        section = section_index.get(row.section_id)
+        citation = QuizCitation(
+            section_id=row.section_id,
+            title=section.title if section and section.title else "Section",
+            page_start=section.page_start if section else row.page,
+            page_end=section.page_end if section else row.page,
+        )
+        is_correct = chosen is not None and chosen == row.answer_index
+        if is_correct:
+            score += 1
+        results.append(
+            QuizResultItem(
+                question_id=question_id,
+                question=row.question,
+                chosen=chosen if chosen is not None else 0,
+                correct=is_correct,
+                correct_index=row.answer_index,
+                correct_option=list(row.options)[row.answer_index],
+                citation=citation,
+            )
+        )
+    if not results:
+        raise document_not_found("This quiz's questions are no longer available.")
+    await anyio.to_thread.run_sync(
+        functools.partial(quiz_store.complete_session, principal.tenant_id, session_id)
+    )
+    return QuizResultResponse(
+        session_id=session_id,
+        document_id=doc_id,
+        score=score,
+        total=len(results),
+        results=results,
     )

@@ -358,3 +358,67 @@ class ErasureReceipt(_Strict):
     doc_id: DocumentId
     erased: bool
     accepted_at: str
+
+
+class QuizQuestion(_Strict):
+    """One quiz question as served at start - answers withheld server-side."""
+
+    question_id: str
+    question: str
+    options: list[str]
+    section_id: str
+    page: Annotated[int, Field(ge=1)]
+
+
+class QuizStartResponse(_Strict):
+    """Body of startDocumentQuiz - the sampled questions, answers withheld."""
+
+    session_id: str
+    document_id: DocumentId
+    total: Annotated[int, Field(ge=1)]
+    expires_in_seconds: Annotated[int, Field(ge=1)]
+    questions: list[QuizQuestion]
+
+
+class QuizAnswerIn(_Strict):
+    """One submitted answer (the chosen option index)."""
+
+    question_id: str
+    choice: Annotated[int, Field(ge=0, le=3)]
+
+
+class QuizSubmitRequest(_Strict):
+    """Body of submitDocumentQuiz - the caller's chosen option per question."""
+
+    answers: Annotated[list[QuizAnswerIn], Field(min_length=1, max_length=20)]
+
+
+class QuizCitation(_Strict):
+    """The section a quiz question came from (post-submission citation)."""
+
+    section_id: str
+    title: str
+    page_start: Annotated[int, Field(ge=1)]
+    page_end: Annotated[int, Field(ge=1)]
+
+
+class QuizResultItem(_Strict):
+    """Per-question grading outcome, with the answer now revealed."""
+
+    question_id: str
+    question: str
+    chosen: Annotated[int, Field(ge=0, le=3)]
+    correct: bool
+    correct_index: Annotated[int, Field(ge=0, le=3)]
+    correct_option: str
+    citation: QuizCitation
+
+
+class QuizResultResponse(_Strict):
+    """Body of submitDocumentQuiz - score plus per-question outcomes."""
+
+    session_id: str
+    document_id: DocumentId
+    score: Annotated[int, Field(ge=0)]
+    total: Annotated[int, Field(ge=1)]
+    results: list[QuizResultItem]

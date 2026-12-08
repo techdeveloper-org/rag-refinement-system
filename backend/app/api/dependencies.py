@@ -29,6 +29,7 @@ import threading
 
 from router.llm import RouterLLM
 
+from backend.app.adapters.stores import QuizSessionStore
 from backend.app.api.interfaces import (
     DocumentStore,
     GenerationLLM,
@@ -310,6 +311,39 @@ def get_qa_pair_store() -> QaQueryStore:
 
             _qa_pair_store_cache = SqlAlchemySectionStore.from_database_url(sync_url)
     return _qa_pair_store_cache  # type: ignore[return-value]
+
+
+_quiz_session_store_cache: object | None = None
+
+
+def get_quiz_session_store() -> QuizSessionStore:
+    """Provide the process-wide quiz session store (STORY-042).
+
+    Shares the sync engine with the Q&A pair store so both derived-content
+    stores see the same database and the erasure purge covers both.
+
+    Returns:
+        A :class:`QuizSessionStore`.
+
+    Raises:
+        ProblemException: 503 when no sync database URL is configured.
+    """
+    global _quiz_session_store_cache
+    with _singleton_lock:
+        if _quiz_session_store_cache is None:
+            settings = get_settings()
+            sync_url = settings.database_sync_url
+            if not sync_url and settings.database_url:
+                from sqlalchemy.engine.url import make_url as _make_url
+
+                _parsed = _make_url(settings.database_url)
+                sync_url = str(_parsed.set(drivername="postgresql+psycopg"))
+            if not sync_url:
+                raise service_unavailable("The quiz session store is not configured.")
+            from backend.app.adapters.stores import QuizSessionStore
+
+            _quiz_session_store_cache = QuizSessionStore.from_database_url(sync_url)
+    return _quiz_session_store_cache  # type: ignore[return-value]
 
 
 def get_generation_llm() -> GenerationLLM:

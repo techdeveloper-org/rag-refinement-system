@@ -19,7 +19,14 @@ from __future__ import annotations
 import datetime as _dt
 import logging
 
-from db.models import ERASURE_STORE_VALUES, Document, ErasureOutbox, QaPair, Section
+from db.models import (
+    ERASURE_STORE_VALUES,
+    Document,
+    ErasureOutbox,
+    QaPair,
+    QuizSession,
+    Section,
+)
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
@@ -303,6 +310,14 @@ class SqlAlchemyDocumentStore:
                         delete(QaPair).where(
                             QaPair.doc_id == doc_id,
                             QaPair.tenant_id == tenant_id,
+                        )
+                    )
+                    # Quiz sessions are derived content too: a session whose
+                    # questions were purged could never be graded honestly.
+                    await session.execute(
+                        delete(QuizSession).where(
+                            QuizSession.doc_id == doc_id,
+                            QuizSession.tenant_id == tenant_id,
                         )
                     )
                     for store in ERASURE_STORE_VALUES:
