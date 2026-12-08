@@ -58,7 +58,7 @@ export function TocSidebar({ toc, selectedSectionId, onSelectSection }: TocSideb
   return (
     <nav
       aria-label="Document table of contents"
-      className="w-toc-sidebar shrink-0 bg-surface-alt"
+      className="w-full shrink-0 border-b border-border-subtle bg-surface-alt lg:w-toc-sidebar lg:border-b-0"
     >
       {toc.fallback_only || toc.toc.length === 0 ? (
         <p className="px-md py-md text-body-sm text-text-secondary">

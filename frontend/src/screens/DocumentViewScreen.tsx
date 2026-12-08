@@ -69,7 +69,7 @@ export function DocumentViewScreen({
   const selectedId: SectionId | undefined = selected?.section_id;
 
   return (
-    <main id="main-content" className="flex min-h-[60vh]">
+    <main id="main-content" className="flex min-h-[60vh] flex-col lg:flex-row">
       {loading ? (
         <div className="w-toc-sidebar p-md">
           <LoadingSkeleton variant="bar" />

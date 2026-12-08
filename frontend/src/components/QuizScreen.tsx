@@ -354,7 +354,7 @@ export function QuizScreen({ client, documentId, onClose, onJumpToSection }: Qui
               aria-checked={selected}
               onClick={() => choose(question.question_id, index)}
               style={{ "--stagger-i": index } as CSSProperties}
-              className={`rise-in min-h-[44px] rounded-lg border px-md py-sm text-left text-body-sm transition-[border-color,background-color,box-shadow,transform] duration-150 ease-standard hover:-translate-y-px ${
+              className={`rise-in min-h-[48px] rounded-lg border px-md py-sm text-left text-body-sm transition-[border-color,background-color,box-shadow,transform] duration-150 ease-standard hover:-translate-y-px ${
                 selected
                   ? "border-accent-primary bg-accent-soft font-medium text-text-primary shadow-elevation-1 ring-1 ring-accent-primary"
                   : "border-border-default bg-surface-base text-text-primary hover:border-border-subtle hover:bg-surface-alt"

@@ -185,7 +185,7 @@ export function SignInScreen({ client, onSignedIn }: SignInScreenProps): JSX.Ele
             value={value}
             onChange={(event) => setValue(event.target.value)}
             placeholder={kind === "jwt" ? "eyJhbGciOi…" : "ak_live_…"}
-            className="mt-sm w-full rounded-md border border-border-subtle bg-surface px-md py-sm font-mono text-body-sm text-text-primary shadow-inner outline-none transition-colors placeholder:text-text-secondary focus:border-primary"
+            className="mt-sm min-h-[48px] w-full rounded-md border border-border-subtle bg-surface px-md py-sm font-mono text-body-sm text-text-primary shadow-inner outline-none transition-colors placeholder:text-text-secondary focus:border-primary"
           />
 
           {error !== null ? (

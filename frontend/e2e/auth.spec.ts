@@ -1,0 +1,67 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { expect, test } from "./fixtures";
+import { openLibrary } from "./fixtures";
+
+const TOKEN_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".auth-token");
+
+test.describe("auth: sign-in gate", () => {
+  test("an unsigned-in visitor sees the sign-in screen, not the library", async ({ page }) => {
+    // No credential injection: this test uses a bare context.
+    await page.addInitScript(() => {
+      window.sessionStorage.clear();
+    });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: /sign in/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /document library/i })).toBeHidden();
+  });
+
+  test("a garbage token is rejected with the visible problem message", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.sessionStorage.clear();
+    });
+    await page.goto("/");
+    const input = page.getByLabel(/bearer token/i);
+    await input.fill("not-a-real-token");
+    await page.getByRole("button", { name: /verify & sign in/i }).click();
+    await expect(page.getByText(/rejected/i)).toBeVisible({ timeout: 20_000 });
+  });
+
+  test("a valid token signs in via the UI and survives a reload", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.sessionStorage.clear();
+    });
+    await page.goto("/");
+    const input = page.getByLabel(/bearer token/i);
+    const token = fs.readFileSync(TOKEN_FILE, "utf-8").trim();
+    await input.fill(token);
+    await page.getByRole("button", { name: /verify & sign in/i }).click();
+    await expect(page.getByRole("heading", { name: /document library/i })).toBeVisible({ timeout: 20_000 });
+    await page.reload();
+    await expect(page.getByRole("heading", { name: /document library/i })).toBeVisible();
+  });
+
+  test("sign out returns to the sign-in screen and clears the session", async ({ page, signedIn }) => {
+    void signedIn; // init script injects the credential
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: /document library/i })).toBeVisible();
+    await page.getByRole("button", { name: /sign out/i }).click();
+    await expect(page.getByRole("heading", { name: /sign in/i })).toBeVisible();
+    // The credential must actually be gone (reload stays signed out).
+    await page.reload();
+    await expect(page.getByRole("heading", { name: /sign in/i })).toBeVisible();
+  });
+});
+
+test.describe("auth: signed-in smoke", () => {
+  test("library loads with documents and the design system renders", async ({ page, signedIn }) => {
+    await openLibrary(page);
+    // Fraunces display face loaded (signature typography).
+    const fontsLoaded = await page.evaluate(() => document.fonts.check("700 16px Fraunces"));
+    expect(fontsLoaded).toBe(true);
+    const docCount = ((await signedIn.apiGet("/v1/documents?limit=1")) as { pagination?: { total_count?: number } })
+      .pagination?.total_count ?? 0;
+    expect(docCount).toBeGreaterThan(0);
+  });
+});

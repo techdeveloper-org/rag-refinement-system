@@ -21,5 +21,7 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
     css: true,
+    // e2e/*.spec.ts belongs to Playwright (real-browser suite), not jsdom.
+    exclude: ["**/node_modules/**", "e2e/**", "playwright-report/**"],
   },
 });

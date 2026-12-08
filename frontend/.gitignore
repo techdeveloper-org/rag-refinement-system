@@ -3,3 +3,8 @@ dist/
 *.local
 .vite/
 coverage/
+# Playwright artifacts (local-only; traces/videos and the minted token)
+e2e/.auth-token
+test-results/
+playwright-report/
+blob-report/

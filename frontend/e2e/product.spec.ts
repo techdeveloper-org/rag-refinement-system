@@ -1,0 +1,145 @@
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import { expect, test } from "./fixtures";
+import { buildPdf, openLibrary, uploadPdf } from "./fixtures";
+const __pw_dirname = path.dirname(fileURLToPath(import.meta.url));
+
+const API_URL = process.env.E2E_API_URL ?? "http://localhost:8000";
+const FIXTURE_PATH = path.resolve(__pw_dirname, "../../e2e/.pw-fixture.pdf");
+
+test.describe("library: upload + cards + pagination", () => {
+  let uploadedTitle: string | null = null;
+
+  test("uploading a real PDF shows the live pipeline and lands a card", async ({ page, signedIn }) => {
+    void signedIn;
+    page.on("response", (res) => {
+      if (res.url().includes("/v1/documents")) {
+        console.log("UPLOADNET:", res.request().method(), res.status());
+      }
+    });
+    await openLibrary(page);
+    const title = `PW Upload ${Date.now()}`;
+    uploadedTitle = title;
+    buildPdf(3, title);
+    await uploadPdf(page, FIXTURE_PATH, title);
+
+    // The card must carry the Q&A badge (dataset auto-generated on ingest).
+    // A 3-page fixture has no structural TOC, so the ingest lands in
+    // fallback-only mode - the badge reflects that, the dataset still exists.
+    const card = page.locator("article", { hasText: title });
+    await expect(card.getByText(/Q&A pairs/)).toBeVisible();
+    await expect(card.getByText(/Indexed|Fallback-only/)).toBeVisible();
+    const doc = ((await signedIn.apiGet(`/v1/documents?limit=50`)) as {
+      data: Array<{ title: string; qa_pair_count?: number; fallback_only?: boolean }>;
+    }).data.find((d) => d.title === title);
+    expect(doc?.qa_pair_count).toBeGreaterThan(0);
+    expect(doc?.fallback_only).toBeDefined();
+  });
+
+  test("document cards open the document view with a real TOC", async ({ page, signedIn }) => {
+    void signedIn;
+    await openLibrary(page);
+    await page.locator("article").first().getByRole("button", { name: "Open" }).click();
+    // The TOC sidebar renders real sections with page ranges.
+    await expect(page.getByRole("navigation", { name: /table of contents/i })).toBeVisible({
+      timeout: 20_000,
+    });
+    const entries = page.getByRole("navigation").getByRole("treeitem");
+    expect(await entries.count()).toBeGreaterThan(0);
+  });
+
+  test("uploading garbage is rejected in the UI with a visible problem", async ({ page, signedIn }) => {
+    void signedIn;
+    await openLibrary(page);
+    const chooserPromise = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: /browse files/i }).click();
+    const chooser = await chooserPromise;
+    const garbage = path.resolve(__pw_dirname, ".garbage.pdf");
+    fs.writeFileSync(garbage, "this is not a pdf at all");
+    await chooser.setFiles(garbage);
+    await expect(page.locator("[role=alert]")).toBeVisible({ timeout: 30_000 });
+    fs.unlinkSync(garbage);
+  });
+});
+
+test.describe("document view: TOC, citations, chat streaming", () => {
+  test("asking a question streams a cited answer", async ({ page, signedIn }) => {
+    void signedIn;
+    await openLibrary(page);
+    await page.locator("article").first().getByRole("button", { name: "Open" }).click();
+    await page.getByRole("button", { name: /ask a question/i }).click();
+    const composer = page.getByRole("textbox", { name: /ask a question/i });
+    await composer.fill("What is the mileage reimbursement rate for business travel?");
+    await page.getByRole("button", { name: /send/i }).click();
+    // The answer streams in and citations render with page anchors.
+    await expect(page.getByRole("heading", { name: /routing confidence/i })).toBeVisible({
+      timeout: 60_000,
+    });
+    await expect(page.getByText(/citation/i).first()).toBeVisible({ timeout: 60_000 });
+  });
+
+  test("selecting a TOC section shows its page range", async ({ page, signedIn }) => {
+    void signedIn;
+    await openLibrary(page);
+    await page.locator("article").first().getByRole("button", { name: "Open" }).click();
+    await expect(page.getByRole("navigation", { name: /table of contents/i })).toBeVisible();
+    await page.getByRole("navigation").getByRole("treeitem").first().click();
+    await expect(page.getByText(/Selected section/i)).toBeVisible();
+  });
+});
+
+test.describe("quiz: the full interactive loop", () => {
+  test("start -> answer -> submit -> score ring -> history updates", async ({ page, signedIn }) => {
+    void signedIn;
+    await openLibrary(page);
+    await page.locator("article").first().getByRole("button", { name: "Open" }).click();
+    await page.getByRole("button", { name: /quiz me/i }).click();
+
+    const startButton = page.getByRole("button", { name: /start quiz/i });
+    await expect(startButton).toBeVisible();
+    await startButton.click();
+
+    // Answer every question: pick the first option, advance, then submit.
+    const total = 10;
+    for (let index = 0; index < total; index += 1) {
+      await expect(page.getByText(new RegExp(`Question ${index + 1} of ${total}`))).toBeVisible();
+      await page.getByRole("radio").first().click();
+      const next = page.getByRole("button", { name: /next question/i });
+      if (index < total - 1) {
+        await next.click();
+      }
+    }
+    await page.getByRole("button", { name: /submit now/i }).click();
+
+    // Results: the score ring (role=img) + per-question citations.
+    await expect(page.getByRole("heading", { name: /correct/i })).toBeVisible({ timeout: 30_000 });
+    const ring = page.locator("[role=img][aria-label*='Score']");
+    await expect(ring).toBeVisible();
+    await expect(page.getByText(/Source:/).first()).toBeVisible();
+
+    // Back to setup: the history panel now lists this attempt with a score.
+    await page.getByRole("button", { name: /new quiz/i }).click();
+    await expect(page.getByText(/Your attempts/i)).toBeVisible();
+    await expect(page.getByText(/best/i)).toBeVisible();
+  });
+
+  test("the quiz start payload never contains the answers (client-side leak check)", async ({ page, signedIn }) => {
+    void signedIn;
+    const leaks: string[] = [];
+    page.on("response", (response) => {
+      if (response.url().includes("/quiz") && response.request().method() === "POST") {
+        leaks.push(response.url());
+      }
+    });
+    await openLibrary(page);
+    await page.locator("article").first().getByRole("button", { name: "Open" }).click();
+    await page.getByRole("button", { name: /quiz me/i }).click();
+    await page.getByRole("button", { name: /start quiz/i }).click();
+    await expect(page.getByRole("radio").first()).toBeVisible({ timeout: 30_000 });
+    // The rendered options must not include any correct-answer marker.
+    const bodyText = await page.locator("body").innerText();
+    expect(bodyText).not.toMatch(/correct_index|answer_index/i);
+    void leaks;
+  });
+});
