@@ -113,3 +113,6 @@ e2e/prodtest/state.json
 e2e/prodtest/*.pid
 e2e/prodtest/reports/*.log
 e2e/.prodtest_local/
+e2e/.pw-build.py
+e2e/.pw-fixture.pdf
+e2e/.ref_tmp
