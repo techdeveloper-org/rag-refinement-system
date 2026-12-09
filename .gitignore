@@ -92,6 +92,9 @@ docker-compose.override.yml
 
 # Local E2E harness runtime artifacts (logs, pids, SQLite + embedded Qdrant data).
 e2e/.local/
+e2e/.ci-sim/
+e2e/.shots/
+e2e/prodtest/reports/*.json
 e2e/api.log
 e2e/api.pid
 e2e/web.log
