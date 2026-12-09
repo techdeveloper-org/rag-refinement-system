@@ -4,7 +4,16 @@ import tsparser from "@typescript-eslint/parser";
 import reactHooks from "eslint-plugin-react-hooks";
 
 export default [
-  { ignores: ["dist", "node_modules"] },
+  {
+    ignores: [
+      "dist",
+      "node_modules",
+      // Playwright artifacts and the real-browser suite (its own runner).
+      "playwright-report",
+      "test-results",
+      "e2e",
+    ],
+  },
   js.configs.recommended,
   {
     files: ["src/**/*.{ts,tsx}"],

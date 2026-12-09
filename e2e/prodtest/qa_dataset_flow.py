@@ -481,12 +481,12 @@ def main() -> int:
         "RAG_SETTINGS_ENV_FILE": "",
         "QA_GENERATOR_PROVIDER": "off",
     }
-    subprocess.run(
+    subprocess.run(  # noqa: S603 - fixed argv, no shell, no user input
         [sys.executable, str(ROOT / "e2e" / "local_stack.py"), "stop", "--port", "8010"],
         check=False,
         capture_output=True,
     )
-    subprocess.Popen(
+    subprocess.Popen(  # noqa: S603 - fixed argv, no shell, no user input
         [sys.executable, str(ROOT / "e2e" / "local_stack.py"), "start", "--port", "8010",
          "--data-dir", str(off_dir)],
         env=off_env,
@@ -502,7 +502,7 @@ def main() -> int:
                 check("9. provider off", "off stack healthy", False, "stack did not come up")
     except Exception as exc:  # noqa: BLE001 - report and continue
         check("9. provider off", "off-stack scenarios completed", False, f"{type(exc).__name__}: {exc}")
-    subprocess.run(
+    subprocess.run(  # noqa: S603 - fixed argv, no shell, no user input
         [sys.executable, str(ROOT / "e2e" / "local_stack.py"), "stop", "--port", "8010"],
         check=False,
         capture_output=True,

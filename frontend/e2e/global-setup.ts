@@ -34,8 +34,10 @@ export default async function globalSetup(): Promise<void> {
     .then((r) => r.ok)
     .catch(() => false);
 
-  if (!healthy) {
-    console.log(`[e2e] API not healthy on ${API_URL}; starting the local stack...`);
+  if (!healthy || !fs.existsSync(STACK_ENV)) {
+    // Fresh environments (CI) have neither the stack nor its env file; the
+    // start writes stack.json, so both conditions resolve together.
+    console.log(`[e2e] starting the local stack on ${API_URL}...`);
     execSync(
       `python e2e/local_stack.py start --port ${API_PORT} --data-dir e2e/.local`,
       { cwd: REPO_ROOT, stdio: "inherit", timeout: 180_000 },

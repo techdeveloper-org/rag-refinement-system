@@ -158,11 +158,18 @@ def ensure_payload_indexes(
     """
     for field in PAYLOAD_INDEX_FIELDS:
         try:
-            client.create_payload_index(
-                collection_name=collection_name,
-                field_name=field,
-                field_schema=qm.PayloadSchemaType.KEYWORD,
-            )
+            # Local-mode Qdrant ignores payload indexes and warns about it on
+            # every call; silence that known-noise warning here (the indexes
+            # still matter in server deployments, which warn never).
+            import warnings as _warnings
+
+            with _warnings.catch_warnings():
+                _warnings.filterwarnings("ignore", message="Payload indexes have no effect")
+                client.create_payload_index(
+                    collection_name=collection_name,
+                    field_name=field,
+                    field_schema=qm.PayloadSchemaType.KEYWORD,
+                )
         except UnexpectedResponse as exc:
             if exc.status_code in (400, 409):
                 logger.debug(

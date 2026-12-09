@@ -266,6 +266,9 @@ def _configure_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("JWT_AUDIENCE", JWT_AUDIENCE)
     monkeypatch.setenv("JWT_ISSUER", JWT_ISSUER)
     monkeypatch.setenv("API_KEY_SALT", API_KEY_SALT)
+    # A real allow-list, so the CORS wildcard warning cannot leak into every
+    # test that builds Settings; the wildcard behaviour has its own tests.
+    monkeypatch.setenv("CORS_ALLOWED_ORIGINS", '["http://localhost:5173"]')
     auth_module._api_key_store = None
     deps._document_store_cache = None
     deps._router_cache = None

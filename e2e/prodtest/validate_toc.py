@@ -88,7 +88,7 @@ def validate(path: Path) -> dict:
     if page_texts and entries:
         import random
 
-        rng = random.Random(42)
+        rng = random.Random(42)  # noqa: S311 - seeded spot-check sampling
         sample = rng.sample(entries, min(8, len(entries)))
         hits = 0
         for e in sample:

@@ -28,8 +28,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "e2e"))
 sys.path.insert(0, str(HERE.parent))
 
-from mint_token import mint  # noqa: E402
 from ingestion.unicode_text import normalize_text  # noqa: E402
+from mint_token import mint  # noqa: E402
 
 BASE = "http://127.0.0.1:8000"
 HEADERS = {"Authorization": f"Bearer {mint()}"}
@@ -89,7 +89,7 @@ def check_quote(quote: str, full: str, full_squash: str, full_tokens: set[str]) 
 def main() -> int:
     client = httpx.Client(timeout=600.0)
     rows: list[dict[str, object]] = []
-    for lang, (fname, question, topic) in CASES.items():
+    for lang, (fname, question, _topic) in CASES.items():
         path = DOCS / fname
         if not path.exists():
             rows.append({"lang": lang, "status": "MISSING"})

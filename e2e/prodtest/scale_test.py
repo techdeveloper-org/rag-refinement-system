@@ -58,7 +58,7 @@ def main() -> int:
     client = httpx.Client(base_url=base, timeout=httpx.Timeout(3600.0, connect=30.0))
 
     report: list[dict] = []
-    for fname, label, q_on, q2 in CORPUS:
+    for fname, label, q_on, _q2 in CORPUS:
         path = Path(args.corpus_dir) / fname
         if not path.exists() or path.stat().st_size < 100_000:
             print(f"-- skipping {fname} (missing/partial download)")

@@ -54,8 +54,9 @@ class TestProductionPosture:
 
     def test_wildcard_cors_rejected(self, monkeypatch: pytest.MonkeyPatch) -> None:
         _settings_env(monkeypatch, CORS_ALLOWED_ORIGINS='["*"]')
-        with pytest.raises(ValidationError, match="CORS"):
-            Settings(**_ENV_FILE_NONE)  # type: ignore[call-arg]
+        with pytest.warns(UserWarning, match="CORS is configured to allow all origins"):
+            with pytest.raises(ValidationError, match="CORS"):
+                Settings(**_ENV_FILE_NONE)  # type: ignore[call-arg]
 
     def test_missing_jwt_secret_rejected(self, monkeypatch: pytest.MonkeyPatch) -> None:
         _settings_env(monkeypatch)
@@ -80,5 +81,8 @@ class TestProductionPosture:
         monkeypatch.setenv("JWT_SECRET", "test-secret-for-ci")  # noqa: S106 - test fixture
         monkeypatch.setenv("API_KEY_SALT", "test-salt-for-ci")  # noqa: S106 - test fixture
         monkeypatch.setenv("CORS_ALLOWED_ORIGINS", '["*"]')
-        settings = Settings(**_ENV_FILE_NONE)  # type: ignore[call-arg]
+        # Dev mode deliberately allows the wildcard; the validator warns about
+        # it - assert the warning instead of letting it leak into the report.
+        with pytest.warns(UserWarning, match="CORS is configured to allow all origins"):
+            settings = Settings(**_ENV_FILE_NONE)  # type: ignore[call-arg]
         assert settings.app_env in {"dev", "development"}

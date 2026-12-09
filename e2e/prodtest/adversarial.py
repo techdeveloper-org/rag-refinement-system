@@ -33,7 +33,6 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(HERE))
 
-from ingestion.parser import PyMuPDFParser  # noqa: E402
 
 STATE = HERE / "state.json"
 REPORTS = HERE / "reports"
@@ -133,7 +132,7 @@ def main() -> int:
             body = {}
             try:
                 body = resp.json()
-            except Exception:  # noqa: BLE001
+            except Exception:  # noqa: BLE001, S110 - best-effort cleanup, silence is fine
                 pass
             ok = 200 <= resp.status_code < 300 or 400 <= resp.status_code < 500
             record("S4-malformed", name, ok, f"status={resp.status_code} body={str(body)[:120]}")
@@ -228,7 +227,6 @@ def main() -> int:
 
     # ---- S2 cross-document isolation ----
     # fact from the RAG paper asked against the Attention paper
-    fact_doc = doc_map["arxiv_2005.11401_rag.pdf"]
     other = doc_map["arxiv_1706.03762_attention.pdf"]
     ans = client.post(
         f"{BASE_URL}/v1/answer",

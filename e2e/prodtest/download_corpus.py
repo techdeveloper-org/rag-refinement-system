@@ -125,10 +125,11 @@ def fetch(name: str, url: str, floor: int, force: bool) -> tuple[str, str]:
     if dest.exists() and not force and dest.stat().st_size >= floor:
         return name, "cached"
     last_err = "unknown"
-    for attempt in range(3):
+    for _attempt in range(3):
         try:
-            req = urllib.request.Request(url, headers=HEADERS)
-            with urllib.request.urlopen(req, timeout=90) as resp:
+            # S310: URLs come from the hardcoded CORPUS table, not user input.
+            req = urllib.request.Request(url, headers=HEADERS)  # noqa: S310
+            with urllib.request.urlopen(req, timeout=90) as resp:  # noqa: S310
                 data = resp.read()
             if not data.startswith(b"%PDF"):
                 return name, f"REJECT not-pdf ({len(data)} bytes)"

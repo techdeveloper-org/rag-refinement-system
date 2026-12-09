@@ -103,7 +103,7 @@ def build_cases(per_doc: int, seed: int) -> list[dict]:
     """Build QA cases for every ingested document."""
     state = json.loads(STATE.read_text(encoding="utf-8"))
     doc_map: dict[str, str] = state["doc_map"]
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # noqa: S311 - seeded sampling, determinism wanted
     cases: list[dict] = []
     for fname, doc_id in sorted(doc_map.items()):
         path = CORPUS / fname
@@ -203,9 +203,6 @@ def answer(client: httpx.Client, headers: dict, case: dict) -> dict:
     norm_answer = _norm(text)
     norm_fact = _norm(case["expected_fact"])
     accurate = norm_fact in norm_answer
-    # grounding: every quoted span must occur verbatim in the source PDF text
-    full_text = _norm(" ".join(case["fact_sentence"] for _ in [0]))  # placeholder
-    quotes = re.findall(r'"([^"]{15,})"', text) or re.findall(r"\u201c(.{15,}?)\u201d", text)
     return {
         "status": 200,
         "ms": ms,

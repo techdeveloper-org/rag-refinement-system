@@ -27,7 +27,7 @@ jobs:
       - name: Install dev dependencies
         run: pip install ".[dev]"
       - name: Ruff lint
-        run: ruff check backend ingestion router db tests
+        run: ruff check backend ingestion router db tests e2e
 
   typecheck:
     timeout-minutes: 30
@@ -202,9 +202,6 @@ jobs:
   browser-e2e:
     timeout-minutes: 25
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -218,10 +215,13 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - name: Install frontend dependencies
+        working-directory: frontend
         run: npm ci
       - name: Install Playwright chromium
+        working-directory: frontend
         run: npx playwright install --with-deps chromium
       - name: Run the Playwright suite (desktop + mobile against the live stack)
+        working-directory: frontend
         run: npx playwright test
       - name: Upload traces on failure
         if: failure()

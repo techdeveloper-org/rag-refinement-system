@@ -1,7 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { existsSync } from "node:fs";
 const __pw_dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /**
@@ -47,7 +46,7 @@ export default defineConfig({
     { name: "chromium-desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
     { name: "chromium-mobile", use: { ...devices["Pixel 7"] } },
   ],
-  globalSetup: existsSync(STACK_ENV) ? "./e2e/global-setup.ts" : undefined,
+  globalSetup: "./e2e/global-setup.ts",
   webServer: {
     command: "npm run dev -- --port 5173 --strictPort",
     url: SPA_URL,

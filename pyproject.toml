@@ -96,7 +96,7 @@ packages = [
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-src = ["backend", "ingestion", "router", "db", "tests"]
+src = ["backend", "ingestion", "router", "db", "tests", "e2e"]
 extend-exclude = ["docs", "frontend"]
 
 [tool.ruff.lint]
@@ -107,6 +107,10 @@ ignore = []
 "**/tests/**" = ["S101"]
 "**/conftest.py" = ["S101"]
 "backend/app/**" = ["B008"]
+# The e2e harness scripts carry long, self-describing check() messages and
+# mint tokens / drive subprocesses by design; line length is relaxed there so
+# every other rule still gates them.
+"e2e/**" = ["E501"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["backend", "ingestion"]
@@ -149,6 +153,13 @@ follow_imports = "silent"
 minversion = "8.0"
 testpaths = ["tests", "db/tests", "ingestion/tests", "router/tests"]
 addopts = "-q"
+filterwarnings = [
+    # Third-party binary noise (swig-generated binding teardown), not ours.
+    "ignore:builtin type swigvarlink:DeprecationWarning",
+    # qdrant-client cannot read a server version from local/embedded mode;
+    # the compatibility check is meaningless there and the tests target it.
+    "ignore:Failed to obtain server version:UserWarning",
+]
 
 [tool.coverage.run]
 branch = true

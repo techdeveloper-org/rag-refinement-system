@@ -216,7 +216,7 @@ def payload_too_large(
         A configured :class:`ProblemException`.
     """
     return ProblemException(
-        status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+        status_code=status.HTTP_413_CONTENT_TOO_LARGE,
         code="PAYLOAD_TOO_LARGE",
         title="Payload Too Large",
         detail=detail,
@@ -371,12 +371,12 @@ async def _handle_http_exception(
         status.HTTP_405_METHOD_NOT_ALLOWED: ("METHOD_NOT_ALLOWED", "Method Not Allowed"),
         status.HTTP_408_REQUEST_TIMEOUT: ("REQUEST_TIMEOUT", "Request Timeout"),
         status.HTTP_409_CONFLICT: ("CONFLICT", "Conflict"),
-        status.HTTP_413_REQUEST_ENTITY_TOO_LARGE: ("PAYLOAD_TOO_LARGE", "Payload Too Large"),
+        status.HTTP_413_CONTENT_TOO_LARGE: ("PAYLOAD_TOO_LARGE", "Payload Too Large"),
         status.HTTP_415_UNSUPPORTED_MEDIA_TYPE: (
             "UNSUPPORTED_MEDIA_TYPE",
             "Unsupported Media Type",
         ),
-        status.HTTP_422_UNPROCESSABLE_ENTITY: ("VALIDATION_ERROR", "Unprocessable Entity"),
+        status.HTTP_422_UNPROCESSABLE_CONTENT: ("VALIDATION_ERROR", "Unprocessable Entity"),
         status.HTTP_429_TOO_MANY_REQUESTS: ("RATE_LIMITED", "Too Many Requests"),
         status.HTTP_500_INTERNAL_SERVER_ERROR: ("INTERNAL_ERROR", "Internal Server Error"),
         status.HTTP_502_BAD_GATEWAY: ("BAD_GATEWAY", "Bad Gateway"),

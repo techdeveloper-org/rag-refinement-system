@@ -73,18 +73,18 @@ def main() -> int:
     audience = env["JWT_AUDIENCE"]
     tok_alpha = mint(secret, issuer, audience, "tenant-alpha")
     tok_beta = mint(secret, issuer, audience, "tenant-beta")
-    key_alpha = "ptest-key-alpha-0001"
-    key_beta = "ptest-key-beta-0002"
     # NOTE: ApiKeyStore is in-memory per process with no provisioning path at
     # startup (finding), so positive API-key auth cannot be exercised live;
-    # keys are tested negative-only (unregistered → 401) and JWT everywhere else.
-    AUTH = {"Authorization": f"Bearer {tok_alpha}"}
+    # keys are tested negative-only (unregistered -> 401) and JWT everywhere else.
+    # (ptest-key-alpha/beta literals live in the history for the finding.)
+    AUTH = {"Authorization": f"Bearer {tok_alpha}"}  # noqa: N806 - test fixture alias
     # Per-run unique PDF: the fixture plus a stamp page carrying the run id, so
     # doc_id (content-hash derived) differs across runs. Keeps the lifecycle
     # scenario deterministic even after a prior run erased its doc (a tombstoned
     # doc_id can never be re-ingested — finding DPDP-409).
-    import fitz  # type: ignore[import-untyped]
     import uuid
+
+    import fitz  # type: ignore[import-untyped]
 
     pdf = (ROOT / "e2e" / "fixtures" / "employee_handbook.pdf").read_bytes()
     run_stamp = uuid.uuid4().hex[:12]
@@ -93,7 +93,7 @@ def main() -> int:
     page.insert_text((72, 100), f"Prodtest run stamp: {run_stamp}", fontsize=12)
     pdf = base_doc.tobytes()
     base_doc.close()
-    H_json = {"Content-Type": "application/json"}
+    H_json = {"Content-Type": "application/json"}  # noqa: N806 - test fixture alias
 
     client = httpx.Client(base_url=base, timeout=60.0)
 
