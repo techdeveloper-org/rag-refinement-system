@@ -113,16 +113,50 @@ export async function openSeededDoc(page: Page, auth: Auth): Promise<void> {
       .poll(async () => await indicator.textContent(), { timeout: 10_000 })
       .not.toBe(before);
   }
-  await expect(card).toBeVisible({ timeout: 30_000 });
+  // Several uploads can legitimately share a title (a Word file re-saved with
+  // new metadata has different bytes, so it is a different document); the
+  // first matching card is enough to reach a document view.
+  const firstCard = page.getByRole("heading", { name: new RegExp(escapeRegExp(title), "i") }).first();
+  await expect(firstCard).toBeVisible({ timeout: 30_000 });
   await page
     .locator("article", { hasText: title })
+    .first()
     .getByRole("button", { name: "Open" })
     .click();
   await expect(page.getByRole("button", { name: /quiz me/i })).toBeVisible({ timeout: 30_000 });
 }
 
-/** Upload a PDF through the real dropzone UI and wait for the ingest. */
-export async function uploadPdf(page: Page, filePath: string, title: string): Promise<void> {
+/** Build a real Word document for upload tests (headings + body + a table). */
+export function buildDocx(title = "Playwright Word Fixture"): Buffer {
+  const target = path.resolve(REPO_ROOT, "e2e/.pw-fixture.docx");
+  const script = [
+    "import docx",
+    "document = docx.Document()",
+    `document.core_properties.title = "${title}"`,
+    'document.add_heading("1. Introduction", level=1)',
+    `document.add_paragraph("${title} explains the mileage reimbursement rate for business travel.")`,
+    'document.add_heading("1.1 Scope", level=2)',
+    'document.add_paragraph("This document covers travel, expenses and the retention period for receipts.")',
+    'document.add_heading("2. Retention", level=1)',
+    'document.add_paragraph("The retention period for receipts is 35 days from the expense date.")',
+    "table = document.add_table(rows=2, cols=2)",
+    'table.cell(0, 0).text = "Item"',
+    'table.cell(0, 1).text = "Limit"',
+    'table.cell(1, 0).text = "Meals"',
+    'table.cell(1, 1).text = "50 USD per day"',
+    `document.save(r"${target}")`,
+  ].join("\n");
+  fs.writeFileSync(path.resolve(REPO_ROOT, "e2e/.pw-build-docx.py"), script, "utf-8");
+  execSync("python e2e/.pw-build-docx.py", { cwd: REPO_ROOT, stdio: "pipe" });
+  return fs.readFileSync(target);
+}
+
+/** Upload a document (PDF or Word) through the real dropzone UI. */
+export async function uploadDocument(
+  page: Page,
+  filePath: string,
+  title: string,
+): Promise<void> {
   const chooserPromise = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: /browse files/i }).click();
   const chooser = await chooserPromise;

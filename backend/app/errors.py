@@ -185,7 +185,7 @@ def validation_error(
 
 
 def unsupported_media_type(
-    detail: str = "Only application/pdf uploads are accepted.",
+    detail: str = "Only PDF and Word documents are accepted.",
 ) -> ProblemException:
     """Build a 415 UNSUPPORTED_MEDIA_TYPE problem.
 

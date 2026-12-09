@@ -138,7 +138,7 @@ def _ingestor_singleton() -> Ingestor:
 
     Returns:
         A live PipelineIngestor composed with the production collaborators
-        (PyMuPDF parser, OpenAI/BGE embedder, db + Qdrant stores).
+        (multi-format parser, OpenAI/BGE embedder, db + Qdrant stores).
 
     Raises:
         ProblemException: 503 when neither DATABASE_SYNC_URL nor
@@ -149,7 +149,7 @@ def _ingestor_singleton() -> Ingestor:
         if _ingestor_cache is None:
             from backend.app.adapters.ingestor import PipelineIngestor
             from backend.app.adapters.stores import QdrantVectorStore, SqlAlchemySectionStore
-            from ingestion.parser import PyMuPDFParser
+            from ingestion.docx_parser import MultiFormatParser
             from ingestion.pipeline import ingest_document
             settings = get_settings()
             sync_url = settings.database_sync_url
@@ -178,7 +178,9 @@ def _ingestor_singleton() -> Ingestor:
                 )
 
             _ingestor_cache = PipelineIngestor(
-                parser=PyMuPDFParser(),
+                # One parser for every uploadable format: PDF goes to PyMuPDF
+                # (encrypted-PDF handling included), Word to the DOCX parser.
+                parser=MultiFormatParser(),
                 embedder=build_embedder(),
                 section_store=section_store,
                 vector_store=QdrantVectorStore(

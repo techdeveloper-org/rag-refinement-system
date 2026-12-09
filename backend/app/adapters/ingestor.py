@@ -367,6 +367,26 @@ class PipelineIngestor:
                             "doc_id": doc_id_str,
                             "title": result.get("title") or title,
                             "total_pages": int(result.get("total_pages") or 0),
+                            # The streamed outcome must carry the same TOC the
+                            # non-streaming response does: a client renders its
+                            # success state (and deep-links) from these sections,
+                            # and an indexed document with a real TOC used to
+                            # arrive here without one.
+                            "toc": [
+                                {
+                                    "section_id": record.section_id,
+                                    "level": record.level,
+                                    "title": record.title or "",
+                                    "page_start": record.page_start,
+                                    "page_end": record.page_end,
+                                    "summary": record.summary,
+                                }
+                                for record in _toc_to_records(
+                                    doc_id_str,
+                                    tenant_id,
+                                    list(result.get("toc") or []),
+                                )
+                            ],
                             "ingest_status": _ingest_status(
                                 no_retention=no_retention, fallback_only=fallback_only
                             ),

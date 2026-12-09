@@ -13,7 +13,7 @@ interface UploadDropzoneProps {
 }
 
 /**
- * UploadDropzone (FR-001, FR-027, FR-028). Accepts a PDF via drag-drop or the
+ * UploadDropzone (FR-001, FR-027, FR-028). Accepts a PDF or Word document via drag-drop or the
  * native file picker and posts an `IngestRequest` (file + optional title,
  * domain, `no_retention`, `residency_region`, `ocr`) to `POST /v1/documents`.
  *
@@ -78,13 +78,13 @@ export function UploadDropzone({
       <input
         ref={inputRef}
         type="file"
-        accept="application/pdf"
+        accept=".pdf,.docx,.doc,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword"
         className="sr-only"
         onChange={handleFileChange}
       />
       <div className="flex flex-col items-center gap-md text-center">
         {/* Drop-zone focal: a paper-page glyph with a marker swipe, not a bare
-            icon - it reads as 'your PDF becomes a study set'. */}
+            icon - it reads as 'your document becomes a study set'. */}
         <span
           aria-hidden="true"
           className="relative flex h-14 w-11 items-end justify-center rounded-md border-2 border-border-subtle bg-surface pb-2 shadow-elevation-1"
@@ -94,14 +94,14 @@ export function UploadDropzone({
         <button
           type="button"
           onClick={openPicker}
-          aria-label="Drag a PDF here, or browse files"
+          aria-label="Drag a PDF or Word file here, or browse files"
           className="min-h-[44px] rounded-lg bg-gradient-brand px-lg text-body font-semibold text-text-on-primary shadow-elevation-1 transition-[box-shadow,filter] duration-150 ease-standard hover:shadow-elevation-2 hover:brightness-110"
         >
-          Drag a PDF here, or browse files
+          Drag a PDF or Word file here, or browse files
         </button>
         <p className="text-body-sm text-text-secondary">
           Parsed, routed, embedded and turned into a quiz-ready study set. PDF up
-          to 50 MB / 1000 pages.
+          to 50 MB / 1000 pages, Word (.docx) supported.
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-lg">

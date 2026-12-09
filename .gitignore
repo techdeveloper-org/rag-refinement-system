@@ -118,4 +118,8 @@ e2e/prodtest/reports/*.log
 e2e/.prodtest_local/
 e2e/.pw-build.py
 e2e/.pw-fixture.pdf
+e2e/.pw-fixture.docx
+e2e/.pw-build*.py
+e2e/.docx-test/
+e2e/.garbage.pdf
 e2e/.ref_tmp

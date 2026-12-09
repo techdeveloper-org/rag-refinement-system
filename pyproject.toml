@@ -47,6 +47,7 @@ dependencies = [
     # Imported directly and previously undeclared, so the Docker image built from
     # this pyproject failed at ingestion with ModuleNotFoundError.
     "pymupdf>=1.24,<2.0",
+    "python-docx>=1.1,<2.0",
     # Anthropic SDK: the routing (Claude Haiku) and generation (Claude) adapters.
     # Imported lazily so the process starts without credentials, but it must be
     # installed for /v1/route and /v1/answer to work in a deployed image.

@@ -123,12 +123,16 @@ export function UploadLibraryScreen({ client, onOpenDocument }: UploadLibraryScr
           setToast({ tone: "info", message: "Processed in no-retention mode (not stored)." });
         } else {
           const qaCount = result.qa_pairs_generated ?? 0;
+          // A successful ingest must never be reported as a failure: the
+          // section count is decoration, so a payload without a TOC still
+          // reports success (and the library reload below shows the doc).
+          const sectionCount = result.toc?.length ?? 0;
           setToast({
             tone: "success",
             message:
               qaCount > 0
-                ? `Indexed - ${result.toc.length} sections, ${qaCount} Q&A pairs generated.`
-                : `Indexed - ${result.toc.length} sections found.`,
+                ? `Indexed - ${sectionCount} sections, ${qaCount} Q&A pairs generated.`
+                : `Indexed - ${sectionCount} sections found.`,
           });
         }
         await loadPage(page);
@@ -251,8 +255,8 @@ export function UploadLibraryScreen({ client, onOpenDocument }: UploadLibraryScr
           Your <span className="hl-mark">document library</span>
         </h1>
         <p className="mt-xs max-w-xl text-body-sm text-text-secondary">
-          Drop a PDF — it is parsed, routed, embedded, and turned into a study set of
-          question/answer pairs you can quiz.
+          Drop a PDF or Word document — it is parsed, routed, embedded, and turned
+          into a study set of question/answer pairs you can quiz.
         </p>
       </div>
 

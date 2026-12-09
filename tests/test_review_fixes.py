@@ -16,24 +16,31 @@ from backend.app.security.rate_limit import get_rate_limiter
 from backend.app.settings import get_settings
 
 
-def test_missing_content_type_returns_415(
+def test_missing_content_type_is_decided_by_the_bytes(
     client: TestClient, auth_headers: dict[str, str]
 ) -> None:
-    """A multipart file part with no Content-Type header is rejected with 415."""
+    """A file part with no Content-Type is judged by its bytes, not the header.
+
+    The declared media type is a hint a client may omit or misstate; the
+    magic-byte gate is authoritative, so a real PDF is ingested and a payload
+    with no recognisable document structure is rejected with 415.
+    """
     boundary = "boundarytest123"
-    body = (
-        f"--{boundary}\r\n"
-        'Content-Disposition: form-data; name="file"; filename="a.pdf"\r\n'
-        "\r\n"
-        "%PDF-1.4 body\r\n"
-        f"--{boundary}--\r\n"
-    ).encode()
-    headers = {
-        **auth_headers,
-        "Content-Type": f"multipart/form-data; boundary={boundary}",
-    }
-    response = client.post("/v1/documents", headers=headers, content=body)
-    assert response.status_code == 415
+
+    def _post(payload: bytes):
+        body = (
+            f"--{boundary}\r\n"
+            'Content-Disposition: form-data; name="file"; filename="a.pdf"\r\n'
+            "\r\n"
+        ).encode() + payload + f"\r\n--{boundary}--\r\n".encode()
+        headers = {
+            **auth_headers,
+            "Content-Type": f"multipart/form-data; boundary={boundary}",
+        }
+        return client.post("/v1/documents", headers=headers, content=body)
+
+    assert _post(b"%PDF-1.4 body").status_code == 201
+    assert _post(b"plain text pretending to be a document").status_code == 415
 
 
 def test_oversize_upload_returns_413(

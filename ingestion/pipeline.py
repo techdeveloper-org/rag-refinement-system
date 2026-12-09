@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol, runtime_checkable
 
 from ingestion.chunker import Chunk, chunk_document, section_page_texts
+from ingestion.docx_parser import PDF_FORMAT, sniff_format
 from ingestion.embedder import EMBEDDING_DIM, Embedder, EmbedderDimensionError
 from ingestion.ids import (
     WHOLE_DOCUMENT_SECTION_TITLE,
@@ -882,7 +883,7 @@ def ingest_document(
         # and surface as a misleading 503 "store unreachable"; reject it here as
         # the client error it is (prodtest finding F4).
         raise ParseError(
-            "PDF parses to zero readable pages (file may be truncated or corrupt)"
+            "Document parses to zero readable pages (file may be truncated or corrupt)"
         )
     # Effective display title: the caller's label wins; otherwise the PDF's own
     # metadata title, so a UI upload without a form field still shows a name in
@@ -892,12 +893,25 @@ def ingest_document(
         doc.title or parsed.metadata_title or _title_from_filename(doc.filename)
     )
     _report(progress, "parse", page_count=parsed.page_count)
-    ocr_result = apply_ocr(
-        doc.data,
-        [page.text for page in parsed.pages],
-        ocr_provider,
-        force=force_ocr,
-        image_counts=[getattr(page, "image_count", 0) for page in parsed.pages],
+    # OCR providers read PDF pages; there is nothing for them to scan in a Word
+    # document (its text layer is always present). Asking for OCR explicitly on
+    # a non-PDF is a caller error rather than something to skip silently.
+    payload_format = sniff_format(doc.data)
+    if force_ocr and payload_format != PDF_FORMAT:
+        raise ParseError(
+            "OCR applies to PDF uploads only: Word documents already carry an "
+            "extractable text layer."
+        )
+    ocr_result = (
+        apply_ocr(
+            doc.data,
+            [page.text for page in parsed.pages],
+            ocr_provider,
+            force=force_ocr,
+            image_counts=[getattr(page, "image_count", 0) for page in parsed.pages],
+        )
+        if payload_format == PDF_FORMAT
+        else None
     )
     if ocr_result is not None:
         parsed = _with_ocr_text(parsed, ocr_result.pages)

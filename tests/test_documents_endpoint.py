@@ -129,17 +129,29 @@ def test_ingest_accepts_parameterized_pdf_content_type(
     assert response.status_code == 201
 
 
-def test_ingest_missing_content_type_returns_415(
+def test_ingest_missing_content_type_is_decided_by_the_bytes(
     client: TestClient, auth_headers: dict[str, str]
 ) -> None:
-    """A missing/empty content type is rejected with 415 (FIX-10)."""
-    response = client.post(
+    """An absent content type is allowed and the payload bytes decide.
+
+    The declared type can lie (or be missing entirely, as some clients send);
+    the magic-byte gate is the authoritative check, so a real PDF with no
+    ``Content-Type`` is ingested while a text payload with none is rejected.
+    """
+    accepted = client.post(
         "/v1/documents",
         headers=auth_headers,
         files={"file": ("a.pdf", b"%PDF-1.4 body", "")},
     )
-    assert response.status_code == 415
-    assert response.json()["code"] == "UNSUPPORTED_MEDIA_TYPE"
+    assert accepted.status_code == 201
+
+    rejected = client.post(
+        "/v1/documents",
+        headers=auth_headers,
+        files={"file": ("a.pdf", b"just text, no pdf header", "")},
+    )
+    assert rejected.status_code == 415
+    assert rejected.json()["code"] == "UNSUPPORTED_MEDIA_TYPE"
 
 
 def test_ingest_invalid_residency_returns_422(
@@ -320,3 +332,93 @@ def test_data_export_includes_quiz_attempts_and_pairs(
     assert body["qa_pairs"][0]["qa_id"] == "qa_export1"
     assert body["quiz_attempts"][0]["score"] == 1
     assert body["quiz_attempts"][0]["total"] == 1
+
+
+_DOCX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+
+def _docx_bytes() -> bytes:
+    """Build a tiny Word document for the upload tests.
+
+    Returns:
+        The DOCX bytes (one heading plus one body paragraph).
+    """
+    import io
+
+    import pytest
+
+    docx = pytest.importorskip("docx")
+    document = docx.Document()
+    document.add_heading("1. Introduction", level=1)
+    document.add_paragraph("Welcome to Acme.")
+    buffer = io.BytesIO()
+    document.save(buffer)
+    return buffer.getvalue()
+
+
+def test_ingest_accepts_a_word_document(
+    client: TestClient, auth_headers: dict[str, str], fakes: dict[str, object]
+) -> None:
+    """A DOCX upload is accepted and its bytes reach the ingestor unchanged."""
+    payload = _docx_bytes()
+    response = client.post(
+        "/v1/documents",
+        headers=auth_headers,
+        files={"file": ("handbook.docx", payload, _DOCX_MEDIA_TYPE)},
+        data={"title": "Employee Handbook"},
+    )
+    assert response.status_code == 201
+    assert response.json()["deduplicated"] is False
+
+
+def test_ingest_accepts_a_word_document_declared_as_octet_stream(
+    client: TestClient, auth_headers: dict[str, str]
+) -> None:
+    """Clients that send application/octet-stream are judged on their bytes."""
+    response = client.post(
+        "/v1/documents",
+        headers=auth_headers,
+        files={"file": ("handbook.docx", _docx_bytes(), "application/octet-stream")},
+    )
+    assert response.status_code == 201
+
+
+def test_ingest_rejects_a_zip_that_is_not_a_word_document(
+    client: TestClient, auth_headers: dict[str, str]
+) -> None:
+    """An .xlsx (a ZIP without word/document.xml) is rejected with 415."""
+    import io
+    import zipfile
+
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("xl/workbook.xml", "<workbook/>")
+    response = client.post(
+        "/v1/documents",
+        headers=auth_headers,
+        files={"file": ("sheet.docx", buffer.getvalue(), _DOCX_MEDIA_TYPE)},
+    )
+    assert response.status_code == 415
+    assert response.json()["code"] == "UNSUPPORTED_MEDIA_TYPE"
+    assert "PDF and Word" in response.json()["detail"]
+
+
+def test_ingest_rejects_legacy_doc_without_a_converter(
+    client: TestClient, auth_headers: dict[str, str], monkeypatch
+) -> None:
+    """A .doc upload fails with an actionable message when no converter exists."""
+    monkeypatch.setattr("ingestion.docx_parser.shutil.which", lambda _name: None)
+    response = client.post(
+        "/v1/documents",
+        headers=auth_headers,
+        files={
+            "file": (
+                "old.doc",
+                b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1legacy",
+                "application/msword",
+            )
+        },
+    )
+    assert response.status_code == 415
+    assert response.json()["code"] == "UNSUPPORTED_MEDIA_TYPE"
+    assert "save it as .docx or PDF" in response.json()["detail"]

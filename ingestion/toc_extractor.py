@@ -234,7 +234,10 @@ def _is_degenerate_structure(
 
 
 def _derive_page_ranges(
-    raw: list[tuple[int, str, int]], total_pages: int
+    raw: list[tuple[int, str, int]],
+    total_pages: int,
+    *,
+    trust_shared_pages: bool = False,
 ) -> tuple[TocEntry, ...]:
     """Turn ``(level, title, page_start)`` triples into disjoint, valid page ranges.
 
@@ -248,6 +251,10 @@ def _derive_page_ranges(
     Args:
         raw: ``(level, title, page_start)`` triples (any order; reordered internally).
         total_pages: Total page count (used for the last section's end).
+        trust_shared_pages: Skip the single-start-page degeneracy rule. Set for
+            outlines that come from real document structure (Word headings),
+            where many sections on one page is normal and the chunker splits
+            them by heading offset.
 
     Returns:
         Resolved TocEntry tuple with valid, ordered page ranges. Empty when the
@@ -259,7 +266,7 @@ def _derive_page_ranges(
     bounded_total = max(1, total_pages)
     survivors = _select_survivors(raw, bounded_total)
 
-    if _is_degenerate_structure(raw, survivors):
+    if not trust_shared_pages and _is_degenerate_structure(raw, survivors):
         return ()
 
     # Front matter belongs to the first section. When no bookmark anchors page 1
@@ -299,6 +306,12 @@ def _extract_native(doc: ParsedDocument) -> tuple[TocEntry, ...]:
     if not doc.native_toc:
         return ()
     raw = [(level, title, page) for level, title, page in doc.native_toc]
+    if getattr(doc, "native_toc_is_authoritative", False):
+        # A Word outline names the document's sections explicitly, so the
+        # "every anchor on one page" degeneracy rule does not apply: a short
+        # document legitimately holds all of its headings on one page, and the
+        # chunker slices each section out of it by heading offset.
+        return _derive_page_ranges(raw, doc.page_count, trust_shared_pages=True)
     return _derive_page_ranges(raw, doc.page_count)
 
 

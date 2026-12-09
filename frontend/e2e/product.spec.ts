@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { expect, test } from "./fixtures";
-import { buildPdf, openLibrary, openSeededDoc, uploadPdf } from "./fixtures";
+import { buildDocx, buildPdf, openLibrary, openSeededDoc, uploadDocument } from "./fixtures";
 const __pw_dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const API_URL = process.env.E2E_API_URL ?? "http://localhost:8000";
@@ -13,16 +13,11 @@ test.describe("library: upload + cards + pagination", () => {
 
   test("uploading a real PDF shows the live pipeline and lands a card", async ({ page, signedIn }) => {
     void signedIn;
-    page.on("response", (res) => {
-      if (res.url().includes("/v1/documents")) {
-        console.log("UPLOADNET:", res.request().method(), res.status());
-      }
-    });
     await openLibrary(page);
     const title = `PW Upload ${Date.now()}`;
     uploadedTitle = title;
     buildPdf(3, title);
-    await uploadPdf(page, FIXTURE_PATH, title);
+    await uploadDocument(page, FIXTURE_PATH, title);
 
     // The card must carry the Q&A badge (dataset auto-generated on ingest).
     // A 3-page fixture has no structural TOC, so the ingest lands in
@@ -40,6 +35,26 @@ test.describe("library: upload + cards + pagination", () => {
     }
     expect(doc?.qa_pair_count).toBeGreaterThan(0);
     expect(doc?.fallback_only).toBeDefined();
+  });
+
+  test("a Word document uploads and becomes real sections", async ({ page, signedIn }) => {
+    void signedIn;
+    await openLibrary(page);
+    const title = `PW Word ${Date.now()}`;
+    const docxPath = path.resolve(__pw_dirname, "../../e2e/.pw-fixture.docx");
+    buildDocx(title);
+    await uploadDocument(page, docxPath, title);
+
+    // A Word document's own heading styles become the TOC, so the ingest is a
+    // real indexed document (never fallback-only) with sections and a dataset.
+    const card = page.locator("article", { hasText: title });
+    await expect(card).toBeVisible({ timeout: 30_000 });
+    await card.getByRole("button", { name: "Open" }).click();
+    const toc = page.getByRole("navigation", { name: /table of contents/i });
+    await expect(toc).toBeVisible({ timeout: 30_000 });
+    await expect(toc.getByRole("treeitem").first()).toBeVisible();
+    expect(await toc.getByRole("treeitem").count()).toBeGreaterThanOrEqual(3);
+    await expect(page.getByRole("button", { name: /quiz me/i })).toBeEnabled();
   });
 
   test("document cards open the document view with a real TOC", async ({ page, signedIn }) => {

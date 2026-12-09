@@ -61,7 +61,7 @@ RAG Refinement:  Query → TOC Router → 7 relevant pages → cited, explainabl
 
 The system ships as **two product surfaces over one API contract**:
 
-1. **Personal Tool (SPA)** — a React + Vite single-page app: upload a PDF, ask questions, and get streamed answers that cite exact sections, with a confidence meter and a "why did you look here?" explainability panel.
+1. **Personal Tool (SPA)** — a React + Vite single-page app: upload a PDF or Word document, ask questions, and get streamed answers that cite exact sections, with a confidence meter and a "why did you look here?" explainability panel.
 
 2. **Enterprise Refinement API** — `POST /v1/route` is **routing-only**: it returns the optimal retrieval scope (`relevant_sections`, `page_ranges`, per-section `confidence`, `fallback`, `routing_time_ms`, and an interpretable rationale) and **never calls the generation LLM**. Drop it in front of an existing RAG stack — no migration required.
 
@@ -180,7 +180,7 @@ Copy `.env.example` → `.env` and fill in values:
 | `LANGSMITH_API_KEY` | No | Optional LangSmith tracing/observability |
 | `CORS_ALLOWED_ORIGINS` | No | Restrict CORS in production (default `["*"]`) |
 | `RATE_LIMIT_DEFAULT_PER_MINUTE` | No | Default rate limit (default: 60) |
-| `MAX_UPLOAD_BYTES` | No | Max PDF upload size (default: 50 MiB) |
+| `MAX_UPLOAD_BYTES` | No | Max upload size (default: 50 MiB) |
 
 Secrets are injected from the environment (12-factor). **Never commit a populated `.env`** — it is gitignored.
 
@@ -192,7 +192,7 @@ Secrets are injected from the environment (12-factor). **Never commit a populate
 
 1. Start the full stack (`docker compose up -d --build`)
 2. Open `http://localhost:5173` in your browser
-3. Upload a PDF using the upload panel
+3. Upload a PDF or Word (.docx) document using the upload panel
 4. Ask any question — the answer streams back with section citations and a confidence meter
 5. The explainability panel shows *which sections* the router selected and *why*
 
@@ -234,7 +234,7 @@ The full contract is in **[docs/phase-1-api-contracts/openapi.yaml](docs/phase-1
 |---------------|------|---------|
 | `POST /v1/route` | API key | **Routing-only**: return relevant sections + confidence + rationale (no generation) |
 | `POST /v1/answer` | JWT bearer | Stream a cited answer over Server-Sent Events |
-| `POST /v1/documents` | API key or JWT | Upload + ingest a PDF (parse → TOC → chunk → embed → index); idempotent on content hash |
+| `POST /v1/documents` | API key or JWT | Upload + ingest a PDF or Word document (parse → TOC → chunk → embed → index); idempotent on content hash |
 | `GET /v1/documents` | API key or JWT | List ingested documents (paginated) |
 | `GET /v1/documents/{id}` | API key or JWT | Document metadata (tenant-scoped, IDOR-guarded) |
 | `GET /v1/documents/{id}/toc` | API key or JWT | Extracted table of contents |
@@ -693,6 +693,45 @@ python e2e/local_stack.py stop
 The same switches work against the real deployment shape: set
 `LLM_PROVIDER=offline` / `EMBEDDING_PROVIDER=offline` (and optionally
 `QDRANT_LOCAL_PATH`) in `.env` whenever you want the stack to run without keys.
+
+### Supported Upload Formats (PDF and Word)
+
+The pipeline ingests **PDF** and **Word** documents through the same path (parse →
+TOC → chunk → embed → Q&A dataset → quiz → cited answers). The format is decided
+from the file's bytes, not from the extension or the `Content-Type` a client sends,
+so a renamed or mislabeled file is still handled correctly:
+
+| Format | Support | Structure source |
+| --- | --- | --- |
+| PDF (`%PDF-`) | Full, including password-protected files (`pdf_password`) | bookmarks, else typography heuristics, else whole-document mode |
+| DOCX (`PK` + `word/document.xml`) | Full | Word heading styles / outline levels (authoritative), else typography |
+| DOC (legacy OLE2) | Converted to DOCX first when LibreOffice is on `PATH`; otherwise **rejected with a 415** telling the user to save as `.docx`/PDF | inherited from the conversion |
+| anything else | Rejected with 415 `UNSUPPORTED_MEDIA_TYPE` | — |
+
+Word-specific behaviour worth knowing:
+
+- A DOCX stores no pages, so the parser reconstructs **reading-order pages** from the
+  document body (roughly one printed page of text each, never splitting a paragraph).
+  Citations therefore point at those reconstructed pages; section titles come from
+  Word's own headings.
+- Every heading level 1-6 (including custom styles based on a heading, and explicit
+  `w:outlineLvl`) becomes a section, even when several of them share one
+  reconstructed page.
+- Table rows are ingested as text (`cell | cell`), so policy/fee tables are retrievable.
+- OCR applies to PDFs only: `ocr=true` on a Word upload is rejected with a clear
+  message, because Word files always carry an extractable text layer.
+- Ingestion is idempotent on the content hash — note that re-saving a Word file
+  changes its embedded metadata, so an edited copy is (correctly) a new document.
+
+```bash
+# Upload a Word document
+curl -X POST http://localhost:8000/v1/documents   -H "Authorization: Bearer $TOKEN"   -F "file=@remote_work_policy.docx"   -F "title=Remote Work Policy"
+```
+
+Verification harness: `python e2e/prodtest/docx_flow.py --base-url http://localhost:8000
+--stack-json e2e/.local/stack.json` uploads a real DOCX and checks every stage
+(sections, dataset, quiz grading with citations, grounded answer). It runs in CI as
+part of the integration job.
 
 ### Real-World Document Check (gazette / statute / bilingual)
 

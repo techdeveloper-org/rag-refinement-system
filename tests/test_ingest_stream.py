@@ -84,6 +84,21 @@ class TestIngestDocumentStream:
         assert outcome["deduplicated"] is False
         assert not [event for event in events if event["event"] == "error"]
 
+    async def test_final_event_carries_the_toc(self) -> None:
+        """The streamed outcome includes the resolved TOC, like the JSON response.
+
+        A client renders its success state from these sections. Omitting them
+        made every document with a real TOC (any Word document, any structured
+        PDF) report success on the server and "Upload failed" in the UI.
+        """
+        events = await self._collect(_ingestor(_fake_ingest_ok))
+        outcome = [event for event in events if event["event"] == "final"][0]["outcome"]
+
+        assert [entry["title"] for entry in outcome["toc"]] == ["Intro"]
+        assert outcome["toc"][0]["section_id"].startswith("sec_")
+        assert outcome["toc"][0]["page_start"] == 1
+        assert outcome["toc"][0]["page_end"] == 3
+
     async def test_error_travels_in_band(self) -> None:
         def _boom(doc: Any, **kwargs: Any) -> dict[str, Any]:
             raise ParseError("structurally invalid pdf")

@@ -140,9 +140,9 @@ export class ApiClient {
   }
 
   /**
-   * Upload and ingest a PDF (`POST /v1/documents`).
+   * Upload and ingest a document (`POST /v1/documents`).
    *
-   * @param file - The PDF file to ingest (application/pdf).
+   * @param file - The file to ingest (PDF or Word; the server sniffs the bytes).
    * @param fields - Optional ingestion fields (title, domain, no_retention, residency_region, ocr).
    * @returns The IngestResponse (201 first-time, 200 idempotent dedup).
    * @throws {ApiError} On 4xx/5xx (413/415 on bad uploads).
@@ -178,14 +178,14 @@ export class ApiClient {
   }
 
   /**
-   * Upload and ingest a PDF while streaming pipeline progress
+   * Upload and ingest a document while streaming pipeline progress
    * (`POST /v1/documents/ingest-stream`, SSE).
    *
    * Emits one callback per pipeline stage (parse/toc/sections/embedding/
    * indexing/qa_dataset) and resolves with the final ingest result. In-band
    * error events (the stream has already started) surface as {@link ApiError}.
    *
-   * @param file - The PDF file to ingest (application/pdf).
+   * @param file - The file to ingest (PDF or Word; the server sniffs the bytes).
    * @param fields - Optional ingestion fields (same as ingestDocument).
    * @param onProgress - Called with each progress event `{step, ...detail}`.
    * @returns The IngestResponse carried by the final event.

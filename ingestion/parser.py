@@ -89,6 +89,13 @@ class ParsedDocument:
         native_toc: Native bookmark TOC as ``(level, title, page)`` triples from
             PyMuPDF ``get_toc()``; empty when the PDF has no bookmarks.
         content_hash: Stable SHA-256 of the source bytes for idempotency.
+        metadata_title: The document's own title, when it stores one.
+        native_toc_is_authoritative: True when ``native_toc`` comes from real
+            document structure (Word heading styles) rather than from page
+            anchors that can be wrong (PDF bookmarks). An authoritative outline
+            is trusted even when several sections share a start page, which is
+            the normal shape of a short Word document reconstructed as a single
+            page.
     """
 
     page_count: int
@@ -96,6 +103,7 @@ class ParsedDocument:
     native_toc: tuple[tuple[int, str, int], ...]
     content_hash: str
     metadata_title: str | None = None
+    native_toc_is_authoritative: bool = False
 
 
 @runtime_checkable
