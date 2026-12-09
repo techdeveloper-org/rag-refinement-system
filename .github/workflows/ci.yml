@@ -193,6 +193,9 @@ jobs:
       - name: Word (.docx) end-to-end flow
         run: |
           python e2e/prodtest/docx_flow.py --base-url http://localhost:8000 --stack-json e2e/.local/stack.json
+      - name: Word corpus (real .doc/.docx files, offline + live)
+        run: |
+          python e2e/prodtest/word_corpus.py --verify --base-url http://localhost:8000 --stack-json e2e/.local/stack.json
       - name: Erasure + dataset durability across a restart (no wipe)
         run: |
           python e2e/local_stack.py stop --port 8000

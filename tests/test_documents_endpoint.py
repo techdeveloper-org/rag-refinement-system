@@ -403,11 +403,16 @@ def test_ingest_rejects_a_zip_that_is_not_a_word_document(
     assert "PDF and Word" in response.json()["detail"]
 
 
-def test_ingest_rejects_legacy_doc_without_a_converter(
+def test_ingest_accepts_a_legacy_doc_without_a_converter(
     client: TestClient, auth_headers: dict[str, str], monkeypatch
 ) -> None:
-    """A .doc upload fails with an actionable message when no converter exists."""
-    monkeypatch.setattr("ingestion.docx_parser.shutil.which", lambda _name: None)
+    """A .doc is accepted even with no LibreOffice: its text is read directly.
+
+    Rejecting the format outright when no converter binary exists left the whole
+    legacy format unsupported on a plain server; the payload is now read from the
+    OLE2 piece table, so only a genuinely broken file is a client error.
+    """
+    monkeypatch.setattr("ingestion.docx_parser._converter_executable", lambda: None)
     response = client.post(
         "/v1/documents",
         headers=auth_headers,
@@ -419,6 +424,9 @@ def test_ingest_rejects_legacy_doc_without_a_converter(
             )
         },
     )
-    assert response.status_code == 415
-    assert response.json()["code"] == "UNSUPPORTED_MEDIA_TYPE"
-    assert "save it as .docx or PDF" in response.json()["detail"]
+    # The boundary gate lets the format through (the parse itself sits behind the
+    # injected ingestor, which this endpoint test fakes). A payload that is not a
+    # real Word document is rejected by the pipeline with a 422 parse error - see
+    # tests/test_word_formats.py::TestLegacyDoc.
+    assert response.status_code == 201
+    assert response.json()["deduplicated"] is False

@@ -705,7 +705,7 @@ so a renamed or mislabeled file is still handled correctly:
 | --- | --- | --- |
 | PDF (`%PDF-`) | Full, including password-protected files (`pdf_password`) | bookmarks, else typography heuristics, else whole-document mode |
 | DOCX (`PK` + `word/document.xml`) | Full | Word heading styles / outline levels (authoritative), else typography |
-| DOC (legacy OLE2) | Converted to DOCX first when LibreOffice is on `PATH`; otherwise **rejected with a 415** telling the user to save as `.docx`/PDF | inherited from the conversion |
+| DOC (legacy OLE2) | Full - the text is decoded straight from Word's own piece table (no converter needed); a converter is used only when installed, because it preserves the original outline | numbered/labelled headings, else whole-document mode |
 | anything else | Rejected with 415 `UNSUPPORTED_MEDIA_TYPE` | — |
 
 Word-specific behaviour worth knowing:
@@ -720,6 +720,15 @@ Word-specific behaviour worth knowing:
 - Table rows are ingested as text (`cell | cell`), so policy/fee tables are retrievable.
 - OCR applies to PDFs only: `ocr=true` on a Word upload is rejected with a clear
   message, because Word files always carry an extractable text layer.
+- **Strict Open XML** documents (Word's "Strict" save mode) are normalised and
+  parsed instead of being rejected.
+- Content that is not in the body flow is still ingested: text boxes
+  (`w:txbxContent`) and footnote/endnote text (separate package parts).
+- Legacy `.doc` needs no converter: the OLE2 piece table is decoded directly
+  (`ingestion/legacy_doc.py`, 1-byte and 2-byte text runs in one document). Its
+  formatting is not decoded, so sections come from numbered/labelled headings.
+  When LibreOffice *is* installed it is preferred, because it preserves the
+  original heading styles.
 - Ingestion is idempotent on the content hash — note that re-saving a Word file
   changes its embedded metadata, so an edited copy is (correctly) a new document.
 
@@ -728,10 +737,14 @@ Word-specific behaviour worth knowing:
 curl -X POST http://localhost:8000/v1/documents   -H "Authorization: Bearer $TOKEN"   -F "file=@remote_work_policy.docx"   -F "title=Remote Work Policy"
 ```
 
-Verification harness: `python e2e/prodtest/docx_flow.py --base-url http://localhost:8000
---stack-json e2e/.local/stack.json` uploads a real DOCX and checks every stage
-(sections, dataset, quiz grading with citations, grounded answer). It runs in CI as
-part of the integration job.
+Verification harnesses (both run in CI as part of the integration job):
+
+- `e2e/prodtest/docx_flow.py` — one DOCX through every stage (sections, dataset,
+  quiz grading with citations, grounded answer).
+- `e2e/prodtest/word_corpus.py --verify` — 21 **real** Word files (see
+  `e2e/fixtures/word/README.md`): a Word 97-2003 binary, a Strict Open XML
+  package, text boxes, footnotes, tables and documents up to 30 pages, parsed
+  offline and uploaded to a live stack. Add `--download` for the wider corpus.
 
 ### Real-World Document Check (gazette / statute / bilingual)
 

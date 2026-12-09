@@ -121,5 +121,6 @@ e2e/.pw-fixture.pdf
 e2e/.pw-fixture.docx
 e2e/.pw-build*.py
 e2e/.docx-test/
+e2e/.word-corpus/
 e2e/.garbage.pdf
 e2e/.ref_tmp

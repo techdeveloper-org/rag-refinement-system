@@ -334,6 +334,48 @@ def _trim_answer(sentence: str) -> str:
     return window.rstrip() + "…"
 
 
+def _cloze_window(sentence: str, keyword_offset: int, *, limit: int) -> str:
+    """Cut a readable clause around a keyword from a long sentence.
+
+    The window is widened on both sides of the keyword up to ``limit`` characters
+    without splitting words, and clip points are moved to the nearest clause
+    boundary (``; ``, ``: ``, ``, ``, `` — ``) so the stem reads as a phrase rather
+    than an arbitrary slice. Ellipses mark a trimmed side.
+
+    Args:
+        sentence: The full sentence.
+        keyword_offset: Character offset of the keyword inside ``sentence``.
+        limit: Maximum window length in characters (including ellipses).
+
+    Returns:
+        The clause-sized window containing the keyword.
+    """
+    budget = max(limit, 60)
+    half = budget // 2
+    start = max(0, keyword_offset - half)
+    end = min(len(sentence), start + budget)
+    start = max(0, end - budget)
+
+    # Prefer a clause boundary inside the window over a hard character cut.
+    for delimiter in ("; ", ": ", ", ", " — ", " - "):
+        position = sentence.rfind(delimiter, start, keyword_offset)
+        if position != -1 and position + len(delimiter) > start:
+            start = position + len(delimiter)
+            break
+    for delimiter in (". ", "; ", ": ", ", "):
+        position = sentence.find(delimiter, keyword_offset, end)
+        if position != -1:
+            end = position + 1
+            break
+
+    window = sentence[start:end].strip()
+    if start > 0:
+        window = "… " + window
+    if end < len(sentence):
+        window = window + " …"
+    return window
+
+
 def _cloze_mcq(
     sentence: str, keyword: str, keyword_pool: list[str], title: str
 ) -> QaDraft | None:
@@ -354,12 +396,20 @@ def _cloze_mcq(
         An MCQ :class:`QaDraft`, or None when the sentence is too long for a
         clean stem or fewer than three distinct distractors exist.
     """
-    if len(sentence) > _CLOZE_SENTENCE_CHARS:
-        return None
     pattern = re.compile(re.escape(keyword), re.IGNORECASE)
     match = pattern.search(sentence)
     if match is None:
         return None
+    # A long sentence still makes a good cloze question: take the clause around
+    # the keyword instead of discarding it. Without this, documents written in
+    # long sentences (most reports and statutes) produced no multiple-choice
+    # items at all, so the quiz was unavailable for exactly the documents with
+    # the most material.
+    if len(sentence) > _CLOZE_SENTENCE_CHARS:
+        sentence = _cloze_window(sentence, match.start(), limit=_CLOZE_SENTENCE_CHARS)
+        match = pattern.search(sentence)
+        if match is None:
+            return None
     answer = match.group(0)
     stem = sentence[: match.start()] + "_____" + sentence[match.end() :]
     stem_lower = stem.casefold()
@@ -551,20 +601,28 @@ def _parse_pairs(raw: str, count: int) -> list[QaDraft]:
     return items
 
 
-def qa_id_for(doc_id: str, question: str) -> str:
+def qa_id_for(doc_id: str, question: str, section_id: str = "", ordinal: int = 0) -> str:
     """Derive the deterministic ``qa_<hex>`` id for a document + question.
 
     Deterministic so a re-ingest re-upserts the same Qdrant points (idempotent,
-    mirroring the chunk ``chunk_id`` contract).
+    mirroring the chunk ``chunk_id`` contract). The section id and the item's
+    ordinal are part of the digest because real documents repeat their headings
+    ("Key points", "Overview") in every chapter: without them the same question
+    text generated in two sections collided on the primary key and the whole
+    dataset insert failed, leaving the document with no study set and no quiz.
 
     Args:
         doc_id: Owning document id.
         question: The generated question text.
+        section_id: Section the item came from (part of the identity).
+        ordinal: Position of the item inside its section (part of the identity).
 
     Returns:
         A stable ``qa_``-prefixed id.
     """
-    digest = uuid.uuid5(uuid.NAMESPACE_URL, f"qa:{doc_id}:{question}").hex
+    digest = uuid.uuid5(
+        uuid.NAMESPACE_URL, f"qa:{doc_id}:{section_id}:{ordinal}:{question}"
+    ).hex
     return f"qa_{digest}"
 
 
@@ -630,6 +688,7 @@ def build_qa_dataset(
         contained: Q&A generation is an enrichment, never an ingest breaker.
     """
     rows: list[QaPairRow] = []
+    seen_questions: set[str] = set()
     cleaned = [(sid, t, p, txt) for sid, t, p, txt in sections if txt and txt.strip()]
     for _position, (section_id, title, page, text) in enumerate(cleaned):
         # Other sections' texts feed the MCQ distractor pool: a wrong option
@@ -645,10 +704,17 @@ def build_qa_dataset(
                 exc_info=True,
             )
             continue
-        for draft in proposals:
+        for ordinal, draft in enumerate(proposals):
+            # The same question text can be generated twice (repeated headings,
+            # repeated boilerplate paragraphs). One copy is enough for a study
+            # set, and de-duplicating keeps the ids unique and the quiz varied.
+            fingerprint = " ".join(draft.question.lower().split())
+            if fingerprint in seen_questions:
+                continue
+            seen_questions.add(fingerprint)
             rows.append(
                 QaPairRow(
-                    qa_id=qa_id_for(doc_id, draft.question),
+                    qa_id=qa_id_for(doc_id, draft.question, section_id, ordinal),
                     doc_id=doc_id,
                     tenant_id=tenant_id,
                     section_id=section_id,

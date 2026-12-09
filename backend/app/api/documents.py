@@ -74,10 +74,8 @@ from backend.app.settings import get_settings
 from ingestion.docx_parser import (
     DOCX_FORMAT,
     LEGACY_DOC_FORMAT,
-    LEGACY_DOC_NEEDS_CONVERTER_DETAIL,
     PDF_FORMAT,
     UNSUPPORTED_UPLOAD_DETAIL,
-    legacy_doc_converter_available,
     sniff_format,
 )
 from ingestion.qa_dataset import QaQueryStore
@@ -126,15 +124,13 @@ def _reject_unsupported_upload(content: bytes) -> None:
         content: The raw upload bytes (already read and size-checked).
 
     Raises:
-        ProblemException: 415 when the bytes are not a PDF/DOCX, or a legacy .doc
-            on a server without the LibreOffice converter installed.
+        ProblemException: 415 when the bytes are not a PDF, DOCX or legacy .doc.
     """
     detected = sniff_format(content)
-    if detected in (PDF_FORMAT, DOCX_FORMAT):
-        return
-    if detected == LEGACY_DOC_FORMAT:
-        if not legacy_doc_converter_available():
-            raise unsupported_media_type(LEGACY_DOC_NEEDS_CONVERTER_DETAIL)
+    if detected in (PDF_FORMAT, DOCX_FORMAT, LEGACY_DOC_FORMAT):
+        # A legacy .doc is read directly from its OLE2 piece table, so it needs
+        # no external converter to be ingestible (LibreOffice is used only when
+        # present, because it preserves the original outline).
         return
     raise unsupported_media_type(UNSUPPORTED_UPLOAD_DETAIL)
 
@@ -368,9 +364,9 @@ async def ingest_document(
         An :class:`IngestResponse` with the doc_id, TOC, and dedup flag.
 
     Raises:
-        ProblemException: 415 for an upload that is not a PDF or Word document
-            (including a legacy .doc with no converter installed); 422 for an
-            invalid residency region; 503 when ingestion is unreachable.
+        ProblemException: 415 for an upload that is not a PDF or Word document;
+            422 for an invalid residency region; 503 when ingestion is
+            unreachable.
     """
     if not _declared_type_is_uploadable(file.content_type):
         raise unsupported_media_type(UNSUPPORTED_UPLOAD_DETAIL)

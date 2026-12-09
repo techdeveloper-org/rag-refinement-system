@@ -91,6 +91,97 @@ _PDF_MAGIC: Final = b"%PDF-"
 
 _HEADING_NAME_RE = re.compile(r"(?:heading|titre|t[ií]tulo|überschrift)\s*_?(\d+)", re.I)
 
+_TRANSITIONAL_NS = "http://schemas.openxmlformats.org"
+_STRICT_NS = "http://purl.oclc.org/ooxml"
+
+_STRICT_TO_TRANSITIONAL: tuple[tuple[re.Pattern[str], str], ...] = (
+    (
+        re.compile(rf"{re.escape(_STRICT_NS)}/wordprocessingml/main"),
+        f"{_TRANSITIONAL_NS}/wordprocessingml/2006/main",
+    ),
+    (
+        re.compile(rf"{re.escape(_STRICT_NS)}/drawingml/main"),
+        f"{_TRANSITIONAL_NS}/drawingml/2006/main",
+    ),
+    (
+        re.compile(rf"{re.escape(_STRICT_NS)}/drawingml/([a-zA-Z]+)"),
+        rf"{_TRANSITIONAL_NS}/drawingml/2006/\1",
+    ),
+    (
+        re.compile(rf"{re.escape(_STRICT_NS)}/officeDocument/relationships"),
+        f"{_TRANSITIONAL_NS}/officeDocument/2006/relationships",
+    ),
+    (
+        re.compile(rf"{re.escape(_STRICT_NS)}/officeDocument/([a-zA-Z\-]+)"),
+        rf"{_TRANSITIONAL_NS}/officeDocument/2006/\1",
+    ),
+)
+"""Strict Open XML -> Transitional (ECMA-376 Part 1) URI rewrites.
+
+Word's "Strict Open XML Document" save mode keeps the same package layout but
+uses the older ``purl.oclc.org`` namespace and relationship URIs. Every OOXML
+library (python-docx included) looks for the transitional URIs, so a Strict file
+otherwise fails as "not a readable Word document" even though it is perfectly
+valid. Rewriting the URIs inside the package parts converts it losslessly. """
+
+_TXBX_CONTENT_TAG = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}txbxContent"
+_PARAGRAPH_TAG = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}p"
+_TEXT_TAG = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t"
+
+_NOTE_SEPARATOR_RE = re.compile(r"^[\s\d]*$")
+"""Footnote/endnote parts start with decorative separator paragraphs (blank or a
+bare note number); they carry no content and must not become blocks. """
+
+
+def normalize_strict_ooxml(data: bytes) -> bytes | None:
+    """Convert a Strict Open XML package into the transitional dialect.
+
+    Args:
+        data: Raw ``.docx`` bytes.
+
+    Returns:
+        The rewritten package bytes, or None when the payload is not a Strict
+        package (nothing to normalise) or cannot be rewritten.
+    """
+    try:
+        import zipfile  # noqa: PLC0415 - only needed on this fallback path
+    except ImportError:  # pragma: no cover - stdlib
+        return None
+    if not data.startswith(_ZIP_MAGIC):
+        return None
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as source:
+            names = source.namelist()
+            contents = {name: source.read(name) for name in names}
+    except Exception:  # noqa: BLE001 - a broken ZIP simply cannot be normalised
+        return None
+    marker = _STRICT_NS.encode()
+    if not any(marker in blob for blob in contents.values() if isinstance(blob, bytes)):
+        return None
+
+    rewritten: dict[str, bytes] = {}
+    for name, blob in contents.items():
+        if not name.endswith((".xml", ".rels")):
+            rewritten[name] = blob
+            continue
+        try:
+            text = blob.decode("utf-8")
+        except UnicodeDecodeError:
+            rewritten[name] = blob
+            continue
+        for pattern, replacement in _STRICT_TO_TRANSITIONAL:
+            text = pattern.sub(replacement, text)
+        rewritten[name] = text.encode("utf-8")
+
+    buffer = io.BytesIO()
+    try:
+        with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as target:
+            for name, blob in rewritten.items():
+                target.writestr(name, blob)
+    except Exception:  # noqa: BLE001 - packaging failure is not fatal here
+        return None
+    return buffer.getvalue()
+
 
 def sniff_format(data: bytes) -> DocumentFormat:
     """Identify an upload by its magic bytes, not by its filename.
@@ -256,10 +347,23 @@ class DocxParser:
         try:
             document = docx.Document(io.BytesIO(data))
         except Exception as exc:  # noqa: BLE001 - python-docx raises many types
-            raise ParseError(
-                "File is not a readable Word (.docx) document "
-                "(corrupt, truncated or a legacy .doc renamed to .docx)."
-            ) from exc
+            # Word can also save in "Strict Open XML" mode, which uses the older
+            # purl.oclc.org namespaces python-docx does not recognise. That is a
+            # real user file, not a corrupt one, so normalise the package and
+            # parse it instead of rejecting the upload.
+            normalized = normalize_strict_ooxml(data)
+            if normalized is None:
+                raise ParseError(
+                    "File is not a readable Word (.docx) document "
+                    "(corrupt, truncated or a legacy .doc renamed to .docx)."
+                ) from exc
+            try:
+                document = docx.Document(io.BytesIO(normalized))
+            except Exception as strict_exc:  # noqa: BLE001 - still unreadable
+                raise ParseError(
+                    "File is not a readable Word (.docx) document "
+                    "(corrupt, truncated or a legacy .doc renamed to .docx)."
+                ) from strict_exc
 
         items = [item for item in self._flow_items(document) if item.text]
         if not items:
@@ -319,12 +423,96 @@ class DocxParser:
         for element in document.element.body.iterchildren():
             tag = element.tag.rsplit("}", 1)[-1]
             if tag == "p":
-                item = self._paragraph_item(Paragraph(element, document))
+                paragraph = Paragraph(element, document)
+                item = self._paragraph_item(paragraph)
                 if item is not None:
                     items.append(item)
+                # Text inside a text box lives in a nested w:txbxContent and is
+                # NOT part of paragraph.text: the pull-quote, the callout box and
+                # the sidebar of a policy document would silently disappear.
+                items.extend(self._text_box_items(element, document))
             elif tag == "tbl":
                 items.extend(self._table_items(Table(element, document)))
+        items.extend(self._note_items(document))
         return items
+
+    def _text_box_items(self, element: Any, document: Any) -> list[_FlowItem]:
+        """Extract the paragraphs of every text box anchored in one element.
+
+        Args:
+            element: A body child element (usually a paragraph).
+            document: An opened ``docx.Document`` (parent for the paragraphs).
+
+        Returns:
+            One flow item per non-empty text-box paragraph, in document order.
+        """
+        from docx.text.paragraph import Paragraph  # noqa: PLC0415
+
+        items: list[_FlowItem] = []
+        for container in element.iter(_TXBX_CONTENT_TAG):
+            for paragraph_element in container.iter(_PARAGRAPH_TAG):
+                item = self._paragraph_item(Paragraph(paragraph_element, document))
+                if item is not None:
+                    items.append(item)
+        return items
+
+    def _note_items(self, document: Any) -> list[_FlowItem]:
+        """Extract footnote and endnote text, which is not in the body.
+
+        Footnotes carry substantive content in contracts and policies (the
+        exception, the carve-out, the citation). They live in separate package
+        parts that ``document.paragraphs`` never visits, so they are appended at
+        the end of the reconstructed document rather than dropped.
+
+        Args:
+            document: An opened ``docx.Document``.
+
+        Returns:
+            One flow item per non-empty note paragraph.
+        """
+        from docx.opc.constants import RELATIONSHIP_TYPE as RT  # noqa: PLC0415
+
+        items: list[_FlowItem] = []
+        for relationship_type, label in (
+            (RT.FOOTNOTES, "footnotes"),
+            (RT.ENDNOTES, "endnotes"),
+        ):
+            part = self._related_part(document, relationship_type)
+            if part is None:
+                continue
+            for text in _part_paragraph_texts(part):
+                if _NOTE_SEPARATOR_RE.match(text):
+                    continue
+                normalized = normalize_text(text).strip()
+                if not normalized:
+                    continue
+                items.append(
+                    _FlowItem(
+                        text=normalized,
+                        heading_level=None,
+                        font_size=9.0,  # notes are set smaller than body text
+                        is_bold=False,
+                        indent_pt=0.0,
+                    )
+                )
+            logger.debug("read %s for footnote/endnote content", label)
+        return items
+
+    @staticmethod
+    def _related_part(document: Any, relationship_type: str) -> Any | None:
+        """Return a package part by relationship type, or None when absent.
+
+        Args:
+            document: An opened ``docx.Document``.
+            relationship_type: The OOXML relationship type URI.
+
+        Returns:
+            The related part, or None when the document has none.
+        """
+        try:
+            return document.part.part_related_by(relationship_type)
+        except Exception:  # noqa: BLE001 - a missing part is simply "no notes"
+            return None
 
     def _paragraph_item(self, paragraph: Any) -> _FlowItem | None:
         """Reduce one paragraph to a flow item (or None when it holds no text).
@@ -449,6 +637,37 @@ class DocxParser:
                 )
         flush()
         return pages, headings
+
+
+def _part_paragraph_texts(part: Any) -> list[str]:
+    """Return the paragraph texts of a WordprocessingML package part.
+
+    Footnote and endnote parts are generic OPC parts (python-docx exposes no typed
+    object for them), so their XML is read directly.
+
+    Args:
+        part: A package part holding ``w:p``/``w:t`` markup.
+
+    Returns:
+        One string per paragraph, in document order.
+    """
+    # defusedxml hardens the parser against entity-expansion and external-entity
+    # attacks in an uploaded package (bandit B314/B405).
+    from defusedxml import ElementTree as SafeElementTree  # noqa: PLC0415
+
+    blob = getattr(part, "blob", None)
+    if not blob:
+        return []
+    try:
+        root = SafeElementTree.fromstring(blob)
+    except (ValueError, SyntaxError):  # includes malformed-XML parse errors
+        logger.debug("could not parse a note part", exc_info=True)
+        return []
+    texts: list[str] = []
+    for paragraph in root.iter(_PARAGRAPH_TAG):
+        pieces = [node.text or "" for node in paragraph.iter(_TEXT_TAG)]
+        texts.append("".join(pieces))
+    return texts
 
 
 def _toc_title(text: str, limit: int = 200) -> str:
@@ -615,6 +834,118 @@ def _indent_pt(paragraph: Any) -> float:
         return 0.0
 
 
+_HEADING_NUMBER_RE = re.compile(r"^(\d+(?:\.\d+)*)[.)]?\s+\S")
+_HEADING_WORD_RE = re.compile(
+    r"^(chapter|section|part|annex|appendix|schedule)\s+([0-9]+|[ivxlc]+)", re.I
+)
+
+
+def _inferred_heading_level(text: str) -> int | None:
+    """Infer a heading level for a legacy paragraph that carries no formatting.
+
+    Legacy extraction yields text only (Word's character properties live in
+    separately compressed runs), so structure has to come from the text itself.
+    Two patterns cover almost every real document: numbered headings
+    ("2.1 Expenses") and labelled headings ("Section 3", "Annex A"). The depth of
+    the numbering becomes the level, which matches how the documents are written.
+
+    Args:
+        text: One paragraph.
+
+    Returns:
+        The inferred 1-based heading level, or None for body text.
+    """
+    candidate = text.strip()
+    if not candidate or len(candidate) > 120 or candidate.endswith((".", ":", ";", ",")):
+        return None
+    if len(candidate.split()) <= 10 and candidate == candidate.title():
+        # A short title-cased line is how a legacy document opens ("Sample
+        # Business Document"); it is a heading even without a number.
+        return 1
+    numbered = _HEADING_NUMBER_RE.match(candidate)
+    if numbered:
+        return min(1 + numbered.group(1).count("."), _MAX_HEADING_LEVEL)
+    if _HEADING_WORD_RE.match(candidate):
+        return 1
+    return None
+
+
+def document_from_paragraphs(
+    paragraphs: list[str],
+) -> tuple[list[Page], list[tuple[int, str, int]]]:
+    """Build reconstructed pages and an inferred outline from plain paragraphs.
+
+    Args:
+        paragraphs: Paragraph texts in reading order.
+
+    Returns:
+        The pages plus ``(level, title, page)`` triples for inferred headings.
+    """
+    parser = DocxParser()
+    items: list[_FlowItem] = []
+    for paragraph in paragraphs:
+        level = _inferred_heading_level(paragraph)
+        items.append(
+            _FlowItem(
+                text=paragraph,
+                heading_level=level,
+                font_size=float(max(26 - 2 * level, 13)) if level else 11.0,
+                is_bold=level is not None,
+                indent_pt=0.0,
+            )
+        )
+    return parser._paginate(items)
+
+
+class LegacyDocParser:
+    """Parse ``.doc`` bytes by extracting their text directly from the OLE2 stream.
+
+    No external converter is needed: the text is decoded from Word's own piece
+    table (see ``ingestion.legacy_doc``). Formatting is not decoded, so the
+    outline is inferred from the text (numbered/labelled headings); a document
+    with no recognisable headings still ingests, as one whole-document section.
+    """
+
+    def parse(self, data: bytes, password: str | None = None) -> ParsedDocument:
+        """Parse legacy ``.doc`` bytes into a ``ParsedDocument``.
+
+        Args:
+            data: Raw legacy Word bytes.
+            password: Accepted for interface parity (legacy files are not
+                decrypted here; protected files fail with a clear message).
+
+        Returns:
+            The parsed document with inferred sections.
+
+        Raises:
+            ParseError: When the payload cannot be read or holds no text.
+        """
+        from ingestion.legacy_doc import LegacyDocError, extract_paragraphs, extract_text
+
+        try:
+            text = extract_text(data)
+        except LegacyDocError as exc:
+            raise ParseError(str(exc)) from exc
+        paragraphs = extract_paragraphs(text)
+        if not paragraphs:
+            raise ParseError(
+                "The legacy Word document contains no readable text "
+                "(it may hold only images)."
+            )
+        pages, headings = document_from_paragraphs(paragraphs)
+        return ParsedDocument(
+            page_count=len(pages),
+            pages=tuple(pages),
+            native_toc=tuple(headings),
+            content_hash=content_hash(data),
+            metadata_title=None,
+            # The inferred outline comes from explicit numbering/labels, so it is
+            # trusted like a Word outline (a short document legitimately keeps
+            # several headings on one reconstructed page).
+            native_toc_is_authoritative=True,
+        )
+
+
 class MultiFormatParser:
     """Dispatch an upload to the parser for its sniffed format.
 
@@ -635,6 +966,7 @@ class MultiFormatParser:
         """
         self._pdf_parser: Parser = pdf_parser or PyMuPDFParser()
         self._docx_parser = DocxParser()
+        self._legacy_parser = LegacyDocParser()
 
     @property
     def pdf_parser(self) -> Parser:
@@ -661,6 +993,13 @@ class MultiFormatParser:
         if detected == DOCX_FORMAT:
             return self._docx_parser.parse(data)
         if detected == LEGACY_DOC_FORMAT:
-            logger.info("Converting a legacy .doc upload before parsing")
-            return self._docx_parser.parse(convert_legacy_doc(data))
+            if legacy_doc_converter_available():
+                # LibreOffice keeps the original formatting and outline, so it
+                # produces better sections than text inference.
+                logger.info("Converting a legacy .doc upload with the converter")
+                try:
+                    return self._docx_parser.parse(convert_legacy_doc(data))
+                except ParseError as exc:
+                    logger.warning("converter failed (%s); reading the text directly", exc)
+            return self._legacy_parser.parse(data)
         raise ParseError(UNSUPPORTED_UPLOAD_DETAIL)

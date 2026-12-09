@@ -247,6 +247,10 @@ def test_multi_format_parser_converts_legacy_doc_when_a_converter_exists(
 ) -> None:
     """A .doc is converted to DOCX first, then parsed like any Word document."""
     converted = build_docx(headings=[(1, "Converted Section")], body=["converted body"])
+    # Both the availability check and the conversion are patched: with a converter
+    # present the pipeline prefers it (it preserves the original formatting),
+    # otherwise the text is decoded from the piece table directly.
+    monkeypatch.setattr("ingestion.docx_parser._converter_executable", lambda: "soffice")
     monkeypatch.setattr("ingestion.docx_parser.convert_legacy_doc", lambda data: converted)
 
     parsed = MultiFormatParser().parse(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1legacy")
