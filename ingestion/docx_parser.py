@@ -33,7 +33,10 @@ import io
 import logging
 import re
 import shutil
-import subprocess  # noqa: S404 - fixed argv, used only for the optional .doc converter
+
+# Only the optional legacy .doc converter is ever spawned (absolute binary,
+# fixed argv, no shell); every other format is parsed in-process.
+import subprocess  # noqa: S404  # nosec B404
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -179,7 +182,7 @@ def convert_legacy_doc(data: bytes, *, timeout_seconds: int = 120) -> bytes:
         source = Path(tmpdir) / "upload.doc"
         source.write_bytes(data)
         try:
-            subprocess.run(  # noqa: S603 - resolved binary, fixed argv, no shell
+            subprocess.run(  # noqa: S603  # nosec B603
                 [
                     executable,
                     "--headless",
