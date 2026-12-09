@@ -48,10 +48,12 @@ export default defineConfig({
   ],
   globalSetup: "./e2e/global-setup.ts",
   webServer: {
-    command: "npm run dev -- --port 5173 --strictPort",
+    command: `npm run dev -- --port ${SPA_PORT} --strictPort`,
     url: SPA_URL,
     reuseExistingServer: true,
     cwd: path.resolve(__pw_dirname),
     timeout: 60_000,
+    // Point the SPA at the same API the suite drives (apiBaseUrl reads this).
+    env: { VITE_API_BASE_URL: API_URL },
   },
 });

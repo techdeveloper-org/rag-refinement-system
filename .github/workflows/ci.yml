@@ -228,5 +228,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-traces
-          path: frontend/test-results/
+          path: |
+            frontend/test-results/
+            frontend/playwright-report/
+            e2e/api.log
           retention-days: 7

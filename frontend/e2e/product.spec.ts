@@ -75,11 +75,15 @@ test.describe("document view: TOC, citations, chat streaming", () => {
     const composer = page.getByRole("textbox", { name: /ask a question/i });
     await composer.fill("What is the mileage reimbursement rate for business travel?");
     await page.getByRole("button", { name: /send/i }).click();
-    // The answer streams in and citations render with page anchors.
+    // The answer streams in; the cited sources render as a Sources heading
+    // with one article card per routed section.
     await expect(page.getByRole("heading", { name: /routing confidence/i })).toBeVisible({
       timeout: 60_000,
     });
-    await expect(page.getByText(/citation/i).first()).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByRole("heading", { name: /Sources \(\d+\)/i })).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator("article").filter({ hasText: /Pages \d+/i }).first()).toBeVisible({
+      timeout: 30_000,
+    });
   });
 
   test("selecting a TOC section shows its page range", async ({ page, signedIn }) => {
