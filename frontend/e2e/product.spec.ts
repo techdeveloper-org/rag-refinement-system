@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { expect, test } from "./fixtures";
-import { buildPdf, openLibrary, uploadPdf } from "./fixtures";
+import { buildPdf, openLibrary, openSeededDoc, uploadPdf } from "./fixtures";
 const __pw_dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const API_URL = process.env.E2E_API_URL ?? "http://localhost:8000";
@@ -30,17 +30,21 @@ test.describe("library: upload + cards + pagination", () => {
     const card = page.locator("article", { hasText: title });
     await expect(card.getByText(/Q&A pairs/)).toBeVisible();
     await expect(card.getByText(/Indexed|Fallback-only/)).toBeVisible();
-    const doc = ((await signedIn.apiGet(`/v1/documents?limit=50`)) as {
-      data: Array<{ title: string; qa_pair_count?: number; fallback_only?: boolean }>;
-    }).data.find((d) => d.title === title);
+    // The listing pages at 20 items; walk pages until the new doc appears.
+    let doc: { qa_pair_count?: number; fallback_only?: boolean } | undefined;
+    for (let p = 1; p <= 5 && doc === undefined; p += 1) {
+      const listing = (await signedIn.apiGet(`/v1/documents?page=${p}`)) as {
+        data?: Array<{ title?: string; qa_pair_count?: number; fallback_only?: boolean }>;
+      };
+      doc = (listing.data ?? []).find((d) => d.title === title);
+    }
     expect(doc?.qa_pair_count).toBeGreaterThan(0);
     expect(doc?.fallback_only).toBeDefined();
   });
 
   test("document cards open the document view with a real TOC", async ({ page, signedIn }) => {
     void signedIn;
-    await openLibrary(page);
-    await page.locator("article").first().getByRole("button", { name: "Open" }).click();
+    await openSeededDoc(page, signedIn);
     // The TOC sidebar renders real sections with page ranges.
     await expect(page.getByRole("navigation", { name: /table of contents/i })).toBeVisible({
       timeout: 20_000,
@@ -66,8 +70,7 @@ test.describe("library: upload + cards + pagination", () => {
 test.describe("document view: TOC, citations, chat streaming", () => {
   test("asking a question streams a cited answer", async ({ page, signedIn }) => {
     void signedIn;
-    await openLibrary(page);
-    await page.locator("article").first().getByRole("button", { name: "Open" }).click();
+    await openSeededDoc(page, signedIn);
     await page.getByRole("button", { name: /ask a question/i }).click();
     const composer = page.getByRole("textbox", { name: /ask a question/i });
     await composer.fill("What is the mileage reimbursement rate for business travel?");
@@ -81,8 +84,7 @@ test.describe("document view: TOC, citations, chat streaming", () => {
 
   test("selecting a TOC section shows its page range", async ({ page, signedIn }) => {
     void signedIn;
-    await openLibrary(page);
-    await page.locator("article").first().getByRole("button", { name: "Open" }).click();
+    await openSeededDoc(page, signedIn);
     await expect(page.getByRole("navigation", { name: /table of contents/i })).toBeVisible();
     await page.getByRole("navigation").getByRole("treeitem").first().click();
     await expect(page.getByText(/Selected section/i)).toBeVisible();
@@ -92,16 +94,19 @@ test.describe("document view: TOC, citations, chat streaming", () => {
 test.describe("quiz: the full interactive loop", () => {
   test("start -> answer -> submit -> score ring -> history updates", async ({ page, signedIn }) => {
     void signedIn;
-    await openLibrary(page);
-    await page.locator("article").first().getByRole("button", { name: "Open" }).click();
+    await openSeededDoc(page, signedIn);
     await page.getByRole("button", { name: /quiz me/i }).click();
 
     const startButton = page.getByRole("button", { name: /start quiz/i });
     await expect(startButton).toBeVisible();
     await startButton.click();
 
-    // Answer every question: pick the first option, advance, then submit.
-    const total = 10;
+    // The question count depends on the seeded dataset; read it from the UI
+    // ("Question 1 of N") instead of assuming a fixed size.
+    await expect(page.getByText(/Question 1 of \d+/)).toBeVisible({ timeout: 30_000 });
+    const total = Number(
+      (await page.getByText(/Question 1 of \d+/).innerText()).match(/of (\d+)/)?.[1] ?? "1",
+    );
     for (let index = 0; index < total; index += 1) {
       await expect(page.getByText(new RegExp(`Question ${index + 1} of ${total}`))).toBeVisible();
       await page.getByRole("radio").first().click();
@@ -132,8 +137,7 @@ test.describe("quiz: the full interactive loop", () => {
         leaks.push(response.url());
       }
     });
-    await openLibrary(page);
-    await page.locator("article").first().getByRole("button", { name: "Open" }).click();
+    await openSeededDoc(page, signedIn);
     await page.getByRole("button", { name: /quiz me/i }).click();
     await page.getByRole("button", { name: /start quiz/i }).click();
     await expect(page.getByRole("radio").first()).toBeVisible({ timeout: 30_000 });

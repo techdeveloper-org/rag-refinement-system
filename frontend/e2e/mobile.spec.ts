@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { openLibrary } from "./fixtures";
+import { openLibrary, openSeededDoc } from "./fixtures";
 
 test.describe("mobile viewport (Pixel 7 class)", () => {
   test("library reflows without horizontal overflow", async ({ page, signedIn }) => {
@@ -13,8 +13,7 @@ test.describe("mobile viewport (Pixel 7 class)", () => {
 
   test("quiz is usable on mobile: options tap-sized and progress visible", async ({ page, signedIn }) => {
     void signedIn;
-    await openLibrary(page);
-    await page.locator("article").first().getByRole("button", { name: "Open" }).click();
+    await openSeededDoc(page, signedIn);
     await page.getByRole("button", { name: /quiz me/i }).click();
     await page.getByRole("button", { name: /start quiz/i }).click();
     await expect(page.getByRole("radio").first()).toBeVisible({ timeout: 30_000 });

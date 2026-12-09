@@ -77,6 +77,50 @@ export function buildPdf(pages: number, title = "Playwright Fixture"): Buffer {
   return fs.readFileSync(path.resolve(REPO_ROOT, "e2e/.pw-fixture.pdf"));
 }
 
+/**
+ * Open a document view by walking the library pagination to its card.
+ * Resolves the target from the live API (first doc with a generated Q&A
+ * dataset) so it works on both a fresh CI stack (the seed upload) and a
+ * long-lived local stack.
+ */
+export async function openSeededDoc(page: Page, auth: Auth): Promise<void> {
+  const listing = (await auth.apiGet("/v1/documents?limit=50")) as {
+    data?: Array<{ title?: string; doc_id: string; qa_pair_count?: number }>;
+  };
+  const target = (listing.data ?? []).find((d) => (d.qa_pair_count ?? 0) > 0);
+  if (target === undefined) {
+    throw new Error("[e2e] no document with a generated dataset to open");
+  }
+  const title = target.title ?? target.doc_id;
+  await openLibrary(page);
+  // Wait for the first page's cards to actually render before judging
+  // visibility - otherwise the walk races the library's own load skeleton
+  // and clicks Next away from the page that holds the target.
+  await expect(page.locator("article").first()).toBeVisible({ timeout: 30_000 });
+  const card = page.getByRole("heading", { name: new RegExp(escapeRegExp(title), "i") });
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    if (await card.isVisible().catch(() => false)) {
+      break;
+    }
+    const indicator = page.getByText(/Page \d+ of \d+/);
+    const before = await indicator.textContent().catch(() => "");
+    const next = page.getByRole("button", { name: /^Next$/i });
+    if (!(await next.isEnabled().catch(() => false))) {
+      break;
+    }
+    await next.click();
+    await expect
+      .poll(async () => await indicator.textContent(), { timeout: 10_000 })
+      .not.toBe(before);
+  }
+  await expect(card).toBeVisible({ timeout: 30_000 });
+  await page
+    .locator("article", { hasText: title })
+    .getByRole("button", { name: "Open" })
+    .click();
+  await expect(page.getByRole("button", { name: /quiz me/i })).toBeVisible({ timeout: 30_000 });
+}
+
 /** Upload a PDF through the real dropzone UI and wait for the ingest. */
 export async function uploadPdf(page: Page, filePath: string, title: string): Promise<void> {
   const chooserPromise = page.waitForEvent("filechooser");
