@@ -101,7 +101,7 @@ export function UploadDropzone({
         </button>
         <p className="text-body-sm text-text-secondary">
           Parsed, routed, embedded and turned into a quiz-ready study set. PDF up
-          to 50 MB / 1000 pages, Word (.docx) supported.
+          to 50 MB / 1000 pages. Word (.docx and .doc) supported.
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-lg">
