@@ -234,6 +234,171 @@ def _zip_has_word_part(data: bytes) -> bool:
         return False
 
 
+ENCRYPTED_WORD_DETAIL: Final = (
+    "This Word document is password-protected (encrypted). Provide its password "
+    "with the upload (pdf_password), or remove the password in Word and upload it again."
+)
+RTF_DETAIL: Final = (
+    "Rich Text Format (.rtf) is not supported. Open the file in Word or LibreOffice "
+    "and save it as .docx or PDF, then upload it again."
+)
+
+#: RTF payloads start with "{\rtf" (0x7B 0x5C 0x72 0x74 0x66).
+_RTF_MAGIC: Final = bytes((0x7B, 0x5C, 0x72, 0x74, 0x66))
+_OLE2_ENCRYPTED_STREAM: Final = "EncryptedPackage"
+_OLE2_WORD_STREAM: Final = "WordDocument"
+
+
+def is_encrypted_ooxml(data: bytes) -> bool:
+    """Return whether the payload is a password-protected OOXML document.
+
+    Word encrypts a .docx by wrapping it in an OLE2 container holding an
+    ``EncryptedPackage`` stream (MS-OFFCRYPTO). The bytes therefore start like a
+    legacy ``.doc``, which is exactly why such a file used to be reported as "not
+    a Word document" instead of "this file needs its password".
+
+    Args:
+        data: Raw upload bytes.
+
+    Returns:
+        True when the payload is an encrypted Office Open XML package.
+    """
+    if not data.startswith(_OLE2_MAGIC):
+        return False
+    try:
+        import olefile  # noqa: PLC0415 - lazy, only for OLE2 payloads
+
+        with olefile.OleFileIO(io.BytesIO(data)) as container:
+            has_encrypted_package = container.exists(_OLE2_ENCRYPTED_STREAM)
+            has_word_stream = container.exists(_OLE2_WORD_STREAM)
+    except Exception:  # noqa: BLE001 - an unreadable container is simply "not encrypted"
+        return False
+    return has_encrypted_package and not has_word_stream
+
+
+def is_rtf(data: bytes) -> bool:
+    """Return whether the payload is a Rich Text Format document.
+
+    Clients often present ``.rtf`` files with a ``.doc`` extension, so the bytes
+    (not the name) decide - and the user gets a message naming the actual problem.
+
+    Args:
+        data: Raw upload bytes.
+
+    Returns:
+        True for an RTF payload.
+    """
+    return data.lstrip()[:5].lower() == _RTF_MAGIC
+
+
+def decrypt_ooxml(data: bytes, password: str) -> bytes:
+    """Decrypt a password-protected OOXML document in memory.
+
+    Args:
+        data: Raw encrypted bytes.
+        password: The document password.
+
+    Returns:
+        The decrypted ``.docx`` bytes.
+
+    Raises:
+        ParseError: When the password is wrong, or the decryptor is unavailable.
+    """
+    try:
+        import msoffcrypto  # noqa: PLC0415 - optional dependency
+    except ImportError as exc:  # pragma: no cover - dependency is optional
+        raise ParseError(
+            "This Word document is password-protected and this server cannot decrypt "
+            "it. Remove the password in Word and upload it again."
+        ) from exc
+    try:
+        office = msoffcrypto.OfficeFile(io.BytesIO(data))
+        office.load_key(password=password)
+        output = io.BytesIO()
+        office.decrypt(output)
+    except Exception as exc:  # noqa: BLE001 - wrong password or unsupported scheme
+        raise ParseError(
+            "The provided password does not decrypt this document. "
+            "Check the password and try again."
+        ) from exc
+    decrypted = output.getvalue()
+    if not decrypted.startswith(_ZIP_MAGIC):
+        raise ParseError(
+            "The provided password does not decrypt this document. "
+            "Check the password and try again."
+        )
+    return decrypted
+
+
+def normalize_macro_enabled_ooxml(data: bytes) -> bytes | None:
+    """Rewrite a macro-enabled Word package (.docm/.dotm) as a plain .docx package.
+
+    A macro-enabled document is the same OOXML package with a different main-part
+    content type and an extra VBA part. python-docx only recognises the standard
+    main document type, so such an upload used to fail as "not a readable Word
+    document". Macros are never executed here - only the document XML is read - so
+    the package is rewritten (main part type restored, VBA part and its relationship
+    dropped) and parsed.
+
+    Args:
+        data: Raw package bytes.
+
+    Returns:
+        The rewritten package, or None when the payload is not macro-enabled.
+    """
+    try:
+        import zipfile  # noqa: PLC0415 - only on this path
+    except ImportError:  # pragma: no cover - stdlib
+        return None
+    if not data.startswith(_ZIP_MAGIC):
+        return None
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as source:
+            names = source.namelist()
+            has_vba = any(
+                name.lower().endswith("vbaproject.bin") for name in names
+            )
+            if not has_vba:
+                return None
+            contents = {name: source.read(name) for name in names}
+    except Exception:  # noqa: BLE001 - not a readable package
+        return None
+
+    rewritten: dict[str, bytes] = {}
+    for name, blob in contents.items():
+        if name.lower().endswith("vbaproject.bin"):
+            continue
+        if name == "[Content_Types].xml":
+            text = blob.decode("utf-8", "replace")
+            text = text.replace(
+                "application/vnd.ms-word.document.macroEnabled.main+xml",
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml",
+            ).replace(
+                "application/vnd.ms-word.template.macroEnabledTemplate.main+xml",
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.template.main+xml",
+            )
+            blob = text.encode("utf-8")
+        elif name.endswith(".rels"):
+            text = blob.decode("utf-8", "replace")
+            text = re.sub(
+                r'<Relationship[^>]*Target="[^"]*vbaProject\.bin"[^>]*/>',
+                "",
+                text,
+                flags=re.I,
+            )
+            blob = text.encode("utf-8")
+        rewritten[name] = blob
+
+    buffer = io.BytesIO()
+    try:
+        with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as target:
+            for name, blob in rewritten.items():
+                target.writestr(name, blob)
+    except Exception:  # noqa: BLE001
+        return None
+    return buffer.getvalue()
+
+
 def legacy_doc_converter_available() -> bool:
     """Return whether a legacy ``.doc`` → ``.docx`` converter is installed.
 
@@ -351,7 +516,7 @@ class DocxParser:
             # purl.oclc.org namespaces python-docx does not recognise. That is a
             # real user file, not a corrupt one, so normalise the package and
             # parse it instead of rejecting the upload.
-            normalized = normalize_strict_ooxml(data)
+            normalized = normalize_macro_enabled_ooxml(data) or normalize_strict_ooxml(data)
             if normalized is None:
                 raise ParseError(
                     "File is not a readable Word (.docx) document "
@@ -978,7 +1143,8 @@ class MultiFormatParser:
 
         Args:
             data: Raw uploaded bytes.
-            password: Optional password for encrypted PDFs; ignored for Word.
+            password: Optional password for an encrypted PDF or Word document
+                (either format can be password-protected).
 
         Returns:
             The parsed document.
@@ -988,6 +1154,15 @@ class MultiFormatParser:
                 (for legacy ``.doc``) not convertible on this server.
         """
         detected = sniff_format(data)
+        if is_rtf(data):
+            raise ParseError(RTF_DETAIL)
+        if is_encrypted_ooxml(data):
+            # An encrypted .docx is wrapped in an OLE2 container, so it sniffs as a
+            # legacy .doc; report the real problem (a password) instead.
+            if not password:
+                raise ParseError(ENCRYPTED_WORD_DETAIL)
+            logger.info("decrypting a password-protected Word document")
+            return self._docx_parser.parse(decrypt_ooxml(data, password))
         if detected == PDF_FORMAT:
             return self._pdf_parser.parse(data, password)
         if detected == DOCX_FORMAT:

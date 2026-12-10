@@ -99,6 +99,32 @@ class RetrievalDiagnostics:
         }
 
 
+def _passage_text(payload: dict[str, Any]) -> str | None:
+    """Return the document content a retrieved point may be quoted for.
+
+    The collection holds two kinds of points: document chunks, whose ``text`` is
+    source content, and generated Q&A points, whose ``text`` is the generated
+    QUESTION used as a retrieval key. A generated answer must quote the document,
+    so a Q&A point contributes its stored answer instead - never the question,
+    which would make the reply cite the quiz rather than the source.
+
+    Args:
+        payload: The point payload.
+
+    Returns:
+        The quotable text, or None when the point carries none.
+    """
+    candidate = payload.get("text")
+    if payload.get("kind") == "qa_pair":
+        answer = payload.get("answer")
+        if isinstance(answer, str) and answer.strip():
+            return answer
+        return None
+    if isinstance(candidate, str) and candidate.strip():
+        return candidate
+    return None
+
+
 class HybridRetriever:
     """Dense + lexical hybrid retriever with fusion and optional reranking."""
 
@@ -279,8 +305,8 @@ class HybridRetriever:
         passages: list[RetrievedPassage] = []
         for hit in hits:
             payload = dict(getattr(hit, "payload", None) or {})
-            text = payload.get("text")
-            if not isinstance(text, str) or not text.strip():
+            text = _passage_text(payload)
+            if text is None:
                 continue
             passages.append(
                 RetrievedPassage(
@@ -349,8 +375,8 @@ class HybridRetriever:
 
         passages: list[RetrievedPassage] = []
         for score, _pid, payload in scored[:limit]:
-            text = payload.get("text")
-            if not isinstance(text, str) or not text.strip():
+            text = _passage_text(payload)
+            if text is None:
                 continue
             passages.append(
                 RetrievedPassage(
@@ -491,6 +517,13 @@ class HybridRetriever:
                 )
                 for point in points:
                     payload = dict(getattr(point, "payload", None) or {})
+                    if payload.get("kind") == "qa_pair":
+                        # The collection also holds the generated study items;
+                        # their text is the generated QUESTION, which is an index
+                        # over the document, not document content. Indexing it
+                        # lexically made answers quote quiz questions back at the
+                        # reader instead of the source.
+                        continue
                     if isinstance(payload.get("text"), str) and payload["text"].strip():
                         chunks.append(payload)
                 if offset is None:

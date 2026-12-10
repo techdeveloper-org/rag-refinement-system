@@ -50,6 +50,7 @@ dependencies = [
     "python-docx>=1.1,<2.0",
     "olefile>=0.47,<1.0",
     "defusedxml>=0.7,<1.0",
+    "msoffcrypto-tool>=5.4,<6.0",
     # Anthropic SDK: the routing (Claude Haiku) and generation (Claude) adapters.
     # Imported lazily so the process starts without credentials, but it must be
     # installed for /v1/route and /v1/answer to work in a deployed image.

@@ -257,3 +257,154 @@ class TestUnsupportedUploads:
 
         with pytest.raises(ParseError, match="no readable text"):
             DocxParser().parse(buffer.getvalue())
+
+
+def _macro_enabled_docx() -> bytes:
+    """Build a macro-enabled Word package (.docm shape) from a plain DOCX.
+
+    Returns:
+        Package bytes whose main part uses the macro-enabled content type and
+        which carries a fake VBA part.
+    """
+    import io
+    import zipfile
+
+    docx = pytest.importorskip("docx")
+
+    document = docx.Document()
+    document.add_heading("1. Macro Policy", level=1)
+    document.add_paragraph("Body of a macro-enabled policy document.")
+    plain = io.BytesIO()
+    document.save(plain)
+
+    with zipfile.ZipFile(io.BytesIO(plain.getvalue())) as source:
+        contents = {name: source.read(name) for name in source.namelist()}
+    types = contents["[Content_Types].xml"].decode("utf-8").replace(
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml",
+        "application/vnd.ms-word.document.macroEnabled.main+xml",
+    )
+    contents["[Content_Types].xml"] = types.encode("utf-8")
+    contents["word/vbaProject.bin"] = b"\x00fake-vba-project"
+
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as target:
+        for name, blob in contents.items():
+            target.writestr(name, blob)
+    return buffer.getvalue()
+
+
+class TestMacroEnabledAndRtf:
+    """Container variants that are real user files, not corrupt input."""
+
+    def test_macro_enabled_package_is_parsed(self) -> None:
+        """A .docm upload is read (macros are never executed, only the XML)."""
+        parsed = MultiFormatParser().parse(_macro_enabled_docx())
+        assert "Macro Policy" in parsed.pages[0].text
+        assert "macro-enabled policy" in parsed.pages[0].text
+
+    def test_rtf_payload_gets_its_own_message(self) -> None:
+        """An .rtf renamed to .doc is named for what it is."""
+        rtf = bytes((0x7B, 0x5C, 0x72, 0x74, 0x66, 0x31)) + b"ansi Hello}"
+        with pytest.raises(ParseError, match="Rich Text Format"):
+            MultiFormatParser().parse(rtf)
+
+    def test_plain_text_is_still_rejected(self) -> None:
+        """A text file is not silently ingested."""
+        with pytest.raises(ParseError, match="Only PDF and Word documents"):
+            MultiFormatParser().parse(b"plain text pretending to be a document")
+
+
+class TestEncryptedWord:
+    """Word's 'Encrypt with Password' wraps the package in OLE2."""
+
+    _PASSWORD = "Hunter2!"  # noqa: S105 - test fixture password, not a secret
+
+    def _encrypted(self, password: str | None = None) -> bytes:
+        """Build an encrypted DOCX.
+
+        Args:
+            password: Encryption password (defaults to the fixture password).
+
+        Returns:
+            The encrypted bytes (an OLE2 container).
+        """
+        import io
+
+        msoffcrypto = pytest.importorskip("msoffcrypto")
+        docx = pytest.importorskip("docx")
+
+        document = docx.Document()
+        document.add_heading("1. Secret Policy", level=1)
+        document.add_paragraph("Confidential content behind a password.")
+        plain = io.BytesIO()
+        document.save(plain)
+
+        encrypted = io.BytesIO()
+        msoffcrypto.OfficeFile(io.BytesIO(plain.getvalue())).encrypt(
+            self._PASSWORD if password is None else password, encrypted
+        )
+        return encrypted.getvalue()
+
+    def test_encrypted_payload_is_recognised(self) -> None:
+        """The container is detected before it is mistaken for a legacy .doc."""
+        from ingestion.docx_parser import is_encrypted_ooxml
+
+        encrypted = self._encrypted()
+        assert encrypted.startswith(b"\xd0\xcf\x11\xe0")
+        assert is_encrypted_ooxml(encrypted) is True
+        assert is_encrypted_ooxml(_fixture("legacy-word-97.doc")) is False
+
+    def test_without_a_password_the_message_names_the_real_problem(self) -> None:
+        """No password: the user is told the file is password-protected."""
+        with pytest.raises(ParseError, match="password-protected"):
+            MultiFormatParser().parse(self._encrypted())
+
+    def test_wrong_password_is_reported(self) -> None:
+        """A wrong password is a client error, not a crash."""
+        with pytest.raises(ParseError, match="does not decrypt"):
+            MultiFormatParser().parse(self._encrypted(), "wrong-password")
+
+    def test_right_password_decrypts_in_memory(self) -> None:
+        """The document is decrypted for parsing only."""
+        parsed = MultiFormatParser().parse(self._encrypted(), self._PASSWORD)
+        assert "Secret Policy" in parsed.pages[0].text
+
+
+class TestMultilingualWord:
+    """Word documents in non-Latin scripts round-trip exactly."""
+
+    @pytest.mark.parametrize(
+        ("lang", "heading", "sentence", "token"),
+        [
+            ("hi", "1. परिचय", "भारत दक्षिण एशिया का एक विशाल देश है।", "भारत"),
+            ("ta", "1. அறிமுகம்", "தமிழ்நாடு தென்னிந்தியாவின் ஒரு மாநிலம்.", "தமிழ்நாடு"),
+            ("ar", "1. مقدمة", "القاهرة هي عاصمة مصر وأكبر مدينة.", "القاهرة"),
+            ("ru", "1. Введение", "Москва является столицей России.", "Москва"),
+            ("zh", "1. 简介", "北京是中华人民共和国的首都。", "北京"),
+            ("th", "1. บทนำ", "กรุงเทพมหานครเป็นเมืองหลวงของประเทศไทย", "กรุงเทพ"),
+        ],
+    )
+    def test_script_survives_extraction(
+        self, lang: str, heading: str, sentence: str, token: str
+    ) -> None:
+        """Every character of the script comes back in order."""
+        import io
+
+        docx = pytest.importorskip("docx")
+        from ingestion.unicode_text import normalize_text
+
+        document = docx.Document()
+        document.add_heading(heading, level=1)
+        document.add_paragraph(sentence)
+        buffer = io.BytesIO()
+        document.save(buffer)
+
+        parsed = MultiFormatParser().parse(buffer.getvalue())
+        text = "\n".join(page.text for page in parsed.pages)
+
+        assert normalize_text(token) in text
+        assert normalize_text(heading) in text
+        expected = "".join(normalize_text(heading + sentence).split())
+        assert expected in "".join(text.split())
+        assert "\ufffd" not in text
+        assert parsed.native_toc, f"{lang}: heading did not form an outline"

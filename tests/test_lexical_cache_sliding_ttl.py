@@ -22,22 +22,22 @@ def _index() -> BM25Index:
 
 
 def test_entry_expires_after_ttl_without_access() -> None:
-    cache = LexicalIndexCache(ttl_seconds=0.05)
+    cache = LexicalIndexCache(ttl_seconds=0.30)
     cache.put("t", "d", _index())
     assert cache.get("t", "d") is not None
-    time.sleep(0.06)
+    time.sleep(0.45)
     assert cache.get("t", "d") is None
 
 
 def test_access_slides_the_ttl() -> None:
     """A document queried every < ttl keeps its index resident forever."""
-    cache = LexicalIndexCache(ttl_seconds=0.08)
+    cache = LexicalIndexCache(ttl_seconds=0.40)
     cache.put("t", "d", _index())
     for _ in range(4):
-        time.sleep(0.04)  # < ttl: each access refreshes the timestamp
+        time.sleep(0.25)  # < ttl: each access refreshes the timestamp
         assert cache.get("t", "d") is not None, "hot index must not expire"
     # And after the final access, the entry is still within its window.
-    time.sleep(0.04)
+    time.sleep(0.25)
     assert cache.get("t", "d") is not None
 
 

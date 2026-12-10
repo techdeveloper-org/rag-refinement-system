@@ -28,7 +28,7 @@ from backend.app.api.interfaces import DependencyUnavailable, RetrievedPassage
 from backend.app.errors import ProblemException
 from ingestion.embedder import Embedder
 from ingestion.pipeline import SectionRow
-from ingestion.qa_dataset import QaPairRow
+from ingestion.qa_dataset import QA_POINT_KIND, QaPairRow
 
 
 def _point_uuid(chunk_id: str) -> str:
@@ -847,6 +847,15 @@ class QdrantChunkRetriever:
         for hit in hits:
             payload = dict(getattr(hit, "payload", None) or {})
             text = payload.get("text")
+            if payload.get("kind") == QA_POINT_KIND:
+                # A Q&A point exists so a question-shaped query retrieves the
+                # stored study item; its ``text`` is the generated QUESTION. Only
+                # the answer is document content, so a generated answer must quote
+                # that - otherwise the reply reads like it is citing the quiz
+                # instead of the source document.
+                answer = payload.get("answer")
+                if isinstance(answer, str) and answer.strip():
+                    text = answer
             if not isinstance(text, str) or not text.strip():
                 # Legacy points ingested before the payload carried text cannot
                 # ground an answer; skip them rather than emitting empty evidence.

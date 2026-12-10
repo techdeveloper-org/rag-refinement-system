@@ -706,6 +706,9 @@ so a renamed or mislabeled file is still handled correctly:
 | PDF (`%PDF-`) | Full, including password-protected files (`pdf_password`) | bookmarks, else typography heuristics, else whole-document mode |
 | DOCX (`PK` + `word/document.xml`) | Full | Word heading styles / outline levels (authoritative), else typography |
 | DOC (legacy OLE2) | Full - the text is decoded straight from Word's own piece table (no converter needed); a converter is used only when installed, because it preserves the original outline | numbered/labelled headings, else whole-document mode |
+| DOCM (macro-enabled) | Full - macros are never executed; the package is read as a document | Word heading styles |
+| Encrypted PDF / DOCX | Full when the password is supplied (`pdf_password`); otherwise a 422 that names the real problem | as the underlying format |
+| RTF | Rejected with a message naming the format (save as .docx/PDF) | - |
 | anything else | Rejected with 415 `UNSUPPORTED_MEDIA_TYPE` | — |
 
 Word-specific behaviour worth knowing:
@@ -731,6 +734,12 @@ Word-specific behaviour worth knowing:
   original heading styles.
 - Ingestion is idempotent on the content hash — note that re-saving a Word file
   changes its embedded metadata, so an edited copy is (correctly) a new document.
+- **Multilingual**: Word documents are tested in 26 languages, including every
+  Eighth-Schedule Indian script plus Arabic, Hebrew, Persian, Russian, Ukrainian,
+  Greek, Thai, Vietnamese, Turkish, Chinese, Japanese and Korean
+  (`e2e/prodtest/word_lang_matrix.py`). Extracted text is asserted to round-trip
+  character-for-character after the pipeline's canonical normalisation, and the
+  live run confirms sections, answers and citations in each script.
 
 ```bash
 # Upload a Word document
@@ -745,6 +754,9 @@ Verification harnesses (both run in CI as part of the integration job):
   `e2e/fixtures/word/README.md`): a Word 97-2003 binary, a Strict Open XML
   package, text boxes, footnotes, tables and documents up to 30 pages, parsed
   offline and uploaded to a live stack. Add `--download` for the wider corpus.
+- `e2e/prodtest/word_lang_matrix.py` — the same shape for languages: one
+  generated Word document per language, offline round-trip plus a live answer
+  and citation check.
 
 ### Real-World Document Check (gazette / statute / bilingual)
 
