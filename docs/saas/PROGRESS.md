@@ -6,7 +6,8 @@
 
 **Current phase:** 7 complete, 8 complete — **paused pending human-only work**
 (`HANDOFF.md` items 1–5). See `docs/saas/FINAL_REPORT.md` for the gate verdict.
-**Last command run:** full suite (694 passed, 1 skipped), `npx vitest run` (85 passed),
+**Last command run:** clean clone: full suite (792 passed, 1 skipped, coverage 80.38 %),
+`npx vitest run` (85 passed),
 `npx tsc --noEmit` + `npx eslint src` clean, `python scripts/build_site.py`.
 **Environment reality:** no `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`,
 `DEEPSEEK_API_KEY`, `STRIPE_SECRET_KEY`, `RAZORPAY_KEY_ID` in this machine's
@@ -81,7 +82,8 @@ environment or `.env` (checked by name only, ADR-0004). Local `.env` is set to
 - [x] 7.5 Sales kit
 
 ### Phase 8
-- [x] 8.1 Clean-room verification
+- [x] 8.1 Clean-room verification (`evidence/08_verification/CLEAN_ROOM.md`: fresh clone,
+      792 passed, coverage 80.38 %, acceptance PASS, smoke 17/17, frontend build)
 - [x] 8.2 `docs/saas/FINAL_REPORT.md`
 - [x] 8.3 `HANDOFF.md`
 

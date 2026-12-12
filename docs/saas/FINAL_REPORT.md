@@ -20,7 +20,7 @@ paper over them, and the repository says so in the README, the site and the sale
 | 1 | Quality gates pass on a real-provider benchmark | **NOT MET** — retrieval gates partially met on offline providers; provider run impossible here | `docs/saas/evidence/01_quality/report.md`, §"Gates" below |
 | 2 | Self-serve signup → key → upload → route → limits → upgrade | **MET** (billing provider faked; no card is actually charged) | `e2e/saas/signup_to_quota.py` → `docs/saas/evidence/03_tenancy/signup_to_quota.txt` |
 | 3 | One-command local + documented staging deploy with passing smoke test | **MET for local**, **staging documented but never executed** | `make up` + `e2e/saas/smoke_test.py` (15/15); `docker-compose.saas.yml`; `.github/workflows/deploy-staging.yml`; `deploy/terraform/` |
-| 4 | Green CI: tests, lint, types, security, coverage ≥ 80 % | **MET locally** (CI itself cannot be observed from here) | 694 passed / 1 skipped; ruff, mypy, bandit, pip-audit, detect-secrets clean; coverage 82 %; `.github/workflows/ci.yml` |
+| 4 | Green CI: tests, lint, types, security, coverage ≥ 80 % | **MET locally, in a clean clone** (the hosted CI run cannot be observed from here) | 792 passed / 1 skipped; ruff, mypy, bandit clean; coverage **80.38 %** on the CI scope; `evidence/08_verification/CLEAN_ROOM.md`; `.github/workflows/ci.yml` |
 | 5 | `HANDOFF.md` lists human-only work | **MET** | `HANDOFF.md` |
 
 ## What was built, phase by phase
@@ -140,5 +140,10 @@ alone cannot distinguish sibling sections whose vocabulary overlaps.
 
 ## Effort
 
-Phases 0–7 as above, with 91 new backend tests and 7 new frontend tests (694 passed, 1
-skipped), 14 ADRs, and evidence committed for every claim that has evidence.
+Phases 0–7 as above, with 189 new backend tests and 22 new frontend tests
+(792 passed / 1 skipped, 85 frontend), 14 ADRs, and evidence committed for every claim that
+has evidence.
+
+Verified from a fresh clone (`docs/saas/evidence/08_verification/CLEAN_ROOM.md`): lint,
+types, the whole test suite with the coverage gate, the local stack, the self-serve
+acceptance flow, the 17-check smoke test, the site generator, and the frontend build.
