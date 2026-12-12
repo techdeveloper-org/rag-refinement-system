@@ -1,0 +1,884 @@
+[
+  {
+    "doc_id": "arxiv-attention",
+    "page_count": 15,
+    "scenario": "A",
+    "sections": 22,
+    "toc_success": true,
+    "parse_ms": 1532.3,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-bert",
+    "page_count": 16,
+    "scenario": "B",
+    "sections": 41,
+    "toc_success": true,
+    "parse_ms": 606.6,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-bart",
+    "page_count": 13,
+    "scenario": "A",
+    "sections": 3,
+    "toc_success": true,
+    "parse_ms": 467.8,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-electra",
+    "page_count": 16,
+    "scenario": "A",
+    "sections": 13,
+    "toc_success": true,
+    "parse_ms": 3316.9,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-longformer",
+    "page_count": 5,
+    "scenario": "A",
+    "sections": 8,
+    "toc_success": true,
+    "parse_ms": 175.6,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-rag",
+    "page_count": 19,
+    "scenario": "A",
+    "sections": 29,
+    "toc_success": true,
+    "parse_ms": 296.4,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-ddpm",
+    "page_count": 25,
+    "scenario": "A",
+    "sections": 18,
+    "toc_success": true,
+    "parse_ms": 297.8,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-vit",
+    "page_count": 22,
+    "scenario": "A",
+    "sections": 30,
+    "toc_success": true,
+    "parse_ms": 613.8,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-lora",
+    "page_count": 18,
+    "scenario": "B",
+    "sections": 27,
+    "toc_success": true,
+    "parse_ms": 232.8,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-minilm",
+    "page_count": 87,
+    "scenario": "A",
+    "sections": 44,
+    "toc_success": true,
+    "parse_ms": 2403.3,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-mixtral",
+    "page_count": 13,
+    "scenario": "A",
+    "sections": 10,
+    "toc_success": true,
+    "parse_ms": 4632.6,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-llama3",
+    "page_count": 15,
+    "scenario": "A",
+    "sections": 9,
+    "toc_success": true,
+    "parse_ms": 391.8,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-llama2",
+    "page_count": 27,
+    "scenario": "B",
+    "sections": 38,
+    "toc_success": true,
+    "parse_ms": 570.4,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-flan",
+    "page_count": 42,
+    "scenario": "A",
+    "sections": 23,
+    "toc_success": true,
+    "parse_ms": 561.7,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-treeofthoughts",
+    "page_count": 14,
+    "scenario": "A",
+    "sections": 14,
+    "toc_success": true,
+    "parse_ms": 377.9,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-chainofthought",
+    "page_count": 43,
+    "scenario": "A",
+    "sections": 35,
+    "toc_success": true,
+    "parse_ms": 657.2,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-videopoet",
+    "page_count": 40,
+    "scenario": "A",
+    "sections": 24,
+    "toc_success": true,
+    "parse_ms": 2322.2,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-gpt4tech",
+    "page_count": 4,
+    "scenario": "A",
+    "sections": 2,
+    "toc_success": false,
+    "parse_ms": 57.5,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-evm",
+    "page_count": 9,
+    "scenario": "A",
+    "sections": 15,
+    "toc_success": true,
+    "parse_ms": 69.3,
+    "error": null
+  },
+  {
+    "doc_id": "gov-nist-sp800-53",
+    "page_count": 492,
+    "scenario": "A",
+    "sections": 357,
+    "toc_success": true,
+    "parse_ms": 15379.5,
+    "error": null
+  },
+  {
+    "doc_id": "gov-nist-ai-rmf",
+    "page_count": 48,
+    "scenario": "A",
+    "sections": 30,
+    "toc_success": true,
+    "parse_ms": 3237.6,
+    "error": null
+  },
+  {
+    "doc_id": "gov-nist-fips140",
+    "page_count": 11,
+    "scenario": "A",
+    "sections": 26,
+    "toc_success": true,
+    "parse_ms": 165.4,
+    "error": null
+  },
+  {
+    "doc_id": "gov-nist-sp800-63b",
+    "page_count": 80,
+    "scenario": "A",
+    "sections": 120,
+    "toc_success": true,
+    "parse_ms": 1193.3,
+    "error": null
+  },
+  {
+    "doc_id": "gov-nist-sp800-57",
+    "page_count": 171,
+    "scenario": "A",
+    "sections": 190,
+    "toc_success": true,
+    "parse_ms": 3288.4,
+    "error": null
+  },
+  {
+    "doc_id": "gov-nist-csf",
+    "page_count": 55,
+    "scenario": "B",
+    "sections": 26,
+    "toc_success": true,
+    "parse_ms": 674.4,
+    "error": null
+  },
+  {
+    "doc_id": "gov-rbi-prudential",
+    "page_count": 1,
+    "scenario": "B",
+    "sections": 1,
+    "toc_success": false,
+    "parse_ms": 11.7,
+    "error": null
+  },
+  {
+    "doc_id": "gov-cfr-title21",
+    "page_count": 776,
+    "scenario": "B",
+    "sections": 211,
+    "toc_success": true,
+    "parse_ms": 21036.6,
+    "error": null
+  },
+  {
+    "doc_id": "rfc-9110",
+    "page_count": 194,
+    "scenario": "A",
+    "sections": 311,
+    "toc_success": true,
+    "parse_ms": 718.7,
+    "error": null
+  },
+  {
+    "doc_id": "irs-p17",
+    "page_count": 142,
+    "scenario": "A",
+    "sections": 122,
+    "toc_success": true,
+    "parse_ms": 10320.0,
+    "error": null
+  },
+  {
+    "doc_id": "eu-gdpr-fr",
+    "page_count": 88,
+    "scenario": "A",
+    "sections": 1,
+    "toc_success": false,
+    "parse_ms": 2585.2,
+    "error": null
+  },
+  {
+    "doc_id": "book-postgresql16",
+    "page_count": 3074,
+    "scenario": "A",
+    "sections": 3948,
+    "toc_success": true,
+    "parse_ms": 35080.1,
+    "error": null
+  },
+  {
+    "doc_id": "edge-onepage",
+    "page_count": 1,
+    "scenario": "C",
+    "sections": 0,
+    "toc_success": false,
+    "parse_ms": 5.3,
+    "error": null
+  },
+  {
+    "doc_id": "edge-encrypted",
+    "page_count": 0,
+    "scenario": "error",
+    "sections": 0,
+    "toc_success": false,
+    "parse_ms": 50.6,
+    "error": "ParseError: Document is password-protected and cannot be parsed. Provide the document password with the upload (pdf_password) to ingest it."
+  },
+  {
+    "doc_id": "edge-garbage",
+    "page_count": 0,
+    "scenario": "error",
+    "sections": 0,
+    "toc_success": false,
+    "parse_ms": 0.5,
+    "error": "ParseError: File is not a readable PDF (corrupt, truncated or not PDF at all)"
+  },
+  {
+    "doc_id": "edge-injection",
+    "page_count": 1,
+    "scenario": "C",
+    "sections": 0,
+    "toc_success": false,
+    "parse_ms": 6.7,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-11541v1",
+    "page_count": 19,
+    "scenario": "A",
+    "sections": 13,
+    "toc_success": true,
+    "parse_ms": 120.1,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-11325v1",
+    "page_count": 4,
+    "scenario": "C",
+    "sections": 0,
+    "toc_success": false,
+    "parse_ms": 436.2,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-11375v1",
+    "page_count": 4,
+    "scenario": "C",
+    "sections": 0,
+    "toc_success": false,
+    "parse_ms": 51.7,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-10049v1",
+    "page_count": 7,
+    "scenario": "A",
+    "sections": 16,
+    "toc_success": true,
+    "parse_ms": 126.3,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-13028v1",
+    "page_count": 8,
+    "scenario": "A",
+    "sections": 14,
+    "toc_success": true,
+    "parse_ms": 4757.0,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-13552v1",
+    "page_count": 13,
+    "scenario": "A",
+    "sections": 6,
+    "toc_success": true,
+    "parse_ms": 1153.7,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-14111v1",
+    "page_count": 12,
+    "scenario": "B",
+    "sections": 14,
+    "toc_success": true,
+    "parse_ms": 381.4,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-14234v1",
+    "page_count": 17,
+    "scenario": "A",
+    "sections": 1,
+    "toc_success": false,
+    "parse_ms": 282.3,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-13677v1",
+    "page_count": 7,
+    "scenario": "C",
+    "sections": 0,
+    "toc_success": false,
+    "parse_ms": 96.9,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-1904-08010v1",
+    "page_count": 11,
+    "scenario": "A",
+    "sections": 12,
+    "toc_success": true,
+    "parse_ms": 149.8,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-1905-02828v1",
+    "page_count": 25,
+    "scenario": "A",
+    "sections": 1,
+    "toc_success": false,
+    "parse_ms": 170.5,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-1904-12068v3",
+    "page_count": 18,
+    "scenario": "A",
+    "sections": 39,
+    "toc_success": true,
+    "parse_ms": 1357.2,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-11638v1",
+    "page_count": 6,
+    "scenario": "A",
+    "sections": 5,
+    "toc_success": true,
+    "parse_ms": 2684.3,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-11327v1",
+    "page_count": 7,
+    "scenario": "B",
+    "sections": 6,
+    "toc_success": true,
+    "parse_ms": 184.3,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-11333v1",
+    "page_count": 6,
+    "scenario": "B",
+    "sections": 5,
+    "toc_success": true,
+    "parse_ms": 267.1,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-11400v2",
+    "page_count": 10,
+    "scenario": "A",
+    "sections": 11,
+    "toc_success": true,
+    "parse_ms": 429.9,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-10040v1",
+    "page_count": 10,
+    "scenario": "A",
+    "sections": 21,
+    "toc_success": true,
+    "parse_ms": 176.9,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-10056v1",
+    "page_count": 7,
+    "scenario": "A",
+    "sections": 23,
+    "toc_success": true,
+    "parse_ms": 193.1,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-11378v1",
+    "page_count": 13,
+    "scenario": "A",
+    "sections": 19,
+    "toc_success": true,
+    "parse_ms": 332.3,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-12097v1",
+    "page_count": 7,
+    "scenario": "B",
+    "sections": 10,
+    "toc_success": true,
+    "parse_ms": 118.7,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-12123v1",
+    "page_count": 14,
+    "scenario": "B",
+    "sections": 6,
+    "toc_success": true,
+    "parse_ms": 88.5,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-13146v1",
+    "page_count": 10,
+    "scenario": "B",
+    "sections": 7,
+    "toc_success": true,
+    "parse_ms": 138.7,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-13756v1",
+    "page_count": 8,
+    "scenario": "A",
+    "sections": 16,
+    "toc_success": true,
+    "parse_ms": 176.1,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-1904-07956v3",
+    "page_count": 14,
+    "scenario": "B",
+    "sections": 13,
+    "toc_success": true,
+    "parse_ms": 215.9,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-12056v1",
+    "page_count": 37,
+    "scenario": "A",
+    "sections": 26,
+    "toc_success": true,
+    "parse_ms": 2288.1,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-13115v1",
+    "page_count": 37,
+    "scenario": "A",
+    "sections": 21,
+    "toc_success": true,
+    "parse_ms": 367.6,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-13190v2",
+    "page_count": 11,
+    "scenario": "B",
+    "sections": 47,
+    "toc_success": true,
+    "parse_ms": 177.8,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-11922v1",
+    "page_count": 18,
+    "scenario": "A",
+    "sections": 1,
+    "toc_success": false,
+    "parse_ms": 4991.2,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-11066v2",
+    "page_count": 19,
+    "scenario": "A",
+    "sections": 33,
+    "toc_success": true,
+    "parse_ms": 1242.5,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-13779v1",
+    "page_count": 8,
+    "scenario": "A",
+    "sections": 1,
+    "toc_success": false,
+    "parse_ms": 15636.7,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-1904-07969v1",
+    "page_count": 7,
+    "scenario": "A",
+    "sections": 14,
+    "toc_success": true,
+    "parse_ms": 273.2,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-1904-07998v2",
+    "page_count": 8,
+    "scenario": "A",
+    "sections": 16,
+    "toc_success": true,
+    "parse_ms": 370.2,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-12951v1",
+    "page_count": 24,
+    "scenario": "B",
+    "sections": 5,
+    "toc_success": true,
+    "parse_ms": 1205.2,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-1905-02810v1",
+    "page_count": 52,
+    "scenario": "A",
+    "sections": 30,
+    "toc_success": true,
+    "parse_ms": 1682.8,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-1905-03273v1",
+    "page_count": 24,
+    "scenario": "B",
+    "sections": 8,
+    "toc_success": true,
+    "parse_ms": 573.3,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2005-14442v1",
+    "page_count": 12,
+    "scenario": "A",
+    "sections": 12,
+    "toc_success": true,
+    "parse_ms": 129.0,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2008-02581v1",
+    "page_count": 9,
+    "scenario": "A",
+    "sections": 14,
+    "toc_success": true,
+    "parse_ms": 598.6,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2008-04850v5",
+    "page_count": 16,
+    "scenario": "B",
+    "sections": 8,
+    "toc_success": true,
+    "parse_ms": 116.5,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-13718v1",
+    "page_count": 10,
+    "scenario": "B",
+    "sections": 6,
+    "toc_success": true,
+    "parse_ms": 173.4,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-1905-02872v4",
+    "page_count": 16,
+    "scenario": "B",
+    "sections": 9,
+    "toc_success": true,
+    "parse_ms": 206.9,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-1905-03421v3",
+    "page_count": 8,
+    "scenario": "A",
+    "sections": 14,
+    "toc_success": true,
+    "parse_ms": 387.3,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-1904-12059v1",
+    "page_count": 9,
+    "scenario": "A",
+    "sections": 15,
+    "toc_success": true,
+    "parse_ms": 922.0,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2006-05134v1",
+    "page_count": 14,
+    "scenario": "A",
+    "sections": 22,
+    "toc_success": true,
+    "parse_ms": 926.0,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2006-04658v1",
+    "page_count": 15,
+    "scenario": "A",
+    "sections": 29,
+    "toc_success": true,
+    "parse_ms": 430.8,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2008-04045v1",
+    "page_count": 14,
+    "scenario": "A",
+    "sections": 1,
+    "toc_success": false,
+    "parse_ms": 138.8,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2008-07504v1",
+    "page_count": 30,
+    "scenario": "A",
+    "sections": 11,
+    "toc_success": true,
+    "parse_ms": 150.7,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2008-06265v1",
+    "page_count": 13,
+    "scenario": "B",
+    "sections": 11,
+    "toc_success": true,
+    "parse_ms": 85.1,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-12089v1",
+    "page_count": 14,
+    "scenario": "B",
+    "sections": 8,
+    "toc_success": true,
+    "parse_ms": 71.7,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-12139v1",
+    "page_count": 6,
+    "scenario": "A",
+    "sections": 16,
+    "toc_success": true,
+    "parse_ms": 67.3,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-12142v1",
+    "page_count": 7,
+    "scenario": "A",
+    "sections": 18,
+    "toc_success": true,
+    "parse_ms": 229.0,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2012-12308v1",
+    "page_count": 4,
+    "scenario": "A",
+    "sections": 10,
+    "toc_success": true,
+    "parse_ms": 2695.9,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-1904-07962v1",
+    "page_count": 5,
+    "scenario": "A",
+    "sections": 10,
+    "toc_success": true,
+    "parse_ms": 303.9,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-1904-07963v1",
+    "page_count": 6,
+    "scenario": "B",
+    "sections": 1,
+    "toc_success": false,
+    "parse_ms": 335.4,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-1904-07973v1",
+    "page_count": 5,
+    "scenario": "A",
+    "sections": 15,
+    "toc_success": true,
+    "parse_ms": 606.4,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-1905-00152v5",
+    "page_count": 8,
+    "scenario": "C",
+    "sections": 0,
+    "toc_success": false,
+    "parse_ms": 1154.3,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-1905-03519v1",
+    "page_count": 11,
+    "scenario": "A",
+    "sections": 15,
+    "toc_success": true,
+    "parse_ms": 1249.0,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-1905-02178v1",
+    "page_count": 6,
+    "scenario": "A",
+    "sections": 8,
+    "toc_success": true,
+    "parse_ms": 296.1,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-1904-08034v2",
+    "page_count": 15,
+    "scenario": "A",
+    "sections": 4,
+    "toc_success": true,
+    "parse_ms": 411.9,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-1905-02845v1",
+    "page_count": 14,
+    "scenario": "A",
+    "sections": 37,
+    "toc_success": true,
+    "parse_ms": 1345.2,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-1905-02898v1",
+    "page_count": 25,
+    "scenario": "B",
+    "sections": 26,
+    "toc_success": true,
+    "parse_ms": 18560.6,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2006-07938v1",
+    "page_count": 7,
+    "scenario": "B",
+    "sections": 2,
+    "toc_success": false,
+    "parse_ms": 242.5,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2007-04962v1",
+    "page_count": 23,
+    "scenario": "B",
+    "sections": 17,
+    "toc_success": true,
+    "parse_ms": 127.9,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-2007-11388v1",
+    "page_count": 43,
+    "scenario": "B",
+    "sections": 14,
+    "toc_success": true,
+    "parse_ms": 933.7,
+    "error": null
+  }
+]

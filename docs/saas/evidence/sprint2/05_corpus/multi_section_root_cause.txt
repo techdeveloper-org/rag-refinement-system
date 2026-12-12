@@ -1,0 +1,35 @@
+held-out documents, TOC size and eligible multi-section parents
+(eligible = a section with >= 2 clause children covering >= 2 pages)
+
+document                     toc eligible parents
+arxiv-deepseekmath            76                0
+eu-gdpr-en                     1                0
+eu-ai-act-en                  14                1
+arxiv-2012-13293v1            26                0
+arxiv-1905-03061v1             7                0
+arxiv-1905-02304v1            19                0
+arxiv-1904-08223v1             6                0
+arxiv-2012-11510v1            13                0
+arxiv-2012-11337v1            23                0
+arxiv-2012-11971v1             9                0
+arxiv-2012-11723v1            14                0
+arxiv-2012-11595v1            11                0
+arxiv-2012-13816v1            11                0
+arxiv-2012-13807v1            24                0
+arxiv-1905-00265v2            16                0
+arxiv-2008-05103v3             1                0
+arxiv-2012-12137v1            23                0
+arxiv-2012-13096v1             7                0
+arxiv-1904-08049v1            26                0
+arxiv-1904-08050v1             1                0
+arxiv-1905-02796v1            16                0
+arxiv-2006-07911v1            12                1
+arxiv-2007-07839v1             9                0
+arxiv-2007-15265v1             8                0
+
+documents: 24; documents with at least one eligible parent: 2
+eligible parents in total: 2
+
+The generator caps multi-section cases at 3 per document, so the achievable
+share is bounded by the number of documents with an eligible parent, not by the
+cap: this corpus yields 2/194 = 1.0 % against the 15 % target.

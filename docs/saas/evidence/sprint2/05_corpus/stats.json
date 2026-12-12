@@ -1,0 +1,91 @@
+{
+  "documents": {
+    "dev": {
+      "documents": 98,
+      "with_toc": 90
+    },
+    "heldout": {
+      "documents": 25,
+      "with_toc": 24
+    }
+  },
+  "cases": {
+    "dev": 729,
+    "heldout": 194
+  },
+  "qtype": {
+    "dev:factoid": 468,
+    "dev:definition": 66,
+    "dev:unanswerable": 178,
+    "dev:multi-section": 17,
+    "heldout:factoid": 130,
+    "heldout:definition": 14,
+    "heldout:unanswerable": 48,
+    "heldout:multi-section": 2
+  },
+  "style": {
+    "dev:keyword": 729,
+    "heldout:keyword": 194
+  },
+  "domain": {
+    "dev:ml": 227,
+    "heldout:ml": 40,
+    "dev:crypto": 8,
+    "dev:security": 125,
+    "dev:finance": 85,
+    "dev:legal": 17,
+    "dev:networking": 96,
+    "heldout:legal": 17,
+    "dev:database": 82,
+    "heldout:security": 24,
+    "heldout:database": 32,
+    "heldout:networking": 16,
+    "dev:statistics": 89,
+    "heldout:finance": 41,
+    "heldout:statistics": 24
+  },
+  "failed_documents": [
+    [
+      "edge-onepage",
+      "no toc"
+    ],
+    [
+      "edge-scanned",
+      "no toc"
+    ],
+    [
+      "edge-encrypted",
+      "ParseError: Document is password-protected and cannot be parsed. Provide the document password with the upload (pdf_password) to ingest it."
+    ],
+    [
+      "edge-garbage",
+      "ParseError: File is not a readable PDF (corrupt, truncated or not PDF at all)"
+    ],
+    [
+      "edge-injection",
+      "no toc"
+    ],
+    [
+      "arxiv-2012-11325v1",
+      "no toc"
+    ],
+    [
+      "arxiv-2012-11375v1",
+      "no toc"
+    ],
+    [
+      "arxiv-2012-13677v1",
+      "no toc"
+    ],
+    [
+      "arxiv-1905-00152v5",
+      "no toc"
+    ]
+  ],
+  "targets": {
+    "heldout_documents": 25,
+    "heldout_cases": 150,
+    "unanswerable_share": 0.1,
+    "multi_section_share": 0.15
+  }
+}

@@ -190,12 +190,36 @@ def _section_for_page(
     )
 
 
+_NUMBER_PREFIX = re.compile(r"^\s*(\d+(?:\.\d+)*)\.?\s+")
+
+
+def _numbered_prefix(title: object) -> str:
+    """Return the leading clause number of a title (``"2.3 Risks"`` -> ``"2.3"``).
+
+    Args:
+        title: Section title.
+
+    Returns:
+        The dotted number, or ``""`` when the title carries none.
+    """
+    match = _NUMBER_PREFIX.match(str(title))
+    return match.group(1) if match else ""
+
+
 def _children_of(
     section: dict[str, Any],
     sections: Sequence[dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    """Return the direct/nested children of ``section`` in TOC order."""
+    """Return the direct/nested children of ``section`` in TOC order.
+
+    A child is either a following entry with a deeper ``level`` (bookmark TOCs that
+    carry real nesting), or - for the flat bookmark TOCs most arXiv and government
+    PDFs produce - a following entry whose clause number extends the parent's
+    (``"2.1 Scope"`` is a child of ``"2"``). Without the numbered-clause rule a flat
+    TOC has no children at all and the corpus cannot contain multi-section questions.
+    """
     parent_level = int(section.get("level", 1))
+    parent_prefix = _numbered_prefix(section.get("title"))
     children: list[dict[str, Any]] = []
     started = False
     for candidate in sections:
@@ -204,9 +228,19 @@ def _children_of(
             continue
         if not started:
             continue
-        if int(candidate.get("level", 1)) <= parent_level:
-            break
-        children.append(candidate)
+        candidate_prefix = _numbered_prefix(candidate.get("title"))
+        by_prefix = bool(parent_prefix) and candidate_prefix.startswith(parent_prefix + ".")
+        by_level = int(candidate.get("level", 1)) > parent_level
+        if by_prefix:
+            children.append(candidate)
+            continue
+        if by_level and not (parent_prefix and candidate_prefix):
+            children.append(candidate)
+            continue
+        if by_level and candidate_prefix and not candidate_prefix.startswith(parent_prefix or ""):
+            children.append(candidate)
+            continue
+        break
     return children
 
 
@@ -367,8 +401,12 @@ def build_cases(
         children = _children_of(section, sections)
         if len(children) < 2:
             continue
+        # A parent that covers >= 2 pages with >= 2 children is already a question
+        # whose answer needs several sections; requiring a 3-page span excluded every
+        # normal short-section document (arXiv papers are 1-3 pages per section), which
+        # left the held-out split with 0 % multi-section cases.
         span = int(section["page_end"]) - int(section["page_start"])
-        if span < 3:
+        if span < 2:
             continue
         # The parent is a correct answer too: production widens a routed parent to
         # its children before retrieval (_subtree_scope).
@@ -377,9 +415,13 @@ def build_cases(
         )
         if not child_ids:
             continue
-        titles = " ".join(str(child["title"]) for child in children[:3])
+        # Weight the parent title first: a short child title ("1.1 Scope") yields too
+        # few content tokens on its own, which used to drop the case entirely.
+        titles = " ".join(
+            [str(section["title"])] + [str(child["title"]) for child in children[:3]]
+        )
         words = _keywords(titles)[:6]
-        if len(words) < 3:
+        if len(words) < 2:
             continue
         case_id = f"{doc_id}-{len(cases) + 1:02d}"
         cases.append(
@@ -399,7 +441,7 @@ def build_cases(
                 meta={"parent_section_id": str(section["section_id"])},
             )
         )
-        if sum(1 for case in cases if case.qtype == "multi-section") >= 2:
+        if sum(1 for case in cases if case.qtype == "multi-section") >= 3:
             break
 
     # --- unanswerable: entity from another document, verified absent here ---

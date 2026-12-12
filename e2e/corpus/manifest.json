@@ -666,6 +666,1098 @@
       ],
       "notes": "prompt-injection text inside the PDF",
       "source": "e2e/prodtest/edge_pdfs/edge_injection.pdf"
+    },
+    {
+      "id": "arxiv-2012-11541v1",
+      "url": "https://arxiv.org/pdf/2012.11541v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "13c575828b7f7afb6b32b654bd96af0fc11f796e127be7b60cc6f42c895f3f78",
+      "pages": 0,
+      "domain": "security",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Privacy Interpretation of Behavioural-based Anomaly Detection Approaches (arXiv 2012.11541v1, discovered via cat:cs.CR)"
+    },
+    {
+      "id": "arxiv-2012-11325v1",
+      "url": "https://arxiv.org/pdf/2012.11325v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "3618d96610f8875919b8c588daff93ecc10886876a272aada356c2f74a405b7a",
+      "pages": 0,
+      "domain": "security",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Detecting Botnet Attacks in IoT Environments: An Optimized Machine Learning Approach (arXiv 2012.11325v1, discovered via cat:cs.CR)"
+    },
+    {
+      "id": "arxiv-2012-11375v1",
+      "url": "https://arxiv.org/pdf/2012.11375v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "d8133b4d3631863ede83a5ca7f344ae6bc3bd9b627a16acbc458144b8f44a3fa",
+      "pages": 0,
+      "domain": "security",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Effectiveness of SCADA System Security Used Within Critical Infrastructure (arXiv 2012.11375v1, discovered via cat:cs.CR)"
+    },
+    {
+      "id": "arxiv-2012-10049v1",
+      "url": "https://arxiv.org/pdf/2012.10049v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "aeb679328203ba4711855c26bb1ac23c942d6fa2852c5a1f2820025d196a78cb",
+      "pages": 0,
+      "domain": "security",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Privacy Enhanced DigiLocker using Ciphertext-Policy Attribute-Based Encryption (arXiv 2012.10049v1, discovered via cat:cs.CR)"
+    },
+    {
+      "id": "arxiv-2012-13028v1",
+      "url": "https://arxiv.org/pdf/2012.13028v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "449d2af4c16745f8bfbbcb26f0bb4eac459448526d34d7bebcbb9b298f50a376",
+      "pages": 0,
+      "domain": "security",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "General Domain Adaptation Through Proportional Progressive Pseudo Labeling (arXiv 2012.13028v1, discovered via cat:cs.CR)"
+    },
+    {
+      "id": "arxiv-2012-13293v1",
+      "url": "https://arxiv.org/pdf/2012.13293v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "f1e239ddbcdfe47e0bdf873c11fd4697a91a434c4f42d9246404c08fe367173b",
+      "pages": 0,
+      "domain": "security",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Fuzzy Commitments Offer Insufficient Protection to Biometric Templates Produced by Deep Learning (arXiv 2012.13293v1, discovered via cat:cs.CR)"
+    },
+    {
+      "id": "arxiv-2012-13552v1",
+      "url": "https://arxiv.org/pdf/2012.13552v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "e52179dd1ae152360298c0d82c891a89b15941470fcd9c77c4fa7dcd78b48c3e",
+      "pages": 0,
+      "domain": "security",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Neural Network Training With Homomorphic Encryption (arXiv 2012.13552v1, discovered via cat:cs.CR)"
+    },
+    {
+      "id": "arxiv-2012-14111v1",
+      "url": "https://arxiv.org/pdf/2012.14111v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "d823dea3315e4e4c132cc41e5c53b313fd1359242b3829cf0be7133ee8ef4ae8",
+      "pages": 0,
+      "domain": "security",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Implementation of Security Systems for Detection and Prevention of Data Loss/Leakage at Organization via Traffic Inspection (arXiv 2012.14111v1, discovered via cat:cs.CR)"
+    },
+    {
+      "id": "arxiv-2012-14234v1",
+      "url": "https://arxiv.org/pdf/2012.14234v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "9d5f347d0547f733fb7f12b640137bf44659449159011d4e19da63ba881784c8",
+      "pages": 0,
+      "domain": "database",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Recommending Courses in MOOCs for Jobs: An Auto Weak Supervision Approach (arXiv 2012.14234v1, discovered via cat:cs.DB)"
+    },
+    {
+      "id": "arxiv-2012-13677v1",
+      "url": "https://arxiv.org/pdf/2012.13677v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "d7d70cdb37819d434fd732c06f9ca84515a61ae9b9e2bcc4e9f9c82624ac46a9",
+      "pages": 0,
+      "domain": "database",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Toward Compact Data from Big Data (arXiv 2012.13677v1, discovered via cat:cs.DB)"
+    },
+    {
+      "id": "arxiv-1904-08010v1",
+      "url": "https://arxiv.org/pdf/1904.08010v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "557ea365b2e2b0799ebdc4c4f26ec3f5b660fcfc07b840a0824b80e0e1b9e6b2",
+      "pages": 0,
+      "domain": "database",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "How to define co-occurrence in different domains of study? (arXiv 1904.08010v1, discovered via cat:cs.DB)"
+    },
+    {
+      "id": "arxiv-1905-02828v1",
+      "url": "https://arxiv.org/pdf/1905.02828v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "01f6a6999af8f97959914c5797bfb5c79b0d2f40b0c37a055ccdf4ec1d75bb27",
+      "pages": 0,
+      "domain": "database",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "A SAT-based System for Consistent Query Answering (arXiv 1905.02828v1, discovered via cat:cs.DB)"
+    },
+    {
+      "id": "arxiv-1905-03061v1",
+      "url": "https://arxiv.org/pdf/1905.03061v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "d2f91f97287af17262e1c01c2e1f320e72c9c58b49000d66735ab511bd0c65a2",
+      "pages": 0,
+      "domain": "database",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Generalized formal model of big data (arXiv 1905.03061v1, discovered via cat:cs.DB)"
+    },
+    {
+      "id": "arxiv-1905-02304v1",
+      "url": "https://arxiv.org/pdf/1905.02304v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "99151633f94cd6ef415152ec2e1325eb381b08792ec2a3deb24d778a1ae25c57",
+      "pages": 0,
+      "domain": "database",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "CrossTrainer: Practical Domain Adaptation with Loss Reweighting (arXiv 1905.02304v1, discovered via cat:cs.DB)"
+    },
+    {
+      "id": "arxiv-1904-12068v3",
+      "url": "https://arxiv.org/pdf/1904.12068v3",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "68adfd8e1c7cee18f25fc63010ae453e49ce82a93106a7231e47596d98289de3",
+      "pages": 0,
+      "domain": "database",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Authenticated Key-Value Stores with Hardware Enclaves (arXiv 1904.12068v3, discovered via cat:cs.DB)"
+    },
+    {
+      "id": "arxiv-1904-08223v1",
+      "url": "https://arxiv.org/pdf/1904.08223v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "00ffe1ab865003264f225d33d56a7a287b78a33770df009090b8380c11de9e63",
+      "pages": 0,
+      "domain": "database",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Estimating Cardinalities with Deep Sketches (arXiv 1904.08223v1, discovered via cat:cs.DB)"
+    },
+    {
+      "id": "arxiv-2012-11510v1",
+      "url": "https://arxiv.org/pdf/2012.11510v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "e1d95f934101f9e79239bbf537adeed4b73196f711fd280ca66567c0d386ccf4",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Design Rule Checking with a CNN Based Feature Extractor (arXiv 2012.11510v1, discovered via cat:cs.LG)"
+    },
+    {
+      "id": "arxiv-2012-11638v1",
+      "url": "https://arxiv.org/pdf/2012.11638v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "2bdfb8934a16e9c587c9727a72147899cda350a54abf746d554c15a0f999b62a",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Unsupervised in-distribution anomaly detection of new physics through conditional density estimation (arXiv 2012.11638v1, discovered via cat:cs.LG)"
+    },
+    {
+      "id": "arxiv-2012-11327v1",
+      "url": "https://arxiv.org/pdf/2012.11327v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "a8474c1e338f36b346ca3847ff02094e830f92ecd2f87c7bfbf1d48e20e5ac64",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Collaborative residual learners for automatic icd10 prediction using prescribed medications (arXiv 2012.11327v1, discovered via cat:cs.LG)"
+    },
+    {
+      "id": "arxiv-2012-11333v1",
+      "url": "https://arxiv.org/pdf/2012.11333v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "5e7c4cd1a443a2930530647e44f94d1a7c1d1355afbcca1a29c3364436105f3c",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Ensemble model for pre-discharge icd10 coding prediction (arXiv 2012.11333v1, discovered via cat:cs.LG)"
+    },
+    {
+      "id": "arxiv-2012-11337v1",
+      "url": "https://arxiv.org/pdf/2012.11337v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "510efef29b08679ea6f85701deccb68621042e27d715eb62a9b050fd537e765b",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Single-level Optimization For Differential Architecture Search (arXiv 2012.11337v1, discovered via cat:cs.LG)"
+    },
+    {
+      "id": "arxiv-2012-11400v2",
+      "url": "https://arxiv.org/pdf/2012.11400v2",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "05f7448bfaab929bb9c88a45e6d56582f04a8d9ec80c1210063823e668ae432c",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Unifying Homophily and Heterophily Network Transformation via Motifs (arXiv 2012.11400v2, discovered via cat:cs.LG)"
+    },
+    {
+      "id": "arxiv-2012-10040v1",
+      "url": "https://arxiv.org/pdf/2012.10040v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "ad275023c8baf160ec81974a8fafae8652ea808f6ab8b060fad1dff38488da39",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Robustness to Spurious Correlations in Text Classification via Automatically Generated Counterfactuals (arXiv 2012.10040v1, discovered via cat:cs.LG)"
+    },
+    {
+      "id": "arxiv-2012-10056v1",
+      "url": "https://arxiv.org/pdf/2012.10056v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "6c67cab03c1ada7521aa5f394da6047751d1ef61595c97c0c2bb0e7332a8d8dc",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Transfer Learning Based Automatic Model Creation Tool For Resource Constraint Devices (arXiv 2012.10056v1, discovered via cat:cs.LG)"
+    },
+    {
+      "id": "arxiv-2012-11378v1",
+      "url": "https://arxiv.org/pdf/2012.11378v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "1842307f2e8b6e42c4da9a918c79c3d302b42e72fc13a4df4b920109f6efc1a2",
+      "pages": 0,
+      "domain": "networking",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Partial Network Identifiability: Theorem Proof and Evaluation (arXiv 2012.11378v1, discovered via cat:cs.NI)"
+    },
+    {
+      "id": "arxiv-2012-11971v1",
+      "url": "https://arxiv.org/pdf/2012.11971v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "86fdb35a77c47808ee1cb4de72b41c917ddd0e0b94643a579134f1451c9e9a67",
+      "pages": 0,
+      "domain": "networking",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Predictive Ultra-Reliable Communication: A Survival Analysis Perspective (arXiv 2012.11971v1, discovered via cat:cs.NI)"
+    },
+    {
+      "id": "arxiv-2012-12097v1",
+      "url": "https://arxiv.org/pdf/2012.12097v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "ad17f4ce534f47ee4572cf47dab8c4f9565f57748541e07c94e595c7a478a5f9",
+      "pages": 0,
+      "domain": "networking",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Providing Intermodal Route Alternatives (arXiv 2012.12097v1, discovered via cat:cs.NI)"
+    },
+    {
+      "id": "arxiv-2012-12123v1",
+      "url": "https://arxiv.org/pdf/2012.12123v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "a67f24fd3b8b379c7cc38a18af000ead180147cb2bee06d6b7aebb66e7521c69",
+      "pages": 0,
+      "domain": "networking",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Machine Learning Algorithm for NLOS Millimeter Wave in 5G V2X Communication (arXiv 2012.12123v1, discovered via cat:cs.NI)"
+    },
+    {
+      "id": "arxiv-2012-13146v1",
+      "url": "https://arxiv.org/pdf/2012.13146v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "cdb42e55178c3fa91113f0905f491f1bba694317c85f94b91360b6b01bbbed17",
+      "pages": 0,
+      "domain": "networking",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "The effect of the toplolgy adaptation on search performance in overlay network (arXiv 2012.13146v1, discovered via cat:cs.NI)"
+    },
+    {
+      "id": "arxiv-2012-11723v1",
+      "url": "https://arxiv.org/pdf/2012.11723v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "b38aff196fd0c8fb77a7bc73cf340a1efb6d828a6769eebf1f0934f74f69e73e",
+      "pages": 0,
+      "domain": "networking",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "An Architecture for In-Vehicle Network (arXiv 2012.11723v1, discovered via cat:cs.NI)"
+    },
+    {
+      "id": "arxiv-2012-13756v1",
+      "url": "https://arxiv.org/pdf/2012.13756v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "d9bf8f4e0b461ceacc1e52af9c6fe9a4e628b800d1a340535e08dbc97a019a39",
+      "pages": 0,
+      "domain": "networking",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Online Distributed Job Dispatching with Outdated and Partially-Observable Information (arXiv 2012.13756v1, discovered via cat:cs.NI)"
+    },
+    {
+      "id": "arxiv-1904-07956v3",
+      "url": "https://arxiv.org/pdf/1904.07956v3",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "0d2956a15f5dee75743962b4463d99cd55d1848456dbb0bee22878fc216edf65",
+      "pages": 0,
+      "domain": "networking",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "An Efficient Framework for Network Code based Multimedia Content Distribution in a Hybrid P2P Network (arXiv 1904.07956v3, discovered via cat:cs.NI)"
+    },
+    {
+      "id": "arxiv-2012-12056v1",
+      "url": "https://arxiv.org/pdf/2012.12056v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "bf349f17ddfe9443b8183ba8ac9d1a6dfd8ddb3be9b26ae430c21a43c0e6e202",
+      "pages": 0,
+      "domain": "statistics",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Data Assimilation in the Latent Space of a Neural Network (arXiv 2012.12056v1, discovered via cat:stat.ML)"
+    },
+    {
+      "id": "arxiv-2012-13115v1",
+      "url": "https://arxiv.org/pdf/2012.13115v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "92f384d19a162299c79c56cc0b7eece3a9750960de8f5dabcc436bfbbe42a33d",
+      "pages": 0,
+      "domain": "statistics",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Upper Confidence Bounds for Combining Stochastic Bandits (arXiv 2012.13115v1, discovered via cat:stat.ML)"
+    },
+    {
+      "id": "arxiv-2012-13190v2",
+      "url": "https://arxiv.org/pdf/2012.13190v2",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "cc45ad84f29d395fa04124b0e75fb7754316a3c2c39895821582beee7ec4f833",
+      "pages": 0,
+      "domain": "statistics",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "QUACKIE: A NLP Classification Task With Ground Truth Explanations (arXiv 2012.13190v2, discovered via cat:stat.ML)"
+    },
+    {
+      "id": "arxiv-2012-11922v1",
+      "url": "https://arxiv.org/pdf/2012.11922v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "df25b0d579357494fe415196c3ddde1cd0784824773c958e5602d160582c14ed",
+      "pages": 0,
+      "domain": "statistics",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Learning Structures in Earth Observation Data with Gaussian Processes (arXiv 2012.11922v1, discovered via cat:stat.ML)"
+    },
+    {
+      "id": "arxiv-2012-11066v2",
+      "url": "https://arxiv.org/pdf/2012.11066v2",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "dec390a8a60dc8c70c66c3e9a027658bb31c8b63500bda285492da2637b26827",
+      "pages": 0,
+      "domain": "statistics",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Fairness, Welfare, and Equity in Personalized Pricing (arXiv 2012.11066v2, discovered via cat:stat.ML)"
+    },
+    {
+      "id": "arxiv-2012-13779v1",
+      "url": "https://arxiv.org/pdf/2012.13779v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "247d39f4b2286652658f911831dd50eb94c93f286a90699083459757438b0e39",
+      "pages": 0,
+      "domain": "statistics",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Towards sample-efficient episodic control with DAC-ML (arXiv 2012.13779v1, discovered via cat:stat.ML)"
+    },
+    {
+      "id": "arxiv-1904-07969v1",
+      "url": "https://arxiv.org/pdf/1904.07969v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "4fcea1231e3186a75398f27bbc3036ff4c0efa9fe633c137a7b87374f88f487d",
+      "pages": 0,
+      "domain": "statistics",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "DNN Architecture for High Performance Prediction on Natural Videos Loses Submodule's Ability to Learn Discrete-World Dataset (arXiv 1904.07969v1, discovered via cat:stat.ML)"
+    },
+    {
+      "id": "arxiv-1904-07998v2",
+      "url": "https://arxiv.org/pdf/1904.07998v2",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "2bfc816834bfe03ac35c377d3aaf4555e52837cfae1297d69bc0ff0a68dce652",
+      "pages": 0,
+      "domain": "statistics",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "SynC: A Unified Framework for Generating Synthetic Population with Gaussian Copula (arXiv 1904.07998v2, discovered via cat:stat.ML)"
+    },
+    {
+      "id": "arxiv-2012-11595v1",
+      "url": "https://arxiv.org/pdf/2012.11595v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "84a385093b70735d13b0f99a30015be3d359c00befb02ab4858769ecfabfbc86",
+      "pages": 0,
+      "domain": "finance",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Valuation Models Applied to Value-Based Management. Application to the Case of UK Companies with Problems (arXiv 2012.11595v1, discovered via cat:econ.GN)"
+    },
+    {
+      "id": "arxiv-2012-12951v1",
+      "url": "https://arxiv.org/pdf/2012.12951v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "71095d2ffa034e57160069e6895c1ad7455ffb59075e2fbcdb6ce9ac32c64ffc",
+      "pages": 0,
+      "domain": "finance",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "If Global or Local Investor Sentiments are Prone to Developing an Impact on Stock Returns, is there an Industry Effect? (arXiv 2012.12951v1, discovered via cat:econ.GN)"
+    },
+    {
+      "id": "arxiv-2012-13816v1",
+      "url": "https://arxiv.org/pdf/2012.13816v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "96b31c3cb9d398e837573070c02d164fcccbc87e2abd4bb3a5272f70b8a87556",
+      "pages": 0,
+      "domain": "finance",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Value of agreement in decision analysis: Concept, measures and application (arXiv 2012.13816v1, discovered via cat:econ.GN)"
+    },
+    {
+      "id": "arxiv-1905-02810v1",
+      "url": "https://arxiv.org/pdf/1905.02810v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "1143ee8d32d903f1fdeaa911332b4932e25eb745ee11730e3a20a7c021113c14",
+      "pages": 0,
+      "domain": "finance",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Decision Making with Machine Learning and ROC Curves (arXiv 1905.02810v1, discovered via cat:econ.GN)"
+    },
+    {
+      "id": "arxiv-1905-03273v1",
+      "url": "https://arxiv.org/pdf/1905.03273v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "9f6e19d2b449a841840252c7264f8bd45f5a299b516d3e2db14b532f1a17a4c8",
+      "pages": 0,
+      "domain": "finance",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Dependencies and systemic risk in the European insurance sector: Some new evidence based on copula-DCC-GARCH model and selected clustering methods (arXiv 1905.03273v1, discovered via cat:econ.GN)"
+    },
+    {
+      "id": "arxiv-2005-14442v1",
+      "url": "https://arxiv.org/pdf/2005.14442v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "1bad44e6f90cdb8da3d6fda263598ec2ace0898179ca304068ff1db4cbd97453",
+      "pages": 0,
+      "domain": "finance",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Competition among Large and Heterogeneous Small Firms (arXiv 2005.14442v1, discovered via cat:econ.GN)"
+    },
+    {
+      "id": "arxiv-2008-02581v1",
+      "url": "https://arxiv.org/pdf/2008.02581v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "941be2ada3465f15353a03e5aeb9f54ecac1b7ed30c4f74948062d6d941fcdca",
+      "pages": 0,
+      "domain": "finance",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Teaching Economics with Interactive Browser-Based Models (arXiv 2008.02581v1, discovered via cat:econ.GN)"
+    },
+    {
+      "id": "arxiv-2008-04850v5",
+      "url": "https://arxiv.org/pdf/2008.04850v5",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "20032f60f84c8ce58fbf0e484ec09910b84157a098e69142913a1e6eb641adec",
+      "pages": 0,
+      "domain": "finance",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Counting the costs of COVID-19: why future treatment option values matter (arXiv 2008.04850v5, discovered via cat:econ.GN)"
+    },
+    {
+      "id": "arxiv-2012-13718v1",
+      "url": "https://arxiv.org/pdf/2012.13718v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "9b242ca47f5a38e87178e17896fe6b25bf57d304df771c9a630e962269fea82a",
+      "pages": 0,
+      "domain": "security",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Towards Assessing Critical Infrastructures Cyber-Security Culture During Covid-19 Crisis: A Tailor-Made Survey (arXiv 2012.13718v1, discovered via cat:cs.CR)"
+    },
+    {
+      "id": "arxiv-2012-13807v1",
+      "url": "https://arxiv.org/pdf/2012.13807v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "5904a267e4383cfeb9acdc88ed756207a5eb8c43cc64cc94aab295f7e29800d9",
+      "pages": 0,
+      "domain": "security",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Secure Hot Path Crowdsourcing with Local Differential Privacy under Fog Computing Architecture (arXiv 2012.13807v1, discovered via cat:cs.CR)"
+    },
+    {
+      "id": "arxiv-1905-00265v2",
+      "url": "https://arxiv.org/pdf/1905.00265v2",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "28e597082a42e72c27b96f6c90a46a7750ce1564aaa50bea30c43eba7564d340",
+      "pages": 0,
+      "domain": "security",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "MAVSec: Securing the MAVLink Protocol for Ardupilot/PX4 Unmanned Aerial Systems (arXiv 1905.00265v2, discovered via cat:cs.CR)"
+    },
+    {
+      "id": "arxiv-1905-02872v4",
+      "url": "https://arxiv.org/pdf/1905.02872v4",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "186571861b424a9f88cdd56d73737fe8a0dd4e451d393bca1b00cc9685be22f3",
+      "pages": 0,
+      "domain": "security",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Generative Reversible Data Hiding by Image to Image Translation via GANs (arXiv 1905.02872v4, discovered via cat:cs.CR)"
+    },
+    {
+      "id": "arxiv-1905-03421v3",
+      "url": "https://arxiv.org/pdf/1905.03421v3",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "a6a849157a19801955ab3a51c542ee1a43d2b4a345b014562edd473bd8db6aee",
+      "pages": 0,
+      "domain": "security",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Adversarial Image Translation: Unrestricted Adversarial Examples in Face Recognition Systems (arXiv 1905.03421v3, discovered via cat:cs.CR)"
+    },
+    {
+      "id": "arxiv-1904-12059v1",
+      "url": "https://arxiv.org/pdf/1904.12059v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "e1a113af5802981207c66c9991fd4f729c3f58693884eba3b331171910ac5327",
+      "pages": 0,
+      "domain": "security",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "ARCHANGEL: Tamper-proofing Video Archives using Temporal Content Hashes on the Blockchain (arXiv 1904.12059v1, discovered via cat:cs.CR)"
+    },
+    {
+      "id": "arxiv-2006-05134v1",
+      "url": "https://arxiv.org/pdf/2006.05134v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "0977033100dc4913f816c95b540de5eea27911cd33422eb622a9f05a7050c867",
+      "pages": 0,
+      "domain": "database",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Dynamic Interleaving of Content and Structure for Robust Indexing of Semi-Structured Hierarchical Data (Extended Version) (arXiv 2006.05134v1, discovered via cat:cs.DB)"
+    },
+    {
+      "id": "arxiv-2006-04658v1",
+      "url": "https://arxiv.org/pdf/2006.04658v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "cd15579bc5e230ecbbccbf194545dd8e05789e3313007512057e4eaea74c249d",
+      "pages": 0,
+      "domain": "database",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Toward a Better Understanding and Evaluation of Tree Structures on Flash SSDs (arXiv 2006.04658v1, discovered via cat:cs.DB)"
+    },
+    {
+      "id": "arxiv-2008-04045v1",
+      "url": "https://arxiv.org/pdf/2008.04045v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "c4518a32e91c4d95150f906c2a515da7d95d777ff0447e386d9b9ae29462e64c",
+      "pages": 0,
+      "domain": "database",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Towards Integrated and Open COVID-19 Data (arXiv 2008.04045v1, discovered via cat:cs.DB)"
+    },
+    {
+      "id": "arxiv-2008-07504v1",
+      "url": "https://arxiv.org/pdf/2008.07504v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "29d20d6ff70ff9c00b4ea2483a45881679c73bc6694587ed105b1fcdf1e84811",
+      "pages": 0,
+      "domain": "database",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Multi-Party Private Set Intersection: An Information-Theoretic Approach (arXiv 2008.07504v1, discovered via cat:cs.DB)"
+    },
+    {
+      "id": "arxiv-2008-06265v1",
+      "url": "https://arxiv.org/pdf/2008.06265v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "2aa2c59ea7fe5fd2d661fca8a40dc42252ed8d63ee5f5d291aa1a21c61774421",
+      "pages": 0,
+      "domain": "database",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Towards Querying in Decentralized Environments with Privacy-Preserving Aggregation (arXiv 2008.06265v1, discovered via cat:cs.DB)"
+    },
+    {
+      "id": "arxiv-2008-05103v3",
+      "url": "https://arxiv.org/pdf/2008.05103v3",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "0fe6c33bc56b63353c1750ba4d6cee5fd894c82d8f0d8aec6a9410cc08e9eac6",
+      "pages": 0,
+      "domain": "database",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Sampling Based Approximate Skyline Calculation on Big Data (arXiv 2008.05103v3, discovered via cat:cs.DB)"
+    },
+    {
+      "id": "arxiv-2012-12089v1",
+      "url": "https://arxiv.org/pdf/2012.12089v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "4a7ced11b04bf6d04ec06e030785baf383ac1d71c2e869e64fc8d686b647f04c",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Prediction of Chronic Kidney Disease Using Deep Neural Network (arXiv 2012.12089v1, discovered via cat:cs.LG)"
+    },
+    {
+      "id": "arxiv-2012-12137v1",
+      "url": "https://arxiv.org/pdf/2012.12137v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "72f3e2bf8892e57e859ccc07821bafae31c93740da455c80e993b504b0cc25df",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Projected Stochastic Gradient Langevin Algorithms for Constrained Sampling and Non-Convex Learning (arXiv 2012.12137v1, discovered via cat:cs.LG)"
+    },
+    {
+      "id": "arxiv-2012-12139v1",
+      "url": "https://arxiv.org/pdf/2012.12139v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "54873015ccb7cceffaa094d13bef32eb63727c0585eac24078e9231c70d65ba4",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Image to Bengali Caption Generation Using Deep CNN and Bidirectional Gated Recurrent Unit (arXiv 2012.12139v1, discovered via cat:cs.LG)"
+    },
+    {
+      "id": "arxiv-2012-12142v1",
+      "url": "https://arxiv.org/pdf/2012.12142v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "d95e3a9f9a09c415f70d14bc08f4996fc1c3b61d684be4e4bf02a968f0990ffe",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "High-Speed Robot Navigation using Predicted Occupancy Maps (arXiv 2012.12142v1, discovered via cat:cs.LG)"
+    },
+    {
+      "id": "arxiv-2012-13096v1",
+      "url": "https://arxiv.org/pdf/2012.13096v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "5936a935761fb115b7b30ee648f03d0ea428ecaa6fc234af23d8acbcc0f2f661",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Wheel-Rail Interface Condition Estimation (W-RICE) (arXiv 2012.13096v1, discovered via cat:cs.LG)"
+    },
+    {
+      "id": "arxiv-2012-12308v1",
+      "url": "https://arxiv.org/pdf/2012.12308v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "e2e503cdf4abb0f22384190cc72a67dba7df6d56c6b670709596582e531aa5dc",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Randomized RX for target detection (arXiv 2012.12308v1, discovered via cat:cs.LG)"
+    },
+    {
+      "id": "arxiv-1904-07962v1",
+      "url": "https://arxiv.org/pdf/1904.07962v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "b8694251c403eae9b783d23611c37f4c3868f4cd3ed6282039cd76f1a2cf749f",
+      "pages": 0,
+      "domain": "networking",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "System-Level Simulator of LTE Sidelink C-V2X Communication for 5G (arXiv 1904.07962v1, discovered via cat:cs.NI)"
+    },
+    {
+      "id": "arxiv-1904-07963v1",
+      "url": "https://arxiv.org/pdf/1904.07963v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "e937a794b5e4076a1145370f7a14714d6608d4f22dd2c780fe0e7ce2d9b6a76a",
+      "pages": 0,
+      "domain": "networking",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "On the Resource Utilization of Multi-Connectivity Transmission for URLLC Services in 5G New Radio (arXiv 1904.07963v1, discovered via cat:cs.NI)"
+    },
+    {
+      "id": "arxiv-1904-07973v1",
+      "url": "https://arxiv.org/pdf/1904.07973v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "0ab07c0e989260fe1a280d449be6c237c44399cecec7731694b9d07afafefddf",
+      "pages": 0,
+      "domain": "networking",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Performances of C-V2X Communication on Highway under Varying Channel Propagation Models (arXiv 1904.07973v1, discovered via cat:cs.NI)"
+    },
+    {
+      "id": "arxiv-1905-00152v5",
+      "url": "https://arxiv.org/pdf/1905.00152v5",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "cad9ccad979eeed4e7bc23b4a941800f8b1df5bbacb04a2ea1e624bdf4cc09b4",
+      "pages": 0,
+      "domain": "networking",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Towards Smart and Reconfigurable Environment: Intelligent Reflecting Surface Aided Wireless Network (arXiv 1905.00152v5, discovered via cat:cs.NI)"
+    },
+    {
+      "id": "arxiv-1905-03519v1",
+      "url": "https://arxiv.org/pdf/1905.03519v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "41d2e086865899d5a27361aa9fb7682cd85146203467ad1f7dd67dbbb5a45cf6",
+      "pages": 0,
+      "domain": "networking",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Intelligent Scheduling and Power Control for Multimedia Transmission in 5G CoMP Systems: A Dynamic Bargaining Game (arXiv 1905.03519v1, discovered via cat:cs.NI)"
+    },
+    {
+      "id": "arxiv-1905-02178v1",
+      "url": "https://arxiv.org/pdf/1905.02178v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "253b3bd0b58a28b331d957ac417d39f7a3e18ab4cfa8ad35a05ae332482e0e59",
+      "pages": 0,
+      "domain": "networking",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Age of Information Scaling in Large Networks with Hierarchical Cooperation (arXiv 1905.02178v1, discovered via cat:cs.NI)"
+    },
+    {
+      "id": "arxiv-1904-08034v2",
+      "url": "https://arxiv.org/pdf/1904.08034v2",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "823155d7807080132ec98773e3cc9dc5148f0a2c14d81aad9f466189cc7c28cd",
+      "pages": 0,
+      "domain": "statistics",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "People infer recursive visual concepts from just a few examples (arXiv 1904.08034v2, discovered via cat:stat.ML)"
+    },
+    {
+      "id": "arxiv-1904-08049v1",
+      "url": "https://arxiv.org/pdf/1904.08049v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "925395a659ea7f308564b28d4692ec24a0c456ff474e2fde0c8fab50df90b896",
+      "pages": 0,
+      "domain": "statistics",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Neural Message Passing for Multi-Label Classification (arXiv 1904.08049v1, discovered via cat:stat.ML)"
+    },
+    {
+      "id": "arxiv-1904-08050v1",
+      "url": "https://arxiv.org/pdf/1904.08050v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "4dbb04ed621742f8c9c336aea2011cc0b349fc81af5a4c4c0a5678e2b08a4552",
+      "pages": 0,
+      "domain": "statistics",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Sparseout: Controlling Sparsity in Deep Networks (arXiv 1904.08050v1, discovered via cat:stat.ML)"
+    },
+    {
+      "id": "arxiv-1905-02796v1",
+      "url": "https://arxiv.org/pdf/1905.02796v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "5d64fa1849a20fb8d4c92fdf49ca36b2aa4371f167b5756c92e7fa43255011ea",
+      "pages": 0,
+      "domain": "statistics",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Collaborative and Privacy-Preserving Machine Teaching via Consensus Optimization (arXiv 1905.02796v1, discovered via cat:stat.ML)"
+    },
+    {
+      "id": "arxiv-1905-02845v1",
+      "url": "https://arxiv.org/pdf/1905.02845v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "8d712873e83f12c3ec0b38713dc77803330cf52a8db5e62115ef4a0e17c6c9c5",
+      "pages": 0,
+      "domain": "statistics",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Feature Selection and Feature Extraction in Pattern Analysis: A Literature Review (arXiv 1905.02845v1, discovered via cat:stat.ML)"
+    },
+    {
+      "id": "arxiv-1905-02898v1",
+      "url": "https://arxiv.org/pdf/1905.02898v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "87b0ea4783617b90570ea9440ba2268154e9781debd13370fe06a746cecfd829",
+      "pages": 0,
+      "domain": "statistics",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "A Generative Model for Sampling High-Performance and Diverse Weights for Neural Networks (arXiv 1905.02898v1, discovered via cat:stat.ML)"
+    },
+    {
+      "id": "arxiv-2006-07911v1",
+      "url": "https://arxiv.org/pdf/2006.07911v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "612ad31800d5a9498b742d6117815364a6ecf54ee677370fe5295ab7eb90e9b0",
+      "pages": 0,
+      "domain": "finance",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Loss Rate Forecasting Framework Based on Macroeconomic Changes: Application to US Credit Card Industry (arXiv 2006.07911v1, discovered via cat:econ.GN)"
+    },
+    {
+      "id": "arxiv-2006-07938v1",
+      "url": "https://arxiv.org/pdf/2006.07938v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "a4ffec47823816adb67b47e00c964c98c55cba2b43d04e4d38931b4f2d504eb1",
+      "pages": 0,
+      "domain": "finance",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "The energy representation of world GDP (arXiv 2006.07938v1, discovered via cat:econ.GN)"
+    },
+    {
+      "id": "arxiv-2007-04962v1",
+      "url": "https://arxiv.org/pdf/2007.04962v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "c136fad1a4478633e7d98a8f0e09a1d5ef6af6d6000ea8c48a366a974609528c",
+      "pages": 0,
+      "domain": "finance",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "An\u00e1lise dos fatores determinantes para o decreto de pris\u00e3o preventiva em casos envolvendo acusa\u00e7\u00f5es por roubo, tr\u00e1fico de drogas e furto: Um estudo no \u00e2mbito das cidades mais populosas do Paran\u00e1 (arXiv 2007.04962v1, discovered via cat:econ.GN)"
+    },
+    {
+      "id": "arxiv-2007-07839v1",
+      "url": "https://arxiv.org/pdf/2007.07839v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "c0cf407adb08d40fae74d0eea17631db5d6f70628f156189ca9ec6dc688e31a8",
+      "pages": 0,
+      "domain": "finance",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "COVID-19 Induced Economic Uncertainty: A Comparison between the United Kingdom and the United States (arXiv 2007.07839v1, discovered via cat:econ.GN)"
+    },
+    {
+      "id": "arxiv-2007-15265v1",
+      "url": "https://arxiv.org/pdf/2007.15265v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "c4f5091b4ed1e7afe9eaeec69ba9c4ab52eef74a0ae0279dabf141d44ab8a117",
+      "pages": 0,
+      "domain": "finance",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Equilibrium Oil Market Share under the COVID-19 Pandemic (arXiv 2007.15265v1, discovered via cat:econ.GN)"
+    },
+    {
+      "id": "arxiv-2007-11388v1",
+      "url": "https://arxiv.org/pdf/2007.11388v1",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "3c96325955e2b361ca3172623db25e13af3db2e919d8d99e667a7b30099d99ed",
+      "pages": 0,
+      "domain": "finance",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "The impact of life-saving interventions on fertility (arXiv 2007.11388v1, discovered via cat:econ.GN)"
     }
   ]
 }
