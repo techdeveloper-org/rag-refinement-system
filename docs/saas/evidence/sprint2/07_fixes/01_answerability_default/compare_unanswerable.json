@@ -1,0 +1,35 @@
+{
+  "before": "docs\\saas\\evidence\\sprint2\\04_offline_same_split\\results.json",
+  "after": "docs\\saas\\evidence\\sprint2\\07_fixes\\01_answerability_default\\after\\results.json",
+  "providers_before": {
+    "llm_provider": "offline",
+    "embedding_provider": "offline",
+    "answer_generator": "ExtractiveGenerationLLM (offline, deterministic)",
+    "router_prompt_version": "1.0.0"
+  },
+  "providers_after": {
+    "llm_provider": "offline",
+    "embedding_provider": "offline",
+    "answer_generator": "ExtractiveGenerationLLM (offline, deterministic)",
+    "router_prompt_version": "1.0.0"
+  },
+  "cases_before": 62,
+  "cases_after": 62,
+  "cases_paired": 62,
+  "metrics": {
+    "refused": {
+      "before": 0.2742,
+      "after": 0.871,
+      "delta": 0.5968,
+      "delta_ci95": [
+        0.4677,
+        0.7258
+      ],
+      "regressions": 0,
+      "improvements": 37,
+      "p_value": 3.25161e-09,
+      "significant": true,
+      "n": 62
+    }
+  }
+}

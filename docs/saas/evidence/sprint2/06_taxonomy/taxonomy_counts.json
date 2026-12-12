@@ -1,0 +1,49 @@
+{
+  "cases": 249,
+  "passed": 135,
+  "counts": {
+    "A2": 40,
+    "A5": 45,
+    "A1": 17,
+    "A3": 7,
+    "A4": 5
+  },
+  "ranking": [
+    "A5",
+    "A2",
+    "A1",
+    "A3",
+    "A4"
+  ],
+  "a2_documents": {
+    "gov-nist-sp800-57": 4,
+    "arxiv-vit": 3,
+    "arxiv-chainofthought": 3,
+    "gov-nist-sp800-53": 3,
+    "gov-nist-sp800-63b": 3,
+    "gov-nist-csf": 3,
+    "rfc-9110": 3,
+    "irs-p17": 3,
+    "arxiv-bert": 2,
+    "arxiv-videopoet": 2,
+    "gov-cfr-title21": 2,
+    "arxiv-attention": 1,
+    "arxiv-bart": 1,
+    "arxiv-rag": 1,
+    "arxiv-ddpm": 1,
+    "arxiv-lora": 1,
+    "arxiv-llama3": 1,
+    "arxiv-evm": 1,
+    "gov-nist-ai-rmf": 1,
+    "book-postgresql16": 1
+  },
+  "a2_domains": {
+    "ml": 16,
+    "security": 14,
+    "networking": 3,
+    "finance": 3,
+    "legal": 2,
+    "crypto": 1,
+    "database": 1
+  }
+}

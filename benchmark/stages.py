@@ -43,6 +43,7 @@ _log = logging.getLogger(__name__)
 _TOKEN_RE = re.compile(r"[A-Za-z0-9]+")
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
 
+
 class RouterLLMProtocol(Protocol):
     """Protocol the benchmark needs from a routing LLM (matches ``router.llm``)."""
 
@@ -363,9 +364,7 @@ def scope_text(stage: DocumentStage, routed_ids: list[str]) -> str:
         section = by_id.get(section_id)
         if section is None:
             continue
-        chunks.append(
-            stage.page_range_text(int(section["page_start"]), int(section["page_end"]))
-        )
+        chunks.append(stage.page_range_text(int(section["page_start"]), int(section["page_end"])))
     return "\n".join(chunks)
 
 
@@ -379,6 +378,29 @@ REFUSAL_MARKERS: tuple[str, ...] = (
 Kept in sync with ``backend/app/adapters/generation.py``; a refusal is the
 *correct* output for an unanswerable question, so it must be detectable.
 """
+
+
+def answerer_min_query_coverage() -> float:
+    """Return the answerability threshold the shipped API would use.
+
+    ``POST /v1/answer`` builds the extractive answerer from
+    ``Settings.extractive_min_query_coverage``. The benchmark must use the same value,
+    otherwise its refusal numbers describe a configuration no deployment runs (the
+    gate used to default to ``0`` here, which silently disabled abstention).
+
+    ``EXTRACTIVE_MIN_QUERY_COVERAGE`` overrides it for dev-split A/B sweeps.
+
+    Returns:
+        Fraction of the question's content terms the evidence must cover.
+    """
+    import os
+
+    override = os.environ.get("EXTRACTIVE_MIN_QUERY_COVERAGE", "").strip()
+    if override:
+        return float(override)
+    from backend.app.settings import get_settings
+
+    return float(get_settings().extractive_min_query_coverage)
 
 
 async def generate_answer(
@@ -418,16 +440,10 @@ async def generate_answer(
                 page_end=int(record["page_end"]),
                 confidence=float(entry.get("confidence", 0.0) or 0.0),
                 document_id=stage.doc_id,
-                context=stage.page_range_text(
-                    int(record["page_start"]), int(record["page_end"])
-                ),
+                context=stage.page_range_text(int(record["page_start"]), int(record["page_end"])),
             )
         )
-    import os
-
-    generator = ExtractiveGenerationLLM(
-        min_query_coverage=float(os.environ.get("EXTRACTIVE_MIN_QUERY_COVERAGE", "0") or 0)
-    )
+    generator = ExtractiveGenerationLLM(min_query_coverage=answerer_min_query_coverage())
     fragments = [chunk async for chunk in generator.stream_answer(question, sections)]
     text = "".join(fragments).strip()
     refused = any(marker in text.lower() for marker in REFUSAL_MARKERS)
