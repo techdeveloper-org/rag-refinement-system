@@ -1,0 +1,21 @@
+{
+  "split": "all",
+  "documents_available": 123,
+  "documents_missing": [
+    "gov-cbic-gst-faq",
+    "gov-dpdp-act",
+    "gov-epa-air",
+    "gov-faa-phak",
+    "gov-us-census-method",
+    "gov-uspto-mpep",
+    "sec-aapl-10k",
+    "wiki-es-energia",
+    "wiki-hi-bharat"
+  ],
+  "cases_generated": 697,
+  "sampled": 70,
+  "failed": 1,
+  "failed_ids": [
+    "arxiv-flan-07"
+  ]
+}

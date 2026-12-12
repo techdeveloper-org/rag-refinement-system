@@ -575,8 +575,17 @@ def _load_or_build_cases(
     per_doc: int,
 ) -> list[QuestionCase]:
     """Build the question set once and cache it on disk (stable across runs)."""
+    # The key must cover BOTH the manifest and the documents actually prepared: the
+    # cache is filled from ``stages`` (one split), so a manifest-only key let a dev run
+    # hand its cached questions to a held-out run, which then filtered them to nothing
+    # and reported a zero-case "measurement".
     fingerprint = json.dumps(
-        [{"id": entry.id, "sha256": entry.sha256} for entry in manifest.entries],
+        {
+            "manifest": [
+                {"id": entry.id, "sha256": entry.sha256} for entry in manifest.entries
+            ],
+            "documents": sorted(stages),
+        },
         sort_keys=True,
     )
     import hashlib
