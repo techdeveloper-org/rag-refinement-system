@@ -1,0 +1,6 @@
+GET https://api.deepseek.com/v1/models without credentials -> HTTP 401
+body: {"error":{"message":"Authentication Fails (governor) (request_id: 2db85ef7-747d-45c9-8f72-05ba86c3e461)","type":"authentication_error","param":null,"code":"authentication_error"}}
+
+So the endpoint is reachable from this machine and the adapter would work;
+the only missing input is OPENAI_COMPAT_API_KEY, which the sprint rules forbid
+hard-coding and which is absent from the shell, the .env file and Agent Drive.

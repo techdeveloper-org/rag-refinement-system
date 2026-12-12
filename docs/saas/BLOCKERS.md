@@ -1,0 +1,100 @@
+# Blockers
+
+Each entry: what was attempted, the exact error, and what was done instead.
+Append only; never delete an entry (the owner needs the history).
+
+---
+
+## B1 — No paid-model credentials: every real-model step is BLOCKED (STEP 3, 4, 6-real, 8)
+
+**Attempted**
+
+1. Read the variable names from the source rather than from memory:
+   `backend/app/settings.py` (`OPENAI_COMPAT_API_KEY`, `OPENAI_COMPAT_BASE_URL`,
+   `ROUTER_MODEL`, `GENERATION_MODEL`, `EMBEDDING_PROVIDER`), `.env.example`.
+2. Checked the shell environment for `OPENAI_COMPAT_API_KEY`, `OPENAI_COMPAT_BASE_URL`,
+   `DEEPSEEK_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` → all unset.
+3. Listed every variable *name* in the checked-in `.env` → no `*_API_KEY` entry at all.
+4. Listed the Agent Drive for an earlier handoff holding a key → the drive is empty.
+
+**Exact error**
+
+```
+$ python scripts/provider_smoke.py
+BLOCKED: OPENAI_COMPAT_API_KEY is not set. A real-model measurement cannot run.
+EXIT=2
+```
+
+Network and endpoint are *not* the problem — `GET https://api.deepseek.com/v1/models`
+returns `HTTP 401 Authentication Fails` (see
+`evidence/sprint2/03_provider_smoke/deepseek_endpoint_probe.txt`), i.e. the request
+reaches DeepSeek and is rejected only for the missing token.
+
+**What was done instead**
+
+* `scripts/provider_smoke.py` was written and run; it fails closed with exit code 2 and
+  prints the provider triple it would have used. It also fetches `/models`,
+  rejects a `ROUTER_MODEL`/`GENERATION_MODEL` that the endpoint does not list, probes
+  the embeddings endpoint, and appends to `evidence/sprint2/COST_LOG.md` — so the step
+  completes in one command the moment a key exists.
+* The benchmark work that needs no model was done (STEP 5 corpus growth/audit, STEP 6
+  taxonomy and STEP 7 fixes measured against the **offline** provider, STEP 9 held-out
+  and adversarial runs offline).
+* Every metric in `SPRINT2_REPORT.md` is labelled with the provider that produced it.
+  The GO/NO-GO rule ("recall@3 CI-low >= 0.80 AND answer correctness >= 0.80 on
+  held-out with n >= 150, real model") therefore **cannot** be satisfied this sprint and
+  the report returns NO-GO. That is the honest outcome, not a gate change.
+
+**Fix for the owner**: `export OPENAI_COMPAT_API_KEY=...` (plus
+`OPENAI_COMPAT_BASE_URL=https://api.deepseek.com/v1`) in the shell that runs
+`scripts/provider_smoke.py`, then `python -m benchmark.runner --split dev`. No code
+change is needed.
+
+---
+
+## B2 — `.secrets.baseline` is stale for Sprint-1 test files (pre-existing, not introduced here)
+
+**Attempted**: reproduce the CI security job locally —
+`python -m detect_secrets scan --exclude-files '\.env\.example$' backend ingestion router db tests`
+then compare against `.secrets.baseline`.
+
+**Exact output**
+
+```
+PRE-EXISTING new findings on the untouched baseline: 19
+  tests\saas\conftest.py 40 Secret Keyword
+  tests\saas\conftest.py 41 Secret Keyword
+  ... (19 total, all tests/saas/* test fixtures) ...
+```
+
+Saved as `evidence/sprint2/01_clean_install/secrets_scan_pre_existing.json`. These
+findings exist on the branch **before** any Sprint-2 commit: the baseline was last
+refreshed in `fa4acdf` ("acknowledge the encrypted-document test password") and the
+Sprint-1 `tests/saas/*` files were added afterwards. The CI `security` job compares
+scans against this baseline, so it is red on this branch for a reason unrelated to
+Sprint 2.
+
+**What was done**: nothing to those 19 entries. Acknowledging 19 findings is a security
+decision for the owner, and silently growing the baseline would hide a red gate. The
+only baseline edit in Sprint 2 realigns the five `ci.yml` line numbers that my own new
+CI job shifted (same hashes, same findings).
+
+**Fix for the owner**: confirm the 19 findings are test fixtures, then
+`python -m detect_secrets scan ... > .secrets.baseline` (or `--baseline`), commit it.
+
+---
+
+## B3 — The benchmark's generation stage is offline-only by construction
+
+**Found while wiring STEP 3/STEP 4**: `benchmark/stages.py::generate_answer` always
+instantiates `ExtractiveGenerationLLM`, regardless of `LLM_PROVIDER`, and the runner
+records `"answer_generator": "ExtractiveGenerationLLM (offline, deterministic)"` in
+every report. So a "real provider" benchmark run would measure a **real router** but an
+**offline answerer**.
+
+Consequence: the `answer_correctness` / `refusal_rate` gates can never be measured
+against a hosted generator with the harness as it stands. Fixing it means adding a
+provider-aware generation stage to the runner, which changes what the gate measures —
+that is a design change for the owner (and it needs the key from B1 to validate), so it
+was **not** done inside Sprint 2. Recorded here and in
+`SPRINT2_REPORT.md` ("what the evidence does not cover").

@@ -1,0 +1,11 @@
+BLOCKED: OPENAI_COMPAT_API_KEY is not set. A real-model measurement cannot run.
+  Export it in the shell (never write it to a file in the repository):
+    export OPENAI_COMPAT_BASE_URL=https://<host>/v1
+    export OPENAI_COMPAT_API_KEY=<key>
+provider triple (must be printed at the top of every report)
+  router_model:     <unset>
+  generation_model: <unset>
+  embedder:         offline
+  base_url:         https://api.deepseek.com/v1
+
+EXIT=2
