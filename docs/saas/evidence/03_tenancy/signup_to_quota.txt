@@ -1,0 +1,12 @@
+acceptance flow against http://127.0.0.1:8010
+  [1/9] signup ok tenant=tn_1701b8f586c84db29b8d
+  [2/9] email verified
+  [3/9] login ok
+  [4/9] api key created prefix=fjjfykyx
+  [5/9] document ingested doc_id=doc_cf4dc56d92b8574db803f5bf0b1e5255
+  [6/9] free plan refused: 429 QUOTA_EXCEEDED plan=free used=0/0
+  [7/9] upgraded to starter via a fake-provider webhook
+  [8/9] routed 3 times on the paid plan
+  [9/9] usage matches the ledger exactly: 3 routing call(s), cost=0 micro-USD
+
+PASS {"document_id": "doc_cf4dc56d92b8574db803f5bf0b1e5255", "plan": "starter", "routed": 3, "status": "ok", "tenant_id": "tn_1701b8f586c84db29b8d", "usage_used": 3}

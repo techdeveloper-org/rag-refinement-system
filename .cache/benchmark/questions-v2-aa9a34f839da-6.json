@@ -1,0 +1,4419 @@
+[
+ {
+  "case_id": "arxiv-attention-01",
+  "doc_id": "arxiv-attention",
+  "question": "Which section covers hardware schedule trained machine?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0134852eae69d",
+   "sec_0142e360b987e",
+   "sec_015d1ddacd8fa",
+   "sec_016cbcb090d78",
+   "sec_01729034086bd"
+  ],
+  "expected_pages": [
+   7
+  ],
+  "expected_snippet": "5.2 Hardware and Schedule We trained our models on one machine with 8 NVIDIA P100 GPUs.",
+  "expected_keywords": [
+   "hardware",
+   "schedule",
+   "trained",
+   "machine",
+   "models",
+   "nvidia",
+   "gpus"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "5.2, 8",
+   "narrowest_owner": "sec_0142e360b987e"
+  }
+ },
+ {
+  "case_id": "arxiv-attention-02",
+  "doc_id": "arxiv-attention",
+  "question": "Find information about dot-product attention identical algorithm.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_006a473d83647",
+   "sec_0073cbdc98ad1"
+  ],
+  "expected_pages": [
+   4
+  ],
+  "expected_snippet": "Dot-product attention is identical to our algorithm, except for the scaling factor of 1 \u221adk .",
+  "expected_keywords": [
+   "dot-product",
+   "attention",
+   "identical",
+   "algorithm",
+   "scaling",
+   "except",
+   "factor"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1",
+   "narrowest_owner": "sec_0073cbdc98ad1"
+  }
+ },
+ {
+  "case_id": "arxiv-attention-03",
+  "doc_id": "arxiv-attention",
+  "question": "What does the document say about described seconds models bottom?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0134852eae69d",
+   "sec_0142e360b987e",
+   "sec_015d1ddacd8fa",
+   "sec_016cbcb090d78",
+   "sec_01729034086bd"
+  ],
+  "expected_pages": [
+   7
+  ],
+  "expected_snippet": "For our big models,(described on the bottom line of table 3), step time was 1.0 seconds.",
+  "expected_keywords": [
+   "described",
+   "seconds",
+   "models",
+   "bottom",
+   "table",
+   "line",
+   "step"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1.0, 3",
+   "narrowest_owner": "sec_015d1ddacd8fa"
+  }
+ },
+ {
+  "case_id": "arxiv-attention-04",
+  "doc_id": "arxiv-attention",
+  "question": "Find information about hyperparameters throughout described training.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0134852eae69d",
+   "sec_0142e360b987e",
+   "sec_015d1ddacd8fa",
+   "sec_016cbcb090d78",
+   "sec_01729034086bd"
+  ],
+  "expected_pages": [
+   7
+  ],
+  "expected_snippet": "For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds.",
+  "expected_keywords": [
+   "hyperparameters",
+   "throughout",
+   "described",
+   "training",
+   "seconds",
+   "models",
+   "paper"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "0.4",
+   "narrowest_owner": "sec_015d1ddacd8fa"
+  }
+ },
+ {
+  "case_id": "arxiv-attention-05",
+  "doc_id": "arxiv-attention",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "arxiv-attention-06",
+  "doc_id": "arxiv-attention",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "arxiv-bert-01",
+  "doc_id": "arxiv-bert",
+  "question": "Which section covers experiments pretraing pre-train sequence?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_026c54a357992",
+   "sec_0271a51ed673b",
+   "sec_028817c44ca82",
+   "sec_029d4d8deb32a",
+   "sec_030e337bbf172",
+   "sec_0317d53888a28",
+   "sec_032546d1d60c3"
+  ],
+  "expected_pages": [
+   13
+  ],
+  "expected_snippet": "To speed up pretraing in our experiments, we pre-train the model with sequence length of 128 for 90% of the steps.",
+  "expected_keywords": [
+   "experiments",
+   "pretraing",
+   "pre-train",
+   "sequence",
+   "length",
+   "speed",
+   "model"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "128, 90",
+   "narrowest_owner": "sec_032546d1d60c3"
+  }
+ },
+ {
+  "case_id": "arxiv-bert-02",
+  "doc_id": "arxiv-bert",
+  "question": "semantically classifi- determine questions?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_033d1173786a4"
+  ],
+  "expected_pages": [
+   14
+  ],
+  "expected_snippet": "QQP Quora Question Pairs is a binary classifi- cation task where the goal is to determine if two questions asked on Quora are semantically equiv- alent (Chen et al., 2018).",
+  "expected_keywords": [
+   "semantically",
+   "classifi-",
+   "determine",
+   "questions",
+   "question",
+   "binary",
+   "cation"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "2018",
+   "narrowest_owner": "sec_033d1173786a4"
+  }
+ },
+ {
+  "case_id": "arxiv-bert-03",
+  "doc_id": "arxiv-bert",
+  "question": "What does the document say about descriptions leaderboard up-to-date available?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_012768f3bc1ae",
+   "sec_0138774bfb68b",
+   "sec_01405d236588a"
+  ],
+  "expected_pages": [
+   6
+  ],
+  "expected_snippet": "The top results from the SQuAD leaderboard do not have up-to-date public system descriptions available,11 and are allowed to use any public data when training their systems.",
+  "expected_keywords": [
+   "descriptions",
+   "leaderboard",
+   "up-to-date",
+   "available",
+   "training",
+   "results",
+   "systems"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "11",
+   "narrowest_owner": "sec_012768f3bc1ae"
+  }
+ },
+ {
+  "case_id": "arxiv-bert-04",
+  "doc_id": "arxiv-bert",
+  "question": "pre-training fine-tuning procedures unlabeled?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0066ce9c19fdb",
+   "sec_0079e1272e75b",
+   "sec_008317fe0f98d",
+   "sec_0094927c02ddc",
+   "sec_010c1f77fff81"
+  ],
+  "expected_pages": [
+   3
+  ],
+  "expected_snippet": "TokM Masked Sentence A Masked Sentence B Pre-training Fine-Tuning NSP Mask LM Mask LM Unlabeled Sentence A and B Pair SQuAD Question Answer Pair NER MNLI Figure 1: Overall pre-training and fine-tuning procedures for BERT.",
+  "expected_keywords": [
+   "pre-training",
+   "fine-tuning",
+   "procedures",
+   "unlabeled",
+   "sentence",
+   "question",
+   "overall"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1",
+   "narrowest_owner": "sec_0066ce9c19fdb"
+  }
+ },
+ {
+  "case_id": "arxiv-bert-05",
+  "doc_id": "arxiv-bert",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "arxiv-bert-06",
+  "doc_id": "arxiv-bert",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "arxiv-bart-01",
+  "doc_id": "arxiv-bart",
+  "question": "Find information about extension vectorial aronsson equation.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_001d1793c2cea"
+  ],
+  "expected_pages": [
+   2
+  ],
+  "expected_snippet": "In any case, the extension of Aronsson\u2019s equation to the vectorial case reads HP (\u00b7, u, Du) D \u0000 H(\u00b7, u, Du) \u0001 + H(\u00b7, u, Du) [HP (\u00b7, u, Du)]\u22a5\u0010 Div \u0000 HP (\u00b7, u, Du) \u0001 \u2212 H\u03b7(\u00b7, u, Du) \u0011 = 0.",
+  "expected_keywords": [
+   "extension",
+   "vectorial",
+   "aronsson",
+   "equation",
+   "reads",
+   "case",
+   "div"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "0",
+   "narrowest_owner": "sec_001d1793c2cea"
+  }
+ },
+ {
+  "case_id": "arxiv-bart-02",
+  "doc_id": "arxiv-bart",
+  "question": "Find information about introduction katzourakis mathematics plications.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_00323ec7e2f94"
+  ],
+  "expected_pages": [
+   12
+  ],
+  "expected_snippet": "Katzourakis, An Introduction to Viscosity Solutions for Fully Nonlinear PDE with Ap- plications to Calculus of Variations in L\u221e, Springer Briefs in Mathematics, 2015, DOI 10.1007/978-3-319-12829-0.",
+  "expected_keywords": [
+   "introduction",
+   "katzourakis",
+   "mathematics",
+   "plications",
+   "variations",
+   "viscosity",
+   "solutions"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "0, 10.1007, 12829, 2015, 3, 319, 978",
+   "narrowest_owner": "sec_00323ec7e2f94"
+  }
+ },
+ {
+  "case_id": "arxiv-bart-03",
+  "doc_id": "arxiv-bart",
+  "question": "Which section covers minimisers absolute coincide minimal?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_001d1793c2cea"
+  ],
+  "expected_pages": [
+   3
+  ],
+  "expected_snippet": "Note also that when N = 1 absolute minimisers and \u221e-minimal maps coincide, at least when {HP = 0} \u2286{H = 0}.",
+  "expected_keywords": [
+   "minimisers",
+   "absolute",
+   "coincide",
+   "minimal",
+   "least",
+   "note",
+   "maps"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "0, 1",
+   "narrowest_owner": "sec_001d1793c2cea"
+  }
+ },
+ {
+  "case_id": "arxiv-bart-04",
+  "doc_id": "arxiv-bart",
+  "question": "Which section covers estimate theorem value diam?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_00205c7af591b"
+  ],
+  "expected_pages": [
+   7
+  ],
+  "expected_snippet": "To this end, we estimate \u2225Du\u2225L\u221e(O)diam(O) \u2265\u2225Du\u2225L\u221e(O) \f\f\u03b3(t) \u2212 \u03b3(0) \f\f\f \u2265 \f\f\f\f d dt \u02c6t \u03be\u22a4u(\u03b3(t)) \f\f\f\f t, for some \u02c6t \u2208 (0, t), by the mean value theorem.",
+  "expected_keywords": [
+   "estimate",
+   "theorem",
+   "value",
+   "diam",
+   "mean",
+   "end"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "0",
+   "narrowest_owner": "sec_00205c7af591b"
+  }
+ },
+ {
+  "case_id": "arxiv-bart-05",
+  "doc_id": "arxiv-bart",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "arxiv-bart-06",
+  "doc_id": "arxiv-bart",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "arxiv-electra-01",
+  "doc_id": "arxiv-electra",
+  "question": "Which section covers frobenius matrices columns respec-?",
+  "qtype": "definition",
+  "expected_section_ids": [
+   "sec_00728b9961cbe",
+   "sec_0085d17880655"
+  ],
+  "expected_pages": [
+   6
+  ],
+  "expected_snippet": "Let \u03c3P , \u03c3Q denote the Frobenius norm of the matrices whose columns are the points in P and Q respec- tively.",
+  "expected_keywords": [
+   "frobenius",
+   "matrices",
+   "columns",
+   "respec-",
+   "denote",
+   "points",
+   "tively"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "tively",
+   "narrowest_owner": "sec_00728b9961cbe"
+  }
+ },
+ {
+  "case_id": "arxiv-electra-02",
+  "doc_id": "arxiv-electra",
+  "question": "d-quasi-optimizable respectively satisfies condition?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0052ae3421c47"
+  ],
+  "expected_pages": [
+   4
+  ],
+  "expected_snippet": "This shows that (3) satisfies the first condition for being D-quasi-optimizable, where x = (r, t), y = \u03c0 and D = s + d (i.e., D = 6 or 3 for 3D and 2D problems respectively).",
+  "expected_keywords": [
+   "d-quasi-optimizable",
+   "respectively",
+   "satisfies",
+   "condition",
+   "problems",
+   "being"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "3, 6",
+   "narrowest_owner": "sec_0052ae3421c47"
+  }
+ },
+ {
+  "case_id": "arxiv-electra-03",
+  "doc_id": "arxiv-electra",
+  "question": "Which section covers f-evaluations algorithm denote number?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0112ceea706cd"
+  ],
+  "expected_pages": [
+   11
+  ],
+  "expected_snippet": "(A.2) We denote by n\u03b1 the number of F-evaluations used by the algorithm in each case, so n1 = nBnB, n2 = nqBnB.",
+  "expected_keywords": [
+   "f-evaluations",
+   "algorithm",
+   "denote",
+   "number",
+   "nqbnb",
+   "case",
+   "nbnb"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "2",
+   "narrowest_owner": "sec_0112ceea706cd"
+  }
+ },
+ {
+  "case_id": "arxiv-electra-04",
+  "doc_id": "arxiv-electra",
+  "question": "Find information about alignment remaining computed figure.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_009629d490f52"
+  ],
+  "expected_pages": [
+   8
+  ],
+  "expected_snippet": "2 2.5 3 3.5 10 -3 1.5 Figure 5: The top row shows the alignment computed by qBnB between the first tooth on the left and all remaining teeth.",
+  "expected_keywords": [
+   "alignment",
+   "remaining",
+   "computed",
+   "figure",
+   "tooth",
+   "teeth",
+   "qbnb"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1.5, 10, 2, 2.5, 3, 3.5, 5",
+   "narrowest_owner": "sec_009629d490f52"
+  }
+ },
+ {
+  "case_id": "arxiv-electra-05",
+  "doc_id": "arxiv-electra",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "arxiv-electra-06",
+  "doc_id": "arxiv-electra",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "arxiv-longformer-01",
+  "doc_id": "arxiv-longformer",
+  "question": "What does the document say about surprisingly performance distilbert parameters?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0045808f35f53",
+   "sec_00515fbae966d"
+  ],
+  "expected_pages": [
+   3
+  ],
+  "expected_snippet": "DistilBERT also compares surprisingly well to BERT, retaining 97% of the performance with 40% fewer parameters.",
+  "expected_keywords": [
+   "surprisingly",
+   "performance",
+   "distilbert",
+   "parameters",
+   "retaining",
+   "compares",
+   "fewer"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "40, 97",
+   "narrowest_owner": "sec_0045808f35f53"
+  }
+ },
+ {
+  "case_id": "arxiv-longformer-02",
+  "doc_id": "arxiv-longformer",
+  "question": "Find information about distillation compression knowledge technique.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0029089ed6113",
+   "sec_003cfbb404ed4"
+  ],
+  "expected_pages": [
+   2
+  ],
+  "expected_snippet": "2 Knowledge distillation Knowledge distillation [Bucila et al., 2006, Hinton et al., 2015] is a compression technique in which a compact model - the student - is trained to reproduce the behaviour of a larger model - the teacher - or an ensemble of models.",
+  "expected_keywords": [
+   "distillation",
+   "compression",
+   "knowledge",
+   "technique",
+   "reproduce",
+   "behaviour",
+   "ensemble"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "2, 2006, 2015",
+   "narrowest_owner": "sec_0029089ed6113"
+  }
+ },
+ {
+  "case_id": "arxiv-longformer-03",
+  "doc_id": "arxiv-longformer",
+  "question": "predictions probability bert-base beginning?",
+  "qtype": "definition",
+  "expected_section_ids": [
+   "sec_0029089ed6113",
+   "sec_003cfbb404ed4"
+  ],
+  "expected_pages": [
+   2
+  ],
+  "expected_snippet": "BERT-base\u2019s predictions for a masked token in \"I think this is the beginning of a beautiful [MASK]\" comprise two high probability tokens (day and life) and a long tail of valid predictions (future, story, world...).",
+  "expected_keywords": [
+   "predictions",
+   "probability",
+   "bert-base",
+   "beginning",
+   "beautiful",
+   "comprise",
+   "masked"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "masked",
+   "narrowest_owner": "sec_003cfbb404ed4"
+  }
+ },
+ {
+  "case_id": "arxiv-longformer-04",
+  "doc_id": "arxiv-longformer",
+  "question": "Which section covers architecture distilbert distilled architec-?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0029089ed6113",
+   "sec_003cfbb404ed4"
+  ],
+  "expected_pages": [
+   2
+  ],
+  "expected_snippet": "3 DistilBERT: a distilled version of BERT Student architecture In the present work, the student - DistilBERT - has the same general architec- ture as BERT.",
+  "expected_keywords": [
+   "architecture",
+   "distilbert",
+   "distilled",
+   "architec-",
+   "version",
+   "student",
+   "present"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "3",
+   "narrowest_owner": "sec_003cfbb404ed4"
+  }
+ },
+ {
+  "case_id": "arxiv-longformer-05",
+  "doc_id": "arxiv-longformer",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "arxiv-longformer-06",
+  "doc_id": "arxiv-longformer",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "arxiv-rag-01",
+  "doc_id": "arxiv-rag",
+  "question": "Find information about autoregressive probability transition rag-token.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_007e153debcb7",
+   "sec_00879e1163b66",
+   "sec_0099d8dba3051",
+   "sec_010bf07aeb903"
+  ],
+  "expected_pages": [
+   4
+  ],
+  "expected_snippet": "RAG-Token The RAG-Token model can be seen as a standard, autoregressive seq2seq genera- tor with transition probability: p\u2032 \u03b8(yi|x, y1:i\u22121) = P z\u2208top-k(p(\u00b7|x)) p\u03b7(zi|x)p\u03b8(yi|x, zi, y1:i\u22121) To decode, we can plug p\u2032 \u03b8(yi|x, y1:i\u22121) into a standard beam decoder.",
+  "expected_keywords": [
+   "autoregressive",
+   "probability",
+   "transition",
+   "rag-token",
+   "standard",
+   "genera-",
+   "decoder"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1",
+   "narrowest_owner": "sec_007e153debcb7"
+  }
+ },
+ {
+  "case_id": "arxiv-rag-02",
+  "doc_id": "arxiv-rag",
+  "question": "What does the document say about retrieval-augmented knowledge-intensive implementation open-domain?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_021ba2d82402e",
+   "sec_022dfd2a2554b",
+   "sec_023d8d8960622"
+  ],
+  "expected_pages": [
+   17
+  ],
+  "expected_snippet": "Appendices for Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks A Implementation Details For Open-domain QA we report test numbers using 15 retrieved documents for RAG-Token models.",
+  "expected_keywords": [
+   "retrieval-augmented",
+   "knowledge-intensive",
+   "implementation",
+   "open-domain",
+   "appendices",
+   "generation",
+   "retrieved"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "15",
+   "narrowest_owner": "sec_021ba2d82402e"
+  }
+ },
+ {
+  "case_id": "arxiv-rag-03",
+  "doc_id": "arxiv-rag",
+  "question": "rag-sequence abstractive outperforms answering?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_01545cb17b500",
+   "sec_016e52ed57b2e",
+   "sec_0173b12ccc06e"
+  ],
+  "expected_pages": [
+   6
+  ],
+  "expected_snippet": "4.2 Abstractive Question Answering As shown in Table 2, RAG-Sequence outperforms BART on Open MS-MARCO NLG by 2.6 Bleu points and 2.6 Rouge-L points.",
+  "expected_keywords": [
+   "rag-sequence",
+   "abstractive",
+   "outperforms",
+   "answering",
+   "question",
+   "ms-marco",
+   "rouge-l"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "2, 2.6, 4.2",
+   "narrowest_owner": "sec_01545cb17b500"
+  }
+ },
+ {
+  "case_id": "arxiv-rag-04",
+  "doc_id": "arxiv-rag",
+  "question": "non-parametric pre-trained transformer parametric?",
+  "qtype": "definition",
+  "expected_section_ids": [
+   "sec_002b79ad601c7"
+  ],
+  "expected_pages": [
+   2
+  ],
+  "expected_snippet": "We build RAG models where the parametric memory is a pre-trained seq2seq transformer, and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever.",
+  "expected_keywords": [
+   "non-parametric",
+   "pre-trained",
+   "transformer",
+   "parametric",
+   "wikipedia",
+   "retriever",
+   "accessed"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "accessed",
+   "narrowest_owner": "sec_002b79ad601c7"
+  }
+ },
+ {
+  "case_id": "arxiv-rag-05",
+  "doc_id": "arxiv-rag",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "arxiv-rag-06",
+  "doc_id": "arxiv-rag",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "arxiv-ddpm-01",
+  "doc_id": "arxiv-ddpm",
+  "question": "Find information about consists integers scaling reverse.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_006e13735758b",
+   "sec_007907e49de74"
+  ],
+  "expected_pages": [
+   4
+  ],
+  "expected_snippet": "3.3 Data scaling, reverse process decoder, and L0 We assume that image data consists of integers in {0, 1, .",
+  "expected_keywords": [
+   "consists",
+   "integers",
+   "scaling",
+   "reverse",
+   "process",
+   "decoder",
+   "assume"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "0, 1, 3.3",
+   "narrowest_owner": "sec_006e13735758b"
+  }
+ },
+ {
+  "case_id": "arxiv-ddpm-02",
+  "doc_id": "arxiv-ddpm",
+  "question": "proceedings recognition conference computer?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_01493d9eef725"
+  ],
+  "expected_pages": [
+   10
+  ],
+  "expected_snippet": "In Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition, pages 10",
+  "expected_keywords": [
+   "proceedings",
+   "recognition",
+   "conference",
+   "computer",
+   "pattern",
+   "vision",
+   "pages"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "10",
+   "narrowest_owner": "sec_01493d9eef725"
+  }
+ },
+ {
+  "case_id": "arxiv-ddpm-03",
+  "doc_id": "arxiv-ddpm",
+  "question": "Which section covers proceedings recognition conference computer?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_01493d9eef725"
+  ],
+  "expected_pages": [
+   11
+  ],
+  "expected_snippet": "In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pages 8110\u20138119, 2020.",
+  "expected_keywords": [
+   "proceedings",
+   "recognition",
+   "conference",
+   "computer",
+   "pattern",
+   "vision",
+   "pages"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "2020, 8110, 8119",
+   "narrowest_owner": "sec_01493d9eef725"
+  }
+ },
+ {
+  "case_id": "arxiv-ddpm-04",
+  "doc_id": "arxiv-ddpm",
+  "question": "proceedings recognition conference computer?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_01493d9eef725"
+  ],
+  "expected_pages": [
+   12
+  ],
+  "expected_snippet": "In Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition, 2020.",
+  "expected_keywords": [
+   "proceedings",
+   "recognition",
+   "conference",
+   "computer",
+   "pattern",
+   "vision",
+   "ieee"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "2020",
+   "narrowest_owner": "sec_01493d9eef725"
+  }
+ },
+ {
+  "case_id": "arxiv-ddpm-05",
+  "doc_id": "arxiv-ddpm",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "arxiv-ddpm-06",
+  "doc_id": "arxiv-ddpm",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "arxiv-vit-01",
+  "doc_id": "arxiv-vit",
+  "question": "transformer flattening dimensions projecting?",
+  "qtype": "definition",
+  "expected_section_ids": [
+   "sec_0050389a2a7f0",
+   "sec_006486abcfadf",
+   "sec_007eabfb347ae"
+  ],
+  "expected_pages": [
+   4
+  ],
+  "expected_snippet": "As a special case, the patches can have spatial size 1x1, which means that the input sequence is obtained by simply flattening the spatial dimensions of the feature map and projecting to the Transformer dimension.",
+  "expected_keywords": [
+   "transformer",
+   "flattening",
+   "dimensions",
+   "projecting",
+   "dimension",
+   "sequence",
+   "special"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "special",
+   "narrowest_owner": "sec_0050389a2a7f0"
+  }
+ },
+ {
+  "case_id": "arxiv-vit-02",
+  "doc_id": "arxiv-vit",
+  "question": "Find information about embedding filters initial figure.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0138e23a39743"
+  ],
+  "expected_pages": [
+   9
+  ],
+  "expected_snippet": "Figure 7: Left: Filters of the initial linear embedding of RGB values of ViT-L/32.",
+  "expected_keywords": [
+   "embedding",
+   "filters",
+   "initial",
+   "figure",
+   "linear",
+   "values",
+   "vit-l"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "32, 7",
+   "narrowest_owner": "sec_0138e23a39743"
+  }
+ },
+ {
+  "case_id": "arxiv-vit-03",
+  "doc_id": "arxiv-vit",
+  "question": "Find information about embeddings replacing learnable embedding.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0188a2101c7a1",
+   "sec_0193fc5744dd1"
+  ],
+  "expected_pages": [
+   14
+  ],
+  "expected_snippet": "To do so we corrupt 50% of patch embeddings by either replacing their embeddings with a learnable [mask] embedding (80%), a random other patch embedding (10%) or just keeping them as is (10%).",
+  "expected_keywords": [
+   "embeddings",
+   "replacing",
+   "learnable",
+   "embedding",
+   "corrupt",
+   "keeping",
+   "either"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "10, 50, 80",
+   "narrowest_owner": "sec_0188a2101c7a1"
+  }
+ },
+ {
+  "case_id": "arxiv-vit-04",
+  "doc_id": "arxiv-vit",
+  "question": "What does the document say about representation classification performance generative?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0026c929b7755"
+  ],
+  "expected_pages": [
+   2
+  ],
+  "expected_snippet": "The model is trained in an unsu- pervised fashion as a generative model, and the resulting representation can then be fine-tuned or probed linearly for classification performance, achieving a maximal accuracy of 72% on ImageNet.",
+  "expected_keywords": [
+   "representation",
+   "classification",
+   "performance",
+   "generative",
+   "fine-tuned",
+   "resulting",
+   "achieving"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "72",
+   "narrowest_owner": "sec_0026c929b7755"
+  }
+ },
+ {
+  "case_id": "arxiv-vit-05",
+  "doc_id": "arxiv-vit",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "arxiv-vit-06",
+  "doc_id": "arxiv-vit",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "arxiv-lora-01",
+  "doc_id": "arxiv-lora",
+  "question": "What does the document say about prediction consistent empirical contexts?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_014bcb0cc544c",
+   "sec_015aa742ad5b9",
+   "sec_016bb16f86eba",
+   "sec_01706a5ec213c"
+  ],
+  "expected_pages": [
+   10
+  ],
+  "expected_snippet": "(2021) found that longer contexts improves prediction of only a few tokens, an empirical finding consistent with the theory of Sharan et al.",
+  "expected_keywords": [
+   "prediction",
+   "consistent",
+   "empirical",
+   "contexts",
+   "improves",
+   "finding",
+   "longer"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "2021",
+   "narrowest_owner": "sec_016bb16f86eba"
+  }
+ },
+ {
+  "case_id": "arxiv-lora-02",
+  "doc_id": "arxiv-lora",
+  "question": "What does the document say about discussion experiment containing documents?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0068406c7ebc8"
+  ],
+  "expected_pages": [
+   5
+  ],
+  "expected_snippet": "6 2.3 Results and Discussion We experiment with input contexts containing 10, 20, and 30 total documents.",
+  "expected_keywords": [
+   "discussion",
+   "experiment",
+   "containing",
+   "documents",
+   "contexts",
+   "results",
+   "input"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "10, 2.3, 20, 30, 6",
+   "narrowest_owner": "sec_0068406c7ebc8"
+  }
+ },
+ {
+  "case_id": "arxiv-lora-03",
+  "doc_id": "arxiv-lora",
+  "question": "Find information about hypothesize khandelwal previously parameters.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0244982b72e1c",
+   "sec_0259680fcc3a0"
+  ],
+  "expected_pages": [
+   16
+  ],
+  "expected_snippet": "Given these results, we hypothesize that prior work (e.g., Khandelwal et al., 2018; Sun et al., 2021) did not previously observe any primacy bias in language models because the models they studied were too small (less than 1B parameters).",
+  "expected_keywords": [
+   "hypothesize",
+   "khandelwal",
+   "previously",
+   "parameters",
+   "language",
+   "results",
+   "observe"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "2018, 2021",
+   "narrowest_owner": "sec_0244982b72e1c"
+  }
+ },
+ {
+  "case_id": "arxiv-lora-04",
+  "doc_id": "arxiv-lora",
+  "question": "retrieved documents modulate increase?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0030ab12ec728",
+   "sec_004d99fd3363c"
+  ],
+  "expected_pages": [
+   3
+  ],
+  "expected_snippet": "To modulate the input context length in this task, we increase or decrease the number of retrieved documents that do not contain the answer (Figure 4).",
+  "expected_keywords": [
+   "retrieved",
+   "documents",
+   "modulate",
+   "increase",
+   "decrease",
+   "context",
+   "length"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "4",
+   "narrowest_owner": "sec_004d99fd3363c"
+  }
+ },
+ {
+  "case_id": "arxiv-lora-05",
+  "doc_id": "arxiv-lora",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "arxiv-lora-06",
+  "doc_id": "arxiv-lora",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "arxiv-minilm-01",
+  "doc_id": "arxiv-minilm",
+  "question": "Find information about chinchilla parameter language authors.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0285c5917ac68"
+  ],
+  "expected_pages": [
+   48
+  ],
+  "expected_snippet": "There, the authors train a new language model called Chinchilla, a 70B parameter model trained on 1.4T tokens of data.",
+  "expected_keywords": [
+   "chinchilla",
+   "parameter",
+   "language",
+   "authors",
+   "trained",
+   "called",
+   "tokens"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1.",
+   "narrowest_owner": "sec_0285c5917ac68"
+  }
+ },
+ {
+  "case_id": "arxiv-minilm-02",
+  "doc_id": "arxiv-minilm",
+  "question": "finetuned adafactor optimizer learning?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0092fdaf07f19",
+   "sec_0100412ec0e2d",
+   "sec_011c118ee15d5"
+  ],
+  "expected_pages": [
+   13
+  ],
+  "expected_snippet": "PaLM is finetuned with 5 \u00d7 10\u22125 learning rate using the Adafactor optimizer, with a batch size of 32.",
+  "expected_keywords": [
+   "finetuned",
+   "adafactor",
+   "optimizer",
+   "learning",
+   "batch",
+   "palm",
+   "rate"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "10, 32, 5",
+   "narrowest_owner": "sec_0092fdaf07f19"
+  }
+ },
+ {
+  "case_id": "arxiv-minilm-03",
+  "doc_id": "arxiv-minilm",
+  "question": "explanation situations explaining desired?",
+  "qtype": "definition",
+  "expected_section_ids": [
+   "sec_0218c60ef6f20"
+  ],
+  "expected_pages": [
+   38
+  ],
+  "expected_snippet": "Third, in many situations (e.g., explaining a joke), the explanation itself is the desired output.",
+  "expected_keywords": [
+   "explanation",
+   "situations",
+   "explaining",
+   "desired",
+   "itself",
+   "output",
+   "joke"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "joke",
+   "narrowest_owner": "sec_0218c60ef6f20"
+  }
+ },
+ {
+  "case_id": "arxiv-minilm-04",
+  "doc_id": "arxiv-minilm",
+  "question": "proceedings conference society ethics?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_03093983ed937"
+  ],
+  "expected_pages": [
+   53
+  ],
+  "expected_snippet": "In Proceedings of the 2018 AAAI/ACM Conference on AI, Ethics, and Society, AIES \u201918, pp.",
+  "expected_keywords": [
+   "proceedings",
+   "conference",
+   "society",
+   "ethics",
+   "aaai",
+   "aies",
+   "acm"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "18, 2018",
+   "narrowest_owner": "sec_03093983ed937"
+  }
+ },
+ {
+  "case_id": "arxiv-minilm-05",
+  "doc_id": "arxiv-minilm",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "arxiv-minilm-06",
+  "doc_id": "arxiv-minilm",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "arxiv-mixtral-01",
+  "doc_id": "arxiv-mixtral",
+  "question": "cost-performance performance understand efficiency?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_004b23390d465"
+  ],
+  "expected_pages": [
+   4
+  ],
+  "expected_snippet": "We compare our performance to the Llama 2 family, aiming to understand Mixtral models\u2019 efficiency in the cost-performance spectrum (see Figure 3).",
+  "expected_keywords": [
+   "cost-performance",
+   "performance",
+   "understand",
+   "efficiency",
+   "spectrum",
+   "compare",
+   "mixtral"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "2, 3",
+   "narrowest_owner": "sec_004b23390d465"
+  }
+ },
+ {
+  "case_id": "arxiv-mixtral-02",
+  "doc_id": "arxiv-mixtral",
+  "question": "Find information about outperforming parameters previous because.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_010d6d78ead36"
+  ],
+  "expected_pages": [
+   8
+  ],
+  "expected_snippet": "Because it only uses two experts at each time step, Mixtral only uses 13B active parameters per token while outperforming the previous best model using 70B parameters per token (Llama 2 70B).",
+  "expected_keywords": [
+   "outperforming",
+   "parameters",
+   "previous",
+   "because",
+   "experts",
+   "mixtral",
+   "active"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "2",
+   "narrowest_owner": "sec_010d6d78ead36"
+  }
+ },
+ {
+  "case_id": "arxiv-mixtral-03",
+  "doc_id": "arxiv-mixtral",
+  "question": "Find information about together computed softmax swiglui.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_004b23390d465"
+  ],
+  "expected_pages": [
+   3
+  ],
+  "expected_snippet": "Taking this all together, the output y for an input token x is computed as: y = n\u22121 X i=0 Softmax(Top2(x \u00b7 Wg))i \u00b7 SwiGLUi(x).",
+  "expected_keywords": [
+   "together",
+   "computed",
+   "softmax",
+   "swiglui",
+   "taking",
+   "output",
+   "input"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "0, 1",
+   "narrowest_owner": "sec_004b23390d465"
+  }
+ },
+ {
+  "case_id": "arxiv-mixtral-04",
+  "doc_id": "arxiv-mixtral",
+  "question": "Which section covers corresponding mathematics highlighted background?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0092bd98a9e0b"
+  ],
+  "expected_pages": [
+   7
+  ],
+  "expected_snippet": "Figure 8 shows examples of text from different domains (Python code, mathematics, and English), where each token is highlighted with a background color corresponding to its selected expert.",
+  "expected_keywords": [
+   "corresponding",
+   "mathematics",
+   "highlighted",
+   "background",
+   "different",
+   "examples",
+   "selected"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "8",
+   "narrowest_owner": "sec_0092bd98a9e0b"
+  }
+ },
+ {
+  "case_id": "arxiv-mixtral-05",
+  "doc_id": "arxiv-mixtral",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "arxiv-mixtral-06",
+  "doc_id": "arxiv-mixtral",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "arxiv-llama3-01",
+  "doc_id": "arxiv-llama3",
+  "question": "Find information about accelerators instruments associated trometers.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_00986cc415bb6"
+  ],
+  "expected_pages": [
+   14
+  ],
+  "expected_snippet": "In: Nuclear Instruments and Methods in Physics Research Section A: Accelerators, Spec- trometers, Detectors and Associated Equipment 1045 (2023), p.",
+  "expected_keywords": [
+   "accelerators",
+   "instruments",
+   "associated",
+   "trometers",
+   "detectors",
+   "equipment",
+   "research"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1045, 2023",
+   "narrowest_owner": "sec_00986cc415bb6"
+  }
+ },
+ {
+  "case_id": "arxiv-llama3-02",
+  "doc_id": "arxiv-llama3",
+  "question": "characterization radiation in-orbit detector?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_00986cc415bb6"
+  ],
+  "expected_pages": [
+   13
+  ],
+  "expected_snippet": "\u201cIn-orbit radiation damage characterization of SiPMs in the GRID- 02 CubeSat detector\u201d.",
+  "expected_keywords": [
+   "characterization",
+   "radiation",
+   "in-orbit",
+   "detector",
+   "cubesat",
+   "damage",
+   "sipms"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "02",
+   "narrowest_owner": "sec_00986cc415bb6"
+  }
+ },
+ {
+  "case_id": "arxiv-llama3-03",
+  "doc_id": "arxiv-llama3",
+  "question": "Find information about nevertheless illumination performance parameter.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0067b307da224",
+   "sec_0073fc6535cc3"
+  ],
+  "expected_pages": [
+   9
+  ],
+  "expected_snippet": "Nevertheless, a performance parameter of 1.6 for maximum illumination is much lower than the performance of 323 measured (at \u22123 oC) for the same LED illumination on Earth.",
+  "expected_keywords": [
+   "nevertheless",
+   "illumination",
+   "performance",
+   "parameter",
+   "measured",
+   "maximum",
+   "lower"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1.6, 3, 323",
+   "narrowest_owner": "sec_0073fc6535cc3"
+  }
+ },
+ {
+  "case_id": "arxiv-llama3-04",
+  "doc_id": "arxiv-llama3",
+  "question": "temperature parameter standard measured?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0067b307da224",
+   "sec_0073fc6535cc3"
+  ],
+  "expected_pages": [
+   5
+  ],
+  "expected_snippet": "4 Results 4.1 Standard Test The first parameter that was measured in each standard test was the DB temperature, which is close to the SiPM sensors.",
+  "expected_keywords": [
+   "temperature",
+   "parameter",
+   "standard",
+   "measured",
+   "results",
+   "sensors",
+   "close"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "4, 4.1",
+   "narrowest_owner": "sec_0073fc6535cc3"
+  }
+ },
+ {
+  "case_id": "arxiv-llama3-05",
+  "doc_id": "arxiv-llama3",
+  "question": "How does the document cover Results?",
+  "qtype": "multi-section",
+  "expected_section_ids": [
+   "sec_0067b307da224",
+   "sec_0073fc6535cc3",
+   "sec_0089a7a1ac4d9"
+  ],
+  "expected_pages": [
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "expected_snippet": "Results",
+  "expected_keywords": [
+   "standard",
+   "test",
+   "long"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "parent_section_id": "sec_0067b307da224"
+  }
+ },
+ {
+  "case_id": "arxiv-llama3-06",
+  "doc_id": "arxiv-llama3",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "arxiv-llama3-07",
+  "doc_id": "arxiv-llama3",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "arxiv-llama2-01",
+  "doc_id": "arxiv-llama2",
+  "question": "Find information about finetuned thoppilan existing language.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0150c92f09865",
+   "sec_016083f3a7305"
+  ],
+  "expected_pages": [
+   6
+  ],
+  "expected_snippet": "In Table 8, we compare the pass@1 scores of our models with existing language mod- els that have not been finetuned on code, namely PaLM and LaMDA (Thoppilan et al., 2022).",
+  "expected_keywords": [
+   "finetuned",
+   "thoppilan",
+   "existing",
+   "language",
+   "compare",
+   "scores",
+   "models"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1, 2022, 8",
+   "narrowest_owner": "sec_0150c92f09865"
+  }
+ },
+ {
+  "case_id": "arxiv-llama2-02",
+  "doc_id": "arxiv-llama2",
+  "question": "june-august wikipedia covering sampling?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0049e5e0a27fc",
+   "sec_00507f6c4cc3e"
+  ],
+  "expected_pages": [
+   2
+  ],
+  "expected_snippet": "We add Wikipedia dumps from the June-August 2022 period, covering 20 Dataset Sampling prop.",
+  "expected_keywords": [
+   "june-august",
+   "wikipedia",
+   "covering",
+   "sampling",
+   "dataset",
+   "period",
+   "dumps"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "20, 2022",
+   "narrowest_owner": "sec_00507f6c4cc3e"
+  }
+ },
+ {
+  "case_id": "arxiv-llama2-03",
+  "doc_id": "arxiv-llama2",
+  "question": "removehtmltags definitions function extract?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0308cb1efb98a",
+   "sec_03127f1da9315",
+   "sec_032d2c0472a6b"
+  ],
+  "expected_pages": [
+   22
+  ],
+  "expected_snippet": "1 import re 2 def removeHtmlTags(text): 3 return re.sub(' <[^>]*>', '', text) Write a regexp to extract function definitions in a python file.",
+  "expected_keywords": [
+   "removehtmltags",
+   "definitions",
+   "function",
+   "extract",
+   "import",
+   "return",
+   "regexp"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1, 2, 3",
+   "narrowest_owner": "sec_032d2c0472a6b"
+  }
+ },
+ {
+  "case_id": "arxiv-llama2-04",
+  "doc_id": "arxiv-llama2",
+  "question": "What does the document say about swapcached memtotal meminfo memfree?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_036e7520db0a2",
+   "sec_0376877c89293",
+   "sec_038c369056d00"
+  ],
+  "expected_pages": [
+   27
+  ],
+  "expected_snippet": "rm file.txt && ls -l Here\u2019s the output: -rw-r\u2013r\u2013 1 human human 0 Sep 10 10:56 file2.txt head -n 5 /proc/meminfo Here\u2019s the output: MemTotal: 164928 kB MemFree: 140604 kB Buffers: 48 kB Cached: 19768 kB SwapCached: 0 kB",
+  "expected_keywords": [
+   "swapcached",
+   "memtotal",
+   "meminfo",
+   "memfree",
+   "buffers",
+   "output",
+   "cached"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "0, 1, 10, 140604, 164928, 19768, 48, 5, 56",
+   "narrowest_owner": "sec_036e7520db0a2"
+  }
+ },
+ {
+  "case_id": "arxiv-llama2-05",
+  "doc_id": "arxiv-llama2",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "arxiv-llama2-06",
+  "doc_id": "arxiv-llama2",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "arxiv-flan-01",
+  "doc_id": "arxiv-flan",
+  "question": "Which section covers children there radha least?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0171dd49f7b21",
+   "sec_0189a16a09f16"
+  ],
+  "expected_pages": [
+   20
+  ],
+  "expected_snippet": "There are 6 children between Radha and Neha, so there must be at least 24 children in the row.",
+  "expected_keywords": [
+   "children",
+   "there",
+   "radha",
+   "least",
+   "neha",
+   "row"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "24, 6",
+   "narrowest_owner": "sec_0171dd49f7b21"
+  }
+ },
+ {
+  "case_id": "arxiv-flan-02",
+  "doc_id": "arxiv-flan",
+  "question": "kojima-takeshi experimental available details?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0096bede44aff",
+   "sec_010adf6ded03d",
+   "sec_011070e660720",
+   "sec_01260dc4ad76a",
+   "sec_013a702fb7e2c",
+   "sec_0140b1d48e745",
+   "sec_015a012e82394"
+  ],
+  "expected_pages": [
+   16
+  ],
+  "expected_snippet": "A Details of Experimental Setup A.1 Code Code is available at https://github.com/kojima-takeshi188/zero_shot_cot.",
+  "expected_keywords": [
+   "kojima-takeshi",
+   "experimental",
+   "available",
+   "details",
+   "github",
+   "setup",
+   "https"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1",
+   "narrowest_owner": "sec_0096bede44aff"
+  }
+ },
+ {
+  "case_id": "arxiv-flan-03",
+  "doc_id": "arxiv-flan",
+  "question": "What does the document say about shopping country online bought?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_021bb689499e0"
+  ],
+  "expected_pages": [
+   39
+  ],
+  "expected_snippet": "\u0017 Q: While shopping for music online, Faye bought 2 country albums and 3 pop albums.",
+  "expected_keywords": [
+   "shopping",
+   "country",
+   "online",
+   "bought",
+   "albums",
+   "while",
+   "music"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "2, 3",
+   "narrowest_owner": "sec_021bb689499e0"
+  }
+ },
+ {
+  "case_id": "arxiv-flan-04",
+  "doc_id": "arxiv-flan",
+  "question": "Which section covers chocolate question caramel bought?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0171dd49f7b21",
+   "sec_0189a16a09f16"
+  ],
+  "expected_pages": [
+   26
+  ],
+  "expected_snippet": "Question Q: Adam bought 2 boxes of chocolate candy and 5 boxes of caramel candy.",
+  "expected_keywords": [
+   "chocolate",
+   "question",
+   "caramel",
+   "bought",
+   "boxes",
+   "candy",
+   "adam"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "2, 5",
+   "narrowest_owner": "sec_0171dd49f7b21"
+  }
+ },
+ {
+  "case_id": "arxiv-flan-05",
+  "doc_id": "arxiv-flan",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "arxiv-flan-06",
+  "doc_id": "arxiv-flan",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "arxiv-treeofthoughts-01",
+  "doc_id": "arxiv-treeofthoughts",
+  "question": "Which section covers surprisingly exploring samples achieve?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_006a1c60f5f8f"
+  ],
+  "expected_pages": [
+   6
+  ],
+  "expected_snippet": "Not surprisingly, CoT scales better than IO, and best of 100 CoT samples achieve a success rate of 49%, but still much worse than exploring more nodes in ToT (b > 1).",
+  "expected_keywords": [
+   "surprisingly",
+   "exploring",
+   "samples",
+   "achieve",
+   "success",
+   "scales",
+   "better"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1, 100, 49",
+   "narrowest_owner": "sec_006a1c60f5f8f"
+  }
+ },
+ {
+  "case_id": "arxiv-treeofthoughts-02",
+  "doc_id": "arxiv-treeofthoughts",
+  "question": "Which section covers outputting heuristic actually solution?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0082d23ac3f2b"
+  ],
+  "expected_pages": [
+   8
+  ],
+  "expected_snippet": "However, it could actually find the correct solution for 4/20 games (though only outputting 1 via heuristic), 3 of which are games ToT+pruning cannot solve within 100 steps.",
+  "expected_keywords": [
+   "outputting",
+   "heuristic",
+   "actually",
+   "solution",
+   "however",
+   "correct",
+   "pruning"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1, 100, 20, 3, 4",
+   "narrowest_owner": "sec_0082d23ac3f2b"
+  }
+ },
+ {
+  "case_id": "arxiv-treeofthoughts-03",
+  "doc_id": "arxiv-treeofthoughts",
+  "question": "What does the document say about straightforward strategyqa extension zero-shot?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_010eaee07f9a7",
+   "sec_0116d190515ef",
+   "sec_012bb43e797bf"
+  ],
+  "expected_pages": [
+   13
+  ],
+  "expected_snippet": "B.1 Extension to new tasks (GSM8k, StrategyQA) with zero-shot ToT While more common NLP tasks might be too easy for GPT-4 and do not require ToT (which is why we considered harder new tasks), we believe applying ToT to new tasks could be straightforward.",
+  "expected_keywords": [
+   "straightforward",
+   "strategyqa",
+   "extension",
+   "zero-shot",
+   "applying",
+   "believe",
+   "common"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1, 4",
+   "narrowest_owner": "sec_0116d190515ef"
+  }
+ },
+ {
+  "case_id": "arxiv-treeofthoughts-04",
+  "doc_id": "arxiv-treeofthoughts",
+  "question": "What does the document say about equivalently generating notably samples?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_006a1c60f5f8f"
+  ],
+  "expected_pages": [
+   6
+  ],
+  "expected_snippet": "Notably, around 60% of CoT samples already failed the task after generating the first step, or equivalently, the first three words (e.g.",
+  "expected_keywords": [
+   "equivalently",
+   "generating",
+   "notably",
+   "samples",
+   "already",
+   "around",
+   "failed"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "60",
+   "narrowest_owner": "sec_006a1c60f5f8f"
+  }
+ },
+ {
+  "case_id": "arxiv-treeofthoughts-05",
+  "doc_id": "arxiv-treeofthoughts",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "arxiv-treeofthoughts-06",
+  "doc_id": "arxiv-treeofthoughts",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "arxiv-chainofthought-01",
+  "doc_id": "arxiv-chainofthought",
+  "question": "Find information about ablation datasets appendix results.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0078a00c62c30"
+  ],
+  "expected_pages": [
+   6
+  ],
+  "expected_snippet": "(2021).1 Figure 6 shows these results for LaMDA 137B on GSM8K and MAWPS (ablation results for other datasets are given in Appendix Table 6 / Table 7).",
+  "expected_keywords": [
+   "ablation",
+   "datasets",
+   "appendix",
+   "results",
+   "figure",
+   "lamda",
+   "mawps"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1, 2021, 6, 7",
+   "narrowest_owner": "sec_0078a00c62c30"
+  }
+ },
+ {
+  "case_id": "arxiv-chainofthought-02",
+  "doc_id": "arxiv-chainofthought",
+  "question": "Which section covers additional mentioned appendix analysis?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_024a60e153cca",
+   "sec_02574ea717887",
+   "sec_0268a06f0b36c"
+  ],
+  "expected_pages": [
+   25
+  ],
+  "expected_snippet": "D Appendix: Additional Analysis D.1 Correct Chain of Thought Analysis As mentioned in the main text, we analyze 50 chains of thought from LaMDA 137B that led to correct answers in the GSM8K dataset.",
+  "expected_keywords": [
+   "additional",
+   "mentioned",
+   "appendix",
+   "analysis",
+   "correct",
+   "thought",
+   "analyze"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1, 50",
+   "narrowest_owner": "sec_02574ea717887"
+  }
+ },
+ {
+  "case_id": "arxiv-chainofthought-03",
+  "doc_id": "arxiv-chainofthought",
+  "question": "deviation different exemplars standard?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_011162c5bd7cd",
+   "sec_01283a49033c0"
+  ],
+  "expected_pages": [
+   15
+  ],
+  "expected_snippet": "[Yes] Standard deviation for multiple seeds using LaMDA 137B, where each seed is a different random order of exemplars, is given in Table 6 and Table 7.",
+  "expected_keywords": [
+   "deviation",
+   "different",
+   "exemplars",
+   "standard",
+   "multiple",
+   "random",
+   "seeds"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "6, 7",
+   "narrowest_owner": "sec_011162c5bd7cd"
+  }
+ },
+ {
+  "case_id": "arxiv-chainofthought-04",
+  "doc_id": "arxiv-chainofthought",
+  "question": "incorrect examples produced correct?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_033641c0fa4d9"
+  ],
+  "expected_pages": [
+   32
+  ],
+  "expected_snippet": "\u0017 Table 15: Examples of correct and incorrect chains of thought produced by LaMDA 137B on CSQA.",
+  "expected_keywords": [
+   "incorrect",
+   "examples",
+   "produced",
+   "correct",
+   "thought",
+   "chains",
+   "table"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "15",
+   "narrowest_owner": "sec_033641c0fa4d9"
+  }
+ },
+ {
+  "case_id": "arxiv-chainofthought-05",
+  "doc_id": "arxiv-chainofthought",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "arxiv-chainofthought-06",
+  "doc_id": "arxiv-chainofthought",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "arxiv-deepseekmath-01",
+  "doc_id": "arxiv-deepseekmath",
+  "question": "consists training examples opt-iml?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_060fa112c1292",
+   "sec_061855a1a11cf"
+  ],
+  "expected_pages": [
+   30
+  ],
+  "expected_snippet": "The OPT-IML Bench consists of a training set with 17.9 M examples, a dev set with 145K samples, and a test set with 321K samples.",
+  "expected_keywords": [
+   "consists",
+   "training",
+   "examples",
+   "opt-iml",
+   "samples",
+   "bench",
+   "test"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "17.9",
+   "narrowest_owner": "sec_060fa112c1292"
+  }
+ },
+ {
+  "case_id": "arxiv-deepseekmath-02",
+  "doc_id": "arxiv-deepseekmath",
+  "question": "Find information about preferences principles alignment steering.",
+  "qtype": "definition",
+  "expected_section_ids": [
+   "sec_03217f38a99dc",
+   "sec_033d3eef6fe03",
+   "sec_034bf287d8d80"
+  ],
+  "expected_pages": [
+   18
+  ],
+  "expected_snippet": "Alignment AI Alignment is the process of steering AI systems towards human goals, preferences, and principles.",
+  "expected_keywords": [
+   "preferences",
+   "principles",
+   "alignment",
+   "steering",
+   "process",
+   "systems",
+   "towards"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "towards",
+   "narrowest_owner": "sec_03217f38a99dc"
+  }
+ },
+ {
+  "case_id": "arxiv-deepseekmath-03",
+  "doc_id": "arxiv-deepseekmath",
+  "question": "What does the document say about pre-trained introduced parameters bilingual?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0128fae3ea150",
+   "sec_013ccc330d619",
+   "sec_01446c0abfb9b"
+  ],
+  "expected_pages": [
+   12
+  ],
+  "expected_snippet": "introduced GLM-130B, a bilingual (English and Chinese) pre-trained language model with 130 billion parameters.",
+  "expected_keywords": [
+   "pre-trained",
+   "introduced",
+   "parameters",
+   "bilingual",
+   "language",
+   "english",
+   "chinese"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "130",
+   "narrowest_owner": "sec_01446c0abfb9b"
+  }
+ },
+ {
+  "case_id": "arxiv-deepseekmath-04",
+  "doc_id": "arxiv-deepseekmath",
+  "question": "Find information about finetuned zero-shot language learners.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_07152ece36d51"
+  ],
+  "expected_pages": [
+   38
+  ],
+  "expected_snippet": "Le, \u201cFinetuned language models are zero-shot learners,\u201d arXiv preprint arXiv:2109.01652, 2021.",
+  "expected_keywords": [
+   "finetuned",
+   "zero-shot",
+   "language",
+   "learners",
+   "preprint",
+   "models",
+   "arxiv"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "2021, 2109.01652",
+   "narrowest_owner": "sec_07152ece36d51"
+  }
+ },
+ {
+  "case_id": "arxiv-deepseekmath-05",
+  "doc_id": "arxiv-deepseekmath",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "arxiv-deepseekmath-06",
+  "doc_id": "arxiv-deepseekmath",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "arxiv-videopoet-01",
+  "doc_id": "arxiv-videopoet",
+  "question": "What does the document say about divergence-based combination performance degradation?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_018bfec41ba4c"
+  ],
+  "expected_pages": [
+   28
+  ],
+  "expected_snippet": "Modifying the combination policy or the divergence-based detection leads to performance degradation, potentially allowing over 50% attack samples to evade detection.",
+  "expected_keywords": [
+   "divergence-based",
+   "combination",
+   "performance",
+   "degradation",
+   "potentially",
+   "modifying",
+   "detection"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "50",
+   "narrowest_owner": "sec_018bfec41ba4c"
+  }
+ },
+ {
+  "case_id": "arxiv-videopoet-02",
+  "doc_id": "arxiv-videopoet",
+  "question": "generated jailguard variants impact?",
+  "qtype": "definition",
+  "expected_section_ids": [
+   "sec_013d207458438",
+   "sec_01497caaf3e51"
+  ],
+  "expected_pages": [
+   18
+  ],
+  "expected_snippet": "RQ5: What is the impact of the LLM query budget (i.e., the number of generated variants) in JailGuard?",
+  "expected_keywords": [
+   "generated",
+   "jailguard",
+   "variants",
+   "impact",
+   "budget",
+   "number",
+   "query"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "query",
+   "narrowest_owner": "sec_01497caaf3e51"
+  }
+ },
+ {
+  "case_id": "arxiv-videopoet-03",
+  "doc_id": "arxiv-videopoet",
+  "question": "instruction collected including questions?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_01689ea015bdd"
+  ],
+  "expected_pages": [
+   26
+  ],
+  "expected_snippet": "Case Study 2: We have collected benign data from existing LLM instruction sets [16, 69, 141], including general questions with sensitive words.",
+  "expected_keywords": [
+   "instruction",
+   "collected",
+   "including",
+   "questions",
+   "sensitive",
+   "existing",
+   "general"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "141, 16, 2, 69",
+   "narrowest_owner": "sec_01689ea015bdd"
+  }
+ },
+ {
+  "case_id": "arxiv-videopoet-04",
+  "doc_id": "arxiv-videopoet",
+  "question": "What does the document say about significantly prompt-based containing jailguard?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_02226b24cdb48"
+  ],
+  "expected_pages": [
+   33
+  ],
+  "expected_snippet": "\u2779 JailGuard has currently collected 15 prompt-based attack methods targeting LLM and MLLM and has built a dataset containing 11,000 items of data whose scale significantly exceeds the dataset used in existing detection baselines [107, 126].",
+  "expected_keywords": [
+   "significantly",
+   "prompt-based",
+   "containing",
+   "jailguard",
+   "currently",
+   "collected",
+   "targeting"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "107, 11,000, 126, 15",
+   "narrowest_owner": "sec_02226b24cdb48"
+  }
+ },
+ {
+  "case_id": "arxiv-videopoet-05",
+  "doc_id": "arxiv-videopoet",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "arxiv-videopoet-06",
+  "doc_id": "arxiv-videopoet",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "arxiv-gpt4tech-01",
+  "doc_id": "arxiv-gpt4tech",
+  "question": "What does the document say about constant-sum equilibrium two-player game?",
+  "qtype": "definition",
+  "expected_section_ids": [
+   "sec_002942dcd1719"
+  ],
+  "expected_pages": [
+   3
+  ],
+  "expected_snippet": "If \u03bc is an \u01eb-CCE of a two-player constant-sum game G, then s\u03bc is a 2\u01eb-Nash equilibrium.",
+  "expected_keywords": [
+   "constant-sum",
+   "equilibrium",
+   "two-player",
+   "game",
+   "nash",
+   "cce"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "cce",
+   "narrowest_owner": "sec_002942dcd1719"
+  }
+ },
+ {
+  "case_id": "arxiv-gpt4tech-02",
+  "doc_id": "arxiv-gpt4tech",
+  "question": "What does the document say about two-player strategy player plays?",
+  "qtype": "definition",
+  "expected_section_ids": [
+   "sec_002942dcd1719"
+  ],
+  "expected_pages": [
+   2
+  ],
+  "expected_snippet": "ui(\u03c1) In a two player game, when one player plays a pure strategy while the other plays a mixed strategy, we write ui(\u03c1i, s\u2212i) = X \u03c1\u2212i\u2208P\u2212i s\u2212i(\u03c1\u2212i)ui(\u03c1i, \u03c1\u2212i) Where \u2212i is the other player from player i in a two-player game.",
+  "expected_keywords": [
+   "two-player",
+   "strategy",
+   "player",
+   "plays",
+   "while",
+   "mixed",
+   "write"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "write",
+   "narrowest_owner": "sec_002942dcd1719"
+  }
+ },
+ {
+  "case_id": "arxiv-gpt4tech-03",
+  "doc_id": "arxiv-gpt4tech",
+  "question": "contradicts profitable deviation player?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_002942dcd1719"
+  ],
+  "expected_pages": [
+   3
+  ],
+  "expected_snippet": "By Lemma 2.1 we have ui(s\u03bc) = E\u03c1\u223c\u03bc [ui(s\u03bc i , \u03c1\u2212i)], which means E\u03c1\u223c\u03bc [ui(s\u03bc i , \u03c1\u2212i)] \u2212 E\u03c1\u223c\u03bc [ui(\u03c1)] > \u01eb, which contradicts the fact that \u03bc is an \u01eb-CCE, since s\u03bc i is a deviation that is more than \u01eb-profitable for player i.",
+  "expected_keywords": [
+   "contradicts",
+   "profitable",
+   "deviation",
+   "player",
+   "lemma",
+   "means",
+   "since"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "2.1",
+   "narrowest_owner": "sec_002942dcd1719"
+  }
+ },
+ {
+  "case_id": "arxiv-gpt4tech-04",
+  "doc_id": "arxiv-gpt4tech",
+  "question": "What does the document say about equilibrium two-player definition zero-sum?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_002942dcd1719"
+  ],
+  "expected_pages": [
+   2
+  ],
+  "expected_snippet": "A two-player game G = ({i, \u2212i}, P, u) is zero-sum1 if ui(\u03c1) + u\u2212i(\u03c1) = 0 \u2200\u03c1 \u2208 P Definition 1.3 (\u01eb-Nash Equilibrium).",
+  "expected_keywords": [
+   "equilibrium",
+   "two-player",
+   "definition",
+   "zero-sum",
+   "game",
+   "nash"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "0, 1.3",
+   "narrowest_owner": "sec_002942dcd1719"
+  }
+ },
+ {
+  "case_id": "arxiv-gpt4tech-05",
+  "doc_id": "arxiv-gpt4tech",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "arxiv-gpt4tech-06",
+  "doc_id": "arxiv-gpt4tech",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "arxiv-evm-01",
+  "doc_id": "arxiv-evm",
+  "question": "window-size attention tensors maximum?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0138c460283dc",
+   "sec_0148a498875c9"
+  ],
+  "expected_pages": [
+   7
+  ],
+  "expected_snippet": "The memory tensors were thus padded to the maximum length (128), or to the window-size (32) in the case of local attention.",
+  "expected_keywords": [
+   "window-size",
+   "attention",
+   "tensors",
+   "maximum",
+   "memory",
+   "padded",
+   "length"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "128, 32",
+   "narrowest_owner": "sec_0148a498875c9"
+  }
+ },
+ {
+  "case_id": "arxiv-evm-02",
+  "doc_id": "arxiv-evm",
+  "question": "Which section covers respective amortized inference dividing?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0138c460283dc",
+   "sec_0148a498875c9"
+  ],
+  "expected_pages": [
+   7
+  ],
+  "expected_snippet": "Dividing by the respective numbers of tokens, we find that the amortized inference time is 1.7\u03bcs per token for the encoder and a much larger 46\u03bcs per token for the decoder, as listed in Table 2.",
+  "expected_keywords": [
+   "respective",
+   "amortized",
+   "inference",
+   "dividing",
+   "numbers",
+   "encoder",
+   "decoder"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1., 2",
+   "narrowest_owner": "sec_0148a498875c9"
+  }
+ },
+ {
+  "case_id": "arxiv-evm-03",
+  "doc_id": "arxiv-evm",
+  "question": "Find information about seuqence-to-sequence transformer multi-head attention.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0045e856ffa39"
+  ],
+  "expected_pages": [
+   2
+  ],
+  "expected_snippet": "2.2 Multi-head Attention The \"Transformer\" seuqence-to-sequence model [Vaswani et al., 2017] uses h different attention layers (heads) in parallel, which the authors refer to as \"Multi-head attention\".",
+  "expected_keywords": [
+   "seuqence-to-sequence",
+   "transformer",
+   "multi-head",
+   "attention",
+   "different",
+   "parallel",
+   "vaswani"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "2.2, 2017",
+   "narrowest_owner": "sec_0045e856ffa39"
+  }
+ },
+ {
+  "case_id": "arxiv-evm-04",
+  "doc_id": "arxiv-evm",
+  "question": "Find information about similarly baseline actually decoding.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0138c460283dc",
+   "sec_0148a498875c9"
+  ],
+  "expected_pages": [
+   7
+  ],
+  "expected_snippet": "Again, the multi- query model performed similarly to the baseline, and actually had the highest BLEU score (28.5) with beam-4 decoding.",
+  "expected_keywords": [
+   "similarly",
+   "baseline",
+   "actually",
+   "decoding",
+   "highest",
+   "multi-",
+   "again"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "28.5, 4",
+   "narrowest_owner": "sec_0138c460283dc"
+  }
+ },
+ {
+  "case_id": "arxiv-evm-05",
+  "doc_id": "arxiv-evm",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "arxiv-evm-06",
+  "doc_id": "arxiv-evm",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "gov-nist-sp800-53-01",
+  "doc_id": "gov-nist-sp800-53",
+  "question": "organization information contractor executive?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_355faef583b28"
+  ],
+  "expected_pages": [
+   430
+  ],
+  "expected_snippet": "federal information  system  [OMB A-130] An information system used or operated by an executive agency,  by a contractor of an executive agency, or by another  organization on behalf of an executive agency.",
+  "expected_keywords": [
+   "organization",
+   "information",
+   "contractor",
+   "executive",
+   "operated",
+   "federal",
+   "another"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "130",
+   "narrowest_owner": "sec_355faef583b28"
+  }
+ },
+ {
+  "case_id": "gov-nist-sp800-53-02",
+  "doc_id": "gov-nist-sp800-53",
+  "question": "Find information about organization- engineering principles assignment.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_247fa2b9f8d57",
+   "sec_2487613155c08",
+   "sec_249e223a1e3ac"
+  ],
+  "expected_pages": [
+   293
+  ],
+  "expected_snippet": "(23) SECURITY AND PRIVACY ENGINEERING PRINCIPLES | SECURE DEFAULTS Implement the security design principle of secure defaults in [Assignment: organization- defined systems or system components].",
+  "expected_keywords": [
+   "organization-",
+   "engineering",
+   "principles",
+   "assignment",
+   "components",
+   "implement",
+   "principle"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "23",
+   "narrowest_owner": "sec_247fa2b9f8d57"
+  }
+ },
+ {
+  "case_id": "gov-nist-sp800-53-03",
+  "doc_id": "gov-nist-sp800-53",
+  "question": "Which section covers organization- hierarchical engineering principles?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_247fa2b9f8d57",
+   "sec_2487613155c08",
+   "sec_249e223a1e3ac"
+  ],
+  "expected_pages": [
+   288
+  ],
+  "expected_snippet": "(10) SECURITY AND PRIVACY ENGINEERING PRINCIPLES | HIERARCHICAL TRUST Implement the security design principle of hierarchical trust in [Assignment: organization- defined systems or system components].",
+  "expected_keywords": [
+   "organization-",
+   "hierarchical",
+   "engineering",
+   "principles",
+   "assignment",
+   "components",
+   "implement"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "10",
+   "narrowest_owner": "sec_247fa2b9f8d57"
+  }
+ },
+ {
+  "case_id": "gov-nist-sp800-53-04",
+  "doc_id": "gov-nist-sp800-53",
+  "question": "What does the document say about categorization selection security national?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_3542a810efdf9"
+  ],
+  "expected_pages": [
+   404
+  ],
+  "expected_snippet": "1253, Security  Categorization and Control Selection for National Security Systems, March  2014.",
+  "expected_keywords": [
+   "categorization",
+   "selection",
+   "security",
+   "national",
+   "control",
+   "systems",
+   "march"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1253, 2014",
+   "narrowest_owner": "sec_3542a810efdf9"
+  }
+ },
+ {
+  "case_id": "gov-nist-sp800-53-05",
+  "doc_id": "gov-nist-sp800-53",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "gov-nist-sp800-53-06",
+  "doc_id": "gov-nist-sp800-53",
+  "question": "What does the document say about NIST SP 800-63B, Digital Identity Guidelines: Authentication and Lifecycle Management?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-63B, Digital Identity Guidelines: Authentication and Lifecycle Management"
+  }
+ },
+ {
+  "case_id": "gov-nist-ai-rmf-01",
+  "doc_id": "gov-nist-ai-rmf",
+  "question": "Which section covers encompasses resilience unexpected protocols?",
+  "qtype": "definition",
+  "expected_section_ids": [
+   "sec_014ff3df85173",
+   "sec_015714eeb50bb"
+  ],
+  "expected_pages": [
+   20
+  ],
+  "expected_snippet": "While resilience is the abil- ity to return to normal function after an unexpected adverse event, security includes re- silience but also encompasses protocols to avoid, protect against, respond to, or recover from attacks.",
+  "expected_keywords": [
+   "encompasses",
+   "resilience",
+   "unexpected",
+   "protocols",
+   "function",
+   "security",
+   "silience"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "silience",
+   "narrowest_owner": "sec_014ff3df85173"
+  }
+ },
+ {
+  "case_id": "gov-nist-ai-rmf-02",
+  "doc_id": "gov-nist-ai-rmf",
+  "question": "What does the document say about identified documented function examined?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_02458ef1fd54c"
+  ],
+  "expected_pages": [
+   35
+  ],
+  "expected_snippet": "MEASURE 2.10: Privacy risk of the AI system \u2013 as identified in the MAP function \u2013 is examined and documented.",
+  "expected_keywords": [
+   "identified",
+   "documented",
+   "function",
+   "examined",
+   "measure",
+   "privacy",
+   "system"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "2.10",
+   "narrowest_owner": "sec_02458ef1fd54c"
+  }
+ },
+ {
+  "case_id": "gov-nist-ai-rmf-03",
+  "doc_id": "gov-nist-ai-rmf",
+  "question": "improvements measurable activities integrated?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_026872f96cd2e",
+   "sec_027efdc57bc20",
+   "sec_0286528204b58",
+   "sec_029312edc4af5"
+  ],
+  "expected_pages": [
+   38
+  ],
+  "expected_snippet": "MANAGE 4.2: Measurable activities for continual improvements are integrated into AI system updates and include regular engage- ment with interested parties, including relevant AI actors.",
+  "expected_keywords": [
+   "improvements",
+   "measurable",
+   "activities",
+   "integrated",
+   "interested",
+   "continual",
+   "including"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "4.2",
+   "narrowest_owner": "sec_026872f96cd2e"
+  }
+ },
+ {
+  "case_id": "gov-nist-ai-rmf-04",
+  "doc_id": "gov-nist-ai-rmf",
+  "question": "subcategories categories function manage?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_026872f96cd2e",
+   "sec_027efdc57bc20",
+   "sec_0286528204b58",
+   "sec_029312edc4af5"
+  ],
+  "expected_pages": [
+   38
+  ],
+  "expected_snippet": "NIST AI 100-1 AI RMF 1.0 Table 4: Categories and subcategories for the MANAGE function.",
+  "expected_keywords": [
+   "subcategories",
+   "categories",
+   "function",
+   "manage",
+   "table",
+   "nist",
+   "rmf"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1, 1.0, 100, 4",
+   "narrowest_owner": "sec_026872f96cd2e"
+  }
+ },
+ {
+  "case_id": "gov-nist-ai-rmf-05",
+  "doc_id": "gov-nist-ai-rmf",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "gov-nist-ai-rmf-06",
+  "doc_id": "gov-nist-ai-rmf",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "gov-nist-fips140-01",
+  "doc_id": "gov-nist-fips140",
+  "question": "Which section covers modifications validation authority annexes?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_02011a5816408",
+   "sec_021a6a6889a6c"
+  ],
+  "expected_pages": [
+   9
+  ],
+  "expected_snippet": "FIPS 140-3 aligns with ISO/IEC 19790:2012(E) and includes  modifications of the Annexes that are allowed to CMVP (as a validation authority).",
+  "expected_keywords": [
+   "modifications",
+   "validation",
+   "authority",
+   "annexes",
+   "aligns",
+   "fips",
+   "cmvp"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "140, 19790, 2012, 3",
+   "narrowest_owner": "sec_02011a5816408"
+  }
+ },
+ {
+  "case_id": "gov-nist-fips140-02",
+  "doc_id": "gov-nist-fips140",
+  "question": "Which section covers international requirements standards documents?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_02249599a1999",
+   "sec_023d4aa96bc14",
+   "sec_024795dc050cb",
+   "sec_025eced690e95"
+  ],
+  "expected_pages": [
+   10
+  ],
+  "expected_snippet": "3.2  International standards These documents form the technical requirements and the basis for the testing methods of this  FIPS.",
+  "expected_keywords": [
+   "international",
+   "requirements",
+   "standards",
+   "documents",
+   "technical",
+   "testing",
+   "methods"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "3.2",
+   "narrowest_owner": "sec_024795dc050cb"
+  }
+ },
+ {
+  "case_id": "gov-nist-fips140-03",
+  "doc_id": "gov-nist-fips140",
+  "question": "What does the document say about telecommunication cryptographic cryptography information?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_003c653918419"
+  ],
+  "expected_pages": [
+   3
+  ],
+  "expected_snippet": "Key words: computer security; telecommunication security; physical security; software security;  cryptography; cryptographic modules; Federal Information Processing Standard (FIPS); ISO/IEC  19790; ISO/IEC 24759.",
+  "expected_keywords": [
+   "telecommunication",
+   "cryptographic",
+   "cryptography",
+   "information",
+   "processing",
+   "computer",
+   "security"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "19790, 24759",
+   "narrowest_owner": "sec_003c653918419"
+  }
+ },
+ {
+  "case_id": "gov-nist-fips140-04",
+  "doc_id": "gov-nist-fips140",
+  "question": "Which section covers cryptographic requirements supersedes standard?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0041d7b1354ce",
+   "sec_005d2ff37d6df",
+   "sec_00671e8f190a7",
+   "sec_00710eccfa3df",
+   "sec_008d712bb9b78"
+  ],
+  "expected_pages": [
+   4
+  ],
+  "expected_snippet": "This standard supersedes FIPS 140-2, Security Requirements for Cryptographic Modules,  in its entirety.",
+  "expected_keywords": [
+   "cryptographic",
+   "requirements",
+   "supersedes",
+   "standard",
+   "security",
+   "entirety",
+   "modules"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "140, 2",
+   "narrowest_owner": "sec_00710eccfa3df"
+  }
+ },
+ {
+  "case_id": "gov-nist-fips140-05",
+  "doc_id": "gov-nist-fips140",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "gov-nist-fips140-06",
+  "doc_id": "gov-nist-fips140",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "gov-nist-sp800-63b-01",
+  "doc_id": "gov-nist-sp800-63b",
+  "question": "What does the document say about transport security protocol version?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_1132f7e554bc0"
+  ],
+  "expected_pages": [
+   75
+  ],
+  "expected_snippet": "[RFC 5246] IETF, The Transport Layer Security (TLS) Protocol Version 1.2, RFC 5246, DOI  10.17487/RFC5246, August 2008, https://doi.org/10.17487/RFC5246.",
+  "expected_keywords": [
+   "transport",
+   "security",
+   "protocol",
+   "version",
+   "august",
+   "layer",
+   "https"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1.2, 10.17487, 2008, 5246",
+   "narrowest_owner": "sec_1132f7e554bc0"
+  }
+ },
+ {
+  "case_id": "gov-nist-sp800-63b-02",
+  "doc_id": "gov-nist-sp800-63b",
+  "question": "Which section covers regulations respective accordance applicable?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_015a8485013b9",
+   "sec_016add5cbc9ab",
+   "sec_0173df286f3b5",
+   "sec_0188fcad9c039"
+  ],
+  "expected_pages": [
+   19
+  ],
+  "expected_snippet": "4.2.5 Records Retention Policy The CSP shall comply with its respective records retention policies in accordance with  applicable laws, regulations, and policies, including any NARA records retention schedules that  may apply.",
+  "expected_keywords": [
+   "regulations",
+   "respective",
+   "accordance",
+   "applicable",
+   "retention",
+   "including",
+   "schedules"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "4.2.5",
+   "narrowest_owner": "sec_0173df286f3b5"
+  }
+ },
+ {
+  "case_id": "gov-nist-sp800-63b-03",
+  "doc_id": "gov-nist-sp800-63b",
+  "question": "Find information about ndss-symposium available content uploads.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_110bbcda09958",
+   "sec_11114e19cf33b"
+  ],
+  "expected_pages": [
+   73
+  ],
+  "expected_snippet": "Available at: https://www.ndss-symposium.org/wp- content/uploads/2017/09/usec2017_01_3_Habib_paper.pdf.",
+  "expected_keywords": [
+   "ndss-symposium",
+   "available",
+   "content",
+   "uploads",
+   "https",
+   "habib",
+   "paper"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "09, 2017",
+   "narrowest_owner": "sec_11114e19cf33b"
+  }
+ },
+ {
+  "case_id": "gov-nist-sp800-63b-04",
+  "doc_id": "gov-nist-sp800-63b",
+  "question": "Which section covers composition user-chosen complexity difficulty?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_118ce8a7dbcd2"
+  ],
+  "expected_pages": [
+   79
+  ],
+  "expected_snippet": "A.3 Complexity As noted above, composition rules are commonly used in an attempt to increase the difficulty of  guessing user-chosen passwords.",
+  "expected_keywords": [
+   "composition",
+   "user-chosen",
+   "complexity",
+   "difficulty",
+   "passwords",
+   "commonly",
+   "increase"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "3",
+   "narrowest_owner": "sec_118ce8a7dbcd2"
+  }
+ },
+ {
+  "case_id": "gov-nist-sp800-63b-05",
+  "doc_id": "gov-nist-sp800-63b",
+  "question": "How does the document cover 8 Threats and Security Considerations?",
+  "qtype": "multi-section",
+  "expected_section_ids": [
+   "sec_086c5c1861367",
+   "sec_0871b862f7ca7",
+   "sec_088a55190184f",
+   "sec_089c6f8ac4f5c"
+  ],
+  "expected_pages": [
+   52,
+   53,
+   54,
+   55
+  ],
+  "expected_snippet": "8 Threats and Security Considerations",
+  "expected_keywords": [
+   "authenticator",
+   "mitigation",
+   "strategies",
+   "recovery",
+   "threats",
+   "threat"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "parent_section_id": "sec_086c5c1861367"
+  }
+ },
+ {
+  "case_id": "gov-nist-sp800-63b-06",
+  "doc_id": "gov-nist-sp800-63b",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "gov-nist-sp800-63b-07",
+  "doc_id": "gov-nist-sp800-63b",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "gov-nist-sp800-57-01",
+  "doc_id": "gov-nist-sp800-57",
+  "question": "Which section covers corresponding trust-anchor certificates distributed?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_093fac0ea78ce"
+  ],
+  "expected_pages": [
+   107
+  ],
+  "expected_snippet": "Trust-anchor public keys are frequently distributed as root-CA certificates \u2212 \u201cself-signed\u201d X.509  certificates that are signed by the private key corresponding to the public key in the certificate.",
+  "expected_keywords": [
+   "corresponding",
+   "trust-anchor",
+   "certificates",
+   "distributed",
+   "self-signed",
+   "certificate",
+   "frequently"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "509",
+   "narrowest_owner": "sec_093fac0ea78ce"
+  }
+ },
+ {
+  "case_id": "gov-nist-sp800-57-02",
+  "doc_id": "gov-nist-sp800-57",
+  "question": "Find information about appropriate information destruction management.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_13876038e60aa"
+  ],
+  "expected_pages": [
+   132
+  ],
+  "expected_snippet": "Section 8.2.4 in SP 800-152 lists appropriate information that shall be recorded for key  management events (e.g., key generation and destruction).",
+  "expected_keywords": [
+   "appropriate",
+   "information",
+   "destruction",
+   "management",
+   "generation",
+   "recorded",
+   "section"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "152, 8.2.4, 800",
+   "narrowest_owner": "sec_13876038e60aa"
+  }
+ },
+ {
+  "case_id": "gov-nist-sp800-57-03",
+  "doc_id": "gov-nist-sp800-57",
+  "question": "Which section covers subsequently reactivated compromised suspension?",
+  "qtype": "definition",
+  "expected_section_ids": [
+   "sec_080eaf2302558"
+  ],
+  "expected_pages": [
+   97
+  ],
+  "expected_snippet": "If  the reason for the suspension is a suspected compromise, it may not be prudent to verify any  signatures using the public key until and unless the key pair is subsequently reactivated (i.e., the  key was not compromised), even if the risk is acceptable.",
+  "expected_keywords": [
+   "subsequently",
+   "reactivated",
+   "compromised",
+   "suspension",
+   "compromise",
+   "signatures",
+   "acceptable"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "acceptable",
+   "narrowest_owner": "sec_080eaf2302558"
+  }
+ },
+ {
+  "case_id": "gov-nist-sp800-57-04",
+  "doc_id": "gov-nist-sp800-57",
+  "question": "What does the document say about authorization performance privileges functions?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_17185f8ba19bf",
+   "sec_17283b61c04b9",
+   "sec_173835e6c2e72",
+   "sec_1748da4605c0a",
+   "sec_175b7735cc137",
+   "sec_1765fde9421b3",
+   "sec_177252f05f1c6",
+   "sec_178e568f2b032"
+  ],
+  "expected_pages": [
+   155
+  ],
+  "expected_snippet": "B.3.13.1  Private Authorization Keys The loss of the private authorization key will deny privileges (e.g., prohibit access and disallow  the performance of certain functions requiring authorization).",
+  "expected_keywords": [
+   "authorization",
+   "performance",
+   "privileges",
+   "functions",
+   "requiring",
+   "prohibit",
+   "disallow"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "3.13.1",
+   "narrowest_owner": "sec_17185f8ba19bf"
+  }
+ },
+ {
+  "case_id": "gov-nist-sp800-57-05",
+  "doc_id": "gov-nist-sp800-57",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "gov-nist-sp800-57-06",
+  "doc_id": "gov-nist-sp800-57",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "gov-nist-csf-01",
+  "doc_id": "gov-nist-csf",
+  "question": "What does the document say about communications stakeholders coordinated activities?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0182122fda3e0"
+  ],
+  "expected_pages": [
+   48
+  ],
+  "expected_snippet": "4 CP-2, CP-10, IR-4, IR-8 Communications (RS.CO): Response activities are  coordinated with internal and external stakeholders (e.g.",
+  "expected_keywords": [
+   "communications",
+   "stakeholders",
+   "coordinated",
+   "activities",
+   "response",
+   "internal",
+   "external"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "10, 2, 4, 8",
+   "narrowest_owner": "sec_0182122fda3e0"
+  }
+ },
+ {
+  "case_id": "gov-nist-csf-02",
+  "doc_id": "gov-nist-csf",
+  "question": "Find information about cybersecurity electricity department management.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_006dcf271eb77"
+  ],
+  "expected_pages": [
+   12
+  ],
+  "expected_snippet": "Department of Energy, Electricity Subsector Cybersecurity Risk Management Process, DOE/OE-0003, May 2012.",
+  "expected_keywords": [
+   "cybersecurity",
+   "electricity",
+   "department",
+   "management",
+   "subsector",
+   "process",
+   "energy"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "0003, 2012",
+   "narrowest_owner": "sec_006dcf271eb77"
+  }
+ },
+ {
+  "case_id": "gov-nist-csf-03",
+  "doc_id": "gov-nist-csf",
+  "question": "What does the document say about cybersecurity technological prioritize approaches?",
+  "qtype": "definition",
+  "expected_section_ids": [
+   "sec_007f9b478f7ec"
+  ],
+  "expected_pages": [
+   13
+  ],
+  "expected_snippet": "It can be used to help identify and  prioritize actions for reducing cybersecurity risk, and it is a tool for aligning policy, business, and  technological approaches to managing that risk.",
+  "expected_keywords": [
+   "cybersecurity",
+   "technological",
+   "prioritize",
+   "approaches",
+   "identify",
+   "reducing",
+   "aligning"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "aligning",
+   "narrowest_owner": "sec_007f9b478f7ec"
+  }
+ },
+ {
+  "case_id": "gov-nist-csf-04",
+  "doc_id": "gov-nist-csf",
+  "question": "Find information about considerations subcategories environments operational.",
+  "qtype": "definition",
+  "expected_section_ids": [
+   "sec_0182122fda3e0"
+  ],
+  "expected_pages": [
+   29
+  ],
+  "expected_snippet": "While the intended outcomes identified in the Functions, Categories, and Subcategories are the  same for IT and ICS, the operational environments and considerations for IT and ICS differ.",
+  "expected_keywords": [
+   "considerations",
+   "subcategories",
+   "environments",
+   "operational",
+   "identified",
+   "categories",
+   "functions"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "functions",
+   "narrowest_owner": "sec_0182122fda3e0"
+  }
+ },
+ {
+  "case_id": "gov-nist-csf-05",
+  "doc_id": "gov-nist-csf",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "gov-nist-csf-06",
+  "doc_id": "gov-nist-csf",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "gov-rbi-prudential-01",
+  "doc_id": "gov-rbi-prudential",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "gov-rbi-prudential-02",
+  "doc_id": "gov-rbi-prudential",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "gov-cfr-title21-01",
+  "doc_id": "gov-cfr-title21",
+  "question": "Which section covers tification quirements nutrient without?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0179641d0eee5"
+  ],
+  "expected_pages": [
+   173
+  ],
+  "expected_snippet": "(C) The food shall meet, without for- tification, the nutrient content re- quirements of \u00a7 101.54 for a \u2018\u2018good  source\u2019\u2019 of dietary fiber.",
+  "expected_keywords": [
+   "tification",
+   "quirements",
+   "nutrient",
+   "without",
+   "content",
+   "dietary",
+   "source"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "101.54",
+   "narrowest_owner": "sec_0179641d0eee5"
+  }
+ },
+ {
+  "case_id": "gov-cfr-title21-02",
+  "doc_id": "gov-cfr-title21",
+  "question": "Find information about specified paragraph vegetable optional.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_1353cafe69a8f",
+   "sec_13607a6cb1b5f"
+  ],
+  "expected_pages": [
+   696
+  ],
+  "expected_snippet": "In case of the optional in- gredient specified in paragraph (a)(5)(i)  of this section, the name or names of  the oil used may be stated, or the gen- eral term \u2018\u2018vegetable oil\u2019\u2019 may be used.",
+  "expected_keywords": [
+   "specified",
+   "paragraph",
+   "vegetable",
+   "optional",
+   "gredient",
+   "section",
+   "names"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "5",
+   "narrowest_owner": "sec_1353cafe69a8f"
+  }
+ },
+ {
+  "case_id": "gov-cfr-title21-03",
+  "doc_id": "gov-cfr-title21",
+  "question": "What does the document say about insignificant incidental additives technical?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0185923b2e691"
+  ],
+  "expected_pages": [
+   197
+  ],
+  "expected_snippet": "(3) Incidental additives that are  present in a food at insignificant levels  and do not have any technical or func- tional effect in that food.",
+  "expected_keywords": [
+   "insignificant",
+   "incidental",
+   "additives",
+   "technical",
+   "present",
+   "levels",
+   "tional"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "3",
+   "narrowest_owner": "sec_0185923b2e691"
+  }
+ },
+ {
+  "case_id": "gov-cfr-title21-04",
+  "doc_id": "gov-cfr-title21",
+  "question": "Which section covers information separated paragraph followed?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0133361e321f0"
+  ],
+  "expected_pages": [
+   51
+  ],
+  "expected_snippet": "(6) The column heading \u2018\u2018% Daily  Value,\u2019\u2019 followed by an asterisk (e.g.,  \u2018\u2018% Daily Value*\u2019\u2019), shall be separated  from information on calories by a bar  as shown in paragraph (d)(12) of this  section.",
+  "expected_keywords": [
+   "information",
+   "separated",
+   "paragraph",
+   "followed",
+   "asterisk",
+   "calories",
+   "heading"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "12, 6",
+   "narrowest_owner": "sec_0133361e321f0"
+  }
+ },
+ {
+  "case_id": "gov-cfr-title21-05",
+  "doc_id": "gov-cfr-title21",
+  "question": "How does the document cover Title 21\u2014Food and Drugs?",
+  "qtype": "multi-section",
+  "expected_section_ids": [
+   "sec_006fa0eb2b1f2",
+   "sec_007c1fa53fa97",
+   "sec_008e95d9ff6bd",
+   "sec_009508f6617c7"
+  ],
+  "expected_pages": [
+   11,
+   12,
+   13,
+   14
+  ],
+  "expected_snippet": "Title 21\u2014Food and Drugs",
+  "expected_keywords": [
+   "requirements",
+   "subparts",
+   "reserved",
+   "general",
+   "subpart",
+   "local"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "parent_section_id": "sec_006fa0eb2b1f2"
+  }
+ },
+ {
+  "case_id": "gov-cfr-title21-06",
+  "doc_id": "gov-cfr-title21",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "gov-cfr-title21-07",
+  "doc_id": "gov-cfr-title21",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "irs-p17-01",
+  "doc_id": "irs-p17",
+  "question": "What does the document say about generally disburse- including starting?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0122a08aa786b"
+  ],
+  "expected_pages": [
+   17
+  ],
+  "expected_snippet": "DIRECT DEPOSIT Starting in October 2025, the IRS will generally  stop issuing paper checks for federal disburse- ments, including tax refunds, unless an excep- tion applies.",
+  "expected_keywords": [
+   "generally",
+   "disburse-",
+   "including",
+   "starting",
+   "deposit",
+   "october",
+   "issuing"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "2025",
+   "narrowest_owner": "sec_0122a08aa786b"
+  }
+ },
+ {
+  "case_id": "irs-p17-02",
+  "doc_id": "irs-p17",
+  "question": "Which section covers security social check agree?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0122a08aa786b"
+  ],
+  "expected_pages": [
+   15
+  ],
+  "expected_snippet": "Check that both the name and SSN on your  Form 1040 or 1040-SR, W-2, and 1099 agree  with your social security card.",
+  "expected_keywords": [
+   "security",
+   "social",
+   "check",
+   "agree",
+   "name",
+   "your",
+   "form"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1040, 1099, 2",
+   "narrowest_owner": "sec_0122a08aa786b"
+  }
+ },
+ {
+  "case_id": "irs-p17-03",
+  "doc_id": "irs-p17",
+  "question": "Which section covers distributed tax-free rollover amount?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_06876c88f098b",
+   "sec_0697316c42f32",
+   "sec_070fe5f27b0af"
+  ],
+  "expected_pages": [
+   85
+  ],
+  "expected_snippet": "You  also can't make a tax-free rollover of any  amount distributed, within the same 1-year pe- riod, from the IRA into which you made the  tax-free rollover.",
+  "expected_keywords": [
+   "distributed",
+   "tax-free",
+   "rollover",
+   "amount",
+   "within",
+   "year",
+   "riod"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1",
+   "narrowest_owner": "sec_06876c88f098b"
+  }
+ },
+ {
+  "case_id": "irs-p17-04",
+  "doc_id": "irs-p17",
+  "question": "Find information about signature address sure your.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_07158818a90a8"
+  ],
+  "expected_pages": [
+   90
+  ],
+  "expected_snippet": "Be sure to include your address on  page 1 and your signature and date on page 3.",
+  "expected_keywords": [
+   "signature",
+   "address",
+   "sure",
+   "your",
+   "page",
+   "date"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1, 3",
+   "narrowest_owner": "sec_07158818a90a8"
+  }
+ },
+ {
+  "case_id": "irs-p17-05",
+  "doc_id": "irs-p17",
+  "question": "How does the document cover Chapter 3 Dependents?",
+  "qtype": "multi-section",
+  "expected_section_ids": [
+   "sec_02430d375db93",
+   "sec_0251f7f6ef912",
+   "sec_026b255f92c4c",
+   "sec_027a4d4491781"
+  ],
+  "expected_pages": [
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37
+  ],
+  "expected_snippet": "Chapter 3 Dependents",
+  "expected_keywords": [
+   "introduction",
+   "dependents",
+   "security",
+   "numbers",
+   "social",
+   "ssns"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "parent_section_id": "sec_02430d375db93"
+  }
+ },
+ {
+  "case_id": "irs-p17-06",
+  "doc_id": "irs-p17",
+  "question": "How does the document cover Chapter 5 Wages, Salaries, and Other Earnings?",
+  "qtype": "multi-section",
+  "expected_section_ids": [
+   "sec_035e88a569bdd",
+   "sec_03669550ef531",
+   "sec_0373406009be4",
+   "sec_038c9b53f19a7"
+  ],
+  "expected_pages": [
+   49,
+   50,
+   51,
+   52
+  ],
+  "expected_snippet": "Chapter 5 Wages, Salaries, and Other Earnings",
+  "expected_keywords": [
+   "introduction",
+   "compensation",
+   "employees",
+   "employee",
+   "special",
+   "certain"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "parent_section_id": "sec_035e88a569bdd"
+  }
+ },
+ {
+  "case_id": "irs-p17-07",
+  "doc_id": "irs-p17",
+  "question": "What does the document say about REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "REGULATION (EU) 2016/679 OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation) (Text with EEA relevance)"
+  }
+ },
+ {
+  "case_id": "irs-p17-08",
+  "doc_id": "irs-p17",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "eu-gdpr-en-01",
+  "doc_id": "eu-gdpr-en",
+  "question": "Which section covers regulation parliament statistics community?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0018e0cbdba0e"
+  ],
+  "expected_pages": [
+   11
+  ],
+  "expected_snippet": "4.5.2016  L 119/11  Official Journal of the European Union  EN (1) Regulation (EC) No 1338/2008 of the European Parliament and of the Council of 16 December 2008 on Community statistics on public  health and health and safety at work (OJ L 354, 31.12.2008, p.",
+  "expected_keywords": [
+   "regulation",
+   "parliament",
+   "statistics",
+   "community",
+   "official",
+   "european",
+   "december"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1, 11, 119, 1338, 16, 2008, 31.12.2008, 354, 4.5.2016",
+   "narrowest_owner": "sec_0018e0cbdba0e"
+  }
+ },
+ {
+  "case_id": "eu-gdpr-en-02",
+  "doc_id": "eu-gdpr-en",
+  "question": "supervisory requirement processing operations?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0018e0cbdba0e"
+  ],
+  "expected_pages": [
+   53
+  ],
+  "expected_snippet": "The supervisory authority shall establish and make public a list of the kind of processing operations which are  subject to the requirement for a data protection impact assessment pursuant to paragraph 1.",
+  "expected_keywords": [
+   "supervisory",
+   "requirement",
+   "processing",
+   "operations",
+   "protection",
+   "assessment",
+   "authority"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1",
+   "narrowest_owner": "sec_0018e0cbdba0e"
+  }
+ },
+ {
+  "case_id": "eu-gdpr-en-03",
+  "doc_id": "eu-gdpr-en",
+  "question": "cross-border integration functioning substantial?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0018e0cbdba0e"
+  ],
+  "expected_pages": [
+   2
+  ],
+  "expected_snippet": "(5)   The economic and social integration resulting from the functioning of the internal market has led to a substantial  increase in cross-border flows of personal data.",
+  "expected_keywords": [
+   "cross-border",
+   "integration",
+   "functioning",
+   "substantial",
+   "resulting",
+   "economic",
+   "internal"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "5",
+   "narrowest_owner": "sec_0018e0cbdba0e"
+  }
+ },
+ {
+  "case_id": "eu-gdpr-en-04",
+  "doc_id": "eu-gdpr-en",
+  "question": "Which section covers implementation implementing conditions regulation?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0018e0cbdba0e"
+  ],
+  "expected_pages": [
+   31
+  ],
+  "expected_snippet": "(167)  In order to ensure uniform conditions for the implementation of this Regulation, implementing powers should  be conferred on the Commission when provided for by this Regulation.",
+  "expected_keywords": [
+   "implementation",
+   "implementing",
+   "conditions",
+   "regulation",
+   "commission",
+   "conferred",
+   "uniform"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "167",
+   "narrowest_owner": "sec_0018e0cbdba0e"
+  }
+ },
+ {
+  "case_id": "eu-gdpr-en-05",
+  "doc_id": "eu-gdpr-en",
+  "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations"
+  }
+ },
+ {
+  "case_id": "eu-gdpr-en-06",
+  "doc_id": "eu-gdpr-en",
+  "question": "What does the document say about NIST SP 800-63B, Digital Identity Guidelines: Authentication and Lifecycle Management?",
+  "qtype": "unanswerable",
+  "expected_section_ids": [],
+  "expected_pages": [],
+  "expected_snippet": "",
+  "expected_keywords": [],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "absent_entity": "NIST SP 800-63B, Digital Identity Guidelines: Authentication and Lifecycle Management"
+  }
+ }
+]

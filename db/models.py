@@ -282,9 +282,21 @@ class ApiKey(Base):
     created_at: Mapped[_dt.datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
+    # Added by migration 010: the self-serve API-key surface needs a human label, a
+    # non-secret prefix so a user can recognise a key, a last-used stamp and a
+    # revocation time. Scopes are stored as a JSON list (route/answer/documents).
+    name: Mapped[str | None] = mapped_column(Text)
+    prefix: Mapped[str | None] = mapped_column(Text)
+    last_used_at: Mapped[_dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[_dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    created_by: Mapped[str | None] = mapped_column(Text)
+    scopes: Mapped[list[str]] = mapped_column(
+        JSONB, nullable=False, default=lambda: ["route", "answer", "documents"]
+    )
 
     __table_args__ = (
         Index("idx_api_keys_tenant_id", "tenant_id"),
+        Index("idx_api_keys_active_tenant", "tenant_id", postgresql_where=active),
     )
 
 

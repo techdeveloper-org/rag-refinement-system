@@ -228,22 +228,51 @@ def test_model_columns_match_ddl_columns() -> None:
         )
 
 
-def test_metadata_registers_all_six_tables() -> None:
-    """SQLAlchemy metadata knows exactly the six structure-store tables.
+STRUCTURE_STORE_TABLES = {
+    "documents",
+    "sections",
+    "erasure_outbox",
+    "api_keys",
+    "qa_pairs",
+    "quiz_sessions",
+}
+"""The six Level-1/Level-2 structure-store tables (migrations 001-009).
 
-    ``api_keys`` joined in prodtest finding F1: durable hashed-at-rest enterprise
-    API keys replace the per-process in-memory store. ``qa_pairs`` joins with
-    STORY-039: the generated self-study question/answer dataset per document.
-    ``quiz_sessions`` joins with STORY-042: server-side quiz grading state.
+``api_keys`` joined in prodtest finding F1: durable hashed-at-rest enterprise API
+keys replace the per-process in-memory store. ``qa_pairs`` joins with STORY-039 and
+``quiz_sessions`` with STORY-042.
+"""
+
+SAAS_TABLES = {
+    "plans",
+    "organizations",
+    "users",
+    "memberships",
+    "one_time_tokens",
+    "refresh_tokens",
+    "subscriptions",
+    "billing_events",
+    "billing_dead_letters",
+    "invoices",
+    "usage_events",
+    "usage_rollups",
+    "audit_log",
+    "collections",
+    "collection_documents",
+    "ingestion_jobs",
+}
+"""SaaS tables added by migration 010 (tenancy, metering, billing, jobs)."""
+
+
+def test_metadata_registers_every_table_the_migrations_create() -> None:
+    """Metadata must contain exactly the structure store plus the SaaS tables.
+
+    The set is asserted exactly (not as a subset) so a model added without a
+    migration - or a migration whose model was forgotten - fails here.
     """
-    assert set(Base.metadata.tables) == {
-        "documents",
-        "sections",
-        "erasure_outbox",
-        "api_keys",
-        "qa_pairs",
-        "quiz_sessions",
-    }
+    import db.saas_models  # noqa: F401  registers the SaaS tables on the metadata
+
+    assert set(Base.metadata.tables) == STRUCTURE_STORE_TABLES | SAAS_TABLES
 
 
 def test_migration_002_declares_composite_tenant_tombstoned_index() -> None:

@@ -67,6 +67,7 @@ def configure_env(data_dir: Path) -> dict[str, str]:
 
 def prepare_store(data_dir: Path) -> None:
     """Create the SQLite schema and bootstrap the embedded Qdrant collection."""
+    import db.saas_models  # noqa: F401 - registers the SaaS tables (migration 010)
     from db.models import Base
     from db.qdrant_bootstrap import bootstrap_collection, get_client
     from sqlalchemy import create_engine, inspect, text
@@ -86,6 +87,14 @@ def prepare_store(data_dir: Path) -> None:
                     conn.execute(text(f"ALTER TABLE quiz_sessions ADD COLUMN {column} INTEGER"))
                 print(f"sqlite schema sync: quiz_sessions.{column} added")
     engine.dispose()
+
+    # The plan catalogue is seeded by migration 010 on PostgreSQL; the SQLite dev
+    # stack never runs migrations, so seed the identical rows here.
+    from backend.app.accounts.plans import seed_plans
+    from backend.app.accounts.store import AccountsStore
+
+    seeded = seed_plans(AccountsStore(engine))
+    print(f"plan catalogue seeded ({seeded} plans)")
 
     client = get_client(path=(data_dir / "qdrant").as_posix())
     try:

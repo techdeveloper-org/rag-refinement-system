@@ -95,25 +95,146 @@ class RateLimiter:
             self._windows.clear()
 
 
-_rate_limiter: RateLimiter | None = None
+class RedisRateLimiter:
+    """Redis-backed sliding-window limiter (ADR-0002).
+
+    The in-process :class:`RateLimiter` multiplies every configured budget by the
+    replica count: with three API pods a "60 requests/minute" plan allows 180. This
+    limiter keeps one sorted set per key in Redis and trims it to the last 60
+    seconds on every check, so the budget is global across replicas.
+
+    It degrades to the in-memory limiter when Redis is unreachable, so a cache
+    outage throttles coarsely instead of rejecting traffic (and the degradation is
+    logged once per minute, not once per request).
+
+    Args:
+        redis_client: A connected ``redis.Redis`` client (decoded responses).
+        fallback: Limiter used when Redis raises.
+        window_seconds: Window length.
+    """
+
+    _DEGRADED_LOG_INTERVAL = 60.0
+
+    def __init__(
+        self,
+        redis_client: object,
+        *,
+        fallback: RateLimiter | None = None,
+        window_seconds: int = _WINDOW_SECONDS,
+    ) -> None:
+        self._redis = redis_client
+        self._fallback = fallback or RateLimiter()
+        self._window = window_seconds
+        self._last_degraded_log = 0.0
+        self._lock = threading.Lock()
+
+    def check(self, key: str, limit: int) -> None:
+        """Record a hit and enforce ``limit`` inside the sliding window.
+
+        Args:
+            key: Bucket key.
+            limit: Maximum hits per window.
+
+        Raises:
+            ProblemException: 429 when the limit is exceeded.
+        """
+        import time as _time
+
+        now = _time.time()
+        window_start = now - self._window
+        redis_key = f"rl:{key}"
+        try:
+            pipe = self._redis.pipeline()  # type: ignore[attr-defined]
+            pipe.zremrangebyscore(redis_key, 0, window_start)
+            pipe.zadd(redis_key, {f"{now}:{_time.monotonic_ns()}": now})
+            pipe.zcard(redis_key)
+            pipe.expire(redis_key, self._window + 1)
+            results = pipe.execute()
+            count = int(results[2])
+        except Exception:  # noqa: BLE001 - never fail a request because Redis is down
+            with self._lock:
+                should_log = now - self._last_degraded_log > self._DEGRADED_LOG_INTERVAL
+                if should_log:
+                    self._last_degraded_log = now
+            if should_log:
+                import logging
+
+                logging.getLogger(__name__).warning(
+                    "rate limiter degraded to in-memory: Redis unavailable",
+                    exc_info=True,
+                )
+            self._fallback.check(key, limit)
+            return
+        if count > limit:
+            retry_after = max(1, int(self._window - (now - window_start)))
+            raise rate_limited(retry_after)
+
+    def reset(self) -> None:
+        """Clear the fallback limiter (test isolation)."""
+        self._fallback.reset()
+
+
+RateLimiterProtocol = RateLimiter
+"""Either implementation satisfies this structural type (``check`` + ``reset``)."""
+
+_rate_limiter: RateLimiter | RedisRateLimiter | None = None
 _rate_limiter_lock = threading.Lock()
 
 
-def get_rate_limiter() -> RateLimiter:
+def build_limiter(redis_url: str | None = None) -> RateLimiter | RedisRateLimiter:
+    """Build a limiter: Redis when ``REDIS_URL`` is set and reachable, else memory.
+
+    Args:
+        redis_url: Explicit URL (tests); defaults to the ``REDIS_URL`` env var.
+
+    Returns:
+        A rate limiter instance.
+    """
+    import os
+
+    url = redis_url if redis_url is not None else os.environ.get("REDIS_URL")
+    if not url:
+        return RateLimiter()
+    try:
+        import redis
+
+        client = redis.Redis.from_url(url, decode_responses=True, socket_timeout=0.5)
+        client.ping()
+        return RedisRateLimiter(client)
+    except Exception:  # noqa: BLE001 - fall back to memory in dev/test
+        import logging
+
+        logging.getLogger(__name__).warning(
+            "REDIS_URL is set but Redis is not reachable; using the in-memory limiter"
+        )
+        return RateLimiter()
+
+
+def get_rate_limiter() -> RateLimiter | RedisRateLimiter:
     """Return the process-wide rate limiter, creating it on first use.
 
     Uses double-checked locking to ensure thread-safe singleton
     initialization without acquiring the lock on every call.
 
     Returns:
-        The shared :class:`RateLimiter` instance.
+        The shared limiter (Redis-backed when configured).
     """
     global _rate_limiter
     if _rate_limiter is None:
         with _rate_limiter_lock:
             if _rate_limiter is None:
-                _rate_limiter = RateLimiter()
+                _rate_limiter = build_limiter()
     return _rate_limiter
+
+
+def set_rate_limiter(limiter: RateLimiter | RedisRateLimiter | None) -> None:
+    """Override the process-wide limiter (tests).
+
+    Args:
+        limiter: The limiter to install, or None to reset.
+    """
+    global _rate_limiter
+    _rate_limiter = limiter
 
 
 def rate_limit(*, sensitive: bool = False) -> Callable[..., Principal]:

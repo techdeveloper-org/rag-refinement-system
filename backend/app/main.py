@@ -188,6 +188,18 @@ def create_app() -> FastAPI:
     app.include_router(routing_router)
     app.include_router(answer_router)
     app.include_router(documents_router)
+    # SaaS surfaces (additive under /v1; see docs/saas/DECISIONS.md).
+    from backend.app.api.accounts import router as accounts_router
+    from backend.app.api.billing import router as billing_router
+    from backend.app.api.collections import router as collections_router
+    from backend.app.api.jobs import router as jobs_router
+    from backend.app.metering.middleware import MeteringMiddleware
+
+    app.include_router(accounts_router)
+    app.include_router(billing_router)
+    app.include_router(collections_router)
+    app.include_router(jobs_router)
+    app.add_middleware(MeteringMiddleware)
     return app
 
 

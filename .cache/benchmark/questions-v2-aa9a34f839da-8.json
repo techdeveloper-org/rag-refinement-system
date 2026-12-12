@@ -1,0 +1,537 @@
+[
+ {
+  "case_id": "arxiv-attention-01",
+  "doc_id": "arxiv-attention",
+  "question": "Which section covers hardware schedule trained machine?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0134852eae69d",
+   "sec_0142e360b987e",
+   "sec_015d1ddacd8fa",
+   "sec_016cbcb090d78",
+   "sec_01729034086bd"
+  ],
+  "expected_pages": [
+   7
+  ],
+  "expected_snippet": "5.2 Hardware and Schedule We trained our models on one machine with 8 NVIDIA P100 GPUs.",
+  "expected_keywords": [
+   "hardware",
+   "schedule",
+   "trained",
+   "machine",
+   "models",
+   "nvidia",
+   "gpus"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "5.2, 8",
+   "narrowest_owner": "sec_0142e360b987e"
+  }
+ },
+ {
+  "case_id": "arxiv-attention-02",
+  "doc_id": "arxiv-attention",
+  "question": "Find information about dot-product attention identical algorithm.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_006a473d83647",
+   "sec_0073cbdc98ad1"
+  ],
+  "expected_pages": [
+   4
+  ],
+  "expected_snippet": "Dot-product attention is identical to our algorithm, except for the scaling factor of 1 \u221adk .",
+  "expected_keywords": [
+   "dot-product",
+   "attention",
+   "identical",
+   "algorithm",
+   "scaling",
+   "except",
+   "factor"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1",
+   "narrowest_owner": "sec_0073cbdc98ad1"
+  }
+ },
+ {
+  "case_id": "arxiv-attention-03",
+  "doc_id": "arxiv-attention",
+  "question": "What does the document say about described seconds models bottom?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0134852eae69d",
+   "sec_0142e360b987e",
+   "sec_015d1ddacd8fa",
+   "sec_016cbcb090d78",
+   "sec_01729034086bd"
+  ],
+  "expected_pages": [
+   7
+  ],
+  "expected_snippet": "For our big models,(described on the bottom line of table 3), step time was 1.0 seconds.",
+  "expected_keywords": [
+   "described",
+   "seconds",
+   "models",
+   "bottom",
+   "table",
+   "line",
+   "step"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1.0, 3",
+   "narrowest_owner": "sec_015d1ddacd8fa"
+  }
+ },
+ {
+  "case_id": "arxiv-attention-04",
+  "doc_id": "arxiv-attention",
+  "question": "Find information about hyperparameters throughout described training.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0134852eae69d",
+   "sec_0142e360b987e",
+   "sec_015d1ddacd8fa",
+   "sec_016cbcb090d78",
+   "sec_01729034086bd"
+  ],
+  "expected_pages": [
+   7
+  ],
+  "expected_snippet": "For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds.",
+  "expected_keywords": [
+   "hyperparameters",
+   "throughout",
+   "described",
+   "training",
+   "seconds",
+   "models",
+   "paper"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "0.4",
+   "narrowest_owner": "sec_015d1ddacd8fa"
+  }
+ },
+ {
+  "case_id": "arxiv-attention-05",
+  "doc_id": "arxiv-attention",
+  "question": "Which section covers encoder-decoder self-attention architectures transduction?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0228c570bf2a8"
+  ],
+  "expected_pages": [
+   10
+  ],
+  "expected_snippet": "7 Conclusion In this work, we presented the Transformer, the first sequence transduction model based entirely on attention, replacing the recurrent layers most commonly used in encoder-decoder architectures with multi-headed self-attention.",
+  "expected_keywords": [
+   "encoder-decoder",
+   "self-attention",
+   "architectures",
+   "transduction",
+   "multi-headed",
+   "transformer",
+   "conclusion"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "7",
+   "narrowest_owner": "sec_0228c570bf2a8"
+  }
+ },
+ {
+  "case_id": "arxiv-attention-06",
+  "doc_id": "arxiv-attention",
+  "question": "Find information about dependencies affecting backward traverse.",
+  "qtype": "definition",
+  "expected_section_ids": [
+   "sec_011a5a4fc6dbf",
+   "sec_0121a8748f666"
+  ],
+  "expected_pages": [
+   6
+  ],
+  "expected_snippet": "One key factor affecting the ability to learn such dependencies is the length of the paths forward and backward signals have to traverse in the network.",
+  "expected_keywords": [
+   "dependencies",
+   "affecting",
+   "backward",
+   "traverse",
+   "ability",
+   "forward",
+   "signals"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "signals",
+   "narrowest_owner": "sec_0121a8748f666"
+  }
+ },
+ {
+  "case_id": "arxiv-bert-01",
+  "doc_id": "arxiv-bert",
+  "question": "Which section covers experiments pretraing pre-train sequence?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_026c54a357992",
+   "sec_0271a51ed673b",
+   "sec_028817c44ca82",
+   "sec_029d4d8deb32a",
+   "sec_030e337bbf172",
+   "sec_0317d53888a28",
+   "sec_032546d1d60c3"
+  ],
+  "expected_pages": [
+   13
+  ],
+  "expected_snippet": "To speed up pretraing in our experiments, we pre-train the model with sequence length of 128 for 90% of the steps.",
+  "expected_keywords": [
+   "experiments",
+   "pretraing",
+   "pre-train",
+   "sequence",
+   "length",
+   "speed",
+   "model"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "128, 90",
+   "narrowest_owner": "sec_032546d1d60c3"
+  }
+ },
+ {
+  "case_id": "arxiv-bert-02",
+  "doc_id": "arxiv-bert",
+  "question": "semantically classifi- determine questions?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_033d1173786a4"
+  ],
+  "expected_pages": [
+   14
+  ],
+  "expected_snippet": "QQP Quora Question Pairs is a binary classifi- cation task where the goal is to determine if two questions asked on Quora are semantically equiv- alent (Chen et al., 2018).",
+  "expected_keywords": [
+   "semantically",
+   "classifi-",
+   "determine",
+   "questions",
+   "question",
+   "binary",
+   "cation"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "2018",
+   "narrowest_owner": "sec_033d1173786a4"
+  }
+ },
+ {
+  "case_id": "arxiv-bert-03",
+  "doc_id": "arxiv-bert",
+  "question": "What does the document say about descriptions leaderboard up-to-date available?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_012768f3bc1ae",
+   "sec_0138774bfb68b",
+   "sec_01405d236588a"
+  ],
+  "expected_pages": [
+   6
+  ],
+  "expected_snippet": "The top results from the SQuAD leaderboard do not have up-to-date public system descriptions available,11 and are allowed to use any public data when training their systems.",
+  "expected_keywords": [
+   "descriptions",
+   "leaderboard",
+   "up-to-date",
+   "available",
+   "training",
+   "results",
+   "systems"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "11",
+   "narrowest_owner": "sec_012768f3bc1ae"
+  }
+ },
+ {
+  "case_id": "arxiv-bert-04",
+  "doc_id": "arxiv-bert",
+  "question": "pre-training fine-tuning procedures unlabeled?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0066ce9c19fdb",
+   "sec_0079e1272e75b",
+   "sec_008317fe0f98d",
+   "sec_0094927c02ddc",
+   "sec_010c1f77fff81"
+  ],
+  "expected_pages": [
+   3
+  ],
+  "expected_snippet": "TokM Masked Sentence A Masked Sentence B Pre-training Fine-Tuning NSP Mask LM Mask LM Unlabeled Sentence A and B Pair SQuAD Question Answer Pair NER MNLI Figure 1: Overall pre-training and fine-tuning procedures for BERT.",
+  "expected_keywords": [
+   "pre-training",
+   "fine-tuning",
+   "procedures",
+   "unlabeled",
+   "sentence",
+   "question",
+   "overall"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1",
+   "narrowest_owner": "sec_0066ce9c19fdb"
+  }
+ },
+ {
+  "case_id": "arxiv-bert-05",
+  "doc_id": "arxiv-bert",
+  "question": "Which section covers pre-trained importance effective fine-tune?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_0066ce9c19fdb",
+   "sec_0079e1272e75b",
+   "sec_008317fe0f98d",
+   "sec_0094927c02ddc",
+   "sec_010c1f77fff81"
+  ],
+  "expected_pages": [
+   3
+  ],
+  "expected_snippet": "Computer vision research has also demon- strated the importance of transfer learning from large pre-trained models, where an effective recipe is to fine-tune models pre-trained with Ima- geNet (Deng et al., 2009; Yosinski et al., 2014).",
+  "expected_keywords": [
+   "pre-trained",
+   "importance",
+   "effective",
+   "fine-tune",
+   "computer",
+   "research",
+   "transfer"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "2009, 2014",
+   "narrowest_owner": "sec_0094927c02ddc"
+  }
+ },
+ {
+  "case_id": "arxiv-bert-06",
+  "doc_id": "arxiv-bert",
+  "question": "What does the document say about fine-tuning selected learning among?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_012768f3bc1ae",
+   "sec_0138774bfb68b",
+   "sec_01405d236588a"
+  ],
+  "expected_pages": [
+   6
+  ],
+  "expected_snippet": "For each task, we selected the best fine-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set.",
+  "expected_keywords": [
+   "fine-tuning",
+   "selected",
+   "learning",
+   "among",
+   "task",
+   "best",
+   "rate"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "5",
+   "narrowest_owner": "sec_012768f3bc1ae"
+  }
+ },
+ {
+  "case_id": "arxiv-bart-01",
+  "doc_id": "arxiv-bart",
+  "question": "Find information about extension vectorial aronsson equation.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_001d1793c2cea"
+  ],
+  "expected_pages": [
+   2
+  ],
+  "expected_snippet": "In any case, the extension of Aronsson\u2019s equation to the vectorial case reads HP (\u00b7, u, Du) D \u0000 H(\u00b7, u, Du) \u0001 + H(\u00b7, u, Du) [HP (\u00b7, u, Du)]\u22a5\u0010 Div \u0000 HP (\u00b7, u, Du) \u0001 \u2212 H\u03b7(\u00b7, u, Du) \u0011 = 0.",
+  "expected_keywords": [
+   "extension",
+   "vectorial",
+   "aronsson",
+   "equation",
+   "reads",
+   "case",
+   "div"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "0",
+   "narrowest_owner": "sec_001d1793c2cea"
+  }
+ },
+ {
+  "case_id": "arxiv-bart-02",
+  "doc_id": "arxiv-bart",
+  "question": "Find information about introduction katzourakis mathematics plications.",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_00323ec7e2f94"
+  ],
+  "expected_pages": [
+   12
+  ],
+  "expected_snippet": "Katzourakis, An Introduction to Viscosity Solutions for Fully Nonlinear PDE with Ap- plications to Calculus of Variations in L\u221e, Springer Briefs in Mathematics, 2015, DOI 10.1007/978-3-319-12829-0.",
+  "expected_keywords": [
+   "introduction",
+   "katzourakis",
+   "mathematics",
+   "plications",
+   "variations",
+   "viscosity",
+   "solutions"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "0, 10.1007, 12829, 2015, 3, 319, 978",
+   "narrowest_owner": "sec_00323ec7e2f94"
+  }
+ },
+ {
+  "case_id": "arxiv-bart-03",
+  "doc_id": "arxiv-bart",
+  "question": "Which section covers minimisers absolute coincide minimal?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_001d1793c2cea"
+  ],
+  "expected_pages": [
+   3
+  ],
+  "expected_snippet": "Note also that when N = 1 absolute minimisers and \u221e-minimal maps coincide, at least when {HP = 0} \u2286{H = 0}.",
+  "expected_keywords": [
+   "minimisers",
+   "absolute",
+   "coincide",
+   "minimal",
+   "least",
+   "note",
+   "maps"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "0, 1",
+   "narrowest_owner": "sec_001d1793c2cea"
+  }
+ },
+ {
+  "case_id": "arxiv-bart-04",
+  "doc_id": "arxiv-bart",
+  "question": "Which section covers estimate theorem value diam?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_00205c7af591b"
+  ],
+  "expected_pages": [
+   7
+  ],
+  "expected_snippet": "To this end, we estimate \u2225Du\u2225L\u221e(O)diam(O) \u2265\u2225Du\u2225L\u221e(O) \f\f\u03b3(t) \u2212 \u03b3(0) \f\f\f \u2265 \f\f\f\f d dt \u02c6t \u03be\u22a4u(\u03b3(t)) \f\f\f\f t, for some \u02c6t \u2208 (0, t), by the mean value theorem.",
+  "expected_keywords": [
+   "estimate",
+   "theorem",
+   "value",
+   "diam",
+   "mean",
+   "end"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "0",
+   "narrowest_owner": "sec_00205c7af591b"
+  }
+ },
+ {
+  "case_id": "arxiv-bart-05",
+  "doc_id": "arxiv-bart",
+  "question": "katzourakis appropriate minimisers substitute?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_001d1793c2cea"
+  ],
+  "expected_pages": [
+   2
+  ],
+  "expected_snippet": "2 BIRZHAN AYANBAYEV AND NIKOS KATZOURAKIS In the scalar case of N = 1, Aronsson\u2019s concept of absolute minimisers turns out to be the appropriate substitute of mere minimisers.",
+  "expected_keywords": [
+   "katzourakis",
+   "appropriate",
+   "minimisers",
+   "substitute",
+   "ayanbayev",
+   "aronsson",
+   "absolute"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "1, 2",
+   "narrowest_owner": "sec_001d1793c2cea"
+  }
+ },
+ {
+  "case_id": "arxiv-bart-06",
+  "doc_id": "arxiv-bart",
+  "question": "Which section covers minimised further convex lemma?",
+  "qtype": "factoid",
+  "expected_section_ids": [
+   "sec_00205c7af591b"
+  ],
+  "expected_pages": [
+   10
+  ],
+  "expected_snippet": "If further H(x, \u00b7, \u00b7) is convex for all x \u2208 \u03a9, then by Lemma 9 given right after the proof, t 7\u2192 E\u221e(u + t\u03c6, O) is minimised at t = 0 and (2.13) holds true.",
+  "expected_keywords": [
+   "minimised",
+   "further",
+   "convex",
+   "lemma",
+   "right",
+   "proof",
+   "holds"
+  ],
+  "language": "en",
+  "difficulty_tags": [],
+  "meta": {
+   "answer_span": "0, 2.13, 7, 9",
+   "narrowest_owner": "sec_00205c7af591b"
+  }
+ }
+]

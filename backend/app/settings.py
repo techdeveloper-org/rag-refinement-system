@@ -254,6 +254,89 @@ class Settings(BaseSettings):
         default=50 * 1024 * 1024, alias="MAX_UPLOAD_BYTES"
     )
 
+    # --- SaaS: infrastructure the paid tiers need ---------------------------
+    redis_url: str | None = Field(
+        default=None,
+        alias="REDIS_URL",
+        description=(
+            "Redis DSN for the distributed rate limiter and job wake-ups. When "
+            "unset the limiter falls back to process-local memory (dev/test only; "
+            "the budget is then multiplied by the replica count)."
+        ),
+    )
+    openai_compat_base_url: str | None = Field(
+        default=None, alias="OPENAI_COMPAT_BASE_URL"
+    )
+    openai_compat_api_key: str | None = Field(
+        default=None, alias="OPENAI_COMPAT_API_KEY"
+    )
+    router_model: str | None = Field(default=None, alias="ROUTER_MODEL")
+    generation_model: str | None = Field(default=None, alias="GENERATION_MODEL")
+
+    # --- Billing -------------------------------------------------------------
+    billing_provider: str = Field(
+        default="fake",
+        alias="BILLING_PROVIDER",
+        description=(
+            "'fake' (default; tests and local runs), 'stripe', 'razorpay' or "
+            "'manual'. Never point a deployment at a live provider without the "
+            "webhook secret configured."
+        ),
+    )
+    stripe_secret_key: str | None = Field(default=None, alias="STRIPE_SECRET_KEY")
+    stripe_webhook_secret: str | None = Field(
+        default=None, alias="STRIPE_WEBHOOK_SECRET"
+    )
+    stripe_price_ids: str = Field(
+        default="",
+        alias="STRIPE_PRICE_IDS",
+        description="Comma-separated plan_id=price_id pairs for Checkout.",
+    )
+    razorpay_key_id: str | None = Field(default=None, alias="RAZORPAY_KEY_ID")
+    razorpay_key_secret: str | None = Field(
+        default=None, alias="RAZORPAY_KEY_SECRET"
+    )
+    razorpay_webhook_secret: str | None = Field(
+        default=None, alias="RAZORPAY_WEBHOOK_SECRET"
+    )
+    billing_success_url: str = Field(
+        default="http://localhost:5173/billing/success", alias="BILLING_SUCCESS_URL"
+    )
+    billing_cancel_url: str = Field(
+        default="http://localhost:5173/billing/cancel", alias="BILLING_CANCEL_URL"
+    )
+    billing_grace_days: int = Field(default=7, alias="BILLING_GRACE_DAYS", ge=0, le=60)
+    invoice_tax_rate_bps: int = Field(
+        default=0,
+        alias="INVOICE_TAX_RATE_BPS",
+        ge=0,
+        le=10000,
+        description=(
+            "Tax rate applied to generated invoices in basis points (1800 = 18% "
+            "GST). The accountant sets this; the code only stores and applies it."
+        ),
+    )
+
+    # --- Product limits -----------------------------------------------------
+    async_ingest_threshold_bytes: int = Field(
+        default=2 * 1024 * 1024,
+        alias="ASYNC_INGEST_THRESHOLD_BYTES",
+        description=(
+            "Uploads at or above this size return 202 + job id and are processed "
+            "by the worker; smaller files still ingest synchronously for backward "
+            "compatibility (ADR-0001)."
+        ),
+    )
+    email_delivery_enabled: bool = Field(
+        default=False,
+        alias="EMAIL_DELIVERY_ENABLED",
+        description=(
+            "When false (default outside production) verification/reset tokens are "
+            "returned in the API response so a single-machine install is usable "
+            "without SMTP. Set true once SMTP is configured (HANDOFF item)."
+        ),
+    )
+
     extractive_min_query_coverage: float = Field(
         default=0.45,
         alias="EXTRACTIVE_MIN_QUERY_COVERAGE",
