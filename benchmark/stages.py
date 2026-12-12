@@ -128,10 +128,22 @@ def section_summary(title: str, text: str, limit: int = 320) -> str:
 
 
 def _section_dicts(entries: tuple[TocEntry, ...], pages: list[str]) -> list[dict[str, Any]]:
-    """Convert TOC entries into the dict shape the router expects, with summaries."""
+    """Convert TOC entries into the dict shape the router expects, with summaries.
+
+    The ``summary`` is the digest ingestion persists for the same section
+    (``extractive snippet | tf-idf keyword tail``), not a benchmark-only rendering:
+    the router must score the digest a customer's document actually produces. See
+    ``tests/test_benchmark_digest_fidelity.py``.
+    """
+    from ingestion.pipeline import _build_section_rows
+
+    bodies = [
+        "\n".join(pages[max(0, entry.page_start - 1) : entry.page_end]) for entry in entries
+    ]
+    rows = _build_section_rows("benchmark", "benchmark", entries, section_texts=bodies)
     out: list[dict[str, Any]] = []
-    for ordinal, entry in enumerate(entries, start=1):
-        body = "\n".join(pages[max(0, entry.page_start - 1) : entry.page_end])
+    for ordinal, (entry, pair) in enumerate(zip(entries, rows, strict=True), start=1):
+        row, _entry = pair
         out.append(
             {
                 "section_id": f"sec_{_stable_id(entry.title, ordinal)}",
@@ -139,7 +151,7 @@ def _section_dicts(entries: tuple[TocEntry, ...], pages: list[str]) -> list[dict
                 "level": entry.level,
                 "page_start": entry.page_start,
                 "page_end": entry.page_end,
-                "summary": section_summary(entry.title, body),
+                "summary": row.summary,
             }
         )
     return out

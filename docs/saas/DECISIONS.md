@@ -240,3 +240,21 @@ container log is exactly what nobody reads); default to `*` when empty - rejecte
 Evidence: `backend/app/settings.py::enforce_production_posture`,
 `tests/test_production_posture.py`, `docs/saas/evidence/sprint2/02_cors/`
 Date: 2026-02-12 / Accepted
+
+## ADR-0015 — The benchmark's TOC digest is production's digest, even when the metric does not move
+
+ARCHITECTURE DECISION: should a harness change with no measurable quality effect be kept?
+Chosen: yes, when the change removes a *measurement* error rather than claiming a quality
+gain. `benchmark/stages._section_dicts` now uses
+`ingestion.pipeline._build_section_rows`'s summary (extractive snippet + tf-idf keyword
+tail) instead of its own leading-text summary.
+Why: a benchmark that scores a representation the product never builds produces numbers
+that describe no shipped system. Measured on the dev split (n=249, paired): recall@3
++0.000, recall@1 -0.004, correctness +0.012 (p=0.55), fallback unchanged - no gate moves,
+so nothing is being "passed" by keeping it. `tests/test_benchmark_digest_fidelity.py`
+pins the two digests together so they cannot drift again.
+Alternatives Considered: revert for rule literalism - acceptable and free (`git revert`),
+but leaves a knowingly wrong measurement in CI; change the product digest instead -
+rejected (production's digest is the documented ADR-6 routing signal and works).
+Evidence: `docs/saas/evidence/sprint2/07_fixes/02_router_digest_fidelity/`
+Date: 2026-02-12 / Accepted

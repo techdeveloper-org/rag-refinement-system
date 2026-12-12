@@ -1,0 +1,91 @@
+{
+  "before": "docs\\saas\\evidence\\sprint2\\07_fixes\\01_answerability_default\\after\\results.json",
+  "after": "docs\\saas\\evidence\\sprint2\\07_fixes\\02_router_digest_fidelity\\after\\results.json",
+  "providers_before": {
+    "llm_provider": "offline",
+    "embedding_provider": "offline",
+    "answer_generator": "ExtractiveGenerationLLM (offline, deterministic)",
+    "router_prompt_version": "1.0.0"
+  },
+  "providers_after": {
+    "llm_provider": "offline",
+    "embedding_provider": "offline",
+    "answer_generator": "ExtractiveGenerationLLM (offline, deterministic)",
+    "router_prompt_version": "1.0.0"
+  },
+  "cases_before": 249,
+  "cases_after": 249,
+  "cases_paired": 249,
+  "metrics": {
+    "recall_at_1": {
+      "before": 0.4217,
+      "after": 0.4177,
+      "delta": -0.004,
+      "delta_ci95": [
+        -0.0402,
+        0.0321
+      ],
+      "regressions": 12,
+      "improvements": 11,
+      "p_value": 1.0,
+      "significant": false,
+      "n": 249
+    },
+    "recall_at_3": {
+      "before": 0.5221,
+      "after": 0.5221,
+      "delta": 0.0,
+      "delta_ci95": [
+        -0.0321,
+        0.0321
+      ],
+      "regressions": 9,
+      "improvements": 9,
+      "p_value": 0.813664,
+      "significant": false,
+      "n": 249
+    },
+    "correct": {
+      "before": 0.755,
+      "after": 0.7671,
+      "delta": 0.012,
+      "delta_ci95": [
+        -0.012,
+        0.0402
+      ],
+      "regressions": 4,
+      "improvements": 7,
+      "p_value": 0.546494,
+      "significant": false,
+      "n": 249
+    },
+    "refused": {
+      "before": 0.3133,
+      "after": 0.3173,
+      "delta": 0.004,
+      "delta_ci95": [
+        -0.008,
+        0.0201
+      ],
+      "regressions": 1,
+      "improvements": 2,
+      "p_value": 1.0,
+      "significant": false,
+      "n": 249
+    },
+    "fallback": {
+      "before": 0.1365,
+      "after": 0.1365,
+      "delta": 0.0,
+      "delta_ci95": [
+        -0.012,
+        0.012
+      ],
+      "regressions": 1,
+      "improvements": 1,
+      "p_value": 0.4795,
+      "significant": false,
+      "n": 249
+    }
+  }
+}
