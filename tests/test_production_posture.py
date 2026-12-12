@@ -58,6 +58,34 @@ class TestProductionPosture:
             with pytest.raises(ValidationError, match="CORS"):
                 Settings(**_ENV_FILE_NONE)  # type: ignore[call-arg]
 
+    def test_empty_cors_origins_rejected(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """An empty allow-list is as undefined as '*' - refuse to start.
+
+        An empty list silently denies every browser origin, which turns a
+        missing CORS_ALLOWED_ORIGINS in a production manifest into a
+        same-origin-only deployment nobody notices until the web client breaks.
+        The deployment must state its origins explicitly.
+        """
+        _settings_env(monkeypatch, CORS_ALLOWED_ORIGINS="[]")
+        with pytest.raises(ValidationError, match="CORS_ALLOWED_ORIGINS"):
+            Settings(**_ENV_FILE_NONE)  # type: ignore[call-arg]
+
+    def test_blank_cors_origins_rejected(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """A blank value (unset-but-present) is treated as empty."""
+        _settings_env(monkeypatch, CORS_ALLOWED_ORIGINS='["", " "]')
+        with pytest.raises(ValidationError, match="CORS_ALLOWED_ORIGINS"):
+            Settings(**_ENV_FILE_NONE)  # type: ignore[call-arg]
+
+    def test_development_empty_cors_origins_allowed(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Dev keeps working with an empty list; only production is strict."""
+        monkeypatch.setenv("RAG_SETTINGS_ENV_FILE", "")
+        monkeypatch.delenv("APP_ENV", raising=False)
+        monkeypatch.setenv("CORS_ALLOWED_ORIGINS", "[]")
+        settings = Settings(**_ENV_FILE_NONE)  # type: ignore[call-arg]
+        assert settings.cors_allowed_origins == []
+
     def test_missing_jwt_secret_rejected(self, monkeypatch: pytest.MonkeyPatch) -> None:
         _settings_env(monkeypatch)
         monkeypatch.delenv("JWT_SECRET")

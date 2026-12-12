@@ -1,0 +1,1 @@
+  Value error, Refusing to start with APP_ENV=production: CORS_ALLOWED_ORIGINS must list the exact frontend origins in production - it is empty [type=value_error, input_value={'APP_ENV': 'production',...RS_ALLOWED_ORIGINS': []}, input_type=dict]

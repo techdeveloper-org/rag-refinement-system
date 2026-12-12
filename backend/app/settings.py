@@ -412,6 +412,16 @@ class Settings(BaseSettings):
                 problems.append("API_KEY_SALT looks like a placeholder value")
             elif len(self.api_key_salt) < 16:
                 problems.append("API_KEY_SALT must be at least 16 characters")
+        # An empty list is not "safe by omission": it silently denies every
+        # browser origin, so a production manifest that forgot the variable
+        # deploys a same-origin-only API and nobody notices until the web client
+        # breaks. Blank entries are equivalent to an empty list.
+        origins = [origin.strip() for origin in self.cors_allowed_origins]
+        if not [origin for origin in origins if origin]:
+            problems.append(
+                "CORS_ALLOWED_ORIGINS must list the exact frontend origins in "
+                "production - it is empty"
+            )
         if "*" in self.cors_allowed_origins:
             problems.append(
                 "CORS_ALLOWED_ORIGINS must not contain '*' in production - "

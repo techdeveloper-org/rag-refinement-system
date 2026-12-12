@@ -222,3 +222,21 @@ rejected (unusable product); pin one model for everyone — rejected (either
 unprofitable or needlessly lossy for enterprise).
 Evidence: `docs/saas/UNIT_ECONOMICS.md` (measured prompt sizes × `config/model_prices.yaml`)
 Date: 2026-02-11 / Accepted
+
+## ADR-0014 — APP_ENV=production rejects an empty CORS allow-list
+
+ARCHITECTURE DECISION: is an empty `CORS_ALLOWED_ORIGINS` a safe default?
+Chosen: no. `APP_ENV=production` now refuses to start when the list is empty or
+contains only blank strings, in addition to the existing rejection of `*`.
+Why: the guard already treated `*` as unsafe, but an empty list is the same class
+of accident from the other side - a production manifest that forgot the variable
+starts a same-origin-only API that no browser client can call, and the failure is
+discovered by users rather than at boot. Requiring an explicit list makes the
+deployment state its origins. Development and tests keep the wildcard and the
+empty list, so nothing in the offline suite or local stack changes.
+Alternatives Considered: warn instead of refusing - rejected (a warning in a
+container log is exactly what nobody reads); default to `*` when empty - rejected
+(re-opens the wildcard hole the guard exists to close).
+Evidence: `backend/app/settings.py::enforce_production_posture`,
+`tests/test_production_posture.py`, `docs/saas/evidence/sprint2/02_cors/`
+Date: 2026-02-12 / Accepted
