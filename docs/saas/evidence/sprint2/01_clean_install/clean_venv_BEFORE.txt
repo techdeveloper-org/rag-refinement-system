@@ -1,0 +1,319 @@
+Processing .\.
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  C:\Users\techd\AppData\Local\Temp\pip-build-env-t2ey2a25\overlay\Lib\site-packages\setuptools\config\_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+  C:\Users\techd\AppData\Local\Temp\pip-build-env-t2ey2a25\overlay\Lib\site-packages\setuptools\config\_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
+Collecting fastapi<1.0,>=0.110 (from rag-refinement-system==0.1.0)
+  Downloading fastapi-0.168.0-py3-none-any.whl.metadata (27 kB)
+Collecting uvicorn<1.0,>=0.29 (from uvicorn[standard]<1.0,>=0.29->rag-refinement-system==0.1.0)
+  Downloading uvicorn-0.56.0-py3-none-any.whl.metadata (6.8 kB)
+Collecting pydantic<3.0,>=2.6 (from rag-refinement-system==0.1.0)
+  Using cached pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+Collecting pydantic-settings<3.0,>=2.2 (from rag-refinement-system==0.1.0)
+  Using cached pydantic_settings-2.16.4-py3-none-any.whl.metadata (4.0 kB)
+Collecting httpx<1.0,>=0.27 (from rag-refinement-system==0.1.0)
+  Using cached httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+Collecting PyJWT<3.0,>=2.13.0 (from rag-refinement-system==0.1.0)
+  Using cached pyjwt-2.15.1-py3-none-any.whl.metadata (3.5 kB)
+Collecting python-multipart>=0.0.27 (from rag-refinement-system==0.1.0)
+  Downloading python_multipart-0.0.34-py3-none-any.whl.metadata (6.3 kB)
+Collecting starlette>=1.3.1 (from rag-refinement-system==0.1.0)
+  Using cached starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+Collecting python-dotenv>=1.2.2 (from rag-refinement-system==0.1.0)
+  Using cached python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+Collecting anyio<5.0,>=4.14.2 (from rag-refinement-system==0.1.0)
+  Using cached anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting sqlalchemy<3.0,>=2.0 (from sqlalchemy[asyncio]<3.0,>=2.0->rag-refinement-system==0.1.0)
+  Downloading sqlalchemy-2.1.10-cp313-cp313-win_amd64.whl.metadata (9.9 kB)
+Collecting asyncpg<1.0,>=0.29 (from rag-refinement-system==0.1.0)
+  Downloading asyncpg-0.32.0-cp313-cp313-win_amd64.whl.metadata (4.5 kB)
+Collecting qdrant-client<2.0,>=1.9 (from rag-refinement-system==0.1.0)
+  Downloading qdrant_client-1.20.1-py3-none-any.whl.metadata (11 kB)
+Collecting pymupdf<2.0,>=1.24 (from rag-refinement-system==0.1.0)
+  Downloading pymupdf-1.28.2-cp310-abi3-win_amd64.whl.metadata (26 kB)
+Collecting python-docx<2.0,>=1.1 (from rag-refinement-system==0.1.0)
+  Using cached python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+Collecting argon2-cffi<26.0,>=23.1 (from rag-refinement-system==0.1.0)
+  Downloading argon2_cffi-25.1.0-py3-none-any.whl.metadata (4.1 kB)
+Collecting PyYAML<7.0,>=6.0 (from rag-refinement-system==0.1.0)
+  Using cached pyyaml-6.0.4-cp313-cp313-win_amd64.whl.metadata (2.4 kB)
+Collecting redis<7.0,>=5.0 (from rag-refinement-system==0.1.0)
+  Downloading redis-6.4.0-py3-none-any.whl.metadata (10 kB)
+Collecting olefile<1.0,>=0.47 (from rag-refinement-system==0.1.0)
+  Using cached olefile-0.47-py2.py3-none-any.whl.metadata (9.7 kB)
+Collecting defusedxml<1.0,>=0.7 (from rag-refinement-system==0.1.0)
+  Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+Collecting msoffcrypto-tool<6.0,>=5.4 (from rag-refinement-system==0.1.0)
+  Downloading msoffcrypto_tool-5.4.2-py3-none-any.whl.metadata (10 kB)
+Collecting anthropic<2.0,>=0.40 (from rag-refinement-system==0.1.0)
+  Downloading anthropic-1.17.0-py3-none-any.whl.metadata (5.8 kB)
+Collecting openai<3.0,>=1.30 (from rag-refinement-system==0.1.0)
+  Downloading openai-2.54.0-py3-none-any.whl.metadata (40 kB)
+Collecting psycopg<4.0,>=3.1 (from psycopg[binary]<4.0,>=3.1->rag-refinement-system==0.1.0)
+  Downloading psycopg-3.3.10-py3-none-any.whl.metadata (4.3 kB)
+Collecting docstring-parser<1,>=0.15 (from anthropic<2.0,>=0.40->rag-refinement-system==0.1.0)
+  Downloading docstring_parser-0.18.0-py3-none-any.whl.metadata (3.5 kB)
+Collecting httpx2<3,>=2.0.0 (from anthropic<2.0,>=0.40->rag-refinement-system==0.1.0)
+  Downloading httpx2-2.18.1-py3-none-any.whl.metadata (9.7 kB)
+Collecting jiter<1,>=0.4.0 (from anthropic<2.0,>=0.40->rag-refinement-system==0.1.0)
+  Using cached jiter-0.19.0-cp313-cp313-win_amd64.whl.metadata (5.3 kB)
+Collecting opentelemetry-api<2,>=1.1.0 (from anthropic<2.0,>=0.40->rag-refinement-system==0.1.0)
+  Using cached opentelemetry_api-1.46.1-py3-none-any.whl.metadata (1.5 kB)
+Collecting sniffio<2,>=1 (from anthropic<2.0,>=0.40->rag-refinement-system==0.1.0)
+  Using cached sniffio-1.3.1-py3-none-any.whl.metadata (3.9 kB)
+Collecting typing-extensions<5,>=4.14 (from anthropic<2.0,>=0.40->rag-refinement-system==0.1.0)
+  Using cached typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting idna>=2.8 (from anyio<5.0,>=4.14.2->rag-refinement-system==0.1.0)
+  Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+Collecting argon2-cffi-bindings (from argon2-cffi<26.0,>=23.1->rag-refinement-system==0.1.0)
+  Downloading argon2_cffi_bindings-26.2.0-cp310-abi3-win_amd64.whl.metadata (7.6 kB)
+Collecting typing-inspection>=0.4.2 (from fastapi<1.0,>=0.110->rag-refinement-system==0.1.0)
+  Using cached typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+Collecting annotated-doc>=0.0.2 (from fastapi<1.0,>=0.110->rag-refinement-system==0.1.0)
+  Using cached annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+Collecting certifi (from httpx<1.0,>=0.27->rag-refinement-system==0.1.0)
+  Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Collecting httpcore==1.* (from httpx<1.0,>=0.27->rag-refinement-system==0.1.0)
+  Using cached httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+Collecting h11>=0.16 (from httpcore==1.*->httpx<1.0,>=0.27->rag-refinement-system==0.1.0)
+  Using cached h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Collecting httpcore2==2.18.1 (from httpx2<3,>=2.0.0->anthropic<2.0,>=0.40->rag-refinement-system==0.1.0)
+  Downloading httpcore2-2.18.1-py3-none-any.whl.metadata (31 kB)
+Collecting truststore>=0.10 (from httpx2<3,>=2.0.0->anthropic<2.0,>=0.40->rag-refinement-system==0.1.0)
+  Using cached truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)
+Collecting cryptography>=39.0 (from msoffcrypto-tool<6.0,>=5.4->rag-refinement-system==0.1.0)
+  Using cached cryptography-51.0.1-cp311-abi3-win_amd64.whl.metadata (4.5 kB)
+Collecting distro<2,>=1.7.0 (from openai<3.0,>=1.30->rag-refinement-system==0.1.0)
+  Downloading distro-1.9.0-py3-none-any.whl.metadata (6.8 kB)
+Collecting tqdm>4 (from openai<3.0,>=1.30->rag-refinement-system==0.1.0)
+  Using cached tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+Collecting tzdata (from psycopg<4.0,>=3.1->psycopg[binary]<4.0,>=3.1->rag-refinement-system==0.1.0)
+  Using cached tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Collecting psycopg-binary==3.3.10 (from psycopg[binary]<4.0,>=3.1->rag-refinement-system==0.1.0)
+  Downloading psycopg_binary-3.3.10-cp313-cp313-win_amd64.whl.metadata (2.8 kB)
+Collecting annotated-types>=0.6.0 (from pydantic<3.0,>=2.6->rag-refinement-system==0.1.0)
+  Using cached annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+Collecting pydantic-core==2.50.5 (from pydantic<3.0,>=2.6->rag-refinement-system==0.1.0)
+  Using cached pydantic_core-2.50.5-cp313-cp313-win_amd64.whl.metadata (6.7 kB)
+Collecting lxml>=3.1.0 (from python-docx<2.0,>=1.1->rag-refinement-system==0.1.0)
+  Using cached lxml-6.2.1-cp313-cp313-win_amd64.whl.metadata (4.7 kB)
+Collecting grpcio>=1.41.0 (from qdrant-client<2.0,>=1.9->rag-refinement-system==0.1.0)
+  Downloading grpcio-1.86.0-cp313-cp313-win_amd64.whl.metadata (3.9 kB)
+Collecting numpy>=2.1.0 (from qdrant-client<2.0,>=1.9->rag-refinement-system==0.1.0)
+  Using cached numpy-2.5.5-cp313-cp313-win_amd64.whl.metadata (6.6 kB)
+Collecting portalocker<5.0,>=2.7.0 (from qdrant-client<2.0,>=1.9->rag-refinement-system==0.1.0)
+  Downloading portalocker-4.4.2-py3-none-any.whl.metadata (10 kB)
+Collecting protobuf>=3.20.0 (from qdrant-client<2.0,>=1.9->rag-refinement-system==0.1.0)
+  Downloading protobuf-7.37.0-cp310-abi3-win_amd64.whl.metadata (587 bytes)
+Collecting urllib3<3,>=1.26.14 (from qdrant-client<2.0,>=1.9->rag-refinement-system==0.1.0)
+  Using cached urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+Collecting greenlet>=1 (from sqlalchemy[asyncio]<3.0,>=2.0->rag-refinement-system==0.1.0)
+  Downloading greenlet-3.5.6-cp313-cp313-win_amd64.whl.metadata (3.9 kB)
+Collecting click>=7.0 (from uvicorn<1.0,>=0.29->uvicorn[standard]<1.0,>=0.29->rag-refinement-system==0.1.0)
+  Using cached click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Collecting httptools>=0.8.0 (from uvicorn[standard]<1.0,>=0.29->rag-refinement-system==0.1.0)
+  Downloading httptools-0.9.0-cp313-cp313-win_amd64.whl.metadata (3.7 kB)
+Collecting watchfiles>=0.20 (from uvicorn[standard]<1.0,>=0.29->rag-refinement-system==0.1.0)
+  Downloading watchfiles-1.3.0-cp310-abi3-win_amd64.whl.metadata (5.0 kB)
+Collecting websockets>=13.0 (from uvicorn[standard]<1.0,>=0.29->rag-refinement-system==0.1.0)
+  Downloading websockets-17.4-cp313-cp313-win_amd64.whl.metadata (6.5 kB)
+Collecting cffi>=2.0.0 (from cryptography>=39.0->msoffcrypto-tool<6.0,>=5.4->rag-refinement-system==0.1.0)
+  Using cached cffi-2.1.1-cp313-cp313-win_amd64.whl.metadata (2.6 kB)
+Collecting pycparser (from cffi>=2.0.0->cryptography>=39.0->msoffcrypto-tool<6.0,>=5.4->rag-refinement-system==0.1.0)
+  Using cached pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+Collecting h2<5,>=3 (from httpx[http2]>=0.20.0->qdrant-client<2.0,>=1.9->rag-refinement-system==0.1.0)
+  Using cached h2-4.4.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting hyperframe<7,>=6.1 (from h2<5,>=3->httpx[http2]>=0.20.0->qdrant-client<2.0,>=1.9->rag-refinement-system==0.1.0)
+  Using cached hyperframe-6.1.0-py3-none-any.whl.metadata (4.3 kB)
+Collecting hpack<5,>=4.2 (from h2<5,>=3->httpx[http2]>=0.20.0->qdrant-client<2.0,>=1.9->rag-refinement-system==0.1.0)
+  Using cached hpack-4.2.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting colorama (from tqdm>4->openai<3.0,>=1.30->rag-refinement-system==0.1.0)
+  Using cached colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+Downloading anthropic-1.17.0-py3-none-any.whl (2.1 MB)
+   ---------------------------------------- 2.1/2.1 MB 5.2 MB/s  0:00:00
+Using cached anyio-4.16.0-py3-none-any.whl (134 kB)
+Downloading argon2_cffi-25.1.0-py3-none-any.whl (14 kB)
+Downloading asyncpg-0.32.0-cp313-cp313-win_amd64.whl (625 kB)
+   ---------------------------------------- 625.6/625.6 kB 4.3 MB/s  0:00:00
+Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+Downloading docstring_parser-0.18.0-py3-none-any.whl (22 kB)
+Downloading fastapi-0.168.0-py3-none-any.whl (162 kB)
+Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+Using cached httpcore-1.0.9-py3-none-any.whl (78 kB)
+Downloading httpx2-2.18.1-py3-none-any.whl (99 kB)
+Downloading httpcore2-2.18.1-py3-none-any.whl (87 kB)
+Using cached jiter-0.19.0-cp313-cp313-win_amd64.whl (223 kB)
+Downloading msoffcrypto_tool-5.4.2-py3-none-any.whl (48 kB)
+Using cached olefile-0.47-py2.py3-none-any.whl (114 kB)
+Downloading openai-2.54.0-py3-none-any.whl (1.7 MB)
+   ---------------------------------------- 1.7/1.7 MB 7.6 MB/s  0:00:00
+Downloading distro-1.9.0-py3-none-any.whl (20 kB)
+Using cached opentelemetry_api-1.46.1-py3-none-any.whl (65 kB)
+Downloading psycopg-3.3.10-py3-none-any.whl (228 kB)
+Downloading psycopg_binary-3.3.10-cp313-cp313-win_amd64.whl (2.9 MB)
+   ---------------------------------------- 2.9/2.9 MB 8.7 MB/s  0:00:00
+Using cached pydantic-2.14.4-py3-none-any.whl (494 kB)
+Using cached pydantic_core-2.50.5-cp313-cp313-win_amd64.whl (2.3 MB)
+Using cached pydantic_settings-2.16.4-py3-none-any.whl (85 kB)
+Using cached pyjwt-2.15.1-py3-none-any.whl (33 kB)
+Downloading pymupdf-1.28.2-cp310-abi3-win_amd64.whl (19.8 MB)
+   ---------------------------------------- 19.8/19.8 MB 16.6 MB/s  0:00:01
+Using cached python_docx-1.2.0-py3-none-any.whl (252 kB)
+Using cached pyyaml-6.0.4-cp313-cp313-win_amd64.whl (154 kB)
+Downloading qdrant_client-1.20.1-py3-none-any.whl (472 kB)
+Downloading portalocker-4.4.2-py3-none-any.whl (129 kB)
+Downloading redis-6.4.0-py3-none-any.whl (279 kB)
+Using cached sniffio-1.3.1-py3-none-any.whl (10 kB)
+Downloading sqlalchemy-2.1.10-cp313-cp313-win_amd64.whl (2.4 MB)
+   ---------------------------------------- 2.4/2.4 MB 14.6 MB/s  0:00:00
+Using cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Using cached urllib3-2.8.0-py3-none-any.whl (135 kB)
+Downloading uvicorn-0.56.0-py3-none-any.whl (88 kB)
+Using cached annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+Using cached annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Using cached click-8.5.1-py3-none-any.whl (126 kB)
+Using cached cryptography-51.0.1-cp311-abi3-win_amd64.whl (4.0 MB)
+Using cached cffi-2.1.1-cp313-cp313-win_amd64.whl (185 kB)
+Downloading greenlet-3.5.6-cp313-cp313-win_amd64.whl (324 kB)
+Downloading grpcio-1.86.0-cp313-cp313-win_amd64.whl (5.4 MB)
+   ---------------------------------------- 5.4/5.4 MB 19.4 MB/s  0:00:00
+Using cached h11-0.16.0-py3-none-any.whl (37 kB)
+Downloading httptools-0.9.0-cp313-cp313-win_amd64.whl (91 kB)
+Using cached h2-4.4.1-py3-none-any.whl (62 kB)
+Using cached hpack-4.2.0-py3-none-any.whl (34 kB)
+Using cached hyperframe-6.1.0-py3-none-any.whl (13 kB)
+Downloading idna-3.22-py3-none-any.whl (70 kB)
+Using cached lxml-6.2.1-cp313-cp313-win_amd64.whl (4.1 MB)
+Using cached numpy-2.5.5-cp313-cp313-win_amd64.whl (12.6 MB)
+Downloading protobuf-7.37.0-cp310-abi3-win_amd64.whl (473 kB)
+Using cached python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+Downloading python_multipart-0.0.34-py3-none-any.whl (32 kB)
+Using cached starlette-1.10.0-py3-none-any.whl (80 kB)
+Using cached tqdm-4.70.1-py3-none-any.whl (80 kB)
+Using cached truststore-0.10.5-py3-none-any.whl (19 kB)
+Using cached typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Downloading watchfiles-1.3.0-cp310-abi3-win_amd64.whl (290 kB)
+Downloading websockets-17.4-cp313-cp313-win_amd64.whl (219 kB)
+Downloading argon2_cffi_bindings-26.2.0-cp310-abi3-win_amd64.whl (25 kB)
+Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
+Using cached colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+Using cached pycparser-3.12-py3-none-any.whl (62 kB)
+Using cached tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Building wheels for collected packages: rag-refinement-system
+  Building wheel for rag-refinement-system (pyproject.toml): started
+  Building wheel for rag-refinement-system (pyproject.toml): finished with status 'done'
+  C:\Users\techd\AppData\Local\Temp\pip-build-env-t2ey2a25\overlay\Lib\site-packages\setuptools\config\_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
+  Created wheel for rag-refinement-system: filename=rag_refinement_system-0.1.0-py3-none-any.whl size=267499 sha256=983d6b3bba16233fbb4ed587aee1ff5c23efcd8fdfa79bec09a27f0b3006054e
+  Stored in directory: C:\Users\techd\AppData\Local\Temp\pip-ephem-wheel-cache-31zyg57t\wheels\76\68\65\505149a11429302b4ea4ad2fe8332d637a52bd48f6fb27cd97
+Successfully built rag-refinement-system
+Installing collected packages: websockets, urllib3, tzdata, typing-extensions, truststore, sniffio, redis, PyYAML, python-multipart, python-dotenv, pymupdf, PyJWT, pycparser, psycopg-binary, protobuf, portalocker, olefile, numpy, lxml, jiter, idna, hyperframe, httptools, hpack, h11, greenlet, docstring-parser, distro, defusedxml, colorama, click, certifi, asyncpg, annotated-types, annotated-doc, uvicorn, typing-inspection, tqdm, sqlalchemy, python-docx, pydantic-core, psycopg, opentelemetry-api, httpcore2, httpcore, h2, grpcio, cffi, anyio, watchfiles, starlette, pydantic, httpx2, httpx, cryptography, argon2-cffi-bindings, pydantic-settings, openai, msoffcrypto-tool, fastapi, argon2-cffi, anthropic, qdrant-client, rag-refinement-system
+
+Successfully installed PyJWT-2.15.1 PyYAML-6.0.4 annotated-doc-0.0.7 annotated-types-0.8.0 anthropic-1.17.0 anyio-4.16.0 argon2-cffi-25.1.0 argon2-cffi-bindings-26.2.0 asyncpg-0.32.0 certifi-2026.11.20 cffi-2.1.1 click-8.5.1 colorama-0.4.6 cryptography-51.0.1 defusedxml-0.7.1 distro-1.9.0 docstring-parser-0.18.0 fastapi-0.168.0 greenlet-3.5.6 grpcio-1.86.0 h11-0.16.0 h2-4.4.1 hpack-4.2.0 httpcore-1.0.9 httpcore2-2.18.1 httptools-0.9.0 httpx-0.29.0 httpx2-2.18.1 hyperframe-6.1.0 idna-3.22 jiter-0.19.0 lxml-6.2.1 msoffcrypto-tool-5.4.2 numpy-2.5.5 olefile-0.47 openai-2.54.0 opentelemetry-api-1.46.1 portalocker-4.4.2 protobuf-7.37.0 psycopg-3.3.10 psycopg-binary-3.3.10 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pydantic-settings-2.16.4 pymupdf-1.28.2 python-docx-1.2.0 python-dotenv-1.2.4 python-multipart-0.0.34 qdrant-client-1.20.1 rag-refinement-system-0.1.0 redis-6.4.0 sniffio-1.3.1 sqlalchemy-2.1.10 starlette-1.10.0 tqdm-4.70.1 truststore-0.10.5 typing-extensions-4.16.0 typing-inspection-0.4.5 tzdata-2026.6 urllib3-2.8.0 uvicorn-0.56.0 watchfiles-1.3.0 websockets-17.4
+INSTALL_EXIT=0
+Traceback (most recent call last):
+  File "C:\Users\techd\AppData\Local\Temp\clean_before\Lib\site-packages\pydantic\networks.py", line 1040, in import_email_validator
+    import email_validator
+ModuleNotFoundError: No module named 'email_validator'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import backend.app.main; print("OK")
+    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\techd\Documents\workspace-spring-tool-suite-4-4.27.0-new\rag-refinement-system\backend\app\__init__.py", line 8, in <module>
+    from backend.app.main import create_app
+  File "C:\Users\techd\Documents\workspace-spring-tool-suite-4-4.27.0-new\rag-refinement-system\backend\app\main.py", line 206, in <module>
+    app = create_app()
+  File "C:\Users\techd\Documents\workspace-spring-tool-suite-4-4.27.0-new\rag-refinement-system\backend\app\main.py", line 192, in create_app
+    from backend.app.api.accounts import router as accounts_router
+  File "C:\Users\techd\Documents\workspace-spring-tool-suite-4-4.27.0-new\rag-refinement-system\backend\app\api\accounts.py", line 45, in <module>
+    class SignupRequest(BaseModel):
+    ...<7 lines>...
+        country: str | None = Field(default=None, min_length=2, max_length=2)
+  File "C:\Users\techd\AppData\Local\Temp\clean_before\Lib\site-packages\pydantic\_internal\_model_construction.py", line 253, in __new__
+    complete_model_class(
+    ~~~~~~~~~~~~~~~~~~~~^
+        cls,
+        ^^^^
+    ...<3 lines>...
+        create_model_module=_create_model_module,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\techd\AppData\Local\Temp\clean_before\Lib\site-packages\pydantic\_internal\_model_construction.py", line 628, in complete_model_class
+    schema = gen_schema.generate_schema(cls)
+  File "C:\Users\techd\AppData\Local\Temp\clean_before\Lib\site-packages\pydantic\_internal\_generate_schema.py", line 871, in generate_schema
+    schema = self._generate_schema_inner(obj, origin)
+  File "C:\Users\techd\AppData\Local\Temp\clean_before\Lib\site-packages\pydantic\_internal\_generate_schema.py", line 1176, in _generate_schema_inner
+    return self._model_schema(obj)
+           ~~~~~~~~~~~~~~~~~~^^^^^
+  File "C:\Users\techd\AppData\Local\Temp\clean_before\Lib\site-packages\pydantic\_internal\_generate_schema.py", line 998, in _model_schema
+    {k: self._generate_md_field_schema(k, v, decorators) for k, v in fields.items()},
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\techd\AppData\Local\Temp\clean_before\Lib\site-packages\pydantic\_internal\_generate_schema.py", line 1308, in _generate_md_field_schema
+    schema, metadata = self._common_field_schema(name, field_info, decorators)
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\techd\AppData\Local\Temp\clean_before\Lib\site-packages\pydantic\_internal\_generate_schema.py", line 1365, in _common_field_schema
+    schema = self._apply_annotations(
+        source_type,
+        annotations + validators_from_decorators,
+    )
+  File "C:\Users\techd\AppData\Local\Temp\clean_before\Lib\site-packages\pydantic\_internal\_generate_schema.py", line 2380, in _apply_annotations
+    schema = inner_handler(source_type)
+  File "C:\Users\techd\AppData\Local\Temp\clean_before\Lib\site-packages\pydantic\_internal\_generate_schema.py", line 2366, in inner_handler
+    schema = self._generate_schema_from_get_schema_method(obj, source_type)
+  File "C:\Users\techd\AppData\Local\Temp\clean_before\Lib\site-packages\pydantic\_internal\_generate_schema.py", line 1058, in _generate_schema_from_get_schema_method
+    schema = get_schema(
+        source, CallbackGetCoreSchemaHandler(self._generate_schema_inner, self, ref_mode=ref_mode)
+    )
+  File "C:\Users\techd\AppData\Local\Temp\clean_before\Lib\site-packages\pydantic\networks.py", line 1080, in __get_pydantic_core_schema__
+    import_email_validator()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\techd\AppData\Local\Temp\clean_before\Lib\site-packages\pydantic\networks.py", line 1042, in import_email_validator
+    raise ImportError("email-validator is not installed, run `pip install 'pydantic[email]'`") from e
+ImportError: email-validator is not installed, run `pip install 'pydantic[email]'`
+IMPORT_EXIT=1

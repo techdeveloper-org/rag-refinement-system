@@ -16,6 +16,26 @@ permissions:
   contents: read
 
 jobs:
+  # Release gate (Sprint 2, STEP 1): the wheel must import with runtime
+  # dependencies only. A dev environment hides undeclared runtime imports
+  # (email-validator via pydantic[email], the retrieval package) because the
+  # [dev] extras and the source checkout mask them - only a bare
+  # `pip install .` in a throwaway venv reproduces a customer install.
+  clean-install:
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install the wheel with NO dev extras, then import the ASGI app
+        run: |
+          python -m venv /tmp/clean
+          /tmp/clean/bin/pip install --quiet --upgrade pip
+          /tmp/clean/bin/pip install .
+          /tmp/clean/bin/python -c "import backend.app.main; print('OK')"
+
   lint:
     timeout-minutes: 30
     runs-on: ubuntu-latest

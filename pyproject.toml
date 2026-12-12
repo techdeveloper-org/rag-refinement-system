@@ -10,7 +10,11 @@ authors = [{ name = "RAG Refinement System Team" }]
 dependencies = [
     "fastapi>=0.110,<1.0",
     "uvicorn[standard]>=0.29,<1.0",
-    "pydantic>=2.6,<3.0",
+    # The [email] extra pulls in email-validator, which pydantic needs at import
+    # time to accept the EmailStr annotation on the account/signup bodies
+    # (backend/app/api/accounts.py). Without it a runtime-only install of this
+    # wheel raises ImportError on `import backend.app.main`.
+    "pydantic[email]>=2.6,<3.0",
     "pydantic-settings>=2.2,<3.0",
     "httpx>=0.27,<1.0",
     # Directly imported in backend.app.security.auth; pinned to >=2.13.0 to
@@ -68,9 +72,25 @@ dependencies = [
     # psycopg 3: the synchronous PostgreSQL driver used by the ingestion section
     # store (postgresql+psycopg://). asyncpg covers the async document store.
     "psycopg[binary]>=3.1,<4.0",
+    # numpy: imported lazily by the local (embedded Qdrant) retrieval path in
+    # backend/app/adapters/retrieval.py. It also arrives transitively with
+    # qdrant-client, but a lazy import that only works because of another
+    # package's dependency is exactly the bug class this sprint is closing.
+    "numpy>=1.26,<3.0",
 ]
 
 [project.optional-dependencies]
+# Optional runtime features. Declared so an operator can find the package name
+# without reading the source; neither is needed to start the service.
+local-embeddings = [
+    # BGE-M3 multilingual fallback embedder (ADR-6); imported lazily.
+    "FlagEmbedding>=1.2,<2.0",
+]
+langgraph = [
+    # In-process router state machine (ADR-3). Without it the router falls back
+    # to the equivalent async pipeline (router.graph.ROUTER_BACKEND).
+    "langgraph>=0.2,<2.0",
+]
 dev = [
     # >=83.0.0 remediates PYSEC-2026-3447; pinned explicitly since CI's base
     # image ships an older setuptools that pip does not otherwise upgrade.
@@ -103,6 +123,9 @@ packages = [
     "ingestion",
     "router",
     "db",
+    # Imported at module level by backend.app.adapters.retrieval and
+    # backend.app.api.routing; an installed wheel that omits it fails to start.
+    "retrieval",
 ]
 
 [tool.ruff]

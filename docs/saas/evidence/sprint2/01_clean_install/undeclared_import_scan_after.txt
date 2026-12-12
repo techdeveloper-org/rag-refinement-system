@@ -1,0 +1,8 @@
+declared runtime distributions: anthropic, anyio, argon2-cffi, asyncpg, defusedxml, fastapi, httpx, msoffcrypto-tool, olefile, openai, psycopg, pydantic, pydantic-settings, pyjwt, pymupdf, python-docx, python-dotenv, python-multipart, pyyaml, qdrant-client, redis, sqlalchemy, starlette, uvicorn
+
+third-party top-level imports NOT matched to a declared distribution:
+  FlagEmbedding        dists=[] files=1 e.g. ingestion/embedder.py
+  langgraph            dists=['langgraph', 'langgraph-checkpoint', 'langgraph-prebuilt'] files=1 e.g. router/graph.py
+  numpy                dists=['numpy'] files=1 e.g. backend/app/adapters/retrieval.py
+  pytest               dists=['pytest'] files=14 e.g. db/tests/conftest.py
+  retrieval            dists=[] files=8 e.g. backend/app/adapters/retrieval.py
