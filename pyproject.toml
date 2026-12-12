@@ -123,6 +123,13 @@ ignore = []
 # mint tokens / drive subprocesses by design; line length is relaxed there so
 # every other rule still gates them.
 "e2e/**" = ["E501"]
+# The backup drill shells out to pg_dump/pg_restore/psql by design (there is no
+# portable Python replacement for a real Postgres restore). The commands and their
+# arguments are fixed; the only variable is the operator's own DATABASE_SYNC_URL.
+"scripts/backup_restore_drill.py" = ["S603", "S607"]
+# The site generator embeds inline CSS and HTML prose; long lines are content, not
+# code, and wrapping them would corrupt the output.
+"scripts/build_site.py" = ["E501"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["backend", "ingestion"]

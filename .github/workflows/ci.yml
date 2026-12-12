@@ -27,7 +27,7 @@ jobs:
       - name: Install dev dependencies
         run: pip install ".[dev]"
       - name: Ruff lint
-        run: ruff check backend ingestion router db tests e2e
+        run: ruff check backend ingestion router db tests e2e benchmark scripts sdks/python
 
   typecheck:
     timeout-minutes: 30
@@ -75,8 +75,14 @@ jobs:
           python-version: "3.11"
       - name: Install dev dependencies
         run: pip install ".[dev]"
-      - name: Pytest
-        run: pytest -q --cov=backend --cov=ingestion --cov=router --cov=db --cov-fail-under=80
+      - name: Pytest (coverage gate >= 80%)
+        run: pytest -q --cov=backend --cov=ingestion --cov=router --cov=db --cov=benchmark --cov-fail-under=80
+      - name: SaaS acceptance flow (local stack, offline providers)
+        run: |
+          python e2e/local_stack.py start --fresh --port 8000
+          python e2e/saas/signup_to_quota.py --base-url http://127.0.0.1:8000
+          python e2e/saas/smoke_test.py --base-url http://127.0.0.1:8000 --skip-worker
+          python e2e/local_stack.py stop
 
   security:
     timeout-minutes: 30
@@ -89,9 +95,14 @@ jobs:
       - name: Install security tooling
         run: pip install ".[dev]"
       - name: Bandit SAST (blocking)
-        run: bandit -c pyproject.toml -r backend ingestion router db
+        run: bandit -c pyproject.toml -r backend ingestion router db benchmark scripts
       - name: pip-audit SCA (blocking)
         run: pip-audit
+      - name: Container and filesystem scan (trivy, blocking on HIGH/CRITICAL)
+        run: |
+          docker build -t rag-refinement:ci .
+          docker run --rm -v "$PWD:/src" aquasec/trivy:latest fs --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --skip-dirs .git --skip-dirs .cache /src
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed rag-refinement:ci
       - name: detect-secrets scan (blocking)
         run: |
           # Scan and compare against the committed baseline so acknowledged

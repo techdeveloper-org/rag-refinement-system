@@ -144,7 +144,7 @@ def bootstrap_diff(
         raise ValueError("bootstrap_diff needs paired sequences of equal length")
     if not a:
         return {"diff": 0.0, "ci95_low": 0.0, "ci95_high": 0.0, "p_two_sided": 1.0}
-    rng = random.Random(seed)  # noqa: S311 - resampling only, not crypto
+    rng = random.Random(seed)  # noqa: S311 - bootstrap resampling, not crypto  # nosec B311
     deltas = [y - x for x, y in zip(a, b, strict=True)]
     observed = sum(deltas) / len(deltas)
     n = len(deltas)

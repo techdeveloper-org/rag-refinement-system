@@ -49,17 +49,24 @@ _logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/v1", tags=["Routing"])
 
 
-def _target_document_ids(body: RouteRequest) -> list[str]:
+def _target_document_ids(body: RouteRequest, tenant_id: str) -> list[str]:
     """Normalize the request's document selector into a list of ids.
 
     Args:
         body: The validated route request.
+        tenant_id: The caller's tenant (used to resolve a collection without ever
+            trusting an id the caller does not own).
 
     Returns:
-        The single document id wrapped in a list, or the multi-document list.
+        The single document id wrapped in a list, the multi-document list, or the
+        collection's document ids (empty when the collection is not the caller's).
     """
     if body.document_id is not None:
         return [body.document_id]
+    if body.collection_id is not None:
+        from backend.app.api.collections import collection_document_ids
+
+        return collection_document_ids(tenant_id, body.collection_id)
     return list(body.document_ids or [])
 
 
@@ -94,7 +101,11 @@ async def route_query(
         ProblemException: 404 when a target document is not owned by the
             caller (IDOR guard); 503 when a dependency is unreachable.
     """
-    document_ids = list(dict.fromkeys(_target_document_ids(body)))
+    document_ids = list(dict.fromkeys(_target_document_ids(body, principal.tenant_id)))
+    if body.collection_id is not None and not document_ids:
+        raise document_not_found(
+            "No collection with that id exists, or it has no documents."
+        )
 
     async def _fetch_doc(doc_id: str) -> DocumentRecord | None:
         try:

@@ -43,7 +43,7 @@ REFRESH_TOKEN_TTL = _dt.timedelta(days=30)
 LOCKOUT_THRESHOLD = 5
 LOCKOUT_WINDOW = _dt.timedelta(minutes=15)
 
-_ACCESS_TOKEN_TYPE = "access"  # noqa: S105 - a token *type* label, not a secret
+_ACCESS_TOKEN_TYPE = "access"  # noqa: S105 - token type label, not a secret  # nosec B105
 _ARGON2_TIME_COST = 3
 _ARGON2_MEMORY_KIB = 65536
 _ARGON2_PARALLELISM = 4

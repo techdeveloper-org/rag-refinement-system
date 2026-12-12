@@ -1,0 +1,20 @@
+{
+  "users": 20,
+  "duration_s": 32.3,
+  "requests": 34,
+  "throughput_rps": 1.1,
+  "error_rate": 0.4706,
+  "status_mix": {
+    "0": 16,
+    "200": 18
+  },
+  "p50_ms": 30004.9,
+  "p95_ms": 30293.5,
+  "p99_ms": 30316.6,
+  "mean_ms": 18368.9,
+  "sample_errors": [
+    "ReadTimeout: timed out",
+    "ReadTimeout: timed out",
+    "ReadTimeout: timed out"
+  ]
+}

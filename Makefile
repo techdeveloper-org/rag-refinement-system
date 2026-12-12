@@ -50,3 +50,47 @@ benchmark-quick:
 
 benchmark-all:
 	python -m benchmark.runner --split all --out docs/saas/evidence/benchmark-all
+
+# ---------------------------------------------------------------------------
+# SaaS operations (ADR-0011). `make up` is the whole stack in one command.
+# ---------------------------------------------------------------------------
+COMPOSE = docker compose -f docker-compose.yml -f docker-compose.saas.yml
+
+up:
+	$(COMPOSE) up -d --build
+	@echo "API:      http://127.0.0.1:8000"
+	@echo "SPA:      http://127.0.0.1:4173"
+	@echo "Next:     make smoke"
+
+up-local:
+	python e2e/local_stack.py start --fresh --port 8000
+
+down:
+	$(COMPOSE) down
+
+down-local:
+	python e2e/local_stack.py stop
+
+logs:
+	$(COMPOSE) logs -f --tail=100
+
+migrate:
+	python -m scripts.apply_migration --all
+
+seed:
+	python -c "from backend.app.accounts.plans import seed_plans; print('seeded', seed_plans(), 'plans')"
+
+smoke:
+	python e2e/saas/smoke_test.py --base-url $${BASE_URL:-http://127.0.0.1:8000}
+
+acceptance:
+	python e2e/saas/signup_to_quota.py --base-url $${BASE_URL:-http://127.0.0.1:8000}
+
+worker-drain:
+	python -m backend.worker --drain
+
+load-test:
+	python scripts/load_test.py --base-url $${BASE_URL:-http://127.0.0.1:8000}
+
+backup-drill:
+	python scripts/backup_restore_drill.py

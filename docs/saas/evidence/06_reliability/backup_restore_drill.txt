@@ -1,0 +1,5 @@
+workdir: C:\Users\techd\AppData\Local\Temp\rag-backup-drill-b0efo_u5
+source   : {'organizations': 0, 'users': 0, 'usage_events': 500, 'plans': 6}
+restored : {'organizations': 0, 'users': 0, 'usage_events': 500, 'plans': 6}
+measured restore/verify time (RTO proxy): 0.01s
+measured data loss (RPO proxy): 0 rows

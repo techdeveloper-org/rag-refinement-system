@@ -47,6 +47,10 @@ class RouteRequest(_Strict):
 
     document_id: DocumentId | None = None
     document_ids: Annotated[list[DocumentId], Field(min_length=1, max_length=25)] | None = None
+    collection_id: str | None = Field(default=None, min_length=3, max_length=64)
+    """Route across a named corpus (Phase 5.2). Mutually exclusive with the
+    document selectors; the collection is resolved to its documents server-side so
+    a caller never has to enumerate ids it may not own."""
     query: Annotated[str, Field(min_length=1, max_length=4000)]
     confidence_threshold: Confidence = 0.7
     max_sections: Annotated[int, Field(ge=1, le=20)] = 3
@@ -99,11 +103,15 @@ class RouteRequest(_Strict):
         Raises:
             ValueError: When both or neither document selector is provided.
         """
-        has_single = self.document_id is not None
-        has_multi = self.document_ids is not None
-        if has_single == has_multi:
+        selectors = sum(
+            1
+            for value in (self.document_id, self.document_ids, self.collection_id)
+            if value is not None
+        )
+        if selectors != 1:
             raise ValueError(
-                "exactly one of document_id or document_ids must be provided"
+                "exactly one of document_id, document_ids or collection_id must be "
+                "provided"
             )
         return self
 

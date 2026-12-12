@@ -1,0 +1,74 @@
+name: deploy staging
+
+# Deploys the current main branch to the staging VM over SSH, after the full CI
+# gate has passed. Manual approval is required for the production environment
+# (configure a required reviewer on the `production` environment in GitHub).
+#
+# The workflow never holds long-lived cloud keys: it uses an SSH deploy key stored
+# as an environment secret, and the VM pulls the image it builds itself.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "staging | production"
+        required: true
+        default: staging
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "ingestion/**"
+      - "router/**"
+      - "db/**"
+      - "migrations/**"
+      - "deploy/**"
+      - "docker-compose*.yml"
+      - "Dockerfile"
+
+concurrency:
+  group: deploy-${{ github.event.inputs.environment || 'staging' }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment || 'staging' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script_stop: true
+          script: |
+            set -eu
+            cd /opt/rag
+            git fetch --depth 1 origin main
+            git reset --hard origin/main
+            # Zero-downtime order: migrate first (additive migrations only), then
+            # roll the API, then the worker. See docs/saas/RUNBOOK.md.
+            docker compose -f docker-compose.yml -f docker-compose.saas.yml run --rm migrate
+            docker compose -f docker-compose.yml -f docker-compose.saas.yml up -d --no-deps api
+            docker compose -f docker-compose.yml -f docker-compose.saas.yml up -d --no-deps worker
+            sleep 20
+
+      - name: Smoke test the deployed environment
+        run: |
+          pip install httpx
+          python e2e/saas/smoke_test.py --base-url "${{ secrets.DEPLOY_BASE_URL }}" --skip-worker
+
+      - name: Roll back on failure
+        if: failure()
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            cd /opt/rag
+            git reset --hard HEAD~1
+            docker compose -f docker-compose.yml -f docker-compose.saas.yml up -d --no-deps api worker

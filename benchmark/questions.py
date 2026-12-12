@@ -244,7 +244,7 @@ def build_cases(
     Returns:
         The generated cases for this document, ordered deterministically.
     """
-    rng = random.Random(_seed(doc_id) ^ seed)  # noqa: S311 - deterministic sampling
+    rng = random.Random(_seed(doc_id) ^ seed)  # noqa: S311 - deterministic question sampling  # nosec B311
     tags = tuple(difficulty)
     cases: list[QuestionCase] = []
     full_text_norm = normalize(" ".join(pages))

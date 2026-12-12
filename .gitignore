@@ -124,3 +124,5 @@ e2e/.docx-test/
 e2e/.word-corpus/
 e2e/.garbage.pdf
 e2e/.ref_tmp
+.cache/
+.local/

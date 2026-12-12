@@ -1,0 +1,16 @@
+{
+  "name": "@rag-refinement/client",
+  "version": "0.1.0",
+  "description": "TypeScript client for the RAG Refinement document-structure routing API",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "engines": { "node": ">=18" },
+  "license": "Apache-2.0",
+  "devDependencies": { "typescript": "^5.5.4" }
+}

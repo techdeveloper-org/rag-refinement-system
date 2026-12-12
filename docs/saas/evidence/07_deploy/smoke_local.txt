@@ -1,0 +1,20 @@
+smoke test against http://127.0.0.1:8000
+  [PASS] GET /health 200 — status=200
+  [PASS] health reports a version
+  [PASS] GET /ready 200 — {"status":"ready","dependencies":{}}
+  [PASS] GET /metrics 200 (Prometheus)
+  [PASS] plan catalogue is seeded — 6 plans
+  [PASS] signup 201 — {"tenant_id":"tn_d5ebdb443d7646a3beb8","user_id":"usr_1b54388faafc45b08181","email":"smoke-cd8a19@example.com","verifica
+  [PASS] email verification 204
+  [PASS] login 200
+  [PASS] api key created
+  [PASS] usage endpoint reports the plan
+  [PASS] fake-provider webhook changed the plan
+  [PASS] document ingestion 201 — {"doc_id":"doc_c2940f46c2085ad5b10fb35e9063ca29","title":"Acme Employee Handbook","total_pages":7,"toc":[{"section_id":"
+  [PASS] POST /v1/route 200 — {"query_id":"qry_oR9wDugxdpLVEz49AnCMDA","relevant_sections":[{"section_id":"sec_9c4ba6e300a65850b94c2726456df1ba","docu
+  [PASS] route returns a scope — 2 section(s), fallback=False
+  [PASS] async job accepted 202 — {"job_id":"job_119f04061ce54b62b1b3","status":"queued","poll":"/v1/jobs/job_119f04061ce54b62b1b3"}
+  [PASS] worker finished the job — status=succeeded
+  [PASS] unauthenticated /v1/route is a 401 problem
+
+17/17 checks passed

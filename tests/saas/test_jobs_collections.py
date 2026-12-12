@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import dataclasses
 import json
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -368,3 +369,20 @@ def test_job_response_shape(tmp_path) -> None:
     payload = json.loads(json.dumps(record.to_dict()))
     assert payload["job_id"] == "job_1"
     assert payload["status"] == "queued"
+
+
+class TestWorkerEntryPoint:
+    """``python -m backend.worker`` wiring (used by `make smoke` and CI)."""
+
+    def test_drain_mode_processes_the_queue_then_exits(
+        self, store: Any, quota_service: Any, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        from backend.worker.__main__ import main as worker_main
+
+        assert worker_main(["--drain", "--poll", "0", "--log-level", "WARNING"]) == 0
+        assert "drained" in capsys.readouterr().out
+
+    def test_an_invalid_log_level_falls_back_to_info(self, store: Any) -> None:
+        from backend.worker.__main__ import main as worker_main
+
+        assert worker_main(["--drain", "--poll", "0", "--log-level", "not-a-level"]) == 0

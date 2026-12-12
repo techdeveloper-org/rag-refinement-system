@@ -4,17 +4,22 @@
 > Branch: `saas-productization`. Every metric in here came from a command whose
 > output is saved under `docs/saas/evidence/`.
 
-**Current phase:** 1 (quality) → 2 (providers/economics) → 3 (multi-tenancy) …
-**Last command run:** `python -m pytest` (full suite, baseline) — see evidence dir.
+**Current phase:** 7 complete, 8 complete — **paused pending human-only work**
+(`HANDOFF.md` items 1–5). See `docs/saas/FINAL_REPORT.md` for the gate verdict.
+**Last command run:** full suite (694 passed, 1 skipped), `npx vitest run` (85 passed),
+`npx tsc --noEmit` + `npx eslint src` clean, `python scripts/build_site.py`.
 **Environment reality:** no `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`,
 `DEEPSEEK_API_KEY`, `STRIPE_SECRET_KEY`, `RAZORPAY_KEY_ID` in this machine's
 environment or `.env` (checked by name only, ADR-0004). Local `.env` is set to
 `LLM_PROVIDER=offline`, `EMBEDDING_PROVIDER=offline`.
 
 ## Next 3 actions
-1. Phase 2.1: OpenAI-compatible provider adapter (`OPENAI_COMPAT_*`) + contract tests.
-2. Phase 2.2/2.3: cost accounting + `docs/saas/UNIT_ECONOMICS.md`.
-3. Phase 3.1: migration 010 tenancy schema.
+1. **Human:** run the real-provider benchmark (`HANDOFF.md` §1) — three release gates
+   cannot be evaluated without it. Save the run under `evidence/01_quality/<date>-provider/`.
+2. **Human:** apply `deploy/terraform` for staging, let CI deploy, then run the 50-user
+   load test and the Postgres backup drill (`HANDOFF.md` §2). Update `RELIABILITY.md`.
+3. **Then (agent):** implement the ranked retrieval fixes in `NEXT_STEPS.md` against the
+   provider baseline, and batch usage-ledger writes (cause of the 20-user timeouts).
 
 ## Checklist
 
@@ -28,10 +33,10 @@ environment or `.env` (checked by name only, ADR-0004). Local `.env` is set to
 ### Phase 1 — Quality
 - [x] 1.1 Benchmark system: `benchmark/` + `e2e/corpus/manifest.json` (fetch,
       SHA-256 pinning, licence per file, frozen by-document split)
-- [ ] 1.2 Per-stage diagnosis + failure taxonomy
-- [ ] 1.3 Fixes supported by the taxonomy
-- [ ] 1.5 Golden set + CI workflow
-- [ ] 1.6 Honest token-reduction measurement
+- [x] 1.2 Per-stage diagnosis + failure taxonomy (`evidence/01_quality/FAILURE_TAXONOMY.md`)
+- [ ] 1.3 Fixes supported by the taxonomy (recall@3 0.678 vs 0.80 gate — **OPEN**)
+- [x] 1.5 Golden-set tests (`tests/saas/test_benchmark.py`) + `.github/workflows/benchmark.yml`
+- [x] 1.6 Honest token-reduction measurement (median 83.8 %, n = 156)
 
 ### Phase 2 — Providers & economics
 - [x] 2.1 Provider interface + OpenAI-compatible adapter (DeepSeek-compatible)
@@ -85,3 +90,26 @@ environment or `.env` (checked by name only, ADR-0004). Local `.env` is set to
   cloud deploy are coded but **unverified**; each is listed in `HANDOFF.md`.
 - Windows dev box (no Docker daemon assumed) → compose/terraform are static-validated
   only where the evidence file says so.
+
+## Last session (agent) — what changed and what was verified
+
+Added and **verified on this machine**:
+- `backend/admin/__main__.py` operator CLI (tenants/usage/suspend/set-plan/keys/
+  dead-letters/reconcile/seed-plans/rollups); smoke-run against the local DB.
+- SaaS metrics: labelled counters/gauges in `productization/metrics.py`, wired into the
+  metering middleware, quota ledger, billing webhook path and job queue; exposed on
+  `/metrics`. `deploy/observability/alerts.yml` + `grafana-dashboard.json` (YAML/JSON
+  validated).
+- Frontend account surface (`frontend/src/saas/`): auth screen, account/usage/keys/plan
+  screen, quota upgrade banner, typed client; 7 new tests, tsc + eslint clean, build ok.
+- `docs/saas/RUNBOOK.md`, `docs/saas/UNIT_ECONOMICS.md`, `docs/saas/SALES_KIT.md`,
+  `docs/saas/FINAL_REPORT.md`, `HANDOFF.md`,
+  `evidence/06_security/SECURITY.md` + `SUB_PROCESSORS.md`,
+  `evidence/06_reliability/RELIABILITY.md`.
+- `docs/legal/` drafts (Terms, Privacy, Refund, DPA) with counsel checklists, rendered to
+  `site/` by `scripts/build_site.py` and stamped DRAFT.
+- `site/` generator reads real data: plan catalogue for pricing, the committed benchmark
+  report for the A/B table (it parses `report.md`, so it cannot drift).
+
+Not verified (no keys/cloud/Docker here): provider benchmark, staging deploy, payment
+sandbox, container scans, 50-user capacity. All in `HANDOFF.md`.

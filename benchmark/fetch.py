@@ -111,7 +111,7 @@ def _download(url: str, dest: Path) -> bytes:
             request = urllib.request.Request(  # noqa: S310 - https URLs from the manifest
                 url, headers={"User-Agent": USER_AGENT}
             )
-            with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310
+            with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310 - scheme allow-listed, URL pinned in the manifest  # nosec B310
                 declared = int(response.headers.get("Content-Length") or 0)
                 if declared > MAX_BYTES:
                     raise RuntimeError(f"refusing {declared} bytes (> cap {MAX_BYTES})")
@@ -134,7 +134,7 @@ def _download(url: str, dest: Path) -> bytes:
         except Exception as exc:  # noqa: BLE001 - retried below
             last_error = f"{type(exc).__name__}: {exc}"
             if attempt < RETRIES - 1:
-                time.sleep((2**attempt) + random.uniform(0, 0.5))  # noqa: S311 - jitter, not crypto
+                time.sleep((2**attempt) + random.uniform(0, 0.5))  # noqa: S311 - retry jitter, not crypto  # nosec B311
     raise RuntimeError(last_error)
 
 

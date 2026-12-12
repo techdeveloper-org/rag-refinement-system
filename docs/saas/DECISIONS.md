@@ -186,3 +186,39 @@ operational surface for a first launch); ECS/Fargate — rejected (vendor-specif
 IaC we cannot test here).
 Evidence: `deploy/terraform/`, `docs/saas/evidence/07_deploy/`
 Date: 2026-02-11 / Accepted
+
+## ADR-0012 — Provider data-handling posture
+
+ARCHITECTURE DECISION: which providers may see tenant document text
+Chosen: per-tenant `organizations.data_policy` with two values, `standard` and
+`no_third_party`; the `enterprise` plan defaults to `no_third_party`, which must be
+served by a self-hosted OpenAI-compatible endpoint (`OPENAI_COMPAT_BASE_URL`
+pointing at vLLM/Ollama) or `LLM_PROVIDER=offline`. DeepSeek's hosted API is
+supported but documented as **China-hosted**: it is opt-in, never the default, and
+listed in the sub-processor table.
+Why: an EU/India enterprise buyer cannot sign a DPA that silently ships their
+contracts to an undisclosed jurisdiction; making the policy a per-tenant column
+means the choice is auditable rather than a deployment-wide accident; the
+abstraction already exists (ADR-0005), so enforcement is a lookup, not a rewrite.
+Alternatives Considered: one global provider — rejected (kills the enterprise sale);
+per-request provider override by the caller — rejected (a customer could route their
+own text to a provider their DPA excludes).
+Evidence: `backend/app/providers/registry.py`, `docs/saas/evidence/06_security/SUB_PROCESSORS.md`
+Date: 2026-02-11 / Accepted
+
+## ADR-0013 — Default generation model per tier
+
+ARCHITECTURE DECISION: which model answers questions on each plan
+Chosen: `claude-3-haiku` for the personal tiers and the free plan,
+`claude-sonnet-4-5` for Enterprise Starter/Growth, `claude-opus-4-8` only for
+Enterprise custom contracts. Routing is `claude-3-haiku` everywhere.
+Why: `docs/saas/UNIT_ECONOMICS.md` shows the previous default (`claude-opus-4-8`)
+makes the $12 Pro plan lose $60/month at its own included volume (−503 % margin),
+while Haiku at the same volume yields +96 %; the visible quality difference is
+bounded for *extractive, cited* answers because the generator is constrained to the
+retrieved passages; routing quality is unaffected (it is a separate call).
+Alternatives Considered: keep Opus and cut the personal limits to ~30 answers —
+rejected (unusable product); pin one model for everyone — rejected (either
+unprofitable or needlessly lossy for enterprise).
+Evidence: `docs/saas/UNIT_ECONOMICS.md` (measured prompt sizes × `config/model_prices.yaml`)
+Date: 2026-02-11 / Accepted

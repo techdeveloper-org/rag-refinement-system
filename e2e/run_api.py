@@ -25,6 +25,8 @@ ROOT = Path(__file__).resolve().parents[1]
 E2E_DIR = ROOT / "e2e"
 LOG_PATH = E2E_DIR / "api.log"
 PID_PATH = E2E_DIR / "api.pid"
+WORKER_LOG_PATH = E2E_DIR / "worker.log"
+WORKER_PID_PATH = E2E_DIR / "worker.pid"
 
 
 def _pids_on_port(port: int) -> set[int]:
@@ -90,11 +92,12 @@ def stop(port: int) -> None:
     tree), POSIX sends SIGTERM directly (uvicorn handles it and exits).
     """
     targets = set(_pids_on_port(port))
-    if PID_PATH.exists():
-        try:
-            targets.add(int(PID_PATH.read_text().strip()))
-        except ValueError:
-            pass
+    for pid_file in (PID_PATH, WORKER_PID_PATH):
+        if pid_file.exists():
+            try:
+                targets.add(int(pid_file.read_text().strip()))
+            except ValueError:
+                pass
     for pid in sorted(targets):
         if pid <= 0:
             continue
@@ -112,6 +115,54 @@ def stop(port: int) -> None:
             except ProcessLookupError:
                 pass
     PID_PATH.unlink(missing_ok=True)
+    WORKER_PID_PATH.unlink(missing_ok=True)
+
+
+def start_worker() -> int:
+    """Spawn the ingestion worker against the running stack, returning its pid.
+
+    The compose topology runs the API and the worker as separate processes, so the
+    local stack does the same: without it the async-ingestion smoke check can only
+    ever see a job stay ``queued``, which would make the one-command local story a
+    half-truth.
+    """
+    if WORKER_PID_PATH.exists():
+        try:
+            existing = int(WORKER_PID_PATH.read_text().strip())
+        except ValueError:
+            existing = 0
+        if existing > 0 and _pid_alive(existing):
+            return existing
+    env = dict(os.environ)
+    env["PYTHONUNBUFFERED"] = "1"
+    log = WORKER_LOG_PATH.open("a", encoding="utf-8")
+    proc = subprocess.Popen(  # noqa: S603 - fixed argv, no shell
+        [sys.executable, "-m", "backend.worker", "--poll", "0.5"],
+        cwd=str(ROOT),
+        env=env,
+        stdout=log,
+        stderr=subprocess.STDOUT,
+        creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0),
+    )
+    WORKER_PID_PATH.write_text(str(proc.pid))
+    return proc.pid
+
+
+def _pid_alive(pid: int) -> bool:
+    """Return True when the process exists (best effort, cross-platform)."""
+    if os.name == "nt":
+        out = subprocess.run(  # noqa: S603,S607 - Windows system tool
+            ["tasklist", "/FI", f"PID eq {pid}"],  # noqa: S607 - Windows system tool
+            capture_output=True,
+            text=True,
+            check=False,
+        ).stdout
+        return str(pid) in out
+    try:
+        os.kill(pid, 0)
+    except OSError:
+        return False
+    return True
 
 
 def _port_free(port: int) -> bool:
@@ -164,6 +215,8 @@ def start(port: int) -> int:
         print(LOG_PATH.read_text(encoding="utf-8", errors="replace")[-3000:], file=sys.stderr)
         return 1
     print(f"API healthy on http://127.0.0.1:{port} (pid {proc.pid})")
+    worker_pid = start_worker()
+    print(f"ingestion worker started (pid {worker_pid}); log: {WORKER_LOG_PATH.name}")
     return 0
 
 

@@ -1,0 +1,15 @@
+{
+  "users": 5,
+  "duration_s": 10.3,
+  "requests": 36,
+  "throughput_rps": 3.5,
+  "error_rate": 0.0,
+  "status_mix": {
+    "200": 36
+  },
+  "p50_ms": 592.8,
+  "p95_ms": 6491.7,
+  "p99_ms": 6666.9,
+  "mean_ms": 1404.7,
+  "sample_errors": []
+}

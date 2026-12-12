@@ -15,10 +15,10 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from db.saas_models import Plan
 from sqlalchemy import func, select
 
 from backend.app.accounts.store import AccountsStore, get_accounts_store
-from db.saas_models import Plan
 
 __all__ = ["PLAN_SEEDS", "seed_plans", "seed_plans_if_empty"]
 
