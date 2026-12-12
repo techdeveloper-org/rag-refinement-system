@@ -1,0 +1,311 @@
+........................................................................ [ 11%]
+........................................................................ [ 23%]
+........................................................................ [ 35%]
+........................................................................ [ 47%]
+........................................................................ [ 59%]
+........................................................................ [ 71%]
+...................s.................................................... [ 83%]
+........................................................................ [ 95%]
+............................C:\Users\techd\AppData\Roaming\Python\Python313\site-packages\coverage\results.py:42: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C148532E0>
+  dests[fromno].add(tono)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+                                             [100%]
+============================== warnings summary ===============================
+tests/test_db_api_key_store.py::TestDatabaseApiKeyStore::test_seeded_store_has_no_keys
+  C:\Lib\site-packages\sqlalchemy\orm\attributes.py:477: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0A71C310>
+    raise AttributeError(
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_db_api_key_store.py::TestDatabaseApiKeyStore::test_register_then_resolve
+  C:\Python313\Lib\enum.py:1315: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0A747970>
+    return hash(self._name_)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_db_api_key_store.py::TestDatabaseApiKeyStore::test_rotate_invalidates_old
+  C:\Lib\site-packages\sqlalchemy\orm\state.py:201: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0AB1A110>
+    def __init__(self, obj: _O, manager: ClassManager[_O]):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_db_api_key_store.py::TestDatabaseApiKeyStore::test_rotate_invalidates_old
+  C:\Lib\site-packages\sqlalchemy\orm\state.py:201: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0AB1B880>
+    def __init__(self, obj: _O, manager: ClassManager[_O]):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_db_api_key_store.py::TestDatabaseApiKeyStore::test_rotate_invalidates_old
+  C:\Lib\site-packages\sqlalchemy\orm\state.py:201: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0AB68400>
+    def __init__(self, obj: _O, manager: ClassManager[_O]):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_db_api_key_store.py::TestDatabaseApiKeyStore::test_plaintext_never_persisted
+  C:\Python313\Lib\weakref.py:428: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0AB19990>
+    self.data[ref(key, self._remove)] = value
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_db_api_key_store.py::TestDatabaseApiKeyStore::test_plaintext_never_persisted
+  C:\Python313\Lib\weakref.py:428: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0AB68040>
+    self.data[ref(key, self._remove)] = value
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_db_api_key_store.py::TestDatabaseApiKeyStore::test_plaintext_never_persisted
+  C:\Python313\Lib\weakref.py:428: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0AB6AC50>
+    self.data[ref(key, self._remove)] = value
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_db_api_key_store.py::TestDatabaseApiKeyStore::test_plaintext_never_persisted
+  C:\Python313\Lib\weakref.py:428: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0ABAC9A0>
+    self.data[ref(key, self._remove)] = value
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_db_api_key_store.py::TestDatabaseApiKeyStore::test_plaintext_never_persisted
+  C:\Python313\Lib\weakref.py:428: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0ABAEA70>
+    self.data[ref(key, self._remove)] = value
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_db_api_key_store.py::TestDatabaseApiKeyStore::test_plaintext_never_persisted
+  C:\Python313\Lib\weakref.py:428: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0ABAF6A0>
+    self.data[ref(key, self._remove)] = value
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_db_qa_store.py::TestReplaceQaPairs::test_tenant_isolation
+  C:\Lib\site-packages\sqlalchemy\util\langhelpers.py:1120: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0AB69E40>
+    def __get__(self, obj, cls):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_db_qa_store.py::TestReplaceQaPairs::test_tenant_isolation
+  C:\Lib\site-packages\sqlalchemy\util\langhelpers.py:1120: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0ABAEE30>
+    def __get__(self, obj, cls):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_db_qa_store.py::TestReplaceQaPairs::test_tenant_isolation
+  C:\Lib\site-packages\sqlalchemy\util\langhelpers.py:1120: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0ABADF30>
+    def __get__(self, obj, cls):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_db_qa_store.py::TestReplaceQaPairs::test_tenant_isolation
+  C:\Lib\site-packages\sqlalchemy\util\langhelpers.py:1120: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0ABAC220>
+    def __get__(self, obj, cls):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_db_qa_store.py::TestCountsAndListing::test_counts_multiple_docs
+  C:\Lib\site-packages\sqlalchemy\util\langhelpers.py:1567: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0ABAC7C0>
+    return self.clslevel.__get__(owner, owner.__class__)  # type:ignore
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_db_qa_store.py::TestQaRoundtripWithDocuments::test_roundtrip_fields
+  C:\Python313\Lib\weakref.py:382: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0AB6B4C0>
+    self._iterating = set()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_db_qa_store.py::TestQaRoundtripWithDocuments::test_roundtrip_fields
+  C:\Python313\Lib\weakref.py:382: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0ABAC8B0>
+    self._iterating = set()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_db_qa_store.py::TestQaRoundtripWithDocuments::test_roundtrip_fields
+  C:\Python313\Lib\weakref.py:382: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0ABC6F20>
+    self._iterating = set()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_document_store_adapter.py::TestListDocuments::test_list_returns_owned_documents_with_count
+  C:\Lib\site-packages\sqlalchemy\sql\base.py:749: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0A744400>
+    @classmethod
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_document_store_adapter.py::TestListDocuments::test_list_returns_owned_documents_with_count
+  C:\Lib\site-packages\sqlalchemy\sql\base.py:749: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0AB193F0>
+    @classmethod
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_document_store_adapter.py::TestListDocuments::test_list_returns_owned_documents_with_count
+  C:\Lib\site-packages\sqlalchemy\sql\base.py:749: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0AB69C60>
+    @classmethod
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_document_store_adapter.py::TestListDocuments::test_list_returns_owned_documents_with_count
+  C:\Lib\site-packages\sqlalchemy\sql\base.py:749: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0AB6A3E0>
+    @classmethod
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_document_store_adapter.py::TestListDocuments::test_list_returns_owned_documents_with_count
+  C:\Lib\site-packages\sqlalchemy\sql\base.py:749: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0AB1AC50>
+    @classmethod
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_document_store_adapter.py::TestListDocuments::test_list_returns_owned_documents_with_count
+  C:\Lib\site-packages\sqlalchemy\sql\base.py:749: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0AB1A3E0>
+    @classmethod
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_document_store_adapter.py::TestListDocuments::test_list_returns_owned_documents_with_count
+  C:\Lib\site-packages\sqlalchemy\sql\base.py:749: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0AC78220>
+    @classmethod
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_erasure_sweep.py::TestSweepPendingOutbox::test_external_object_store_mode_skips_object_rows
+  C:\Lib\site-packages\sqlalchemy\engine\result.py:297: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0D564D60>
+    ((name,), (index, name, ()))
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_metrics.py::test_metrics_endpoint_returns_prometheus_text
+  C:\Python313\Lib\typing.py:1313: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0C4B6D40>
+    return attr.startswith('__') and attr.endswith('__')
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_metrics.py::test_metrics_endpoint_returns_prometheus_text
+  C:\Python313\Lib\typing.py:1313: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0D566D40>
+    return attr.startswith('__') and attr.endswith('__')
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_post_erasure_reingest.py::TestErasureGeneration::test_one_tombstone_reports_one
+  C:\Lib\site-packages\sqlalchemy\util\langhelpers.py:382: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0C4B46D0>
+    list(co.co_varnames[:nargs]),
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_post_erasure_reingest.py::TestErasureGeneration::test_one_tombstone_reports_one
+  C:\Lib\site-packages\sqlalchemy\util\langhelpers.py:382: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0D566890>
+    list(co.co_varnames[:nargs]),
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_production_posture.py::TestProductionPosture::test_development_mode_unchanged
+  C:\Lib\site-packages\_pytest\nodes.py:286: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0C4B73D0>
+    def iter_parents(self) -> Iterator[Node]:
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_production_posture.py::TestProductionPosture::test_development_mode_unchanged
+  C:\Lib\site-packages\_pytest\nodes.py:286: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0D567D30>
+    def iter_parents(self) -> Iterator[Node]:
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_production_posture.py::TestProductionPosture::test_development_mode_unchanged
+  C:\Lib\site-packages\_pytest\nodes.py:286: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C10780310>
+    def iter_parents(self) -> Iterator[Node]:
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_quiz_endpoint.py::TestQuizSubmit::test_perfect_score_and_citations
+  C:\Users\techd\AppData\Roaming\Python\Python313\site-packages\pydantic\_internal\_generate_schema.py:982: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C0D5B13F0>
+    args = tuple(self._resolve_forward_ref(a) if isinstance(a, ForwardRef) else a for a in args)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+ingestion/tests/test_production_stores.py::TestSqlAlchemySectionStore::test_find_doc_id_by_hash_returns_existing
+  C:\Lib\site-packages\sqlalchemy\sql\compiler.py:3971: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C147A14E0>
+    def bindparam_string(
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+ingestion/tests/test_production_stores.py::TestSqlAlchemySectionStore::test_replace_sections_is_idempotent
+  C:\Lib\site-packages\sqlalchemy\util\langhelpers.py:424: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C147A3880>
+    ctr = cls.__dict__.get("__init__", False)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+ingestion/tests/test_production_stores.py::TestSqlAlchemySectionStore::test_replace_sections_is_idempotent
+  C:\Lib\site-packages\sqlalchemy\util\langhelpers.py:424: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C147A1F30>
+    ctr = cls.__dict__.get("__init__", False)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+ingestion/tests/test_production_stores.py::TestSqlAlchemySectionStore::test_replace_sections_is_idempotent
+  C:\Lib\site-packages\sqlalchemy\util\langhelpers.py:424: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C148516C0>
+    ctr = cls.__dict__.get("__init__", False)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+ingestion/tests/test_production_stores.py::TestQdrantVectorStore::test_upsert_points_into_in_memory_qdrant
+  C:\Python313\Lib\copy.py:221: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027C123AB4C0>
+    for key, value in x.items():
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.13.17-final-0 _______________
+
+Name                                           Stmts   Miss Branch BrPart  Cover   Missing
+------------------------------------------------------------------------------------------
+backend\__init__.py                                0      0      0      0   100%
+backend\app\__init__.py                            2      0      0      0   100%
+backend\app\adapters\__init__.py                  10      7      2      0    25%   46-62
+backend\app\adapters\document_store.py            98      5     20      1    95%   208, 338-341
+backend\app\adapters\generation.py               160     26     52      8    83%   65-70, 81-86, 153, 172->180, 205-206, 226->231, 237-258, 342, 348, 386, 405, 408
+backend\app\adapters\ingestor.py                 146     23     26      5    84%   227, 234, 248-249, 340-343, 355-358, 463-465, 471-474, 493-496
+backend\app\adapters\retrieval.py                385     95    160     24    70%   87, 196-200, 220, 234->246, 245, 272->280, 300-301, 307-311, 346->339, 348-349, 372, 431, 433, 435, 441->419, 460->454, 478-479, 481, 498, 527->518, 529->509, 550-573, 630, 653-692, 709-722, 758-759, 767->776, 782-800, 817->832, 834-840, 925
+backend\app\adapters\router.py                   170     51     66      7    64%   76, 218, 245, 263, 324-380, 453-463, 518-534, 545
+backend\app\adapters\stores.py                   285    118     58      7    58%   88, 116-117, 147-148, 210, 225-226, 273-274, 291-324, 362, 376-377, 427-428, 467-535, 552-563, 607->611, 638, 657-668, 739-743, 857->859, 886, 891-901, 917-936, 952-973, 986-1004, 1020-1048
+backend\app\api\__init__.py                        1      0      0      0   100%
+backend\app\api\answer.py                        134     28     28      7    77%   117-126, 207-215, 225-231, 234-251, 264-265, 333, 390-395, 441, 448-449, 462-484, 542
+backend\app\api\dependencies.py                  156     38     42      7    72%   157-159, 161, 306-309, 312-315, 334-348, 373-381, 398->422, 439-444
+backend\app\api\documents.py                     210     37     52      8    82%   232, 238-243, 451-452, 457, 462, 510-511, 552-570, 618-619, 711-712, 728-732, 819-820, 842, 853, 909-910, 912, 937, 961, 1007-1008
+backend\app\api\helpers.py                        36      0     14      0   100%
+backend\app\api\interfaces.py                     77      0      0      0   100%
+backend\app\api\observability.py                   9      0      0      0   100%
+backend\app\api\routing.py                        63     11     24      5    79%   102-103, 116, 125, 137, 152->151, 185-193, 213-219
+backend\app\api\schemas.py                       228      6     16      7    95%   70, 89, 125, 171, 208->213, 210, 262
+backend\app\errors.py                             74      1     10      1    98%   409
+backend\app\health.py                             96     21     12      2    77%   80, 101, 124-135, 147-154, 175, 182
+backend\app\main.py                               80     25     12      5    65%   49-51, 54-58, 68-83, 117->134, 122-131, 136-140, 145-146
+backend\app\productization\__init__.py             1      0      0      0   100%
+backend\app\productization\erasure_sweep.py       62     18     12      0    73%   92-93, 159-171, 183-193
+backend\app\productization\metrics.py             75      3     12      2    94%   57, 60-61
+backend\app\productization\roi_calculator.py      37      0      4      0   100%
+backend\app\productization\tracing.py             20      0      2      0   100%
+backend\app\security\__init__.py                   4      0      0      0   100%
+backend\app\security\auth.py                     222     16     70     12    90%   297-299, 332-335, 370->380, 385-386, 443->465, 451-456, 461->463, 487, 492->494, 494->496, 498->500, 500->502, 532, 560, 588
+backend\app\security\rate_limit.py                50      6     16      3    80%   72-74, 77-82, 114->116
+backend\app\settings.py                           83      1     20      1    98%   318
+ingestion\__init__.py                              8      0      0      0   100%
+ingestion\chunker.py                              94      3     28      2    96%   110, 222-227
+ingestion\docx_parser.py                         472     42    158     16    91%   165-166, 169-171, 181-182, 233-234, 326, 354, 397-398, 527-528, 571-572, 620->618, 653, 725->721, 728, 762, 825, 828-830, 873->875, 879->893, 888->884, 916, 926-927, 953-954, 959-960, 980-981, 998-999, 1032, 1034, 1092-1093, 1096, 1177-1178
+ingestion\embedder.py                            124      1     22      5    96%   171->186, 173->186, 244->256, 246->256, 287
+ingestion\ids.py                                  20      0      0      0   100%
+ingestion\legacy_doc.py                          127     23     46     18    75%   96, 102, 107, 109, 116, 119, 138->155, 141-145, 148, 153-154, 156, 164, 166-167, 174-175, 196, 200, 211, 234->231
+ingestion\ocr.py                                 135     90     42      5    28%   75-77, 101, 104, 128-130, 143-150, 164-202, 235-240, 248-252, 266-308, 319-329, 349, 351, 381-388
+ingestion\parser.py                              127      7     26      3    93%   177, 184-189, 229-230, 350, 362
+ingestion\pipeline.py                            237     32     74     14    84%   333-336, 451, 453-456, 491, 493->502, 501, 504, 721-733, 839, 851, 869-871, 885, 917, 1013-1028, 1068, 1074-1079
+ingestion\qa_dataset.py                          280     31     92     12    87%   273, 300->318, 305, 330-334, 360->365, 365->371, 372->374, 374->376, 412, 432, 497-534, 559-560, 564, 747-748, 784
+ingestion\toc_extractor.py                       195     19     84     20    86%   203, 455, 461, 483, 486, 489, 493, 495, 501, 504, 525, 547, 552, 554, 558, 566, 728, 834, 839, 847->850
+ingestion\tokenization.py                         12      0      0      0   100%
+ingestion\unicode_text.py                         21      0      2      0   100%
+router\__init__.py                                23      0      6      2    93%   76->84, 78->84
+router\back_matter.py                             17      1      0      0    94%   90
+router\graph.py                                  178     14     28      3    91%   118, 305-308, 424-437, 459
+router\llm.py                                     42      1      8      1    96%   123
+router\local_llm.py                              106      0     28      1    99%   145->153
+router\prompts.py                                 25      0      4      0   100%
+router\schema.py                                  79      0     30      0   100%
+------------------------------------------------------------------------------------------
+TOTAL                                           5296    800   1408    214    82%
