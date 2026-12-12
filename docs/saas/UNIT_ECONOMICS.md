@@ -34,6 +34,43 @@ Two things fall out immediately:
 2. **Indexing is effectively free** ($1 per 100,000 pages). Storage and vector
    hosting, not embeddings, are the real infrastructure cost.
 
+## Sprint 2: re-computed from measured tokens (not estimates)
+
+`docs/saas/evidence/sprint2/10_report/measured_token_costs.md` replaces the
+hand-estimated prompt sizes above with counts measured on the 194-case held-out
+run (`09_heldout_final/results.json`) and the 24 real router prompts
+(`10_report/router_prompt_tokens.txt`):
+
+| Quantity | Estimated earlier | **Measured** |
+|---|---|---|
+| router prompt | ~1,700 tokens | **2,053 tokens** (median over 24 documents, max 8,888) |
+| routed scope the answerer reads | 2,820 tokens | **3,703 tokens** median (mean 14,457 - long manuals) |
+| whole document | — | **13,129 tokens** median |
+| token reduction | 83.8 % (older run) | **70.3 %** median on this corpus |
+| answer length | 400 tokens | **400 chars ≈ 130 tokens** |
+
+Per-call cost at list prices (`config/model_prices.yaml`):
+
+| Model | route call | answer (median scope) | answer (mean scope) | 100 answers over median docs |
+|---|---|---|---|---|
+| `claude-3-haiku` | $0.000588 | $0.001088 | $0.003777 | $0.4033 |
+| `deepseek-chat` | $0.000620 | $0.001143 | $0.004046 | $0.4308 |
+| `claude-sonnet-4-5` | $0.007059 | $0.013059 | $0.045321 | $4.8396 |
+
+Two corrections to the margins below:
+
+* the **mean** answer cost is 3.5x the median on this corpus because a few
+  documents are long manuals (the mean scope is 14,457 tokens). A plan margin
+  computed from the median alone is optimistic; use the mean-scope column when
+  sizing an "unlimited-ish" included volume.
+* the router is **no longer 61 % of a Haiku route call**: with the measured
+  prompt it is 53 % of (route + median answer), so the answer dominates as the
+  document grows.
+
+Nothing here changes the conclusion of the table below (personal plans lose money
+on an Opus-class default), and no figure in this section is a billed amount: no
+real provider was reachable in Sprint 2 (BLOCKERS B1).
+
 ## Margin at the PRD price points
 
 Gross margin = (revenue − model cost) / revenue, assuming the customer uses the

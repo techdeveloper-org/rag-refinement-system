@@ -46,28 +46,29 @@ footer a{color:var(--muted)}
 <a href="pricing.html">Pricing</a><a href="docs.html">Docs</a></nav></div></header><main class="wrap">
 
 <h1>Benchmark</h1>
-<p class="lede">A/B on 181 questions generated from
-156 routed calls over a corpus of public documents with recorded
+<p class="lede">A/B on 194 questions generated from
+169 routed calls over a corpus of public documents with recorded
 licences. Reproduce it with <code>make benchmark-quick</code>.</p>
+<p><span class="pill warn">provider</span> measured with llm_provider=offline, embedding_provider=offline, answer_generator=ExtractiveGenerationLLM (offline, deterministic), router_prompt_version=1.0.0 - offline deterministic providers, not a hosted model</p>
 
 <h2>Production routing vs. the bare router</h2>
-<table><thead><tr><th>Metric</th><th class="num">evidence</th><th class="num">router_only</th></tr></thead><tbody><tr><td>recall@1 — right section ranked first</td><td class="num">0.529</td><td class="num">0.174</td></tr><tr><td>recall@3 — right section in the top three</td><td class="num">0.678</td><td class="num">0.198</td></tr><tr><td>fallback rate — router abstained</td><td class="num">0.138</td><td class="num">0.724</td></tr><tr><td>answer correctness</td><td class="num">0.678</td><td class="num">0.215</td></tr><tr><td>cases</td><td class="num">181</td><td class="num">181</td></tr></tbody></table>
+<table><thead><tr><th>Metric</th><th class="num">evidence</th><th class="num">router_only</th></tr></thead><tbody><tr><td>recall@1 — right section ranked first</td><td class="num">0.685</td><td class="num">0.274</td></tr><tr><td>recall@3 — right section in the top three</td><td class="num">0.788</td><td class="num">0.294</td></tr><tr><td>fallback rate — router abstained</td><td class="num">0.129</td><td class="num">0.691</td></tr><tr><td>answer correctness</td><td class="num">0.829</td><td class="num">0.308</td></tr><tr><td>cases</td><td class="num">194</td><td class="num">194</td></tr></tbody></table>
 <p><span class="pill">measured</span> The production path (<code>evidence</code>: router
 picks fused with lexical section evidence &mdash; exactly what
 <code>POST /v1/route</code> does) beats the bare router (<code>router_only</code>) on
 every metric with zero regressions in the paired McNemar test (p &lt; 0.0001).</p>
 <p><span class="pill warn">held-out</span> Frozen 20% by-document split:
-6 held-out questions, recall@3 0.75. That is too small to conclude anything, so the headline numbers above
+this page **is** the frozen held-out confirmation: 194 held-out questions, recall@3 0.788. That is too small to conclude anything, so the headline numbers above
 are the dev-split ones and are reported as such.</p>
 
 <h2>Token reduction</h2>
 <table><thead><tr><th>Quantity</th><th class="num">Value</th></tr></thead><tbody>
 <tr><td>Median tokens in the routed scope</td>
-<td class="num">2,820</td></tr>
+<td class="num">3,703</td></tr>
 <tr><td>Median tokens in the full document</td>
-<td class="num">22,002</td></tr>
+<td class="num">13,129</td></tr>
 <tr><td>Median reduction per answer</td>
-<td class="num">83.8%</td></tr>
+<td class="num">70.3%</td></tr>
 <tr><td>Routing latency p50 / p95</td>
 <td class="num">35.4 / 144.6 ms</td></tr>
 </tbody></table>

@@ -48,14 +48,14 @@ footer a{color:var(--muted)}
 <h1>Answer from one section, not from the whole manual.</h1>
 <p class="lede">RAG Refinement reads a document&rsquo;s table of contents, decides which
 sections can answer the question, and sends only those to the model. Same answer,
-84% fewer tokens, and every claim cites a page.</p>
+70% fewer tokens, and every claim cites a page.</p>
 <a class="cta" href="pricing.html">Start free &mdash; 50 answers</a>
 <a class="cta secondary" href="docs.html">Read the API docs</a>
 
 <div class="grid">
   <div class="card"><h3>Route before you generate</h3>
   <p>A cheap routing call picks up to three sections from the TOC. Generation then sees
-  84% fewer tokens &mdash; the difference between a $0.07 and a $0.01
+  70% fewer tokens &mdash; the difference between a $0.07 and a $0.01
   answer at current model prices.</p></div>
   <div class="card"><h3>Cite or abstain</h3>
   <p>Answers carry page-anchored citations. When coverage is too low the API says so
@@ -73,8 +73,8 @@ sections can answer the question, and sends only those to the model. Same answer
 POST /v1/route       {query, document_ids} &rarr; sections, confidence, fallback
 POST /v1/answer      {query, document_ids} &rarr; answer, citations, routing</code></pre>
 <p>The routing call sees a compact TOC (~3.3k tokens for a 22-section paper). The answer
-call sees the chosen sections only: a median of 2,820 tokens instead of
-22,002 for the whole document in our benchmark.</p>
+call sees the chosen sections only: a median of 3,703 tokens instead of
+13,129 for the whole document in our benchmark.</p>
 
 <h2>Who it is for</h2>
 <div class="grid">
@@ -89,7 +89,7 @@ call sees the chosen sections only: a median of 2,820 tokens instead of
 <h2>Current status, stated plainly</h2>
 <div class="note"><p><strong>Published benchmark, real corpus, and an honest caveat.</strong>
 The numbers on the <a href="benchmark.html">benchmark page</a> come from
-181 questions over 156 routed calls on real
+194 questions over 169 routed calls on real
 public documents with recorded licences. They were produced with deterministic offline
 models: retrieval, routing and token accounting are genuinely measured, while answer
 quality with a hosted model is <em>not yet measured</em> and is not claimed here.</p></div>

@@ -38,7 +38,7 @@ EVIDENCE = ROOT / "docs/saas/evidence/sprint2/03_provider_smoke"
 #: The environment variable names this script reads. They are the names declared in
 #: ``backend/app/settings.py`` and documented in ``.env.example``.
 ENV_BASE_URL = "OPENAI_COMPAT_BASE_URL"
-ENV_API_KEY = "OPENAI_COMPAT_API_KEY"
+ENV_API_KEY = "OPENAI_COMPAT_API_KEY"  # pragma: allowlist secret - a variable NAME, not a value
 ENV_ROUTER_MODEL = "ROUTER_MODEL"
 ENV_GENERATION_MODEL = "GENERATION_MODEL"
 ENV_EMBEDDING_PROVIDER = "EMBEDDING_PROVIDER"

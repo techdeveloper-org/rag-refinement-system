@@ -12,6 +12,7 @@ one stylesheet, servable by any static host (or the API's static mount).
 
 from __future__ import annotations
 
+import argparse
 import html
 import json
 import re
@@ -21,7 +22,10 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "site"
-BENCHMARK = ROOT / "docs/saas/evidence/01_quality/benchmark-2026-02-11/results.json"
+#: The committed run the site's numbers come from. Overridable with
+#: ``python scripts/build_site.py --benchmark <dir>/results.json`` so a newer committed
+#: run can be published without hand-editing a number in the HTML.
+BENCHMARK = ROOT / "docs/saas/evidence/sprint2/09_heldout_final/results.json"
 
 CSS = """
 :root{
@@ -111,7 +115,16 @@ def load_benchmark() -> dict[str, Any]:
         for row in routed
         if row.get("full_tokens")
     ]
+    providers = data.get("providers", {})
+    triple_text = (
+        "measured with "
+        + ", ".join(f"{key}={value}" for key, value in providers.items())
+        + " - offline deterministic providers, not a hosted model"
+        if providers
+        else "provider triple unavailable"
+    )
     return {
+        "triple_text": triple_text,
         "n": len(outcomes),
         "routed": len(routed),
         "summary": data.get("summary", {}),
@@ -263,9 +276,19 @@ quality with a hosted model is <em>not yet measured</em> and is not claimed here
 def benchmark_page(bench: dict[str, Any]) -> str:
     """Build the benchmark page from the committed run."""
     report = BENCHMARK.parent / "report.md"
+    # The headlined run may itself be the held-out confirmation; only look for a
+    # separate confirmation run when the headline is a dev-split run.
     holdout = BENCHMARK.parent.parent / "heldout-confirm-2026-02-11" / "results.json"
     holdout_text = "not run"
-    if holdout.exists():
+    if "heldout" in BENCHMARK.parent.name:
+        summary = json.loads(BENCHMARK.read_text(encoding="utf-8")).get("summary", {})
+        cases = summary.get("cases", 0)
+        recall3 = summary.get("recall_at_3", {}).get("p", 0.0)
+        holdout_text = (
+            f"this page **is** the frozen held-out confirmation: {cases} held-out "
+            f"questions, recall@3 {recall3:.3f}"
+        )
+    elif holdout.exists():
         data = json.loads(holdout.read_text(encoding="utf-8"))
         cases = data["summary"]["cases"]
         recall3 = data["summary"]["recall_at_3"]["p"]
@@ -276,6 +299,7 @@ def benchmark_page(bench: dict[str, Any]) -> str:
 <p class="lede">A/B on {bench.get("n", 0):,} questions generated from
 {bench.get("routed", 0)} routed calls over a corpus of public documents with recorded
 licences. Reproduce it with <code>make benchmark-quick</code>.</p>
+<p><span class="pill warn">provider</span> {bench.get("triple_text", "provider triple unavailable")}</p>
 
 <h2>Production routing vs. the bare router</h2>
 {benchmark_rows(report)}
@@ -567,9 +591,28 @@ def legal_pages() -> dict[str, str]:
     return rendered
 
 
-def main() -> int:
-    """Write the site."""
+def main(argv: list[str] | None = None) -> int:
+    """Write the site.
+
+    Args:
+        argv: Optional CLI arguments (``--benchmark <results.json>``).
+
+    Returns:
+        Process exit code.
+    """
     import sys
+
+    global BENCHMARK
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--benchmark",
+        type=Path,
+        default=None,
+        help="committed results.json to publish numbers from",
+    )
+    args = parser.parse_args(argv)
+    if args.benchmark:
+        BENCHMARK = args.benchmark.resolve()
 
     sys.path.insert(0, str(ROOT))
     from backend.app.accounts.plans import PLAN_SEEDS

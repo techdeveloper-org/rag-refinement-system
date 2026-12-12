@@ -9,10 +9,14 @@
 
 > **Smart Context RAG Optimizer** — a document-structure-aware retrieval layer
 > that routes each query to the relevant document sections *before* vector
-> search. On the real-document benchmark it sends a **median 83.8% fewer tokens**
-> to the generator than full-document retrieval (p10 53.1%, p90 97.7%, n=156,
-> offline providers) — see `docs/saas/evidence/01_quality/` for the measurement,
-> the provider triple and the limitations.
+> search. On the 194-case held-out benchmark it sends a **median 70.3% fewer
+> tokens** to the generator than full-document retrieval (n=169 routed cases,
+> **offline providers**) — see `docs/saas/evidence/sprint2/09_heldout_final/`
+> for the measurement, the provider triple and the limitations. On the same
+> split the router puts the correct section in its top three **78.8%
+> (95% CI 71.4–84.6)** of the time and refuses **95.8%** of unanswerable
+> questions; the quality gates are **not** met (recall@3 target 85%) and no
+> hosted-model number exists yet — `docs/saas/SPRINT2_REPORT.md`.
 
 Standard RAG searches the whole document for every query, drowning the model in noise. This system reads the document's structure (Table of Contents) first, routes the query to the sections that actually matter, and retrieves only from there — less noise, fewer tokens, more accurate and *explainable* answers.
 
@@ -85,7 +89,7 @@ Full product context: **[PRD.md](./PRD.md)** · Requirements: **[SRS.md](./SRS.m
 | Frontend personal tool (React + Vite SPA, 48 vitest tests) | Implemented |
 | Hallucination gate | NLI = 1.0, FactScore = 1.0 |
 | QA pipeline | **389 Python tests pass**; coverage gate **≥ 80% enforced in CI** (currently ~82%); DRE = 1.0 |
-| Production-corpus testing | **30 real internet PDFs validated** — engineering gates (contracts, auth, isolation, adversarial matrix) all pass: see `e2e/prodtest/reports/live_scenarios.json`. Retrieval-quality gates are measured separately by `make benchmark` and are **NOT met yet** on the offline providers (recall@3 0.678, fallback 0.138, answer correctness 0.678); see `docs/saas/evidence/01_quality/NEXT_STEPS.md`. A real-provider run is required and cannot be produced without API keys. |
+| Production-corpus testing | **30 real internet PDFs validated** — engineering gates (contracts, auth, isolation, adversarial matrix) all pass: see `e2e/prodtest/reports/live_scenarios.json`. Retrieval quality is measured by `make benchmark` on a 132-document corpus (25 held-out documents, 194 held-out cases) and is **NOT met yet** on the offline providers: recall@3 0.788 [0.714, 0.846], fallback 0.129, answer correctness 0.829, unanswerable refused 0.958; TOC success 0.840 fails its gate. A real-provider run is required and cannot be produced without API keys — see `docs/saas/SPRINT2_REPORT.md`. |
 | Security audit | **APPROVED** — 0 unresolved findings |
 | Reliability gate | **RS = 1.0** — deploy authorized |
 | Production deploy config | Production-ready compose + k8s manifests + runbook |

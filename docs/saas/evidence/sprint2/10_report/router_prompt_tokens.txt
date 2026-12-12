@@ -1,0 +1,26 @@
+arxiv-deepseekmath         sections=  76 prompt_tokens=  8888
+eu-gdpr-en                 sections=   1 prompt_tokens=   895
+eu-ai-act-en               sections=  14 prompt_tokens=  2346
+arxiv-2012-13293v1         sections=  26 prompt_tokens=  3579
+arxiv-1905-03061v1         sections=   7 prompt_tokens=  1506
+arxiv-1905-02304v1         sections=  19 prompt_tokens=  2735
+arxiv-1904-08223v1         sections=   6 prompt_tokens=  1334
+arxiv-2012-11510v1         sections=  13 prompt_tokens=  2084
+arxiv-2012-11337v1         sections=  23 prompt_tokens=  3189
+arxiv-2012-11971v1         sections=   9 prompt_tokens=  1738
+arxiv-2012-11723v1         sections=  14 prompt_tokens=  2153
+arxiv-2012-11595v1         sections=  11 prompt_tokens=  1925
+arxiv-2012-13816v1         sections=  11 prompt_tokens=  1900
+arxiv-2012-13807v1         sections=  24 prompt_tokens=  3295
+arxiv-1905-00265v2         sections=  16 prompt_tokens=  2430
+arxiv-2008-05103v3         sections=   1 prompt_tokens=   826
+arxiv-2012-12137v1         sections=  23 prompt_tokens=  3328
+arxiv-2012-13096v1         sections=   7 prompt_tokens=  1455
+arxiv-1904-08049v1         sections=  26 prompt_tokens=  3502
+arxiv-1904-08050v1         sections=   1 prompt_tokens=   830
+arxiv-1905-02796v1         sections=  16 prompt_tokens=  2488
+arxiv-2006-07911v1         sections=  12 prompt_tokens=  2023
+arxiv-2007-07839v1         sections=   9 prompt_tokens=  1666
+arxiv-2007-15265v1         sections=   8 prompt_tokens=  1597
+
+documents=24 median=2053 mean=2404 min=826 max=8888

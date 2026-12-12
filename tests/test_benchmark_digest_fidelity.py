@@ -13,9 +13,9 @@ tests fail rather than letting benchmark numbers silently describe a different p
 
 from __future__ import annotations
 
+import benchmark.stages as stages
 import pytest
 
-import benchmark.stages as stages
 from ingestion.pipeline import _build_section_rows
 from ingestion.toc_extractor import TocEntry
 
@@ -55,7 +55,9 @@ def test_benchmark_digest_matches_production_digest() -> None:
         )
 
 
-@pytest.mark.parametrize(("index", "term"), [(0, "attention"), (1, "quantisation"), (2, "annealing")])
+@pytest.mark.parametrize(
+    ("index", "term"), [(0, "attention"), (1, "quantisation"), (2, "annealing")]
+)
 def test_digest_carries_the_sections_own_vocabulary(index: int, term: str) -> None:
     """Each digest exposes a term that exists only in that section's body."""
     built = stages._section_dicts(ENTRIES, PAGES)

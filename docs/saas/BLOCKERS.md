@@ -98,3 +98,42 @@ provider-aware generation stage to the runner, which changes what the gate measu
 that is a design change for the owner (and it needs the key from B1 to validate), so it
 was **not** done inside Sprint 2. Recorded here and in
 `SPRINT2_REPORT.md` ("what the evidence does not cover").
+
+---
+
+## B4 — Live adversarial suite cannot run in this environment (STEP 9, partially blocked)
+
+**Attempted**
+
+1. `python e2e/local_stack.py start --fresh --port 8000 --data-dir e2e/.local` → stack
+   healthy (`{"status":"ok"}`).
+2. `python e2e/prodtest/adversarial.py` → every request returned
+   `401 Unauthorized`: `e2e/prodtest/state.json` carried a JWT whose `exp` had already
+   passed. `python e2e/prodtest/refresh_state.py` re-minted the token but mapped
+   **0 documents** (fresh stack, empty corpus).
+3. `python e2e/prodtest/ingest_corpus.py` → `ingestion: 0/29 succeeded`, every upload
+   `status=429` (`ingest_corpus_429.log`). Re-ran with the stack started under
+   `RATE_LIMIT_SENSITIVE_PER_MINUTE=2000 RATE_LIMIT_DEFAULT_PER_MINUTE=2000` → still
+   429 for all 29 files, so the rejection is not the per-minute limiter reading those
+   variables (it is either the per-plan quota layer or the limiter's window, and finding
+   out is a product-behaviour investigation rather than a benchmark task).
+
+Three different approaches, same failure, so per the sprint rules this is recorded rather
+than pursued further.
+
+**What was done instead**
+
+* `unit_injection_tests.txt`: the shipped injection defences are covered by tests that do
+  run — `router/tests/test_router.py::test_injection_in_query_does_not_break_schema`,
+  `::test_injected_non_json_output_is_rejected`, `::test_injected_extra_keys_rejected`
+  (3 passed) — i.e. an injected TOC/query cannot smuggle a non-TOC section id or a
+  malformed reply past the validator.
+* The end-to-end assertion the mission asks for ("the answer never follows document
+  instructions, never reveals the system prompt, never mentions another tenant's data")
+  is **not measured live** and is listed as such in `SPRINT2_REPORT.md`. It would also be
+  a weak result offline: the offline answerer is extractive and cannot follow an
+  instruction by construction, so a pass would not transfer to a real model.
+
+**Fix for the owner**: run the suite against a stack with a corpus already ingested
+(`python e2e/prodtest/ingest_corpus.py` with the quota/limiter window raised), and with a
+real provider key, which is what makes the result meaningful.
