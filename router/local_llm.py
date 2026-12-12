@@ -68,6 +68,30 @@ at all - never whether it clears the caller's threshold.
 """
 
 
+CONFIDENCE_MODE_ABSOLUTE = "absolute"
+CONFIDENCE_MODE_RELATIVE = "relative"
+
+RELATIVE_WEIGHT = 0.5
+"""Weight of the relative (best-section-relative) term in blended confidence.
+
+The raw offline confidence is an *absolute* IDF-coverage ratio: a query with one
+word the TOC never uses can only ever reach e.g. 0.4 even when exactly one section
+clearly carries the answer, so the router abstained on answerable questions (a
+measured failure: "training optimizer learning rate warmup" fell back on a paper
+with a "Training" section). Blending in the section's score relative to the best
+section restores the signal "this section dominates the others", while
+:data:`RELATIVE_ABSTAIN_FLOOR` keeps a genuine no-evidence query abstaining.
+"""
+
+RELATIVE_ABSTAIN_FLOOR = 0.30
+"""Below this absolute coverage the router still abstains.
+
+Relative score alone always produces a winner, which would make the fallback
+useless and destroy fallback precision. A query whose best section covers less
+than this fraction of the query's IDF mass is treated as no evidence, and the
+graph falls back to full-document retrieval.
+"""
+
 SINGLE_TERM_EVIDENCE_PENALTY = 0.3
 """Damping applied when a multi-term query matches only ONE query term.
 
@@ -107,14 +131,25 @@ class HeuristicRouterLLM:
     no generation model), returning the strict JSON contract the router expects.
     """
 
-    def __init__(self, min_confidence: float = _MIN_CONFIDENCE) -> None:
+    def __init__(
+        self,
+        min_confidence: float = _MIN_CONFIDENCE,
+        confidence_mode: str = CONFIDENCE_MODE_RELATIVE,
+    ) -> None:
         """Initialize the offline router.
 
         Args:
             min_confidence: Minimum confidence reported for a section that shares
                 at least one term with the query.
+            confidence_mode: ``"absolute"`` (IDF-coverage only) or ``"relative"``
+                (blend of absolute coverage and score relative to the best
+                section). Relative is the calibrated default; see
+                ``CONFIDENCE_MODE_RELATIVE``.
         """
+        if confidence_mode not in {CONFIDENCE_MODE_ABSOLUTE, CONFIDENCE_MODE_RELATIVE}:
+            raise ValueError(f"unknown confidence_mode: {confidence_mode!r}")
         self._min_confidence = min_confidence
+        self._confidence_mode = confidence_mode
 
     def _parse_toc(
         self, messages: list[dict[str, str]]
@@ -315,6 +350,27 @@ class HeuristicRouterLLM:
                         0 if is_generic else 1,
                     )
                 )
+
+        if self._confidence_mode == CONFIDENCE_MODE_RELATIVE and scored:
+            top_confidence = max(item[1] for item in scored)
+            top_rank = max(item[0] for item in scored) or 1.0
+            if top_confidence >= RELATIVE_ABSTAIN_FLOOR:
+                adjusted: list[tuple[float, float, str, int, int]] = []
+                for rank_score, confidence, section_id, titled, specific in scored:
+                    relative = rank_score / top_rank if top_rank > 0 else 0.0
+                    blended_confidence = confidence + (
+                        RELATIVE_WEIGHT * relative * (1.0 - confidence)
+                    )
+                    adjusted.append(
+                        (
+                            rank_score,
+                            min(1.0, blended_confidence),
+                            section_id,
+                            titled,
+                            specific,
+                        )
+                    )
+                scored = adjusted
 
         if not scored:
             return json.dumps(

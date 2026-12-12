@@ -254,6 +254,19 @@ class Settings(BaseSettings):
         default=50 * 1024 * 1024, alias="MAX_UPLOAD_BYTES"
     )
 
+    extractive_min_query_coverage: float = Field(
+        default=0.45,
+        alias="EXTRACTIVE_MIN_QUERY_COVERAGE",
+        ge=0.0,
+        le=1.0,
+        description=(
+            "Offline extractive answerer: fraction of the question's content terms "
+            "the retrieved evidence must cover before an answer is asserted. 0.45 "
+            "was selected on the benchmark dev split (correctness 0.675, "
+            "unanswerable refusal 0.776); see docs/saas/evidence/01_quality."
+        ),
+    )
+
     @model_validator(mode="after")
     def warn_cors_wildcard(self) -> Settings:
         """Emit a startup warning when CORS is configured to allow all origins.

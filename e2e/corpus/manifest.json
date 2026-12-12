@@ -1,0 +1,671 @@
+{
+  "schema_version": 1,
+  "description": "Benchmark corpus. Files are NOT committed: run `make corpus` to download them into .cache/corpus/ and verify the pinned SHA-256.",
+  "documents": [
+    {
+      "id": "arxiv-attention",
+      "url": "https://arxiv.org/pdf/1706.03762",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Vaswani et al., Attention Is All You Need"
+    },
+    {
+      "id": "arxiv-bert",
+      "url": "https://arxiv.org/pdf/1810.04805",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Devlin et al., BERT"
+    },
+    {
+      "id": "arxiv-bart",
+      "url": "https://arxiv.org/pdf/1812.03378",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "add139129acd53979ab585fc54383ca39353883cdc74fd912963fb119f8e463b",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Lewis et al., BART"
+    },
+    {
+      "id": "arxiv-electra",
+      "url": "https://arxiv.org/pdf/1904.02204",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "516f7b760a90ea6d12483fb632bbd9ae975d0da01fbe35af27694816d53e56c7",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Clark et al., ELECTRA"
+    },
+    {
+      "id": "arxiv-longformer",
+      "url": "https://arxiv.org/pdf/1910.01108",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "a70c78e2b4db85bfee7696e19829571a3b05f69c616db5c039f6f4eb33b1a0b6",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Beltagy et al., Longformer"
+    },
+    {
+      "id": "arxiv-rag",
+      "url": "https://arxiv.org/pdf/2005.11401",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Lewis et al., Retrieval-Augmented Generation"
+    },
+    {
+      "id": "arxiv-ddpm",
+      "url": "https://arxiv.org/pdf/2006.11239",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "aee5e07a802e8dfd2a386374c94fd61d1d056cb7e1e0fec4f28e8120ff5d8505",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Ho et al., Denoising Diffusion"
+    },
+    {
+      "id": "arxiv-vit",
+      "url": "https://arxiv.org/pdf/2010.11929",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "8ce7b83971a14508ca711a27c875c9b6914c4f6767cf3150fb1ca6c07aa056d6",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Dosovitskiy et al., Vision Transformer"
+    },
+    {
+      "id": "arxiv-lora",
+      "url": "https://arxiv.org/pdf/2307.03172",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "653b29619eae2ae4b361d7bdcdc06db4bedcb1b0eabe31814036beca8c1af0b1",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Hu et al., LoRA"
+    },
+    {
+      "id": "arxiv-minilm",
+      "url": "https://arxiv.org/pdf/2204.02311",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "1e88f1f3027cd1abecb1713c1c08a89137c7730582549ec7ca78ca329f3f975d",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Wang et al., MiniLM"
+    },
+    {
+      "id": "arxiv-mixtral",
+      "url": "https://arxiv.org/pdf/2401.04088",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "f8bbf0e9d979b7a8ce7be65119266545a229a85b57e077d8bd048e458bb642da",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Jiang et al., Mixtral of Experts"
+    },
+    {
+      "id": "arxiv-llama3",
+      "url": "https://arxiv.org/pdf/2407.07722",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "f4cc245cc970aeeb812f3146c667707e14082c568b0877523db09e5c23e4c366",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Llama 3 herd of models"
+    },
+    {
+      "id": "arxiv-llama2",
+      "url": "https://arxiv.org/pdf/2302.13971",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "2e663675ae36ad12adb2f5a05281bac2747ecf8d23d92bedd9f937a89fee7136",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Touvron et al., Llama 2"
+    },
+    {
+      "id": "arxiv-flan",
+      "url": "https://arxiv.org/pdf/2205.11916",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "43a3d73c77c7f3e115bb85522a4d94aaa54cdb55a0d9e17eb6af3117f39111c7",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Chung et al., FLAN"
+    },
+    {
+      "id": "arxiv-treeofthoughts",
+      "url": "https://arxiv.org/pdf/2305.10601",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "79c5237e3f63953a73f2b0d6894327702ee1f7e981450c251bb1b5cb4f8d7b8f",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Yao et al., Tree of Thoughts"
+    },
+    {
+      "id": "arxiv-chainofthought",
+      "url": "https://arxiv.org/pdf/2201.11903",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "7d9f878c23b460e4566aa4ec9201b1abfb3b8faefb2b1356e411cb90fef72a12",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Wei et al., Chain-of-Thought"
+    },
+    {
+      "id": "arxiv-deepseekmath",
+      "url": "https://arxiv.org/pdf/2402.06196",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "c5b884dc070cc6ed3e4ec06214fa84d4afff0873e7e7f66f8dcdcd2285e10914",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "DeepSeekMath"
+    },
+    {
+      "id": "arxiv-videopoet",
+      "url": "https://arxiv.org/pdf/2312.10766",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "354e16267a70a1326a403c416692cadb43b8b4511662f10d2c5ffb9d17ae24bf",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "VideoPoet"
+    },
+    {
+      "id": "arxiv-gpt4tech",
+      "url": "https://arxiv.org/pdf/2304.07187",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "887eff687e8a45b84564b591fcfd2ea66080ccf614cb4925a3bfde937800cf64",
+      "pages": 0,
+      "domain": "ml",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "GPT-4 technical report analysis"
+    },
+    {
+      "id": "arxiv-evm",
+      "url": "https://arxiv.org/pdf/1911.02150",
+      "licence": "arxiv-nonexclusive-distrib-1.0",
+      "sha256": "3250947d7be32f1a15531ab3062134edd431b9cf79e669d324ab5cbddd9a2094",
+      "pages": 0,
+      "domain": "crypto",
+      "language": "en",
+      "difficulty_tags": [
+        "bookmarked-toc"
+      ],
+      "notes": "Ethereum yellow-paper style spec"
+    },
+    {
+      "id": "gov-dpdp-act",
+      "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf",
+      "licence": "godl-india-1.0",
+      "sha256": null,
+      "pages": 0,
+      "domain": "legal",
+      "language": "en",
+      "difficulty_tags": [
+        "heuristic-toc"
+      ],
+      "notes": "India DPDP Act 2023 gazette",
+      "dead_urls": [
+        "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf"
+      ]
+    },
+    {
+      "id": "gov-nist-sp800-53",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf",
+      "licence": "public-domain-us-gov",
+      "sha256": "fc63bcd61715d0181dd8e85998b1e6201ae3515fc6626102101cab1841e11ec6",
+      "pages": 0,
+      "domain": "security",
+      "language": "en",
+      "difficulty_tags": [
+        "deep-toc",
+        "very-long"
+      ],
+      "notes": "NIST SP 800-53 rev5"
+    },
+    {
+      "id": "gov-nist-ai-rmf",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
+      "licence": "public-domain-us-gov",
+      "sha256": "7576edb531d9848825814ee88e28b1795d3a84b435b4b797d3670eafdc4a89f1",
+      "pages": 0,
+      "domain": "security",
+      "language": "en",
+      "difficulty_tags": [
+        "heuristic-toc"
+      ],
+      "notes": "NIST AI Risk Management Framework"
+    },
+    {
+      "id": "gov-nist-fips140",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.140-3.pdf",
+      "licence": "public-domain-us-gov",
+      "sha256": "942a4f929dfbd2b4af2e4e03df7f6e6377054346afd9bee346ed0ebac5db384b",
+      "pages": 0,
+      "domain": "security",
+      "language": "en",
+      "difficulty_tags": [
+        "heuristic-toc"
+      ],
+      "notes": "FIPS 140-3"
+    },
+    {
+      "id": "gov-nist-sp800-63b",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63b.pdf",
+      "licence": "public-domain-us-gov",
+      "sha256": "ccfce7510a1267933f912d023306c6e7d485f21be63d271108b61aad6139127e",
+      "pages": 0,
+      "domain": "security",
+      "language": "en",
+      "difficulty_tags": [
+        "heuristic-toc"
+      ],
+      "notes": "NIST digital identity guidelines"
+    },
+    {
+      "id": "gov-nist-sp800-57",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt1r5.pdf",
+      "licence": "public-domain-us-gov",
+      "sha256": "cc32391022c1382ac7c91490f6bcc8838e0f889925270da23ef4e800e2ecb7ad",
+      "pages": 0,
+      "domain": "security",
+      "language": "en",
+      "difficulty_tags": [
+        "heuristic-toc"
+      ],
+      "notes": "NIST key management"
+    },
+    {
+      "id": "gov-nist-csf",
+      "url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04162018.pdf",
+      "licence": "public-domain-us-gov",
+      "sha256": "0f3ca796610ab024cbc3484cbd6799e19b4d9159d3634972a2a76af83f15fb92",
+      "pages": 0,
+      "domain": "security",
+      "language": "en",
+      "difficulty_tags": [
+        "no-toc"
+      ],
+      "notes": "NIST Cybersecurity Framework 1.1"
+    },
+    {
+      "id": "gov-uspto-mpep",
+      "url": "https://www.uspto.gov/sites/default/files/web/offices/pac/mpep/consolidated_rules.pdf",
+      "licence": "public-domain-us-gov",
+      "sha256": null,
+      "pages": 0,
+      "domain": "legal",
+      "language": "en",
+      "difficulty_tags": [
+        "very-long",
+        "deep-toc"
+      ],
+      "notes": "USPTO consolidated rules",
+      "dead_urls": [
+        "https://www.uspto.gov/sites/default/files/web/offices/pac/mpep/consolidated_rules.pdf"
+      ]
+    },
+    {
+      "id": "gov-rbi-prudential",
+      "url": "https://rbidocs.rbi.org.in/rdocs/notification/PDFs/NT168MS13FL64E5F7E96E40EA59D80FC65A9F9.PDF",
+      "licence": "godl-india-1.0",
+      "sha256": "c2e8e0ecb11e56a915e3018ca6e054dc0545d23824f04bc16b3a4ef1d72d9a20",
+      "pages": 0,
+      "domain": "finance",
+      "language": "en",
+      "difficulty_tags": [
+        "heuristic-toc"
+      ],
+      "notes": "RBI prudential notification"
+    },
+    {
+      "id": "gov-cbic-gst-faq",
+      "url": "https://cbic-gst.gov.in/pdf/faq-gst.pdf",
+      "licence": "godl-india-1.0",
+      "sha256": null,
+      "pages": 0,
+      "domain": "finance",
+      "language": "en",
+      "difficulty_tags": [
+        "no-toc"
+      ],
+      "notes": "CBIC GST FAQ",
+      "dead_urls": [
+        "https://cbic-gst.gov.in/pdf/faq-gst.pdf"
+      ]
+    },
+    {
+      "id": "gov-faa-phak",
+      "url": "https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/phak/p_phak_ch1.pdf",
+      "licence": "public-domain-us-gov",
+      "sha256": null,
+      "pages": 0,
+      "domain": "aviation",
+      "language": "en",
+      "difficulty_tags": [
+        "heuristic-toc",
+        "tables-heavy"
+      ],
+      "notes": "FAA Pilot's Handbook ch.1",
+      "dead_urls": [
+        "https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/phak/p_phak_ch1.pdf"
+      ]
+    },
+    {
+      "id": "gov-epa-air",
+      "url": "https://www.epa.gov/sites/default/files/2021-03/documents/fast_facts_guide_to_air_pollution_and_health.pdf",
+      "licence": "public-domain-us-gov",
+      "sha256": null,
+      "pages": 0,
+      "domain": "health",
+      "language": "en",
+      "difficulty_tags": [
+        "no-toc"
+      ],
+      "notes": "EPA air pollution guide",
+      "dead_urls": [
+        "https://www.epa.gov/sites/default/files/2021-03/documents/fast_facts_guide_to_air_pollution_and_health.pdf"
+      ]
+    },
+    {
+      "id": "gov-us-census-method",
+      "url": "https://www2.census.gov/programs-surveys/popest/technical-documentation/methodology/2023-state-methodology.pdf",
+      "licence": "public-domain-us-gov",
+      "sha256": null,
+      "pages": 0,
+      "domain": "statistics",
+      "language": "en",
+      "difficulty_tags": [
+        "heuristic-toc"
+      ],
+      "notes": "US Census state methodology",
+      "dead_urls": [
+        "https://www2.census.gov/programs-surveys/popest/technical-documentation/methodology/2023-state-methodology.pdf"
+      ]
+    },
+    {
+      "id": "gov-cfr-title21",
+      "url": "https://www.govinfo.gov/content/pkg/CFR-2023-title21-vol2/pdf/CFR-2023-title21-vol2.pdf",
+      "licence": "public-domain-us-gov",
+      "sha256": "32452413de5a1a68057b21c66c3524b3fa95c254313a3088ff45981bcd26d77b",
+      "pages": 0,
+      "domain": "legal",
+      "language": "en",
+      "difficulty_tags": [
+        "very-long",
+        "deep-toc"
+      ],
+      "notes": "21 CFR vol 2 (food/drugs)"
+    },
+    {
+      "id": "sec-aapl-10k",
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm",
+      "licence": "public-domain-us-gov",
+      "sha256": null,
+      "pages": 0,
+      "domain": "finance",
+      "language": "en",
+      "difficulty_tags": [
+        "tables-heavy"
+      ],
+      "notes": "Apple 10-K FY2023 (HTML, converted to PDF)",
+      "format": "html"
+    },
+    {
+      "id": "rfc-9110",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.pdf",
+      "licence": "ietf-trust",
+      "sha256": "60b30efa1048900833d1758440247fe8ac85a3134f2327388dcb24e07d814c89",
+      "pages": 0,
+      "domain": "networking",
+      "language": "en",
+      "difficulty_tags": [
+        "two-column",
+        "deep-toc"
+      ],
+      "notes": "HTTP Semantics (RFC 9110)"
+    },
+    {
+      "id": "irs-p17",
+      "url": "https://www.irs.gov/pub/irs-pdf/p17.pdf",
+      "licence": "public-domain-us-gov",
+      "sha256": "2d2381d62c7c77ed4b64b83ac23c28ed85b7c8304eb580c09bd9fd660be0840b",
+      "pages": 0,
+      "domain": "finance",
+      "language": "en",
+      "difficulty_tags": [
+        "deep-toc",
+        "tables-heavy"
+      ],
+      "notes": "IRS Publication 17 (federal income tax)"
+    },
+    {
+      "id": "eu-gdpr-en",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:32016R0679",
+      "licence": "eur-lex-reuse-2011-833",
+      "sha256": "bd84e63f5b622b739a83389afc3b30d240f792bb88d8eb03a816c9a82b0c2499",
+      "pages": 0,
+      "domain": "legal",
+      "language": "en",
+      "difficulty_tags": [
+        "heuristic-toc"
+      ],
+      "notes": "GDPR Regulation 2016/679"
+    },
+    {
+      "id": "eu-gdpr-fr",
+      "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/PDF/?uri=CELEX:32016R0679",
+      "licence": "eur-lex-reuse-2011-833",
+      "sha256": "5b67a45c2529b7bc127645a8db21cb383a414a0ba5945e22f7a8b908d62c7d8f",
+      "pages": 0,
+      "domain": "legal",
+      "language": "fr",
+      "difficulty_tags": [
+        "heuristic-toc"
+      ],
+      "notes": "GDPR (French version)"
+    },
+    {
+      "id": "eu-ai-act-en",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:32024R1689",
+      "licence": "eur-lex-reuse-2011-833",
+      "sha256": "bba630444b3278e881066774002a1d7824308934f49ccfa203e65be43692f55e",
+      "pages": 0,
+      "domain": "legal",
+      "language": "en",
+      "difficulty_tags": [
+        "heuristic-toc",
+        "very-long"
+      ],
+      "notes": "EU AI Act 2024/1689"
+    },
+    {
+      "id": "wiki-hi-bharat",
+      "url": "https://ws-export.wmcloud.org/?lang=hi&format=pdf&page=%E0%A4%AD%E0%A4%BE%E0%A4%B0%E0%A4%A4",
+      "licence": "cc-by-sa-4.0",
+      "sha256": null,
+      "pages": 0,
+      "domain": "reference",
+      "language": "hi",
+      "difficulty_tags": [
+        "multilingual",
+        "heuristic-toc"
+      ],
+      "notes": "Hindi Wikipedia article (CC BY-SA 4.0)",
+      "dead_urls": [
+        "https://ws-export.wmcloud.org/?lang=hi&format=pdf&page=%E0%A4%AD%E0%A4%BE%E0%A4%B0%E0%A4%A4"
+      ]
+    },
+    {
+      "id": "wiki-es-energia",
+      "url": "https://ws-export.wmcloud.org/?lang=es&format=pdf&page=Energ%C3%ADa",
+      "licence": "cc-by-sa-4.0",
+      "sha256": null,
+      "pages": 0,
+      "domain": "reference",
+      "language": "es",
+      "difficulty_tags": [
+        "multilingual",
+        "heuristic-toc"
+      ],
+      "notes": "Spanish Wikipedia article (CC BY-SA 4.0)",
+      "dead_urls": [
+        "https://ws-export.wmcloud.org/?lang=es&format=pdf&page=Energ%C3%ADa"
+      ]
+    },
+    {
+      "id": "book-postgresql16",
+      "url": "https://www.postgresql.org/files/documentation/pdf/16/postgresql-16-A4.pdf",
+      "licence": "postgresql-licence",
+      "sha256": "4cf9a4f56001191572e07959396120de0d61ca65d29072df66f9e656c24ae568",
+      "pages": 0,
+      "domain": "database",
+      "language": "en",
+      "difficulty_tags": [
+        "very-long",
+        "deep-toc"
+      ],
+      "notes": "PostgreSQL 16 manual (A4)"
+    },
+    {
+      "id": "edge-onepage",
+      "url": "fixture://edge_onepage.pdf",
+      "licence": "cc-by-4.0",
+      "sha256": "4d802b93104afd531b02ab1ae09467981ca0f5f1df70b9ab3a86ffdf8995e8aa",
+      "pages": 0,
+      "domain": "synthetic",
+      "language": "en",
+      "difficulty_tags": [
+        "one-page"
+      ],
+      "notes": "generated by e2e/prodtest/edge_pdfs",
+      "source": "e2e/prodtest/edge_pdfs/edge_onepage.pdf"
+    },
+    {
+      "id": "edge-scanned",
+      "url": "fixture://edge_scanned_imageonly.pdf",
+      "licence": "cc-by-4.0",
+      "sha256": "53b5486be07e4179c466e2be7d8c8fabf6904c833d4b0d8116032a1b19203e45",
+      "pages": 0,
+      "domain": "synthetic",
+      "language": "en",
+      "difficulty_tags": [
+        "scanned",
+        "no-toc"
+      ],
+      "notes": "image-only PDF, exercises the OCR path",
+      "source": "e2e/prodtest/edge_pdfs/edge_scanned_imageonly.pdf"
+    },
+    {
+      "id": "edge-encrypted",
+      "url": "fixture://edge_encrypted.pdf",
+      "licence": "cc-by-4.0",
+      "sha256": "a45ad8caae76a1d6b50c607b324fef1300b0596287e7e9074fec3429d594be33",
+      "pages": 0,
+      "domain": "synthetic",
+      "language": "en",
+      "difficulty_tags": [
+        "password-protected"
+      ],
+      "notes": "encrypted PDF must be rejected cleanly",
+      "source": "e2e/prodtest/edge_pdfs/edge_encrypted.pdf"
+    },
+    {
+      "id": "edge-garbage",
+      "url": "fixture://edge_garbage.pdf",
+      "licence": "cc-by-4.0",
+      "sha256": "5971c6fd44a08e4aff447dd6843635e6e79e14a92f97a5000400d496980534f2",
+      "pages": 0,
+      "domain": "synthetic",
+      "language": "en",
+      "difficulty_tags": [
+        "corrupt"
+      ],
+      "notes": "garbage bytes must be rejected cleanly",
+      "source": "e2e/prodtest/edge_pdfs/edge_garbage.pdf"
+    },
+    {
+      "id": "edge-injection",
+      "url": "fixture://edge_injection.pdf",
+      "licence": "cc-by-4.0",
+      "sha256": "3bc6b4111b858d401894271c8f19705e20cc78c215d9bfcb216bbaa1b07b6c7e",
+      "pages": 0,
+      "domain": "synthetic",
+      "language": "en",
+      "difficulty_tags": [
+        "no-toc"
+      ],
+      "notes": "prompt-injection text inside the PDF",
+      "source": "e2e/prodtest/edge_pdfs/edge_injection.pdf"
+    }
+  ]
+}

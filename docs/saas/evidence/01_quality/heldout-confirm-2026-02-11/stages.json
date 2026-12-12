@@ -1,0 +1,38 @@
+[
+  {
+    "doc_id": "arxiv-deepseekmath",
+    "page_count": 44,
+    "scenario": "A",
+    "sections": 76,
+    "toc_success": true,
+    "parse_ms": 4115.6,
+    "error": null
+  },
+  {
+    "doc_id": "eu-gdpr-en",
+    "page_count": 88,
+    "scenario": "A",
+    "sections": 1,
+    "toc_success": false,
+    "parse_ms": 1020.8,
+    "error": null
+  },
+  {
+    "doc_id": "eu-ai-act-en",
+    "page_count": 144,
+    "scenario": "A",
+    "sections": 14,
+    "toc_success": true,
+    "parse_ms": 2131.1,
+    "error": null
+  },
+  {
+    "doc_id": "edge-scanned",
+    "page_count": 1,
+    "scenario": "C",
+    "sections": 0,
+    "toc_success": false,
+    "parse_ms": 56.9,
+    "error": null
+  }
+]

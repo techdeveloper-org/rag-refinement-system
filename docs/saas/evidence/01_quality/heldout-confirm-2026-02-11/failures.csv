@@ -1,0 +1,4 @@
+case_id,doc_id,qtype,domain,fallback,recall_at_1,recall_at_3,snippet_hit,correct,refused,reason,question,routed_ids
+arxiv-deepseekmath-04,arxiv-deepseekmath,factoid,ml,False,False,False,False,False,False,keyword_coverage=0.57,Find information about finetuned zero-shot language learners.,sec_011a36df4c439
+arxiv-deepseekmath-05,arxiv-deepseekmath,unanswerable,ml,False,False,False,False,True,True,refused,"What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",sec_06979b36362fc|sec_06758cc488441|sec_0683906d8a81b
+arxiv-deepseekmath-06,arxiv-deepseekmath,unanswerable,ml,False,False,False,False,True,True,refused,"What does the document say about NIST SP 800-63B, Digital Identity Guidelines: Authentication and Lifecycle Management?",sec_0586af81bb6b1|sec_01446c0abfb9b|sec_0128fae3ea150

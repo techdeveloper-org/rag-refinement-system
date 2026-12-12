@@ -26,6 +26,20 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+PROMPT_VERSION = "1.0.0"
+"""Semantic version of the routing prompt in this module.
+
+Bumped whenever ``ROUTER_SYSTEM_PROMPT``, the few-shot block, or the output
+contract change. Every trace and benchmark report records it so a quality change
+can be attributed to a prompt revision (evaluation discipline, rule 5).
+
+Changelog
+---------
+1.0.0 - Baseline: single-call TOC routing with fenced untrusted data
+        (``<<TOC>>`` / ``<<QUERY>>``), allow-listed section ids, strict-JSON
+        output, private chain-of-thought.
+"""
+
 ROUTER_SYSTEM_PROMPT = """\
 You are a deterministic retrieval ROUTER for a document question-answering system.
 

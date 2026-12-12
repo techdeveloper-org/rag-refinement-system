@@ -1,0 +1,59 @@
+
+> rag-refinement-personal-tool@1.0.0 test
+> vitest run
+
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mC:/Users/techd/Documents/workspace-spring-tool-suite-4-4.27.0-new/rag-refinement-system/frontend[39m
+
+ [32m✓[39m src/domain/confidence.test.ts [2m([22m[2m8 tests[22m[2m)[22m[90m 12[2mms[22m[39m
+ [32m✓[39m src/domain/explainability.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 13[2mms[22m[39m
+ [32m✓[39m src/api/client.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 34[2mms[22m[39m
+ [32m✓[39m src/api/sse.test.ts [2m([22m[2m13 tests[22m[2m)[22m[90m 84[2mms[22m[39m
+ [32m✓[39m src/hooks/useAnswerStream.test.ts [2m([22m[2m8 tests[22m[2m)[22m[90m 124[2mms[22m[39m
+ [32m✓[39m src/components/IngestStepper.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[90m 217[2mms[22m[39m
+ [32m✓[39m src/components/ConfidenceMeter.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 385[2mms[22m[39m
+   [33m[2m✓[22m[39m ConfidenceMeter (FR-011)[2m > [22mrenders HIGH with max(confidence[]) as a role=meter and aria-valuetext [33m313[2mms[22m[39m
+ [32m✓[39m src/components/ChatStream.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 735[2mms[22m[39m
+   [33m[2m✓[22m[39m ChatStream (FR-007, FR-008, FR-011, FR-012, FR-018)[2m > [22mrenders the user query and the completed answer with all insight blocks [33m625[2mms[22m[39m
+ [32m✓[39m src/screens/SignInScreen.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1005[2mms[22m[39m
+   [33m[2m✓[22m[39m SignInScreen[2m > [22mrenders the credential-type tabs and the input [33m407[2mms[22m[39m
+ [32m✓[39m src/components/CitationCard.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 585[2mms[22m[39m
+   [33m[2m✓[22m[39m CitationCard (FR-008)[2m > [22minvokes onJumpToPage with page_start when the jump action is activated [33m395[2mms[22m[39m
+ [32m✓[39m src/components/TocSidebar.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 547[2mms[22m[39m
+   [33m[2m✓[22m[39m TocSidebar (FR-002, FR-003)[2m > [22mrenders a tree of section entries with titles and page ranges [33m380[2mms[22m[39m
+ [32m✓[39m src/components/ExplainabilityPanel.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 726[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplainabilityPanel (FR-012)[2m > [22mis a collapsed disclosure by default [33m376[2mms[22m[39m
+ [32m✓[39m src/components/UploadDropzone.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 807[2mms[22m[39m
+   [33m[2m✓[22m[39m UploadDropzone (FR-001, FR-027, FR-028)[2m > [22mposts the selected file with the chosen no_retention and residency fields [33m762[2mms[22m[39m
+ [32m✓[39m src/screens/UploadLibraryScreen.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 680[2mms[22m[39m
+   [33m[2m✓[22m[39m UploadLibraryScreen (FR-001 dedup)[2m > [22mopens the existing document when an upload is deduplicated [33m522[2mms[22m[39m
+ [32m✓[39m src/components/DocumentLibrary.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 765[2mms[22m[39m
+   [33m[2m✓[22m[39m DocumentLibrary (FR-024, GRC-003 badges)[2m > [22mopens a DPDP erasure confirm from the card menu and confirms deletion [33m544[2mms[22m[39m
+ [32m✓[39m src/screens/ChatScreen.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1349[2mms[22m[39m
+   [33m[2m✓[22m[39m ChatScreen (FE-A6 reset decoupled from client prop)[2m > [22mkeeps turns when the client prop identity changes but documentId does not [33m950[2mms[22m[39m
+   [33m[2m✓[22m[39m ChatScreen (FE-A6 reset decoupled from client prop)[2m > [22mclears turns when documentId changes [33m395[2mms[22m[39m
+[90mstderr[2m | src/components/QuizScreen.test.tsx[2m > [22m[2mQuizScreen (STORY-042)[2m > [22m[2mhides the history panel when there are no attempts
+[22m[39mWarning: An update to QuizScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at QuizScreen (C:\Users\techd\Documents\workspace-spring-tool-suite-4-4.27.0-new\rag-refinement-system\frontend\src\components\QuizScreen.tsx:21:23)
+
+ [32m✓[39m src/components/QuizScreen.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 1593[2mms[22m[39m
+   [33m[2m✓[22m[39m QuizScreen (STORY-042)[2m > [22mstarts a quiz with the chosen question count [33m573[2mms[22m[39m
+   [33m[2m✓[22m[39m QuizScreen (STORY-042)[2m > [22mcollects a choice per question and submits server-side [33m458[2mms[22m[39m
+   [33m[2m✓[22m[39m QuizScreen (STORY-042)[2m > [22mdeep-links a result's citation back to the document section [33m328[2mms[22m[39m
+ [32m✓[39m src/components/FallbackBanner.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[90m 245[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m18 passed[39m[22m[90m (18)[39m
+[2m      Tests [22m [1m[32m78 passed[39m[22m[90m (78)[39m
+[2m   Start at [22m 12:06:21
+[2m   Duration [22m 30.76s[2m (transform 6.30s, setup 29.29s, collect 38.38s, tests 9.90s, environment 218.42s, prepare 23.50s)[22m
+
+exit=0

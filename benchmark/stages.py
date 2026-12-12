@@ -1,0 +1,531 @@
+"""Per-stage diagnostics for the RAG pipeline.
+
+The benchmark measures each stage separately so a failure can be attributed
+instead of guessed:
+
+    parse → TOC extraction (scenario A/B/C) → section summaries → routing
+          → retrieval-within-scope → answer → token accounting
+
+Only the routing stage calls a model. The reader stage is a deterministic
+extractive reader (same idea as the offline generation path) so the retrieval
+claim can be measured independently of generation quality; when a real generation
+provider is configured the runner labels the report accordingly.
+"""
+
+from __future__ import annotations
+
+import logging
+import math
+import re
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Protocol
+
+from benchmark.questions import normalize
+from ingestion.parser import ParseError, PyMuPDFParser
+from ingestion.toc_extractor import TocEntry, extract_toc
+
+__all__ = [
+    "CaseOutcome",
+    "DocumentStage",
+    "fuse_with_evidence",
+    "generate_answer",
+    "prepare_document",
+    "route_case",
+    "score_answer",
+    "section_summary",
+    "tokens_in",
+]
+
+_log = logging.getLogger(__name__)
+
+_TOKEN_RE = re.compile(r"[A-Za-z0-9]+")
+_SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
+
+class RouterLLMProtocol(Protocol):
+    """Protocol the benchmark needs from a routing LLM (matches ``router.llm``)."""
+
+    async def complete(self, system: str, messages: list[dict[str, str]]) -> str:
+        """Return the model's raw text reply."""
+        ...
+
+
+@dataclass
+class DocumentStage:
+    """Everything the benchmark learned about one document before routing.
+
+    Attributes:
+        doc_id: Corpus id.
+        page_count: Parsed page count (0 when the file could not be parsed).
+        scenario: ``A`` (bookmarks), ``B`` (heuristic), ``C`` (no structure).
+        toc: TOC entries as dicts (``section_id``, ``title``, ``level``,
+            ``page_start``, ``page_end``, ``summary``).
+        pages: One-based page text (index 0 is page 1).
+        error: Parse/rejection message when the document could not be used.
+        parse_ms: Wall time spent parsing + extracting the TOC.
+    """
+
+    doc_id: str
+    page_count: int = 0
+    scenario: str = "C"
+    toc: list[dict[str, Any]] = field(default_factory=list)
+    pages: list[str] = field(default_factory=list)
+    error: str | None = None
+    parse_ms: float = 0.0
+
+    @property
+    def toc_success(self) -> bool:
+        """True when a usable TOC (>= 3 sections) was extracted."""
+        return self.error is None and len(self.toc) >= 3
+
+    def page_range_text(self, start: int, end: int) -> str:
+        """Return the concatenated text of pages ``start..end`` (one-based, inclusive)."""
+        low = max(1, start)
+        high = min(len(self.pages), end)
+        return "\n".join(self.pages[low - 1 : high])
+
+
+def tokens_in(text: str) -> int:
+    """Approximate token count used for the token-reduction metric.
+
+    Four characters per token is the standard rough estimate for English; using a
+    single estimator for both sides keeps the *ratio* honest even if the absolute
+    count is approximate.
+    """
+    return max(1, math.ceil(len(text) / 4)) if text.strip() else 0
+
+
+def section_summary(title: str, text: str, limit: int = 320) -> str:
+    """Return a short extractive summary for a section (no model call).
+
+    Args:
+        title: Section heading.
+        text: Section body text.
+        limit: Maximum characters of the summary.
+
+    Returns:
+        One or two leading sentences, whitespace-collapsed.
+    """
+    cleaned = re.sub(r"\s+", " ", text).strip()
+    if not cleaned:
+        return ""
+    sentences: list[str] = []
+    for raw in _SENTENCE_SPLIT.split(cleaned):
+        sentence = raw.strip()
+        if len(sentence) < 25:
+            continue
+        sentences.append(sentence)
+        if sum(len(s) for s in sentences) >= limit:
+            break
+    summary = " ".join(sentences)[:limit].strip()
+    if not summary:
+        summary = cleaned[:limit]
+    if summary.lower().startswith(normalize(title)[:12]):
+        return summary
+    return summary
+
+
+def _section_dicts(entries: tuple[TocEntry, ...], pages: list[str]) -> list[dict[str, Any]]:
+    """Convert TOC entries into the dict shape the router expects, with summaries."""
+    out: list[dict[str, Any]] = []
+    for ordinal, entry in enumerate(entries, start=1):
+        body = "\n".join(pages[max(0, entry.page_start - 1) : entry.page_end])
+        out.append(
+            {
+                "section_id": f"sec_{_stable_id(entry.title, ordinal)}",
+                "title": entry.title,
+                "level": entry.level,
+                "page_start": entry.page_start,
+                "page_end": entry.page_end,
+                "summary": section_summary(entry.title, body),
+            }
+        )
+    return out
+
+
+def _stable_id(title: str, ordinal: int) -> str:
+    """Return a deterministic short section id (mirrors production's id shape)."""
+    import hashlib
+
+    digest = hashlib.sha256(f"{ordinal}:{title}".encode()).hexdigest()[:10]
+    return f"{ordinal:03d}{digest}"
+
+
+def prepare_document(doc_id: str, path: Path) -> DocumentStage:
+    """Parse a document and extract its TOC.
+
+    Args:
+        doc_id: Corpus identifier.
+        path: Path to the cached file.
+
+    Returns:
+        A :class:`DocumentStage`; parse failures are captured in ``error`` rather
+        than raised, because an angry rejection of a corrupt file is a *correct*
+        behaviour the benchmark must count.
+    """
+    started = time.perf_counter()
+    stage = DocumentStage(doc_id=doc_id)
+    data = path.read_bytes()
+    try:
+        parsed = PyMuPDFParser().parse(data)
+    except (ParseError, RuntimeError, ValueError) as exc:
+        stage.error = f"{type(exc).__name__}: {exc}"[:300]
+        stage.parse_ms = (time.perf_counter() - started) * 1000
+        return stage
+    pages = [page.text for page in parsed.pages]
+    try:
+        toc = extract_toc(parsed)
+    except Exception as exc:  # noqa: BLE001 - a TOC bug must not abort the run
+        _log.warning("%s: TOC extraction failed: %s", doc_id, exc)
+        stage.error = f"toc: {type(exc).__name__}: {exc}"[:300]
+        stage.parse_ms = (time.perf_counter() - started) * 1000
+        return stage
+    stage.page_count = parsed.page_count
+    stage.pages = pages
+    stage.scenario = toc.scenario
+    stage.toc = _section_dicts(toc.entries, pages)
+    stage.parse_ms = (time.perf_counter() - started) * 1000
+    return stage
+
+
+async def route_case(
+    stage: DocumentStage,
+    query: str,
+    llm: RouterLLMProtocol,
+    *,
+    confidence_threshold: float = 0.7,
+    max_sections: int = 3,
+) -> dict[str, Any]:
+    """Route one query against one document through the production router package.
+
+    Args:
+        stage: The prepared document (must have a TOC).
+        query: The benchmark question.
+        llm: Routing LLM implementation.
+        confidence_threshold: High-confidence inclusion threshold.
+        max_sections: Maximum sections to return.
+
+    Returns:
+        The router output dict plus ``ms`` (wall time) and ``routed_ids``.
+    """
+    from router import route as route_query
+
+    started = time.perf_counter()
+    output = await route_query(
+        query,
+        stage.doc_id,
+        stage.toc,
+        tenant_id="benchmark",
+        llm=llm,
+        confidence_threshold=confidence_threshold,
+        max_sections=max_sections,
+    )
+    elapsed = (time.perf_counter() - started) * 1000
+    # RouterOutput carries parallel lists: ids, page ranges, confidences.
+    ids = [str(section_id) for section_id in output.get("relevant_sections", [])]
+    confidences = [float(value) for value in output.get("confidence", [])]
+    ranges = [list(pair) for pair in output.get("page_ranges", [])]
+    merged = []
+    for index, section_id in enumerate(ids):
+        merged.append(
+            {
+                "section_id": section_id,
+                "confidence": confidences[index] if index < len(confidences) else 0.0,
+                "page_range": ranges[index] if index < len(ranges) else [],
+            }
+        )
+    output["routed_ids"] = ids
+    output["routed_sections"] = merged
+    output["ms"] = round(elapsed, 2)
+    return output
+
+
+def toc_records(stage: DocumentStage) -> dict[str, Any]:
+    """Return the document's sections as ``SectionRecord`` objects keyed by id."""
+    from backend.app.api.interfaces import SectionRecord
+
+    records: dict[str, SectionRecord] = {}
+    for section in stage.toc:
+        section_id = str(section["section_id"])
+        records[section_id] = SectionRecord(
+            section_id=section_id,
+            tenant_id="benchmark",
+            title=str(section["title"]),
+            level=int(section.get("level", 1)),
+            page_start=int(section["page_start"]),
+            page_end=int(section["page_end"]),
+            summary=str(section.get("summary", "")),
+        )
+    return records
+
+
+def section_evidence(stage: DocumentStage, query: str) -> dict[str, float]:
+    """Score every section of the document against the query (BM25, no vectors).
+
+    Mirrors the production ``section_scorer`` hook: it looks at the section's real
+    body text, not just the TOC digest, which is what lets evidence recover a
+    section whose vocabulary never appears in the title or summary.
+
+    Args:
+        stage: Prepared document.
+        query: The user query.
+
+    Returns:
+        ``{section_id: score}`` normalised to ``[0, 1]`` by the best score.
+    """
+    from retrieval.lexical import BM25Index, tokenize
+
+    chunks: list[dict[str, object]] = []
+    for section in stage.toc:
+        body = stage.page_range_text(int(section["page_start"]), int(section["page_end"]))
+        chunks.append(
+            {
+                "chunk_id": str(section["section_id"]),
+                "section_id": str(section["section_id"]),
+                "page": int(section["page_start"]),
+                # Title repeated: a heading hit is the strongest structural signal.
+                "text": " ".join([str(section["title"])] * 3) + " " + body,
+            }
+        )
+    if not chunks:
+        return {}
+    index = BM25Index.from_chunks(chunks)
+    hits = index.score(tokenize(query))
+    if not hits:
+        return {}
+    best = hits[0].score or 1.0
+    return {hit.chunk_id: float(hit.score) / best for hit in hits}
+
+
+def fuse_with_evidence(
+    stage: DocumentStage,
+    query: str,
+    output: dict[str, Any],
+    *,
+    confidence_threshold: float = 0.7,
+    max_sections: int = 3,
+) -> list[dict[str, Any]]:
+    """Apply the production evidence-fusion step to a router output.
+
+    This calls the *shipped* functions
+    (``backend.app.adapters.router._routed_sections_from_output`` and
+    ``_fuse_evidence``) so the benchmark measures the real ``/v1/route``
+    behaviour rather than a benchmark-only re-implementation.
+
+    Args:
+        stage: Prepared document.
+        query: The user query.
+        output: The router output dict.
+        confidence_threshold: Inclusion threshold passed to the fusion step.
+        max_sections: Maximum sections after fusion.
+
+    Returns:
+        Fused sections as dicts (``section_id``, ``confidence``).
+    """
+    from retrieval.query import tokenize
+
+    from backend.app.adapters.router import (
+        _fuse_evidence,
+        _routed_sections_from_output,
+    )
+
+    records = toc_records(stage)
+    routed = _routed_sections_from_output(output, records, stage.doc_id)
+    evidence = section_evidence(stage, query)
+    if not evidence:
+        return [{"section_id": item.section_id, "confidence": item.confidence} for item in routed]
+    fused = _fuse_evidence(
+        routed,
+        evidence,
+        records,
+        stage.doc_id,
+        confidence_threshold,
+        max_sections,
+        query_terms=frozenset(tokenize(query)),
+    )
+    return [{"section_id": item.section_id, "confidence": item.confidence} for item in fused]
+
+
+def scope_text(stage: DocumentStage, routed_ids: list[str]) -> str:
+    """Return the concatenated text of the routed sections.
+
+    Args:
+        stage: Prepared document.
+        routed_ids: Section ids selected by the router.
+
+    Returns:
+        The routed scope text (empty when nothing was routed).
+    """
+    by_id = {str(section["section_id"]): section for section in stage.toc}
+    chunks: list[str] = []
+    for section_id in routed_ids:
+        section = by_id.get(section_id)
+        if section is None:
+            continue
+        chunks.append(
+            stage.page_range_text(int(section["page_start"]), int(section["page_end"]))
+        )
+    return "\n".join(chunks)
+
+
+REFUSAL_MARKERS: tuple[str, ...] = (
+    "no answer is asserted",
+    "no section met the routing confidence threshold",
+    "no passage text was available",
+)
+"""Phrases the production extractive generator emits when it declines to answer.
+
+Kept in sync with ``backend/app/adapters/generation.py``; a refusal is the
+*correct* output for an unanswerable question, so it must be detectable.
+"""
+
+
+async def generate_answer(
+    stage: DocumentStage,
+    question: str,
+    routed: list[dict[str, Any]],
+) -> tuple[str, bool]:
+    """Answer a question with the production extractive generator.
+
+    The same ``ExtractiveGenerationLLM`` that serves ``POST /v1/answer`` in
+    offline mode is used here, so the benchmark measures the shipped answer path
+    rather than a benchmark-only reader.
+
+    Args:
+        stage: Prepared document.
+        question: The benchmark question.
+        routed: Router output ``routed_sections`` entries (id + confidence).
+
+    Returns:
+        ``(answer_text, refused)``.
+    """
+    from backend.app.adapters.generation import ExtractiveGenerationLLM
+    from backend.app.api.interfaces import RoutedSection
+
+    by_id = {str(section["section_id"]): section for section in stage.toc}
+    sections: list[RoutedSection] = []
+    for entry in routed:
+        section_id = str(entry.get("section_id", ""))
+        record = by_id.get(section_id)
+        if record is None:
+            continue
+        sections.append(
+            RoutedSection(
+                section_id=section_id,
+                title=str(record["title"]),
+                page_start=int(record["page_start"]),
+                page_end=int(record["page_end"]),
+                confidence=float(entry.get("confidence", 0.0) or 0.0),
+                document_id=stage.doc_id,
+                context=stage.page_range_text(
+                    int(record["page_start"]), int(record["page_end"])
+                ),
+            )
+        )
+    import os
+
+    generator = ExtractiveGenerationLLM(
+        min_query_coverage=float(os.environ.get("EXTRACTIVE_MIN_QUERY_COVERAGE", "0") or 0)
+    )
+    fragments = [chunk async for chunk in generator.stream_answer(question, sections)]
+    text = "".join(fragments).strip()
+    refused = any(marker in text.lower() for marker in REFUSAL_MARKERS)
+    return text, refused
+
+
+def score_answer(case: Any, answer: str, refused: bool) -> dict[str, Any]:
+    """Score a generated answer against the case ground truth.
+
+    Args:
+        case: The :class:`benchmark.questions.QuestionCase`.
+        answer: Generated answer text.
+        refused: True when the generator declined to assert an answer.
+
+    Returns:
+        ``{"correct": bool, "refused": bool, "reason": str}``.
+    """
+    if case.qtype in {"unanswerable", "negation"}:
+        return {
+            "correct": refused,
+            "refused": refused,
+            "reason": "refused" if refused else "answered_an_unanswerable",
+        }
+    if refused:
+        return {"correct": False, "refused": True, "reason": "refused_answerable"}
+    answer_norm = normalize(answer)
+    missing = [kw for kw in case.expected_keywords if kw not in answer_norm]
+    covered = 1 - len(missing) / max(1, len(case.expected_keywords))
+    answer_span = str(case.meta.get("answer_span", ""))
+    span_hit = bool(answer_span) and normalize(answer_span) in answer_norm
+    correct = span_hit or covered >= 0.7
+    return {
+        "correct": correct,
+        "refused": False,
+        "reason": "span" if span_hit else f"keyword_coverage={covered:.2f}",
+    }
+
+
+def snippet_in_scope(case: Any, scope: str) -> bool:
+    """Return True when the expected snippet's keywords are present in the scope."""
+    if not case.expected_keywords:
+        return False
+    scope_norm = normalize(scope)
+    hits = sum(1 for kw in case.expected_keywords if kw in scope_norm)
+    return hits / len(case.expected_keywords) >= 0.7
+
+
+@dataclass
+class CaseOutcome:
+    """The measured outcome of one benchmark case."""
+
+    case_id: str
+    doc_id: str
+    qtype: str
+    mode: str
+    domain: str
+    language: str
+    question: str
+    fallback: bool
+    routed_ids: list[str]
+    recall_at_1: bool = False
+    recall_at_3: bool = False
+    coverage: float = 0.0
+    snippet_hit: bool = False
+    correct: bool = False
+    refused: bool = False
+    reason: str = ""
+    route_ms: float = 0.0
+    scope_tokens: int = 0
+    full_tokens: int = 0
+    answer: str = ""
+
+    @property
+    def answerable(self) -> bool:
+        """True for cases that have a ground-truth section."""
+        return self.qtype not in {"unanswerable", "negation"}
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return the JSON form of the outcome."""
+        return {
+            "case_id": self.case_id,
+            "doc_id": self.doc_id,
+            "qtype": self.qtype,
+            "mode": self.mode,
+            "domain": self.domain,
+            "language": self.language,
+            "question": self.question,
+            "fallback": self.fallback,
+            "routed_ids": self.routed_ids,
+            "recall_at_1": self.recall_at_1,
+            "recall_at_3": self.recall_at_3,
+            "coverage": round(self.coverage, 3),
+            "snippet_hit": self.snippet_hit,
+            "correct": self.correct,
+            "refused": self.refused,
+            "reason": self.reason,
+            "route_ms": self.route_ms,
+            "scope_tokens": self.scope_tokens,
+            "full_tokens": self.full_tokens,
+            "answer": self.answer[:400],
+        }

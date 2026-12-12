@@ -1,0 +1,272 @@
+[
+  {
+    "doc_id": "arxiv-attention",
+    "page_count": 15,
+    "scenario": "A",
+    "sections": 22,
+    "toc_success": true,
+    "parse_ms": 1426.9,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-bert",
+    "page_count": 16,
+    "scenario": "B",
+    "sections": 41,
+    "toc_success": true,
+    "parse_ms": 445.1,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-bart",
+    "page_count": 13,
+    "scenario": "A",
+    "sections": 3,
+    "toc_success": true,
+    "parse_ms": 362.5,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-electra",
+    "page_count": 16,
+    "scenario": "A",
+    "sections": 13,
+    "toc_success": true,
+    "parse_ms": 3263.4,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-longformer",
+    "page_count": 5,
+    "scenario": "A",
+    "sections": 8,
+    "toc_success": true,
+    "parse_ms": 389.3,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-rag",
+    "page_count": 19,
+    "scenario": "A",
+    "sections": 29,
+    "toc_success": true,
+    "parse_ms": 1014.0,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-ddpm",
+    "page_count": 25,
+    "scenario": "A",
+    "sections": 18,
+    "toc_success": true,
+    "parse_ms": 787.6,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-vit",
+    "page_count": 22,
+    "scenario": "A",
+    "sections": 30,
+    "toc_success": true,
+    "parse_ms": 1262.3,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-lora",
+    "page_count": 18,
+    "scenario": "B",
+    "sections": 27,
+    "toc_success": true,
+    "parse_ms": 622.6,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-minilm",
+    "page_count": 87,
+    "scenario": "A",
+    "sections": 44,
+    "toc_success": true,
+    "parse_ms": 2904.5,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-mixtral",
+    "page_count": 13,
+    "scenario": "A",
+    "sections": 10,
+    "toc_success": true,
+    "parse_ms": 3663.8,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-llama3",
+    "page_count": 15,
+    "scenario": "A",
+    "sections": 9,
+    "toc_success": true,
+    "parse_ms": 230.1,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-llama2",
+    "page_count": 27,
+    "scenario": "B",
+    "sections": 38,
+    "toc_success": true,
+    "parse_ms": 296.6,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-flan",
+    "page_count": 42,
+    "scenario": "A",
+    "sections": 23,
+    "toc_success": true,
+    "parse_ms": 363.4,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-treeofthoughts",
+    "page_count": 14,
+    "scenario": "A",
+    "sections": 14,
+    "toc_success": true,
+    "parse_ms": 203.9,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-chainofthought",
+    "page_count": 43,
+    "scenario": "A",
+    "sections": 35,
+    "toc_success": true,
+    "parse_ms": 637.3,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-deepseekmath",
+    "page_count": 44,
+    "scenario": "A",
+    "sections": 76,
+    "toc_success": true,
+    "parse_ms": 2685.3,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-videopoet",
+    "page_count": 40,
+    "scenario": "A",
+    "sections": 24,
+    "toc_success": true,
+    "parse_ms": 3016.4,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-gpt4tech",
+    "page_count": 4,
+    "scenario": "A",
+    "sections": 2,
+    "toc_success": false,
+    "parse_ms": 85.5,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-evm",
+    "page_count": 9,
+    "scenario": "A",
+    "sections": 15,
+    "toc_success": true,
+    "parse_ms": 123.7,
+    "error": null
+  },
+  {
+    "doc_id": "gov-nist-sp800-53",
+    "page_count": 492,
+    "scenario": "A",
+    "sections": 357,
+    "toc_success": true,
+    "parse_ms": 12863.1,
+    "error": null
+  },
+  {
+    "doc_id": "gov-nist-ai-rmf",
+    "page_count": 48,
+    "scenario": "A",
+    "sections": 30,
+    "toc_success": true,
+    "parse_ms": 2774.8,
+    "error": null
+  },
+  {
+    "doc_id": "gov-nist-fips140",
+    "page_count": 11,
+    "scenario": "A",
+    "sections": 26,
+    "toc_success": true,
+    "parse_ms": 123.9,
+    "error": null
+  },
+  {
+    "doc_id": "gov-nist-sp800-63b",
+    "page_count": 80,
+    "scenario": "A",
+    "sections": 120,
+    "toc_success": true,
+    "parse_ms": 1215.0,
+    "error": null
+  },
+  {
+    "doc_id": "gov-nist-sp800-57",
+    "page_count": 171,
+    "scenario": "A",
+    "sections": 190,
+    "toc_success": true,
+    "parse_ms": 2119.0,
+    "error": null
+  },
+  {
+    "doc_id": "gov-nist-csf",
+    "page_count": 55,
+    "scenario": "B",
+    "sections": 26,
+    "toc_success": true,
+    "parse_ms": 726.1,
+    "error": null
+  },
+  {
+    "doc_id": "gov-rbi-prudential",
+    "page_count": 1,
+    "scenario": "B",
+    "sections": 1,
+    "toc_success": false,
+    "parse_ms": 30.4,
+    "error": null
+  },
+  {
+    "doc_id": "gov-cfr-title21",
+    "page_count": 776,
+    "scenario": "B",
+    "sections": 211,
+    "toc_success": true,
+    "parse_ms": 21938.7,
+    "error": null
+  },
+  {
+    "doc_id": "rfc-9110",
+    "page_count": 194,
+    "scenario": "A",
+    "sections": 311,
+    "toc_success": true,
+    "parse_ms": 1856.0,
+    "error": null
+  },
+  {
+    "doc_id": "irs-p17",
+    "page_count": 142,
+    "scenario": "A",
+    "sections": 122,
+    "toc_success": true,
+    "parse_ms": 4800.3,
+    "error": null
+  }
+]

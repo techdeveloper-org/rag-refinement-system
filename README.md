@@ -9,8 +9,10 @@
 
 > **Smart Context RAG Optimizer** — a document-structure-aware retrieval layer
 > that routes each query to the relevant document sections *before* vector
-> search, cutting context tokens by a verified **40–70%** while improving answer
-> accuracy and interpretability.
+> search. On the real-document benchmark it sends a **median 83.8% fewer tokens**
+> to the generator than full-document retrieval (p10 53.1%, p90 97.7%, n=156,
+> offline providers) — see `docs/saas/evidence/01_quality/` for the measurement,
+> the provider triple and the limitations.
 
 Standard RAG searches the whole document for every query, drowning the model in noise. This system reads the document's structure (Table of Contents) first, routes the query to the sections that actually matter, and retrieves only from there — less noise, fewer tokens, more accurate and *explainable* answers.
 
@@ -83,7 +85,7 @@ Full product context: **[PRD.md](./PRD.md)** · Requirements: **[SRS.md](./SRS.m
 | Frontend personal tool (React + Vite SPA, 48 vitest tests) | Implemented |
 | Hallucination gate | NLI = 1.0, FactScore = 1.0 |
 | QA pipeline | **389 Python tests pass**; coverage gate **≥ 80% enforced in CI** (currently ~82%); DRE = 1.0 |
-| Production-corpus testing | **30 real internet PDFs (~75 MB) validated** — TOC extraction 30/30, quality eval **9/9 gates**, adversarial matrix (injection, isolation, multilingual, malformed PDFs) — see `e2e/prodtest/` |
+| Production-corpus testing | **30 real internet PDFs validated** — engineering gates (contracts, auth, isolation, adversarial matrix) all pass: see `e2e/prodtest/reports/live_scenarios.json`. Retrieval-quality gates are measured separately by `make benchmark` and are **NOT met yet** on the offline providers (recall@3 0.678, fallback 0.138, answer correctness 0.678); see `docs/saas/evidence/01_quality/NEXT_STEPS.md`. A real-provider run is required and cannot be produced without API keys. |
 | Security audit | **APPROVED** — 0 unresolved findings |
 | Reliability gate | **RS = 1.0** — deploy authorized |
 | Production deploy config | Production-ready compose + k8s manifests + runbook |
@@ -673,7 +675,7 @@ Your app:
 
 3. **Pass the filtered chunks to your generation layer** as normal — no other changes.
 
-The routing call adds ~300ms (LLM call to Claude 3 Haiku) but saves 40–70% of the retrieval and generation context, yielding a net latency reduction on any question that maps to a clear document section.
+The routing call adds ~300–600ms (one Claude Haiku call) but removes a median 83.8% of the retrieval and generation context (measured offline; re-measure with your provider), yielding a net latency reduction on any question that maps to a clear document section.
 
 ---
 

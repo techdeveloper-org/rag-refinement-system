@@ -1,0 +1,56 @@
+# Model price table (USD per 1,000,000 tokens).
+#
+# Used by `backend/app/providers/pricing.py` to turn measured token counts into a
+# per-request cost in the usage ledger (ADR-0005, ADR-0009). Prices are DATA, never
+# code: a price change is a config change plus a redeploy, and every ledger row
+# keeps the price version it was costed with (`price_version`), so historical
+# margins stay reproducible.
+#
+# IMPORTANT: these are list prices published by the vendors at the time of writing.
+# `verified: false` means the number was NOT re-checked against the vendor page in
+# this environment (no vendor console access); re-verify before invoicing.
+schema_version: 1
+currency: USD
+unit: per_1m_tokens
+verified: false
+retrieved: "2026-02-11"
+
+models:
+  claude-3-haiku-20240307:
+    input: 0.25
+    output: 1.25
+    notes: "routing model (ADR-1); cheapest Claude tier"
+  claude-opus-4-8:
+    input: 15.00
+    output: 75.00
+    notes: "GENERATION_MODEL default; most expensive tier - see UNIT_ECONOMICS"
+  claude-sonnet-4-5:
+    input: 3.00
+    output: 15.00
+    notes: "recommended default for the Pro/Growth tiers"
+  text-embedding-3-small:
+    input: 0.02
+    output: 0.0
+    notes: "embedding model (ADR-6 primary)"
+  text-embedding-3-large:
+    input: 0.13
+    output: 0.0
+  bge-m3:
+    input: 0.0
+    output: 0.0
+    notes: "self-hosted fallback; compute cost only, no per-token charge"
+  deepseek-chat:
+    input: 0.27
+    output: 1.10
+    notes: "OpenAI-compatible router/generation option (data leaves to China - see DECISIONS ADR-0012)"
+  deepseek-reasoner:
+    input: 0.55
+    output: 2.19
+  gemini-2.5-flash:
+    input: 0.30
+    output: 2.50
+    notes: "Q&A dataset generator (STORY-039)"
+
+fallbacks:
+  _default_input: 15.00
+  _default_output: 75.00

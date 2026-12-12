@@ -32,3 +32,21 @@ e2e-local:
 # Fetch + hash-verify the real-PDF corpus used by e2e/run_eval.py.
 e2e-fixtures:
 	python e2e/fetch_fixtures.py
+
+# ---------------------------------------------------------------------------
+# Real-document benchmark (the "web-data testing system"). See
+# docs/saas/RUN_BENCHMARK.md. Corpus files are downloaded to .cache/corpus and
+# are never committed; the manifest pins URL + licence + SHA-256.
+# ---------------------------------------------------------------------------
+corpus:
+	python -m e2e.corpus.build_manifest 2>/dev/null || python e2e/corpus/build_manifest.py
+	python -m benchmark.fetch --pin
+
+benchmark:
+	python -m benchmark.runner --split heldout --out docs/saas/evidence/benchmark
+
+benchmark-quick:
+	python -m benchmark.runner --split dev --limit 10 --out docs/saas/evidence/benchmark-quick
+
+benchmark-all:
+	python -m benchmark.runner --split all --out docs/saas/evidence/benchmark-all

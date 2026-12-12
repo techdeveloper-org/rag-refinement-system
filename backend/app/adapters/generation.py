@@ -291,13 +291,24 @@ class ExtractiveGenerationLLM:
     _MAX_SENTENCES = 6
     _TOKEN_DELAY_SECONDS = 0.0
 
-    def __init__(self, max_sentences: int = _MAX_SENTENCES) -> None:
+    def __init__(
+        self,
+        max_sentences: int = _MAX_SENTENCES,
+        min_query_coverage: float = 0.0,
+    ) -> None:
         """Initialize the extractive generator.
 
         Args:
             max_sentences: Maximum evidence sentences to include in an answer.
+            min_query_coverage: Fraction of the query's distinct content terms the
+                chosen evidence must cover before an answer is asserted. ``0.0``
+                (default) keeps the historical behaviour: any grounded sentence is
+                enough. Raising it trades answer recall for abstention precision,
+                which is the lever measured in
+                ``docs/saas/evidence/01_quality`` for unanswerable questions.
         """
         self._max_sentences = max_sentences
+        self._min_query_coverage = min_query_coverage
 
     @staticmethod
     def _terms(text: str) -> set[str]:
@@ -367,6 +378,15 @@ class ExtractiveGenerationLLM:
         """
         query_terms = self._terms(query)
         candidates = self._candidate_sentences(sections)
+        coverage_rejected = False
+        if candidates and self._min_query_coverage > 0.0:
+            covered: set[str] = set()
+            for _, sentence, *_ in candidates:
+                covered |= query_terms & self._terms(sentence)
+            coverage = len(covered) / max(1, len(query_terms))
+            if coverage < self._min_query_coverage:
+                candidates = []
+                coverage_rejected = True
         if candidates:
             document_frequency: dict[str, int] = {}
             for _, sentence, *_ in candidates:
@@ -417,6 +437,13 @@ class ExtractiveGenerationLLM:
                 "All statements above are extracted verbatim from the retrieved "
                 "sections; no content outside the routed scope was used."
             )
+        elif sections and coverage_rejected:
+            answer_parts = [
+                "The retrieved passages do not cover enough of the question to "
+                "answer it confidently, so no answer is asserted rather than "
+                "fabricating one.",
+                "Try a more specific question about the routed sections.",
+            ]
         elif sections:
             scope = "; ".join(
                 f"{section.title} (pp. {section.page_start}-{section.page_end})"

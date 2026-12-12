@@ -1,0 +1,791 @@
+"""Benchmark CLI: measure the pipeline on real public documents.
+
+Produces, per run, in ``--out``:
+
+* ``report.md``    — human-readable report with 95 % CIs, gate table, per-domain
+                     and per-question-type breakdowns, and the provider triple;
+* ``results.json`` — every case outcome (machine readable);
+* ``failures.csv`` — one row per failing case, for the failure taxonomy;
+* ``stages.json``  — per-document parse/TOC stage table.
+
+The report always records which providers produced the numbers, because an
+offline number must never be mistaken for a real-provider number (ADR-0004).
+
+Usage:
+    python -m benchmark.runner --split heldout
+    python -m benchmark.runner --split dev --limit 10
+    python -m benchmark.runner --split all --out docs/saas/evidence/benchmark/x
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import csv
+import json
+import os
+import platform
+import statistics
+import sys
+import time
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from benchmark.manifest import CorpusManifest, corpus_cache_dir
+from benchmark.metrics import Estimate, mcnemar, proportion
+from benchmark.questions import QuestionCase, build_cases, foreign_entities_for
+from benchmark.split import assign, documents_in
+from benchmark.stages import (
+    CaseOutcome,
+    DocumentStage,
+    fuse_with_evidence,
+    generate_answer,
+    prepare_document,
+    route_case,
+    score_answer,
+    snippet_in_scope,
+    tokens_in,
+)
+
+__all__ = ["GATES", "build_router_llm", "run_benchmark"]
+
+GATES: tuple[tuple[str, float, str], ...] = (
+    ("toc_success", 0.95, ">="),
+    ("recall_at_3", 0.85, ">="),
+    ("recall_at_1", 0.65, ">="),
+    ("fallback_rate", 0.20, "<="),
+    ("answer_correctness", 0.80, ">="),
+    ("refusal_rate", 0.85, ">="),
+)
+"""Section 6 gates this harness can measure offline, with their thresholds."""
+
+
+def _prompt_version() -> str:
+    """Return the router prompt version (recorded in every report)."""
+    try:
+        from router.prompts import PROMPT_VERSION
+
+        return str(PROMPT_VERSION)
+    except Exception:  # noqa: BLE001 - older prompt module has no version
+        return "unversioned"
+
+
+def build_router_llm(
+    provider: str | None = None,
+    confidence_mode: str = "relative",
+) -> Any:
+    """Build the routing LLM for the benchmark.
+
+    Args:
+        provider: ``offline`` (deterministic), ``anthropic`` or ``openai_compat``.
+            Defaults to ``$LLM_PROVIDER`` and then ``offline``.
+        confidence_mode: Offline-router calibration mode (``relative`` or
+            ``absolute``); ignored by hosted providers, which return their own
+            confidences.
+
+    Returns:
+        An object implementing the ``RouterLLM`` protocol.
+    """
+    chosen = (provider or os.environ.get("LLM_PROVIDER") or "offline").strip().lower()
+    if chosen in {"offline", "deterministic", "local"}:
+        from router.local_llm import HeuristicRouterLLM
+
+        return HeuristicRouterLLM(confidence_mode=confidence_mode)
+    if chosen in {"openai_compat", "openai-compat", "deepseek", "openai"}:
+        from backend.app.providers.openai_compat import OpenAICompatChatLLM
+
+        return OpenAICompatChatLLM.router()
+    if chosen == "anthropic":
+        from router.llm import ClaudeHaikuRouterLLM
+
+        return ClaudeHaikuRouterLLM()
+    raise ValueError(f"unknown LLM provider: {chosen!r}")
+
+
+@dataclass
+class RunConfig:
+    """Configuration for one benchmark run."""
+
+    split: str = "heldout"
+    out: Path = Path("docs/saas/evidence/benchmark/latest")
+    llm_provider: str = ""
+    embedding_provider: str = ""
+    limit: int | None = None
+    per_doc: int = 8
+    max_sections: int = 3
+    modes: tuple[str, ...] = ("router_only", "evidence")
+    confidence_mode: str = "relative"
+
+
+def _resolve_documents(
+    manifest: CorpusManifest,
+    cache: Path,
+) -> tuple[list[tuple[str, Path]], list[str]]:
+    """Return ``(available, missing)`` cached document paths."""
+    available: list[tuple[str, Path]] = []
+    missing: list[str] = []
+    for entry in manifest.entries:
+        candidate = cache / entry.filename
+        if candidate.is_file():
+            available.append((entry.id, candidate))
+        else:
+            missing.append(entry.id)
+    return available, missing
+
+
+def _percentile(values: list[float], fraction: float) -> float:
+    """Return a nearest-rank percentile of ``values`` (0.0 when empty)."""
+    if not values:
+        return 0.0
+    ordered = sorted(values)
+    index = min(len(ordered) - 1, max(0, int(round(fraction * (len(ordered) - 1)))))
+    return ordered[index]
+
+
+def _rate(outcomes: list[CaseOutcome], attribute: str) -> Estimate:
+    """Return the proportion of ``outcomes`` where ``attribute`` is truthy."""
+    return proportion(sum(1 for outcome in outcomes if getattr(outcome, attribute)), len(outcomes))
+
+
+async def _route_all(
+    stages: dict[str, DocumentStage],
+    cases: list[QuestionCase],
+    domains: dict[str, str],
+    llm: Any,
+    config: RunConfig,
+    mode: str = "router_only",
+) -> list[CaseOutcome]:
+    """Route, retrieve and answer every case, returning measured outcomes.
+
+    Args:
+        stages: Prepared documents by id.
+        cases: The question set.
+        domains: Document id -> domain, used for the breakdown.
+        llm: Routing LLM.
+        config: Run configuration.
+        mode: ``router_only`` (raw router graph) or ``evidence`` (router plus the
+            shipped lexical-evidence fusion that ``/v1/route`` applies).
+    """
+    outcomes: list[CaseOutcome] = []
+    for index, case in enumerate(cases, start=1):
+        stage = stages[case.doc_id]
+        if not stage.toc:
+            continue
+        route = await route_case(
+            stage,
+            case.question,
+            llm,
+            max_sections=config.max_sections,
+        )
+        if mode == "evidence":
+            fused = fuse_with_evidence(
+                stage,
+                case.question,
+                route,
+                max_sections=config.max_sections,
+            )
+            route["routed_sections"] = fused
+            routed_ids = [item["section_id"] for item in fused]
+            route["fallback"] = not routed_ids
+        else:
+            routed_ids = list(route.get("routed_ids", []))
+        full_text = "\n".join(stage.pages)
+        scope = "\n".join(
+            stage.page_range_text(int(section["page_start"]), int(section["page_end"]))
+            for section in stage.toc
+            if str(section["section_id"]) in set(routed_ids)
+        )
+        answer, refused = await generate_answer(
+            stage, case.question, list(route.get("routed_sections", []))
+        )
+        scored = score_answer(case, answer, refused)
+        expected = set(case.expected_section_ids)
+        recall1 = bool(expected) and bool(expected & set(routed_ids[:1]))
+        recall3 = bool(expected) and bool(expected & set(routed_ids[:3]))
+        coverage = (
+            len(expected & set(routed_ids)) / len(expected) if expected else 0.0
+        )
+        outcomes.append(
+            CaseOutcome(
+                case_id=case.case_id,
+                doc_id=case.doc_id,
+                qtype=case.qtype,
+                mode=mode,
+                domain=domains.get(case.doc_id, "unknown"),
+                language=case.language,
+                question=case.question,
+                fallback=bool(route.get("fallback")),
+                routed_ids=routed_ids,
+                recall_at_1=recall1,
+                recall_at_3=recall3,
+                coverage=coverage,
+                snippet_hit=snippet_in_scope(case, scope),
+                correct=bool(scored["correct"]),
+                refused=bool(scored["refused"]),
+                reason=str(scored["reason"]),
+                route_ms=float(route.get("ms", 0.0)),
+                scope_tokens=tokens_in(scope),
+                full_tokens=tokens_in(full_text),
+                answer=answer,
+            )
+        )
+        if index % 25 == 0:
+            print(f"  … {index}/{len(cases)} cases", flush=True)
+    return outcomes
+
+
+def _token_reduction(outcomes: list[CaseOutcome]) -> dict[str, float]:
+    """Return the token-reduction distribution (scope vs full document)."""
+    ratios = [
+        outcome.scope_tokens / outcome.full_tokens
+        for outcome in outcomes
+        if outcome.full_tokens > 0 and outcome.scope_tokens > 0
+    ]
+    if not ratios:
+        return {"median_reduction": 0.0, "p10": 0.0, "p90": 0.0, "n": 0}
+    reductions = [1.0 - ratio for ratio in ratios]
+    return {
+        "median_reduction": statistics.median(reductions),
+        "p10": _percentile(reductions, 0.10),
+        "p90": _percentile(reductions, 0.90),
+        "n": len(reductions),
+    }
+
+
+def _subset(outcomes: list[CaseOutcome], **filters: str) -> list[CaseOutcome]:
+    """Return outcomes matching every ``field == value`` filter."""
+    selected = outcomes
+    for field, value in filters.items():
+        selected = [item for item in selected if getattr(item, field) == value]
+    return selected
+
+
+def _summary_block(outcomes: list[CaseOutcome]) -> dict[str, Any]:
+    """Build the metric block for a list of outcomes."""
+    answerable = [item for item in outcomes if item.answerable]
+    refusal_cases = [item for item in outcomes if item.qtype in {"unanswerable", "negation"}]
+    route_ms = [item.route_ms for item in outcomes]
+    reduction = _token_reduction(outcomes)
+    return {
+        "cases": len(outcomes),
+        "answerable": len(answerable),
+        "refusal_cases": len(refusal_cases),
+        "recall_at_1": _rate(answerable, "recall_at_1").as_dict(),
+        "recall_at_3": _rate(answerable, "recall_at_3").as_dict(),
+        "fallback_rate": _rate(outcomes, "fallback").as_dict(),
+        "snippet_hit_rate": _rate(answerable, "snippet_hit").as_dict(),
+        "answer_correctness": _rate(answerable, "correct").as_dict(),
+        "refusal_rate": _rate(refusal_cases, "correct").as_dict(),
+        "route_ms_p50": _percentile(route_ms, 0.50),
+        "route_ms_p95": _percentile(route_ms, 0.95),
+        "token_reduction": reduction,
+    }
+
+
+def _compare_modes(per_mode: dict[str, list[CaseOutcome]]) -> dict[str, Any]:
+    """Compare routing modes pairwise with McNemar on paired outcomes.
+
+    Args:
+        per_mode: ``mode -> outcomes`` for the same case set.
+
+    Returns:
+        ``{"baseline": ..., "candidate": ..., "recall_at_3": {...}, ...}``.
+    """
+    if len(per_mode) < 2:
+        return {}
+    modes = list(per_mode)
+    baseline, candidate = modes[0], modes[1]
+    base_by_case = {item.case_id: item for item in per_mode[baseline]}
+    cand_by_case = {item.case_id: item for item in per_mode[candidate]}
+    shared = sorted(set(base_by_case) & set(cand_by_case))
+    result: dict[str, Any] = {"baseline": baseline, "candidate": candidate, "n": len(shared)}
+    for metric in ("recall_at_1", "recall_at_3", "correct"):
+        base_values = [bool(getattr(base_by_case[case_id], metric)) for case_id in shared]
+        cand_values = [bool(getattr(cand_by_case[case_id], metric)) for case_id in shared]
+        result[metric] = {
+            "baseline": round(sum(base_values) / max(1, len(shared)), 4),
+            "candidate": round(sum(cand_values) / max(1, len(shared)), 4),
+            "mcnemar": mcnemar(base_values, cand_values),
+        }
+    return result
+
+
+def _fmt(estimate: dict[str, Any]) -> str:
+    """Format a proportion dict for the markdown table."""
+    return (
+        f"{estimate['p']:.3f} ({estimate['successes']}/{estimate['n']}) "
+        f"[{estimate['ci95_low']:.3f}, {estimate['ci95_high']:.3f}]"
+    )
+
+
+def _gate_rows(summary: dict[str, Any]) -> list[tuple[str, str, str, str]]:
+    """Return ``(gate, target, measured, verdict)`` rows for the gate table."""
+    measured = {
+        "toc_success": summary.get("toc_success_rate", {}),
+        "recall_at_3": summary["recall_at_3"],
+        "recall_at_1": summary["recall_at_1"],
+        "fallback_rate": summary["fallback_rate"],
+        "answer_correctness": summary["answer_correctness"],
+        "refusal_rate": summary["refusal_rate"],
+    }
+    rows: list[tuple[str, str, str, str]] = []
+    for name, threshold, direction in GATES:
+        block = measured.get(name) or {}
+        if not block or not block.get("n"):
+            rows.append((name, f"{direction} {threshold:.2f}", "not measured", "N/A"))
+            continue
+        value = float(block["p"])
+        passed = value >= threshold if direction == ">=" else value <= threshold
+        rows.append(
+            (
+                name,
+                f"{direction} {threshold:.2f}",
+                _fmt(block),
+                "PASS" if passed else "FAIL",
+            )
+        )
+    return rows
+
+
+def _write_report(
+    out: Path,
+    config: RunConfig,
+    manifest: CorpusManifest,
+    stage_table: list[dict[str, Any]],
+    summary: dict[str, Any],
+    breakdown: dict[str, Any],
+    outcomes: list[CaseOutcome],
+    missing: list[str],
+    elapsed: float,
+) -> None:
+    """Write ``report.md``, ``results.json``, ``failures.csv`` and ``stages.json``."""
+    out.mkdir(parents=True, exist_ok=True)
+    provider_triple = {
+        "llm_provider": config.llm_provider or "offline",
+        "embedding_provider": config.embedding_provider or "not_used_in_this_run",
+        "answer_generator": "ExtractiveGenerationLLM (offline, deterministic)",
+        "router_prompt_version": _prompt_version(),
+    }
+    lines: list[str] = [
+        "# Benchmark report",
+        "",
+        f"- Generated: {datetime.now(UTC).isoformat(timespec='seconds')}",
+        f"- Split: **{config.split}** (frozen by document, see `benchmark/split.py`)",
+        f"- Corpus entries in manifest: {len(manifest)}; used in this run: "
+        f"{len(stage_table)}; missing from cache: {len(missing)}",
+        f"- Wall time: {elapsed:.1f}s",
+        f"- Python: {platform.python_version()} on {platform.system()}",
+        "",
+        "## Provider triple (what produced these numbers)",
+        "",
+        "```json",
+        json.dumps(provider_triple, indent=2),
+        "```",
+        "",
+    ]
+    if (config.llm_provider or "offline") == "offline":
+        lines += [
+            "> **These are OFFLINE, deterministic-provider numbers.** They are a floor on",
+            "> pipeline wiring, not a real-model quality measurement. Rerun with",
+            "> `OPENAI_COMPAT_BASE_URL`/`ANTHROPIC_API_KEY` set to measure the real system.",
+            "",
+        ]
+    rows = _gate_rows(summary)
+    lines += [
+        "## Quality gates (section 6, measured on this split)",
+        "",
+        "| Gate | Target | Measured (95% CI) | Verdict |",
+        "|---|---|---|---|",
+    ]
+    lines += [
+        f"| `{gate}` | {target} | {value} | **{verdict}** |"
+        for gate, target, value, verdict in rows
+    ]
+    lines += [
+        "",
+        "## Headline metrics",
+        "",
+        "| Metric | Value |",
+        "|---|---|",
+        f"| cases | {summary['cases']} ({summary['answerable']} answerable, "
+        f"{summary['refusal_cases']} refusal-expected) |",
+        f"| routing recall@1 | {_fmt(summary['recall_at_1'])} |",
+        f"| routing recall@3 | {_fmt(summary['recall_at_3'])} |",
+        f"| fallback rate | {_fmt(summary['fallback_rate'])} |",
+        f"| evidence in scope | {_fmt(summary['snippet_hit_rate'])} |",
+        f"| answer correctness | {_fmt(summary['answer_correctness'])} |",
+        f"| unanswerable correctly refused | {_fmt(summary['refusal_rate'])} |",
+        f"| /v1/route p50 | {summary['route_ms_p50']:.1f} ms |",
+        f"| /v1/route p95 | {summary['route_ms_p95']:.1f} ms |",
+        f"| median token reduction vs full document | "
+        f"{summary['token_reduction']['median_reduction'] * 100:.1f}% "
+        f"(p10 {summary['token_reduction']['p10'] * 100:.1f}%, "
+        f"p90 {summary['token_reduction']['p90'] * 100:.1f}%, "
+        f"n={summary['token_reduction']['n']}) |",
+        "",
+        "## Routing modes (paired comparison)",
+        "",
+        "`router_only` is the raw router graph; `evidence` adds the production",
+        "lexical-evidence fusion that `POST /v1/route` applies",
+        "(`_fuse_evidence`), with BM25 standing in for the Qdrant chunk index.",
+        "",
+        "| Mode | cases | recall@1 | recall@3 | fallback | answer correct |",
+        "|---|---|---|---|---|---|",
+    ]
+    for mode, block in sorted(breakdown.get("by_mode", {}).items()):
+        lines.append(
+            f"| `{mode}` | {block['cases']} | {_fmt(block['recall_at_1'])} | "
+            f"{_fmt(block['recall_at_3'])} | {_fmt(block['fallback_rate'])} | "
+            f"{_fmt(block['answer_correctness'])} |"
+        )
+    comparison = breakdown.get("mode_comparison") or {}
+    if comparison:
+        lines += [
+            "",
+            f"Paired McNemar test, n = {comparison['n']} shared cases "
+            f"(`{comparison['baseline']}` vs `{comparison['candidate']}`):",
+            "",
+            "| Metric | baseline | candidate | b_only | a_only | p | significant? |",
+            "|---|---|---|---|---|---|",
+        ]
+        for metric in ("recall_at_1", "recall_at_3", "correct"):
+            block = comparison[metric]
+            stats = block["mcnemar"]
+            lines.append(
+                f"| {metric} | {block['baseline']:.3f} | {block['candidate']:.3f} | "
+                f"{stats['b_only']} | {stats['a_only']} | {stats['p_value']:.4f} | "
+                f"{'yes' if stats['p_value'] < 0.05 else 'no'} |"
+            )
+    lines += [
+        "",
+        "## Per domain",
+        "",
+        "| Domain | cases | recall@1 | recall@3 | fallback | answer correct |",
+        "|---|---|---|---|---|---|",
+    ]
+    for domain, block in sorted(breakdown["by_domain"].items()):
+        lines.append(
+            f"| {domain} | {block['cases']} | {_fmt(block['recall_at_1'])} | "
+            f"{_fmt(block['recall_at_3'])} | {_fmt(block['fallback_rate'])} | "
+            f"{_fmt(block['answer_correctness'])} |"
+        )
+    lines += [
+        "",
+        "## Per question type",
+        "",
+        "| Type | cases | recall@3 | answer correct / refused |",
+        "|---|---|---|---|",
+    ]
+    for qtype, block in sorted(breakdown["by_qtype"].items()):
+        lines.append(
+            f"| {qtype} | {block['cases']} | {_fmt(block['recall_at_3'])} | "
+            f"{_fmt(block['answer_correctness'])} |"
+        )
+    lines += [
+        "",
+        "## Per document stage (parse → TOC)",
+        "",
+        "| Document | pages | scenario | sections | parse+TOC ms |",
+        "|---|---|---|---|---|",
+    ]
+    for row in sorted(stage_table, key=lambda item: item["doc_id"]):
+        lines.append(
+            f"| {row['doc_id']} | {row['page_count']} | {row['scenario']} | "
+            f"{row['sections']} | {row['parse_ms']:.0f} |"
+        )
+    if missing:
+        lines += ["", "## Not in cache (download with `make corpus`)", ""]
+        lines += [f"- `{doc_id}`" for doc_id in missing]
+    lines += [
+        "",
+        "## Reproduce",
+        "",
+        "```bash",
+        "make corpus      # download + SHA-256 verify (files are never committed)",
+        f"python -m benchmark.runner --split {config.split} --out {out.as_posix()}",
+        "```",
+        "",
+    ]
+    (out / "report.md").write_text("\n".join(lines), encoding="utf-8")
+    (out / "results.json").write_text(
+        json.dumps(
+            {
+                "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
+                "split": config.split,
+                "providers": provider_triple,
+                "summary": summary,
+                "breakdown": breakdown,
+                "outcomes": [outcome.to_dict() for outcome in outcomes],
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    (out / "stages.json").write_text(
+        json.dumps(stage_table, indent=2) + "\n", encoding="utf-8"
+    )
+    with (out / "failures.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(
+            [
+                "case_id",
+                "doc_id",
+                "qtype",
+                "domain",
+                "fallback",
+                "recall_at_1",
+                "recall_at_3",
+                "snippet_hit",
+                "correct",
+                "refused",
+                "reason",
+                "question",
+                "routed_ids",
+            ]
+        )
+        for outcome in outcomes:
+            if outcome.correct and outcome.recall_at_3:
+                continue
+            writer.writerow(
+                [
+                    outcome.case_id,
+                    outcome.doc_id,
+                    outcome.qtype,
+                    outcome.domain,
+                    outcome.fallback,
+                    outcome.recall_at_1,
+                    outcome.recall_at_3,
+                    outcome.snippet_hit,
+                    outcome.correct,
+                    outcome.refused,
+                    outcome.reason,
+                    outcome.question,
+                    "|".join(outcome.routed_ids),
+                ]
+            )
+
+
+def _load_or_build_cases(
+    stages: dict[str, DocumentStage],
+    manifest: CorpusManifest,
+    cache_dir: Path,
+    per_doc: int,
+) -> list[QuestionCase]:
+    """Build the question set once and cache it on disk (stable across runs)."""
+    fingerprint = json.dumps(
+        [{"id": entry.id, "sha256": entry.sha256} for entry in manifest.entries],
+        sort_keys=True,
+    )
+    import hashlib
+
+    digest = hashlib.sha256(fingerprint.encode()).hexdigest()[:12]
+    cache_file = (
+        cache_dir.parent / "benchmark" / f"questions-v2-{digest}-{per_doc}.json"
+    )
+    if cache_file.is_file():
+        raw = json.loads(cache_file.read_text(encoding="utf-8"))
+        return [
+            QuestionCase(
+                case_id=item["case_id"],
+                doc_id=item["doc_id"],
+                question=item["question"],
+                qtype=item["qtype"],
+                expected_section_ids=tuple(item["expected_section_ids"]),
+                expected_pages=tuple(item["expected_pages"]),
+                expected_snippet=item["expected_snippet"],
+                expected_keywords=tuple(item["expected_keywords"]),
+                language=item.get("language", "en"),
+                difficulty=tuple(item.get("difficulty_tags") or ()),
+                meta=dict(item.get("meta") or {}),
+            )
+            for item in raw
+        ]
+    titles: dict[str, str] = {}
+    for entry in manifest.entries:
+        prepared = stages.get(entry.id)
+        if prepared is not None and prepared.toc:
+            titles[entry.id] = str(prepared.toc[0]["title"])
+    cases: list[QuestionCase] = []
+    for doc_id, stage in stages.items():
+        if stage.error or not stage.toc:
+            continue
+        foreign = foreign_entities_for(doc_id, stage.pages, titles)
+        section_texts = {
+            str(section["section_id"]): stage.page_range_text(
+                int(section["page_start"]), int(section["page_end"])
+            )
+            for section in stage.toc
+        }
+        cases.extend(
+            build_cases(
+                doc_id,
+                stage.pages,
+                stage.toc,
+                section_texts=section_texts,
+                language="en",
+                difficulty=(),
+                foreign_entities=foreign,
+                per_doc=per_doc,
+            )
+        )
+    cache_file.parent.mkdir(parents=True, exist_ok=True)
+    cache_file.write_text(
+        json.dumps([case.to_dict() for case in cases], indent=1) + "\n", encoding="utf-8"
+    )
+    return cases
+
+
+async def run_benchmark(config: RunConfig) -> dict[str, Any]:
+    """Run the benchmark and write the evidence files.
+
+    Args:
+        config: Run configuration.
+
+    Returns:
+        ``{"summary": ..., "out": str, "gates": [...]}``.
+    """
+    started = time.perf_counter()
+    root = Path.cwd()
+    manifest = CorpusManifest.load(root / "e2e" / "corpus" / "manifest.json")
+    cache_dir = corpus_cache_dir(root)
+    available, missing = _resolve_documents(manifest, cache_dir)
+    if not available:
+        raise SystemExit(
+            "no cached documents: run `make corpus` first (downloads to .cache/corpus)"
+        )
+    assignment = assign(entry.id for entry in manifest.entries)
+    wanted = set(documents_in(assignment, config.split))
+    selected = [(doc_id, path) for doc_id, path in available if doc_id in wanted]
+    if config.limit:
+        selected = selected[: config.limit]
+
+    print(f"preparing {len(selected)} document(s) for split={config.split} …", flush=True)
+    stages: dict[str, DocumentStage] = {}
+    stage_table: list[dict[str, Any]] = []
+    for doc_id, path in selected:
+        stage = prepare_document(doc_id, path)
+        stages[doc_id] = stage
+        stage_table.append(
+            {
+                "doc_id": doc_id,
+                "page_count": stage.page_count,
+                "scenario": stage.scenario if not stage.error else "error",
+                "sections": len(stage.toc),
+                "toc_success": stage.toc_success,
+                "parse_ms": round(stage.parse_ms, 1),
+                "error": stage.error,
+            }
+        )
+        print(
+            f"  {doc_id}: {stage.page_count}p scenario={stage.scenario} "
+            f"sections={len(stage.toc)} {'ERROR: ' + stage.error if stage.error else ''}",
+            flush=True,
+        )
+
+    cases = _load_or_build_cases(stages, manifest, cache_dir, config.per_doc)
+    case_by_doc = {doc_id for doc_id, _ in selected}
+    cases = [case for case in cases if case.doc_id in case_by_doc]
+    print(f"running {len(cases)} case(s) …", flush=True)
+
+    llm = build_router_llm(config.llm_provider or None, config.confidence_mode)
+    domains = {entry.id: entry.domain for entry in manifest.entries}
+
+    per_mode: dict[str, list[CaseOutcome]] = {}
+    for mode in config.modes:
+        print(f"  mode={mode}", flush=True)
+        per_mode[mode] = await _route_all(stages, cases, domains, llm, config, mode)
+    primary_mode = "evidence" if "evidence" in per_mode else config.modes[0]
+    outcomes = per_mode[primary_mode]
+
+    summary = _summary_block(outcomes)
+    toc_ok = sum(1 for row in stage_table if row["toc_success"])
+    summary["toc_success_rate"] = proportion(toc_ok, len(stage_table)).as_dict()
+    by_domain = {
+        domain: _summary_block(_subset(outcomes, domain=domain))
+        for domain in sorted({outcome.domain for outcome in outcomes})
+    }
+    by_qtype = {
+        qtype: _summary_block(_subset(outcomes, qtype=qtype))
+        for qtype in sorted({outcome.qtype for outcome in outcomes})
+    }
+    mode_summaries = {mode: _summary_block(items) for mode, items in per_mode.items()}
+    comparison = _compare_modes(per_mode)
+    breakdown = {
+        "by_domain": by_domain,
+        "by_qtype": by_qtype,
+        "by_mode": mode_summaries,
+        "mode_comparison": comparison,
+    }
+    elapsed = time.perf_counter() - started
+    _write_report(
+        config.out,
+        config,
+        manifest,
+        stage_table,
+        summary,
+        breakdown,
+        outcomes,
+        missing,
+        elapsed,
+    )
+    gates = _gate_rows(summary)
+    print("\n=== gates ===")
+    for gate, target, value, verdict in gates:
+        print(f"  {gate:22s} {target:10s} {value:34s} {verdict}")
+    print(f"\nreport: {config.out / 'report.md'}")
+    return {
+        "summary": summary,
+        "out": str(config.out),
+        "gates": [
+            {"gate": gate, "target": target, "measured": value, "verdict": verdict}
+            for gate, target, value, verdict in gates
+        ],
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI entry point.
+
+    Args:
+        argv: Argument vector.
+
+    Returns:
+        Exit code 0 (measurement succeeded) or 1 (a gate failed with --strict).
+    """
+    parser = argparse.ArgumentParser(description="Run the real-document benchmark.")
+    parser.add_argument("--split", default="heldout", choices=["dev", "heldout", "all"])
+    parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--limit", type=int, default=None, help="first N documents")
+    parser.add_argument("--per-doc", type=int, default=8)
+    parser.add_argument("--provider", default="", help="offline|anthropic|openai_compat")
+    parser.add_argument(
+        "--confidence-mode",
+        default="relative",
+        choices=["relative", "absolute"],
+        help="offline router calibration (A/B switch)",
+    )
+    parser.add_argument("--strict", action="store_true", help="exit 1 when a gate fails")
+    args = parser.parse_args(argv)
+    stamp = datetime.now(UTC).strftime("%Y-%m-%d")
+    out = args.out or Path("docs/saas/evidence/benchmark") / stamp
+    config = RunConfig(
+        split=args.split,
+        out=out,
+        llm_provider=args.provider,
+        embedding_provider=os.environ.get("EMBEDDING_PROVIDER", "offline"),
+        limit=args.limit,
+        per_doc=args.per_doc,
+        confidence_mode=args.confidence_mode,
+    )
+    result = asyncio.run(run_benchmark(config))
+    failed = [gate for gate in result["gates"] if gate["verdict"] == "FAIL"]
+    if args.strict and failed:
+        return 1
+    return 0
+
+
+if __name__ == "__main__":  # pragma: no cover - CLI
+    sys.exit(main())

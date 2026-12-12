@@ -1,0 +1,601 @@
+{
+  "generated_at": "2026-12-12T07:14:32+00:00",
+  "split": "heldout",
+  "providers": {
+    "llm_provider": "offline",
+    "embedding_provider": "offline",
+    "answer_generator": "ExtractiveGenerationLLM (offline, deterministic)",
+    "router_prompt_version": "1.0.0"
+  },
+  "summary": {
+    "cases": 6,
+    "answerable": 4,
+    "refusal_cases": 2,
+    "recall_at_1": {
+      "successes": 3,
+      "n": 4,
+      "p": 0.75,
+      "ci95_low": 0.3006,
+      "ci95_high": 0.9544
+    },
+    "recall_at_3": {
+      "successes": 3,
+      "n": 4,
+      "p": 0.75,
+      "ci95_low": 0.3006,
+      "ci95_high": 0.9544
+    },
+    "fallback_rate": {
+      "successes": 0,
+      "n": 6,
+      "p": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.3903
+    },
+    "snippet_hit_rate": {
+      "successes": 3,
+      "n": 4,
+      "p": 0.75,
+      "ci95_low": 0.3006,
+      "ci95_high": 0.9544
+    },
+    "answer_correctness": {
+      "successes": 3,
+      "n": 4,
+      "p": 0.75,
+      "ci95_low": 0.3006,
+      "ci95_high": 0.9544
+    },
+    "refusal_rate": {
+      "successes": 2,
+      "n": 2,
+      "p": 1.0,
+      "ci95_low": 0.3424,
+      "ci95_high": 1.0
+    },
+    "route_ms_p50": 48.44,
+    "route_ms_p95": 68.08,
+    "token_reduction": {
+      "median_reduction": 0.9240446987237136,
+      "p10": 0.9196915481908114,
+      "p90": 0.9350375997397677,
+      "n": 6
+    },
+    "toc_success_rate": {
+      "successes": 2,
+      "n": 4,
+      "p": 0.5,
+      "ci95_low": 0.15,
+      "ci95_high": 0.85
+    }
+  },
+  "breakdown": {
+    "by_domain": {
+      "ml": {
+        "cases": 6,
+        "answerable": 4,
+        "refusal_cases": 2,
+        "recall_at_1": {
+          "successes": 3,
+          "n": 4,
+          "p": 0.75,
+          "ci95_low": 0.3006,
+          "ci95_high": 0.9544
+        },
+        "recall_at_3": {
+          "successes": 3,
+          "n": 4,
+          "p": 0.75,
+          "ci95_low": 0.3006,
+          "ci95_high": 0.9544
+        },
+        "fallback_rate": {
+          "successes": 0,
+          "n": 6,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.3903
+        },
+        "snippet_hit_rate": {
+          "successes": 3,
+          "n": 4,
+          "p": 0.75,
+          "ci95_low": 0.3006,
+          "ci95_high": 0.9544
+        },
+        "answer_correctness": {
+          "successes": 3,
+          "n": 4,
+          "p": 0.75,
+          "ci95_low": 0.3006,
+          "ci95_high": 0.9544
+        },
+        "refusal_rate": {
+          "successes": 2,
+          "n": 2,
+          "p": 1.0,
+          "ci95_low": 0.3424,
+          "ci95_high": 1.0
+        },
+        "route_ms_p50": 48.44,
+        "route_ms_p95": 68.08,
+        "token_reduction": {
+          "median_reduction": 0.9240446987237136,
+          "p10": 0.9196915481908114,
+          "p90": 0.9350375997397677,
+          "n": 6
+        }
+      }
+    },
+    "by_qtype": {
+      "definition": {
+        "cases": 1,
+        "answerable": 1,
+        "refusal_cases": 0,
+        "recall_at_1": {
+          "successes": 1,
+          "n": 1,
+          "p": 1.0,
+          "ci95_low": 0.2065,
+          "ci95_high": 1.0
+        },
+        "recall_at_3": {
+          "successes": 1,
+          "n": 1,
+          "p": 1.0,
+          "ci95_low": 0.2065,
+          "ci95_high": 1.0
+        },
+        "fallback_rate": {
+          "successes": 0,
+          "n": 1,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.7935
+        },
+        "snippet_hit_rate": {
+          "successes": 1,
+          "n": 1,
+          "p": 1.0,
+          "ci95_low": 0.2065,
+          "ci95_high": 1.0
+        },
+        "answer_correctness": {
+          "successes": 1,
+          "n": 1,
+          "p": 1.0,
+          "ci95_low": 0.2065,
+          "ci95_high": 1.0
+        },
+        "refusal_rate": {
+          "successes": 0,
+          "n": 0,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 1.0
+        },
+        "route_ms_p50": 53.02,
+        "route_ms_p95": 53.02,
+        "token_reduction": {
+          "median_reduction": 0.9219111765944011,
+          "p10": 0.9219111765944011,
+          "p90": 0.9219111765944011,
+          "n": 1
+        }
+      },
+      "factoid": {
+        "cases": 3,
+        "answerable": 3,
+        "refusal_cases": 0,
+        "recall_at_1": {
+          "successes": 2,
+          "n": 3,
+          "p": 0.6667,
+          "ci95_low": 0.2077,
+          "ci95_high": 0.9385
+        },
+        "recall_at_3": {
+          "successes": 2,
+          "n": 3,
+          "p": 0.6667,
+          "ci95_low": 0.2077,
+          "ci95_high": 0.9385
+        },
+        "fallback_rate": {
+          "successes": 0,
+          "n": 3,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.5615
+        },
+        "snippet_hit_rate": {
+          "successes": 2,
+          "n": 3,
+          "p": 0.6667,
+          "ci95_low": 0.2077,
+          "ci95_high": 0.9385
+        },
+        "answer_correctness": {
+          "successes": 2,
+          "n": 3,
+          "p": 0.6667,
+          "ci95_low": 0.2077,
+          "ci95_high": 0.9385
+        },
+        "refusal_rate": {
+          "successes": 0,
+          "n": 0,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 1.0
+        },
+        "route_ms_p50": 48.44,
+        "route_ms_p95": 68.08,
+        "token_reduction": {
+          "median_reduction": 0.9199211649222173,
+          "p10": 0.9196915481908114,
+          "p90": 0.9450450622835384,
+          "n": 3
+        }
+      },
+      "unanswerable": {
+        "cases": 2,
+        "answerable": 0,
+        "refusal_cases": 2,
+        "recall_at_1": {
+          "successes": 0,
+          "n": 0,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 1.0
+        },
+        "recall_at_3": {
+          "successes": 0,
+          "n": 0,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 1.0
+        },
+        "fallback_rate": {
+          "successes": 0,
+          "n": 2,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.6576
+        },
+        "snippet_hit_rate": {
+          "successes": 0,
+          "n": 0,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 1.0
+        },
+        "answer_correctness": {
+          "successes": 0,
+          "n": 0,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 1.0
+        },
+        "refusal_rate": {
+          "successes": 2,
+          "n": 2,
+          "p": 1.0,
+          "ci95_low": 0.3424,
+          "ci95_high": 1.0
+        },
+        "route_ms_p50": 47.29,
+        "route_ms_p95": 63.09,
+        "token_reduction": {
+          "median_reduction": 0.9306079102963969,
+          "p10": 0.9261782208530261,
+          "p90": 0.9350375997397677,
+          "n": 2
+        }
+      }
+    },
+    "by_mode": {
+      "router_only": {
+        "cases": 6,
+        "answerable": 4,
+        "refusal_cases": 2,
+        "recall_at_1": {
+          "successes": 1,
+          "n": 4,
+          "p": 0.25,
+          "ci95_low": 0.0456,
+          "ci95_high": 0.6994
+        },
+        "recall_at_3": {
+          "successes": 1,
+          "n": 4,
+          "p": 0.25,
+          "ci95_low": 0.0456,
+          "ci95_high": 0.6994
+        },
+        "fallback_rate": {
+          "successes": 5,
+          "n": 6,
+          "p": 0.8333,
+          "ci95_low": 0.4365,
+          "ci95_high": 0.9699
+        },
+        "snippet_hit_rate": {
+          "successes": 1,
+          "n": 4,
+          "p": 0.25,
+          "ci95_low": 0.0456,
+          "ci95_high": 0.6994
+        },
+        "answer_correctness": {
+          "successes": 1,
+          "n": 4,
+          "p": 0.25,
+          "ci95_low": 0.0456,
+          "ci95_high": 0.6994
+        },
+        "refusal_rate": {
+          "successes": 2,
+          "n": 2,
+          "p": 1.0,
+          "ci95_low": 0.3424,
+          "ci95_high": 1.0
+        },
+        "route_ms_p50": 50.14,
+        "route_ms_p95": 4295.21,
+        "token_reduction": {
+          "median_reduction": 0.9196915481908114,
+          "p10": 0.9196915481908114,
+          "p90": 0.9196915481908114,
+          "n": 1
+        }
+      },
+      "evidence": {
+        "cases": 6,
+        "answerable": 4,
+        "refusal_cases": 2,
+        "recall_at_1": {
+          "successes": 3,
+          "n": 4,
+          "p": 0.75,
+          "ci95_low": 0.3006,
+          "ci95_high": 0.9544
+        },
+        "recall_at_3": {
+          "successes": 3,
+          "n": 4,
+          "p": 0.75,
+          "ci95_low": 0.3006,
+          "ci95_high": 0.9544
+        },
+        "fallback_rate": {
+          "successes": 0,
+          "n": 6,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.3903
+        },
+        "snippet_hit_rate": {
+          "successes": 3,
+          "n": 4,
+          "p": 0.75,
+          "ci95_low": 0.3006,
+          "ci95_high": 0.9544
+        },
+        "answer_correctness": {
+          "successes": 3,
+          "n": 4,
+          "p": 0.75,
+          "ci95_low": 0.3006,
+          "ci95_high": 0.9544
+        },
+        "refusal_rate": {
+          "successes": 2,
+          "n": 2,
+          "p": 1.0,
+          "ci95_low": 0.3424,
+          "ci95_high": 1.0
+        },
+        "route_ms_p50": 48.44,
+        "route_ms_p95": 68.08,
+        "token_reduction": {
+          "median_reduction": 0.9240446987237136,
+          "p10": 0.9196915481908114,
+          "p90": 0.9350375997397677,
+          "n": 6
+        }
+      }
+    },
+    "mode_comparison": {
+      "baseline": "router_only",
+      "candidate": "evidence",
+      "n": 6,
+      "recall_at_1": {
+        "baseline": 0.1667,
+        "candidate": 0.5,
+        "mcnemar": {
+          "a_only": 0,
+          "b_only": 2,
+          "chi2": 0.5,
+          "p_value": 0.4795
+        }
+      },
+      "recall_at_3": {
+        "baseline": 0.1667,
+        "candidate": 0.5,
+        "mcnemar": {
+          "a_only": 0,
+          "b_only": 2,
+          "chi2": 0.5,
+          "p_value": 0.4795
+        }
+      },
+      "correct": {
+        "baseline": 0.5,
+        "candidate": 0.8333,
+        "mcnemar": {
+          "a_only": 0,
+          "b_only": 2,
+          "chi2": 0.5,
+          "p_value": 0.4795
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "case_id": "arxiv-deepseekmath-01",
+      "doc_id": "arxiv-deepseekmath",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "consists training examples opt-iml?",
+      "fallback": false,
+      "routed_ids": [
+        "sec_061855a1a11cf",
+        "sec_060fa112c1292",
+        "sec_01446c0abfb9b"
+      ],
+      "recall_at_1": true,
+      "recall_at_3": true,
+      "coverage": 1.0,
+      "snippet_hit": true,
+      "correct": true,
+      "refused": false,
+      "reason": "span",
+      "route_ms": 41.62,
+      "scope_tokens": 4185,
+      "full_tokens": 52261,
+      "answer": "Based on the routed sections, the document states: \"The OPT-IML Bench consists of a training set with 17.9 M examples, a dev set with 145K samples, and a test set with 321K samples.\" [Prominent LLMs' Performance on Benchmarks, pp. 30-30] \"Once the model architecture is chosen, the major steps involved in training an LLM includes: data preparation (col- lection, cleaning, deduping, etc.), tokenizat"
+    },
+    {
+      "case_id": "arxiv-deepseekmath-02",
+      "doc_id": "arxiv-deepseekmath",
+      "qtype": "definition",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "Find information about preferences principles alignment steering.",
+      "fallback": false,
+      "routed_ids": [
+        "sec_03217f38a99dc",
+        "sec_033d3eef6fe03",
+        "sec_034bf287d8d80"
+      ],
+      "recall_at_1": true,
+      "recall_at_3": true,
+      "coverage": 1.0,
+      "snippet_hit": true,
+      "correct": true,
+      "refused": false,
+      "reason": "span",
+      "route_ms": 53.02,
+      "scope_tokens": 4081,
+      "full_tokens": 52261,
+      "answer": "Based on the routed sections, the document states: \"Alignment AI Alignment is the process of steering AI systems towards human goals, preferences, and principles.\" [Alignment, pp. 18-18] \"Existing methods for fine-tuning lan- guage models with human feedback first fit a reward model to a dataset of prompts and human preferences over pairs of responses, and then use RL to find a policy that maximiz"
+    },
+    {
+      "case_id": "arxiv-deepseekmath-03",
+      "doc_id": "arxiv-deepseekmath",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "What does the document say about pre-trained introduced parameters bilingual?",
+      "fallback": false,
+      "routed_ids": [
+        "sec_01446c0abfb9b",
+        "sec_0128fae3ea150",
+        "sec_013ccc330d619"
+      ],
+      "recall_at_1": true,
+      "recall_at_3": true,
+      "coverage": 1.0,
+      "snippet_hit": true,
+      "correct": true,
+      "refused": false,
+      "reason": "span",
+      "route_ms": 68.08,
+      "scope_tokens": 4197,
+      "full_tokens": 52261,
+      "answer": "Based on the routed sections, the document states: \"introduced GLM-130B, a bilingual (English and Chinese) pre-trained language model with 130 billion parameters.\" [Transformer, pp. 12-12] \"introduced Pythia, a suite of 16 LLMs all trained on public data seen in the exact same order and ranging in size from 70M to 12B parameters.\" [Transformer, pp. 12-12] \"Experimental results show that KOSMOS- 1 "
+    },
+    {
+      "case_id": "arxiv-deepseekmath-04",
+      "doc_id": "arxiv-deepseekmath",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "Find information about finetuned zero-shot language learners.",
+      "fallback": false,
+      "routed_ids": [
+        "sec_011a36df4c439"
+      ],
+      "recall_at_1": false,
+      "recall_at_3": false,
+      "coverage": 0.0,
+      "snippet_hit": false,
+      "correct": false,
+      "refused": false,
+      "reason": "keyword_coverage=0.57",
+      "route_ms": 48.44,
+      "scope_tokens": 2872,
+      "full_tokens": 52261,
+      "answer": "Based on the routed sections, the document states: \"demonstrated that mul- tilingual large-scale sequence-to-sequence (seq2seq) models, pre-trained on a mixture of denoising and Causal Language Modeling (CLM) tasks, are more efficient few-shot learners than decoder-only models on various task.\" [Other Representative LLMs, pp. 9-11] \"introduced Galactica, a large language model that can store, comb"
+    },
+    {
+      "case_id": "arxiv-deepseekmath-05",
+      "doc_id": "arxiv-deepseekmath",
+      "qtype": "unanswerable",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "What does the document say about NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations?",
+      "fallback": false,
+      "routed_ids": [
+        "sec_06979b36362fc",
+        "sec_06758cc488441",
+        "sec_0683906d8a81b"
+      ],
+      "recall_at_1": false,
+      "recall_at_3": false,
+      "coverage": 0.0,
+      "snippet_hit": false,
+      "correct": true,
+      "refused": true,
+      "reason": "refused",
+      "route_ms": 47.29,
+      "scope_tokens": 3395,
+      "full_tokens": 52261,
+      "answer": "The retrieved passages do not cover enough of the question to answer it confidently, so no answer is asserted rather than fabricating one. Try a more specific question about the routed sections."
+    },
+    {
+      "case_id": "arxiv-deepseekmath-06",
+      "doc_id": "arxiv-deepseekmath",
+      "qtype": "unanswerable",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "What does the document say about NIST SP 800-63B, Digital Identity Guidelines: Authentication and Lifecycle Management?",
+      "fallback": false,
+      "routed_ids": [
+        "sec_0586af81bb6b1",
+        "sec_01446c0abfb9b",
+        "sec_0128fae3ea150"
+      ],
+      "recall_at_1": false,
+      "recall_at_3": false,
+      "coverage": 0.0,
+      "snippet_hit": false,
+      "correct": true,
+      "refused": true,
+      "reason": "refused",
+      "route_ms": 63.09,
+      "scope_tokens": 3858,
+      "full_tokens": 52261,
+      "answer": "The retrieved passages do not cover enough of the question to answer it confidently, so no answer is asserted rather than fabricating one. Try a more specific question about the routed sections."
+    }
+  ]
+}
