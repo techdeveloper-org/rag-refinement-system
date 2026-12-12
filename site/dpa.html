@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Processing Agreement — RAG Refinement</title>
+<meta name="description" content="Data Processing Agreement">
+<style>
+:root{
+  --ink:#1a2130; --muted:#5a6070; --paper:#fdfcf8; --paper-alt:#f5f3ec;
+  --border:#c2cad6; --accent:#1b5fd4; --ok:#1b7a40; --warn:#8a5a00;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px}
+header.site{display:flex;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid var(--border)}
+header.site strong{font-size:17px;letter-spacing:-.01em}
+header.site nav{margin-left:auto;display:flex;gap:20px;font-size:14px}
+header.site nav a{color:var(--muted);text-decoration:none}
+header.site nav a:hover{color:var(--ink);text-decoration:underline}
+h1{font-size:38px;line-height:1.15;letter-spacing:-.02em;margin:48px 0 12px}
+h2{font-size:24px;letter-spacing:-.01em;margin:44px 0 12px}
+h3{font-size:17px;margin:24px 0 6px}
+.lede{font-size:19px;color:var(--muted);max-width:44em}
+.cta{display:inline-block;background:var(--accent);color:#fff;padding:11px 20px;border-radius:6px;
+  text-decoration:none;font-weight:600;margin:20px 12px 0 0}
+.cta.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.card{border:1px solid var(--border);border-radius:8px;padding:20px;background:#fff}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:20px 0}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border)}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+code,pre{font-family:var(--mono);font-size:13px}
+pre{background:var(--paper-alt);border:1px solid var(--border);border-radius:8px;padding:14px;overflow-x:auto}
+.note{background:var(--paper-alt);border-left:3px solid var(--warn);padding:12px 16px;font-size:14px;color:var(--ink)}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:#e4f2e8;color:var(--ok)}
+.pill.warn{background:#f3ecdd;color:var(--warn)}
+footer{border-top:1px solid var(--border);margin-top:60px;padding:24px 0 48px;font-size:13px;color:var(--muted)}
+footer a{color:var(--muted)}
+</style></head>
+<body><header class="site"><div class="wrap" style="display:flex;align-items:center;gap:16px;width:100%">
+<strong>RAG&nbsp;Refinement</strong>
+<nav><a href="index.html">Overview</a><a href="benchmark.html">Benchmark</a>
+<a href="pricing.html">Pricing</a><a href="docs.html">Docs</a></nav></div></header><main class="wrap">
+<div class="note"><strong>Draft.</strong> This page is a working draft that has not been reviewed by counsel. It is published here so the wording can be reviewed; it is not yet a binding agreement and the service is not offered under it.</div><h1>Data Processing Agreement (DPA)</h1>
+<div class="note"><strong>DRAFT — not reviewed by counsel. Not an executable agreement in this form.</strong></div>
+<div class="note">Placeholders in [SQUARE BRACKETS]. This is the processor-side DPA we offer customers who</div>
+<div class="note">are controllers of personal data. It follows the structure of Art. 28 GDPR and the</div>
+<div class="note">India DPDP Act 2023 so one document can serve both.</div>
+<p>Between [LEGAL ENTITY NAME], [ADDRESS] (&quot;Processor&quot;) and the customer identified in the</p>
+<p>order form or account (&quot;Controller&quot;).</p>
+<h2>1. Roles and scope</h2>
+<p>1.1 Controller determines the purposes and means of processing. Processor processes</p>
+<p>personal data only to provide the Service described in the Terms.</p>
+<p>1.2 Processing details:</p>
+<table><thead>
+<tr><th>Item</th><th>Detail</th></tr>
+</thead><tbody>
+<tr><td>Subject matter</td><td>Document structuring, section routing, answer generation, metering</td></tr>
+<tr><td>Duration</td><td>The term of the subscription plus the retention periods in the Privacy Policy</td></tr>
+<tr><td>Categories of data subjects</td><td>Controller&#x27;s employees, customers and other individuals appearing in uploaded documents</td></tr>
+<tr><td>Categories of personal data</td><td>Names, contact details, employment or case information contained in documents; account and billing data of Controller&#x27;s users</td></tr>
+<tr><td>Special categories</td><td>Not intentionally processed; Controller must not upload them unless it has a lawful basis and instructs Processor in writing</td></tr>
+<tr><td>Purpose</td><td>Providing the Service</td></tr>
+<tr><td>Sub-processors</td><td>Listed at [SUB-PROCESSOR URL], updated with 30 days&#x27; notice</td></tr>
+</tbody></table>
+<h2>2. Processor obligations</h2>
+<p>2.1 Process personal data only on documented instructions from Controller, including</p>
+<p>cross-border transfers where instructed.</p>
+<p>2.2 Ensure personnel are bound by confidentiality and receive privacy training.</p>
+<p>2.3 Implement appropriate technical and organisational measures: encryption in transit</p>
+<p>and at rest, tenant isolation enforced in the data layer, Argon2id password hashing,</p>
+<p>hashed API keys, audit logging of security events, least-privilege access, tested</p>
+<p>restoration from backup.</p>
+<p>2.4 Assist Controller with data-subject requests to the extent possible via in-product</p>
+<p>export (<code>GET /v1/documents/{id}/data</code>) and deletion</p>
+<p>(<code>DELETE /v1/documents/{id}</code>), and via the account settings.</p>
+<p>2.5 Notify Controller without undue delay, and in any event within [72] hours, after</p>
+<p>becoming aware of a personal-data breach, with the information Controller needs to meet</p>
+<p>its own notification duties.</p>
+<p>2.6 Assist Controller with DPIAs and prior consultations, taking into account the nature</p>
+<p>of the processing.</p>
+<p>2.7 At Controller&#x27;s choice, delete or return personal data at the end of the agreement,</p>
+<p>except where law requires retention (invoices, tax records).</p>
+<p>2.8 Make available information necessary to demonstrate compliance and allow audits,</p>
+<p>including inspections, by Controller or an auditor it mandates, on [30] days&#x27; notice and</p>
+<p>no more than once a year (except after a breach).</p>
+<h2>3. Sub-processors</h2>
+<p>3.1 Controller grants general authorization for the sub-processors listed at</p>
+<p>[SUB-PROCESSOR URL]. Processor imposes the same data-protection obligations on each</p>
+<p>sub-processor.</p>
+<p>3.2 Processor gives 30 days&#x27; notice of new sub-processors and Controller may object on</p>
+<p>reasonable grounds; if unresolved, Controller may terminate the affected subscription and</p>
+<p>receive a pro-rated refund.</p>
+<h2>4. International transfers</h2>
+<p>4.1 Where personal data is transferred outside India or the EEA, Processor relies on the</p>
+<p>mechanism specified in the order form: Standard Contractual Clauses (Module 2), an</p>
+<p>adequacy decision, or Controller&#x27;s documented instruction.</p>
+<p>4.2 Processor will not route personal data to a provider hosted in a jurisdiction</p>
+<p>Controller has excluded. The Service enforces a per-tenant policy</p>
+<p>(<code>no_third_party</code>) that keeps inference inside infrastructure Controller designates.</p>
+<h2>5. Liability and precedence</h2>
+<p>5.1 Each party&#x27;s liability under this DPA is subject to the limitation-of-liability clause</p>
+<p>in the Terms.</p>
+<p>5.2 If this DPA conflicts with the Terms on data protection, this DPA prevails.</p>
+<p>---</p>
+<h2>Counsel review checklist (internal — delete before publishing)</h2>
+<ul>
+<li>[ ] Confirm Module 2 SCCs are annexed, with the optional clauses selected (docking</li>
+<p>      clause, audit, sub-processor change).</p>
+<li>[ ] Confirm the breach-notification window is achievable operationally (72 h requires</li>
+<p>      on-call coverage; see the runbook).</p>
+<li>[ ] Confirm the audit right is not so broad that it creates an unlimited cost.</li>
+<li>[ ] Confirm DPDP Act terminology (Data Fiduciary / Data Processor) is used correctly and</li>
+<p>      that the grievance-officer requirement is met.</p>
+<li>[ ] Confirm the &quot;no third party&quot; technical claim matches the implementation</li>
+<p>      (<code>organizations.data_policy</code>, ADR-0012) before offering it contractually.</p>
+</ul>
+</main><footer><div class="wrap">
+<p>RAG Refinement routes a question to the sections that can answer it before any
+generation happens. Built in India; data can stay in your region or in your VPC.</p>
+<p><a href="pricing.html">Pricing</a> · <a href="benchmark.html">Benchmark</a> ·
+<a href="docs.html">Documentation</a> · <a href="terms.html">Terms</a> ·
+<a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a> ·
+<a href="dpa.html">DPA</a></p>
+</div></footer></body></html>

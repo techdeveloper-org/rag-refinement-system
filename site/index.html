@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAG Refinement — route to the right section, then answer</title>
+<meta name="description" content="Section-level routing for document Q&amp;A: far fewer tokens, page-anchored citations, structured abstention, and a metered API.">
+<style>
+:root{
+  --ink:#1a2130; --muted:#5a6070; --paper:#fdfcf8; --paper-alt:#f5f3ec;
+  --border:#c2cad6; --accent:#1b5fd4; --ok:#1b7a40; --warn:#8a5a00;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px}
+header.site{display:flex;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid var(--border)}
+header.site strong{font-size:17px;letter-spacing:-.01em}
+header.site nav{margin-left:auto;display:flex;gap:20px;font-size:14px}
+header.site nav a{color:var(--muted);text-decoration:none}
+header.site nav a:hover{color:var(--ink);text-decoration:underline}
+h1{font-size:38px;line-height:1.15;letter-spacing:-.02em;margin:48px 0 12px}
+h2{font-size:24px;letter-spacing:-.01em;margin:44px 0 12px}
+h3{font-size:17px;margin:24px 0 6px}
+.lede{font-size:19px;color:var(--muted);max-width:44em}
+.cta{display:inline-block;background:var(--accent);color:#fff;padding:11px 20px;border-radius:6px;
+  text-decoration:none;font-weight:600;margin:20px 12px 0 0}
+.cta.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.card{border:1px solid var(--border);border-radius:8px;padding:20px;background:#fff}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:20px 0}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border)}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+code,pre{font-family:var(--mono);font-size:13px}
+pre{background:var(--paper-alt);border:1px solid var(--border);border-radius:8px;padding:14px;overflow-x:auto}
+.note{background:var(--paper-alt);border-left:3px solid var(--warn);padding:12px 16px;font-size:14px;color:var(--ink)}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:#e4f2e8;color:var(--ok)}
+.pill.warn{background:#f3ecdd;color:var(--warn)}
+footer{border-top:1px solid var(--border);margin-top:60px;padding:24px 0 48px;font-size:13px;color:var(--muted)}
+footer a{color:var(--muted)}
+</style></head>
+<body><header class="site"><div class="wrap" style="display:flex;align-items:center;gap:16px;width:100%">
+<strong>RAG&nbsp;Refinement</strong>
+<nav><a href="index.html">Overview</a><a href="benchmark.html">Benchmark</a>
+<a href="pricing.html">Pricing</a><a href="docs.html">Docs</a></nav></div></header><main class="wrap">
+
+<h1>Answer from one section, not from the whole manual.</h1>
+<p class="lede">RAG Refinement reads a document&rsquo;s table of contents, decides which
+sections can answer the question, and sends only those to the model. Same answer,
+84% fewer tokens, and every claim cites a page.</p>
+<a class="cta" href="pricing.html">Start free &mdash; 50 answers</a>
+<a class="cta secondary" href="docs.html">Read the API docs</a>
+
+<div class="grid">
+  <div class="card"><h3>Route before you generate</h3>
+  <p>A cheap routing call picks up to three sections from the TOC. Generation then sees
+  84% fewer tokens &mdash; the difference between a $0.07 and a $0.01
+  answer at current model prices.</p></div>
+  <div class="card"><h3>Cite or abstain</h3>
+  <p>Answers carry page-anchored citations. When coverage is too low the API says so
+  instead of inventing; the measured abstention rate is on the benchmark page.</p></div>
+  <div class="card"><h3>Metered, not guessed</h3>
+  <p>Every call debits a usage ledger before it runs. A limit returns a structured 429
+  with the plan, the ceiling, the reset date and an upgrade link.</p></div>
+  <div class="card"><h3>Tenant-isolated by default</h3>
+  <p>Every query is scoped by tenant id in the store layer, with a test per endpoint.
+  Self-hosted models are available when text may not leave your network.</p></div>
+</div>
+
+<h2>How it works</h2>
+<pre><code>POST /v1/documents   multipart PDF &rarr; job &rarr; TOC + sections + vectors
+POST /v1/route       {query, document_ids} &rarr; sections, confidence, fallback
+POST /v1/answer      {query, document_ids} &rarr; answer, citations, routing</code></pre>
+<p>The routing call sees a compact TOC (~3.3k tokens for a 22-section paper). The answer
+call sees the chosen sections only: a median of 2,820 tokens instead of
+22,002 for the whole document in our benchmark.</p>
+
+<h2>Who it is for</h2>
+<div class="grid">
+  <div class="card"><h3>Support &amp; operations</h3>300-page product manuals, warranty
+  terms, SOPs. Ask a question, get the clause and the page it is on.</div>
+  <div class="card"><h3>Legal &amp; compliance</h3>Contracts and policies where an
+  unsupported answer is worse than no answer.</div>
+  <div class="card"><h3>Product teams</h3>An HTTP API and SDKs instead of a chat UI you
+  have to build yourself.</div>
+</div>
+
+<h2>Current status, stated plainly</h2>
+<div class="note"><p><strong>Published benchmark, real corpus, and an honest caveat.</strong>
+The numbers on the <a href="benchmark.html">benchmark page</a> come from
+181 questions over 156 routed calls on real
+public documents with recorded licences. They were produced with deterministic offline
+models: retrieval, routing and token accounting are genuinely measured, while answer
+quality with a hosted model is <em>not yet measured</em> and is not claimed here.</p></div>
+
+</main><footer><div class="wrap">
+<p>RAG Refinement routes a question to the sections that can answer it before any
+generation happens. Built in India; data can stay in your region or in your VPC.</p>
+<p><a href="pricing.html">Pricing</a> · <a href="benchmark.html">Benchmark</a> ·
+<a href="docs.html">Documentation</a> · <a href="terms.html">Terms</a> ·
+<a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a> ·
+<a href="dpa.html">DPA</a></p>
+</div></footer></body></html>

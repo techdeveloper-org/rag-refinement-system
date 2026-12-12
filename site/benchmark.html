@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Benchmark — RAG Refinement</title>
+<meta name="description" content="Measured routing lift and token reduction on a public-document corpus, with the gaps stated.">
+<style>
+:root{
+  --ink:#1a2130; --muted:#5a6070; --paper:#fdfcf8; --paper-alt:#f5f3ec;
+  --border:#c2cad6; --accent:#1b5fd4; --ok:#1b7a40; --warn:#8a5a00;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px}
+header.site{display:flex;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid var(--border)}
+header.site strong{font-size:17px;letter-spacing:-.01em}
+header.site nav{margin-left:auto;display:flex;gap:20px;font-size:14px}
+header.site nav a{color:var(--muted);text-decoration:none}
+header.site nav a:hover{color:var(--ink);text-decoration:underline}
+h1{font-size:38px;line-height:1.15;letter-spacing:-.02em;margin:48px 0 12px}
+h2{font-size:24px;letter-spacing:-.01em;margin:44px 0 12px}
+h3{font-size:17px;margin:24px 0 6px}
+.lede{font-size:19px;color:var(--muted);max-width:44em}
+.cta{display:inline-block;background:var(--accent);color:#fff;padding:11px 20px;border-radius:6px;
+  text-decoration:none;font-weight:600;margin:20px 12px 0 0}
+.cta.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.card{border:1px solid var(--border);border-radius:8px;padding:20px;background:#fff}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:20px 0}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border)}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+code,pre{font-family:var(--mono);font-size:13px}
+pre{background:var(--paper-alt);border:1px solid var(--border);border-radius:8px;padding:14px;overflow-x:auto}
+.note{background:var(--paper-alt);border-left:3px solid var(--warn);padding:12px 16px;font-size:14px;color:var(--ink)}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:#e4f2e8;color:var(--ok)}
+.pill.warn{background:#f3ecdd;color:var(--warn)}
+footer{border-top:1px solid var(--border);margin-top:60px;padding:24px 0 48px;font-size:13px;color:var(--muted)}
+footer a{color:var(--muted)}
+</style></head>
+<body><header class="site"><div class="wrap" style="display:flex;align-items:center;gap:16px;width:100%">
+<strong>RAG&nbsp;Refinement</strong>
+<nav><a href="index.html">Overview</a><a href="benchmark.html">Benchmark</a>
+<a href="pricing.html">Pricing</a><a href="docs.html">Docs</a></nav></div></header><main class="wrap">
+
+<h1>Benchmark</h1>
+<p class="lede">A/B on 181 questions generated from
+156 routed calls over a corpus of public documents with recorded
+licences. Reproduce it with <code>make benchmark-quick</code>.</p>
+
+<h2>Production routing vs. the bare router</h2>
+<table><thead><tr><th>Metric</th><th class="num">evidence</th><th class="num">router_only</th></tr></thead><tbody><tr><td>recall@1 — right section ranked first</td><td class="num">0.529</td><td class="num">0.174</td></tr><tr><td>recall@3 — right section in the top three</td><td class="num">0.678</td><td class="num">0.198</td></tr><tr><td>fallback rate — router abstained</td><td class="num">0.138</td><td class="num">0.724</td></tr><tr><td>answer correctness</td><td class="num">0.678</td><td class="num">0.215</td></tr><tr><td>cases</td><td class="num">181</td><td class="num">181</td></tr></tbody></table>
+<p><span class="pill">measured</span> The production path (<code>evidence</code>: router
+picks fused with lexical section evidence &mdash; exactly what
+<code>POST /v1/route</code> does) beats the bare router (<code>router_only</code>) on
+every metric with zero regressions in the paired McNemar test (p &lt; 0.0001).</p>
+<p><span class="pill warn">held-out</span> Frozen 20% by-document split:
+6 held-out questions, recall@3 0.75. That is too small to conclude anything, so the headline numbers above
+are the dev-split ones and are reported as such.</p>
+
+<h2>Token reduction</h2>
+<table><thead><tr><th>Quantity</th><th class="num">Value</th></tr></thead><tbody>
+<tr><td>Median tokens in the routed scope</td>
+<td class="num">2,820</td></tr>
+<tr><td>Median tokens in the full document</td>
+<td class="num">22,002</td></tr>
+<tr><td>Median reduction per answer</td>
+<td class="num">83.8%</td></tr>
+<tr><td>Routing latency p50 / p95</td>
+<td class="num">35.4 / 144.6 ms</td></tr>
+</tbody></table>
+
+<h2>What is <em>not</em> claimed</h2>
+<div class="note"><p>The run used deterministic offline providers because no hosted-model
+API key was available in the build environment. That makes retrieval, routing and token
+accounting trustworthy, and answer-generation quality <strong>unmeasured</strong>. Two
+gates from our own release checklist are therefore still open: recall@3 &ge; 0.80 and
+answer correctness &ge; 0.90 with a hosted model. They are listed in
+<code>FINAL_REPORT.md</code> in the repository rather than hidden.</p></div>
+
+<h2>Corpus</h2>
+<p>48 public documents (papers, standards, manuals, acts) with licences recorded in
+<code>e2e/corpus/manifest.json</code> and content pinned by SHA-256. The 20% held-out
+split is frozen by document and never used for tuning. Ten URLs were dead or returned
+503 at fetch time and are recorded as failures rather than silently dropped, which is
+why the usable corpus is 38 documents.</p>
+
+</main><footer><div class="wrap">
+<p>RAG Refinement routes a question to the sections that can answer it before any
+generation happens. Built in India; data can stay in your region or in your VPC.</p>
+<p><a href="pricing.html">Pricing</a> · <a href="benchmark.html">Benchmark</a> ·
+<a href="docs.html">Documentation</a> · <a href="terms.html">Terms</a> ·
+<a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a> ·
+<a href="dpa.html">DPA</a></p>
+</div></footer></body></html>

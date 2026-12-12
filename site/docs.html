@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docs — RAG Refinement</title>
+<meta name="description" content="Quickstart for the RAG Refinement API.">
+<style>
+:root{
+  --ink:#1a2130; --muted:#5a6070; --paper:#fdfcf8; --paper-alt:#f5f3ec;
+  --border:#c2cad6; --accent:#1b5fd4; --ok:#1b7a40; --warn:#8a5a00;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px}
+header.site{display:flex;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid var(--border)}
+header.site strong{font-size:17px;letter-spacing:-.01em}
+header.site nav{margin-left:auto;display:flex;gap:20px;font-size:14px}
+header.site nav a{color:var(--muted);text-decoration:none}
+header.site nav a:hover{color:var(--ink);text-decoration:underline}
+h1{font-size:38px;line-height:1.15;letter-spacing:-.02em;margin:48px 0 12px}
+h2{font-size:24px;letter-spacing:-.01em;margin:44px 0 12px}
+h3{font-size:17px;margin:24px 0 6px}
+.lede{font-size:19px;color:var(--muted);max-width:44em}
+.cta{display:inline-block;background:var(--accent);color:#fff;padding:11px 20px;border-radius:6px;
+  text-decoration:none;font-weight:600;margin:20px 12px 0 0}
+.cta.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.card{border:1px solid var(--border);border-radius:8px;padding:20px;background:#fff}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:20px 0}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border)}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+code,pre{font-family:var(--mono);font-size:13px}
+pre{background:var(--paper-alt);border:1px solid var(--border);border-radius:8px;padding:14px;overflow-x:auto}
+.note{background:var(--paper-alt);border-left:3px solid var(--warn);padding:12px 16px;font-size:14px;color:var(--ink)}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:#e4f2e8;color:var(--ok)}
+.pill.warn{background:#f3ecdd;color:var(--warn)}
+footer{border-top:1px solid var(--border);margin-top:60px;padding:24px 0 48px;font-size:13px;color:var(--muted)}
+footer a{color:var(--muted)}
+</style></head>
+<body><header class="site"><div class="wrap" style="display:flex;align-items:center;gap:16px;width:100%">
+<strong>RAG&nbsp;Refinement</strong>
+<nav><a href="index.html">Overview</a><a href="benchmark.html">Benchmark</a>
+<a href="pricing.html">Pricing</a><a href="docs.html">Docs</a></nav></div></header><main class="wrap">
+
+<h1>Quickstart</h1>
+<p class="lede">Sign up, create a key, upload a document, ask a question. Ten minutes,
+no SDK required.</p>
+
+<h2>1. Create an account and a key</h2>
+<pre><code>curl -sX POST https://api.example.com/v1/auth/signup \
+  -H 'content-type: application/json' \
+  -d '{"email":"you@acme.com","password":"correct-horse-battery","organization_name":"Acme"}'
+
+# after verifying the email
+TOKEN=$(curl -sX POST https://api.example.com/v1/auth/login \
+  -H 'content-type: application/json' \
+  -d '{"email":"you@acme.com","password":"correct-horse-battery"}' | jq -r .access_token)
+
+KEY=$(curl -sX POST https://api.example.com/v1/api-keys \
+  -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+  -d '{"name":"laptop"}' | jq -r .api_key)</code></pre>
+
+<h2>2. Upload a document</h2>
+<pre><code>DOC=$(curl -sX POST https://api.example.com/v1/documents \
+  -H "x-api-key: $KEY" -F file=@manual.pdf | jq -r .doc_id)
+
+curl -s https://api.example.com/v1/documents/$DOC -H "x-api-key: $KEY" \
+  | jq '{status, page_count, section_count}'</code></pre>
+<p>Large documents are ingested asynchronously; poll the document or pass a
+<code>webhook_url</code> to be called on completion.</p>
+
+<h2>3. Route, then answer</h2>
+<pre><code>curl -sX POST https://api.example.com/v1/route \
+  -H "x-api-key: $KEY" -H 'content-type: application/json' \
+  -d "{\"query\":\"What does the warranty exclude?\",\"document_ids\":[\"$DOC\"]}"
+
+curl -sX POST https://api.example.com/v1/answer \
+  -H "x-api-key: $KEY" -H 'content-type: application/json' \
+  -d "{\"query\":\"What does the warranty exclude?\",\"document_ids\":[\"$DOC\"]}"</code></pre>
+
+<h2>Errors</h2>
+<p>Every error is an RFC 7807 problem document. A quota rejection looks like this:</p>
+<pre><code>{
+  "type": "https://errors.rag-refinement.dev/quota-exceeded",
+  "title": "Plan limit reached",
+  "status": 429,
+  "detail": "50 of 50 answers used on the Free plan",
+  "plan_id": "free",
+  "limit": 50,
+  "used": 50,
+  "reset_at": "2026-03-01T00:00:00Z",
+  "upgrade_url": "https://app.example.com/account"
+}</code></pre>
+
+<h2>SDKs</h2>
+<p>Python (<code>pip install rag-refinement</code>) and TypeScript
+(<code>npm i @rag-refinement/sdk</code>) clients live in <code>sdks/</code> in the
+repository. Both wrap the four endpoints above and map 429s to an exception carrying the
+problem document.</p>
+
+<h2>Limits</h2>
+<p>Per-plan limits are in the API itself: <code>GET /v1/usage</code> returns the counters
+and ceilings for the current period. Rate limits are per key per minute and are reported
+in <code>X-RateLimit-*</code> headers.</p>
+
+</main><footer><div class="wrap">
+<p>RAG Refinement routes a question to the sections that can answer it before any
+generation happens. Built in India; data can stay in your region or in your VPC.</p>
+<p><a href="pricing.html">Pricing</a> · <a href="benchmark.html">Benchmark</a> ·
+<a href="docs.html">Documentation</a> · <a href="terms.html">Terms</a> ·
+<a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a> ·
+<a href="dpa.html">DPA</a></p>
+</div></footer></body></html>
