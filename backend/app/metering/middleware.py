@@ -40,6 +40,13 @@ from backend.app.settings import Settings, get_settings
 
 __all__ = ["MeteringMiddleware", "METERED_ROUTES"]
 
+
+def _metrics() -> Any:
+    """Return the in-process metrics registry (imported lazily to avoid a cycle)."""
+    from backend.app.productization.metrics import get_metrics
+
+    return get_metrics()
+
 _log = logging.getLogger(__name__)
 
 METERED_ROUTES: dict[tuple[str, str], str] = {
@@ -148,6 +155,7 @@ class MeteringMiddleware(BaseHTTPMiddleware):
             decision: QuotaDecision = self.quota.check(principal.tenant_id, event_type)
         except Exception:  # noqa: BLE001 - a metering fault must not break the API
             _log.warning("quota check failed; allowing the request", exc_info=True)
+            _metrics().increment("rag_quota_errors_total", route=request.url.path)
             return await call_next(request)
 
         if not decision.allowed:
@@ -186,6 +194,9 @@ class MeteringMiddleware(BaseHTTPMiddleware):
                 )
             except Exception:  # noqa: BLE001 - never fail a served request
                 _log.warning("usage debit failed tenant=%s", principal.tenant_id, exc_info=True)
+                _metrics().increment(
+                    "rag_usage_debit_failures_total", event_type=event_type
+                )
         response.headers["X-Usage-Plan"] = (
             decision.plan.plan_id if decision.plan is not None else "unknown"
         )

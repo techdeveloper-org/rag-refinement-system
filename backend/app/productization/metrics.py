@@ -102,7 +102,45 @@ class ProductMetrics:
     routing_latency_ms: _Accumulator = field(default_factory=_Accumulator)
     routing_total: int = 0
     fallback_total: int = 0
+    # SaaS counters/gauges. Labels are bounded (plan, outcome, route) and tenant id
+    # is never a label: it is unbounded and would multiply the series. Per-tenant
+    # numbers live in the usage ledger instead.
+    counters: dict[tuple[str, tuple[tuple[str, str], ...]], float] = field(
+        default_factory=dict
+    )
+    gauges: dict[tuple[str, tuple[tuple[str, str], ...]], float] = field(
+        default_factory=dict
+    )
     _lock: threading.RLock = field(default_factory=threading.RLock, repr=False)
+
+    def increment(
+        self,
+        name: str,
+        amount: float = 1.0,
+        **labels: str,
+    ) -> None:
+        """Add to a labelled counter.
+
+        Args:
+            name: Metric name (``rag_quota_errors_total``).
+            amount: Increment amount.
+            **labels: Bounded label pairs.
+        """
+        key = (name, tuple(sorted(labels.items())))
+        with self._lock:
+            self.counters[key] = self.counters.get(key, 0.0) + amount
+
+    def set_gauge(self, name: str, value: float, **labels: str) -> None:
+        """Set a labelled gauge.
+
+        Args:
+            name: Metric name (``rag_ingestion_queue_depth``).
+            value: Current value.
+            **labels: Bounded label pairs.
+        """
+        key = (name, tuple(sorted(labels.items())))
+        with self._lock:
+            self.gauges[key] = value
 
     def record_routing(
         self,
@@ -162,6 +200,8 @@ class ProductMetrics:
                 latency_count = self.routing_latency_ms.count
             routing_total = self.routing_total
             fallback_total = self.fallback_total
+            counters = dict(self.counters)
+            gauges = dict(self.gauges)
 
         lines = [
             "# HELP rag_token_reduction_ratio Avg token-reduction fraction vs full-doc RAG.",
@@ -183,6 +223,19 @@ class ProductMetrics:
             "# TYPE rag_fallback_total counter",
             f"rag_fallback_total {fallback_total}",
         ]
+        seen: set[str] = set()
+        for (name, labels), value in sorted(counters.items()):
+            if name not in seen:
+                lines.append(f"# TYPE {name} counter")
+                seen.add(name)
+            rendered = ",".join(f'{key}="{val}"' for key, val in labels)
+            lines.append(f"{name}{{{rendered}}} {value}" if rendered else f"{name} {value}")
+        for (name, labels), value in sorted(gauges.items()):
+            if name not in seen:
+                lines.append(f"# TYPE {name} gauge")
+                seen.add(name)
+            rendered = ",".join(f'{key}="{val}"' for key, val in labels)
+            lines.append(f"{name}{{{rendered}}} {value}" if rendered else f"{name} {value}")
         return "\n".join(lines) + "\n"
 
     def reset(self) -> None:
@@ -198,6 +251,8 @@ class ProductMetrics:
             self.routing_latency_ms.reset()
             self.routing_total = 0
             self.fallback_total = 0
+            self.counters.clear()
+            self.gauges.clear()
 
 
 _METRICS = ProductMetrics()

@@ -191,10 +191,12 @@ class BillingService:
             "event_id": ..., "event_type": ...}``.
         """
         event = self._provider.verify_webhook(payload, headers)
+        self._observe("received")
         if not event.event_id:
             # No idempotency key means we cannot safely apply it.
             raise BillingError("webhook has no event id", provider=self._provider.name, status=400)
         if self._event_seen(event.event_id):
+            self._observe("duplicate")
             return {
                 "status": "duplicate",
                 "event_id": event.event_id,
@@ -217,6 +219,7 @@ class BillingService:
                 if record is not None:
                     record.processed_at = _now()
                     record.outcome = outcome
+            self._observe(outcome)
             return {
                 "status": outcome if outcome != "ignored" else "ignored",
                 "event_id": event.event_id,
@@ -224,11 +227,19 @@ class BillingService:
             }
         except Exception as exc:  # noqa: BLE001 - dead-letter, never 500 to provider
             self._dead_letter(event, exc)
+            self._observe("failed")
             return {
                 "status": "failed",
                 "event_id": event.event_id,
                 "event_type": event.event_type,
             }
+
+    @staticmethod
+    def _observe(outcome: str) -> None:
+        """Count a webhook outcome (bounded label values only)."""
+        from backend.app.productization.metrics import get_metrics
+
+        get_metrics().increment("rag_billing_webhook_total", outcome=outcome)
 
     def _event_seen(self, event_id: str) -> bool:
         """Return True when this provider event was already processed."""

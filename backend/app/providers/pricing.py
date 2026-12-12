@@ -159,15 +159,21 @@ class PriceTable:
             _log.warning("price table %s not found; using defaults", path)
             return cls({}, version="defaults")
         raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        if not isinstance(raw, dict) or not isinstance(raw.get("models", {}), dict):
+            _log.warning("price table %s is malformed; using defaults", path)
+            return cls({}, version="defaults")
         models = {
             str(name): {
                 str(key): float(value)
                 for key, value in (values or {}).items()
                 if isinstance(value, (int, float))
             }
-            for name, values in (raw.get("models") or {}).items()
+            for name, values in raw["models"].items()
+            if isinstance(values, dict)
         }
-        fallbacks = raw.get("fallbacks") or {}
+        fallbacks = raw.get("fallbacks")
+        if not isinstance(fallbacks, dict):
+            fallbacks = {}
         return cls(
             models,
             default_input=float(fallbacks.get("_default_input", 15.0)),

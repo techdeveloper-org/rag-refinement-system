@@ -1,0 +1,67 @@
+{
+  "title": "RAG Refinement — service",
+  "uid": "rag-refinement-service",
+  "schemaVersion": 39,
+  "refresh": "30s",
+  "time": { "from": "now-6h", "to": "now" },
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "/v1/route throughput by status",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "sum(rate(rag_routing_total[5m])) by (status)", "legendFormat": "{{status}}" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "/v1/route latency p50/p95/p99",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        { "expr": "histogram_quantile(0.50, sum(rate(rag_routing_latency_ms_bucket[5m])) by (le))", "legendFormat": "p50" },
+        { "expr": "histogram_quantile(0.95, sum(rate(rag_routing_latency_ms_bucket[5m])) by (le))", "legendFormat": "p95" },
+        { "expr": "histogram_quantile(0.99, sum(rate(rag_routing_latency_ms_bucket[5m])) by (le))", "legendFormat": "p99" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Fallback rate (routing abstained)",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 8 },
+      "targets": [
+        { "expr": "sum(rate(rag_fallback_total[5m])) / clamp_min(sum(rate(rag_routing_total[5m])), 0.001)", "legendFormat": "fallback share" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Median token reduction",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 8 },
+      "targets": [
+        { "expr": "rag_token_reduction_ratio", "legendFormat": "ratio" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Ingestion queue depth",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 8 },
+      "targets": [
+        { "expr": "rag_ingestion_queue_depth", "legendFormat": "queued jobs" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Billing webhooks by outcome",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "targets": [
+        { "expr": "sum(rate(rag_billing_webhook_total[15m])) by (outcome)", "legendFormat": "{{outcome}}" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "LLM spend (USD/hour, from the usage ledger)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "targets": [
+        { "expr": "sum(increase(rag_llm_cost_micro_usd_total[1h])) / 1e6", "legendFormat": "USD/hour" }
+      ]
+    }
+  ]
+}

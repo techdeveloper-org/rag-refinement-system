@@ -292,6 +292,9 @@ class JobQueue:
             job.locked_by = None
             if not retry:
                 job.finished_at = _now()
+                from backend.app.productization.metrics import get_metrics
+
+                get_metrics().increment("rag_ingestion_jobs_failed_total")
             return job.status
 
     def cancel(self, tenant_id: str, job_id: str) -> bool:

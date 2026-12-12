@@ -463,7 +463,7 @@ class FakeBillingProvider:
 
     name = "fake"
 
-    def __init__(self, webhook_secret: str = "fake-webhook-secret") -> None:  # noqa: S107
+    def __init__(self, webhook_secret: str = "fake-webhook-secret") -> None:  # noqa: S107 - test-only fake provider  # nosec B107
         """Initialize the fake provider.
 
         Args:

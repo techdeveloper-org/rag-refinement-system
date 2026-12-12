@@ -429,6 +429,14 @@ class QuotaService:
                 return False
         result = session.execute(statement)
         inserted = bool(getattr(result, "rowcount", 1))
+        if inserted and row.cost_micro_usd:
+            from backend.app.productization.metrics import get_metrics
+
+            get_metrics().increment(
+                "rag_llm_cost_micro_usd_total",
+                row.cost_micro_usd,
+                model=str(row.model or "unknown"),
+            )
         if not inserted:
             _log.debug(
                 "duplicate usage event ignored (tenant=%s key=%s)",

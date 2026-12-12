@@ -1,0 +1,99 @@
+# Prometheus alert rules for the RAG Refinement SaaS.
+#
+# Metric names match backend/app/productization/metrics.py (rag_routing_total,
+# rag_fallback_total, rag_routing_latency_ms_*) plus the counters the SaaS surfaces
+# export. Cardinality rule: every label here is bounded (plan, route, status) and
+# tenant id is NEVER a label (it is unbounded and would blow up the time series) -
+# per-tenant numbers come from the usage ledger, not Prometheus.
+groups:
+  - name: rag-availability
+    rules:
+      - alert: RouteErrorRateHigh
+        expr: |
+          sum(rate(rag_routing_total{status="error"}[5m]))
+            / clamp_min(sum(rate(rag_routing_total[5m])), 0.001) > 0.02
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "/v1/route error rate above 2% for 5 minutes"
+          runbook: "docs/saas/RUNBOOK.md#6-incidents"
+
+      - alert: RouteLatencyP95High
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(rag_routing_latency_ms_bucket[5m])) by (le)
+          ) > 800
+        for: 10m
+        labels: { severity: page }
+        annotations:
+          summary: "/v1/route p95 latency above the 800 ms SLO"
+          runbook: "docs/saas/RUNBOOK.md#7-slos"
+
+      - alert: FallbackRateHigh
+        expr: |
+          sum(rate(rag_fallback_total[15m]))
+            / clamp_min(sum(rate(rag_routing_total[15m])), 0.001) > 0.5
+        for: 15m
+        labels: { severity: ticket }
+        annotations:
+          summary: "More than half of routing calls are falling back (provider trouble?)"
+
+  - name: rag-metering
+    rules:
+      - alert: QuotaServiceErrors
+        expr: increase(rag_quota_errors_total[10m]) > 0
+        for: 0m
+        labels: { severity: page }
+        annotations:
+          summary: "Quota checks are raising; metering is failing open and usage may be under-billed"
+
+      - alert: UsageLedgerWriteFailures
+        expr: increase(rag_usage_debit_failures_total[10m]) > 0
+        for: 0m
+        labels: { severity: ticket }
+        annotations:
+          summary: "Usage ledger writes are failing - reconcile before invoicing"
+
+  - name: rag-ingestion
+    rules:
+      - alert: IngestionQueueDepthHigh
+        expr: rag_ingestion_queue_depth > 100
+        for: 15m
+        labels: { severity: ticket }
+        annotations:
+          summary: "Ingestion backlog above 100 jobs - add a worker"
+
+      - alert: IngestionJobsFailing
+        expr: increase(rag_ingestion_jobs_failed_total[30m]) > 5
+        for: 0m
+        labels: { severity: ticket }
+        annotations:
+          summary: "More than 5 ingestion jobs failed in 30 minutes"
+
+  - name: rag-billing
+    rules:
+      - alert: WebhookFailures
+        expr: |
+          sum(rate(rag_billing_webhook_total{outcome="failed"}[15m]))
+            / clamp_min(sum(rate(rag_billing_webhook_total[15m])), 0.001) > 0.1
+        for: 15m
+        labels: { severity: page }
+        annotations:
+          summary: "More than 10% of billing webhooks are failing (money is not being applied)"
+
+      - alert: BillingDeadLettersGrowing
+        expr: increase(rag_billing_dead_letters_total[1h]) > 0
+        for: 1h
+        labels: { severity: ticket }
+        annotations:
+          summary: "Billing dead letters are accumulating - run /v1/billing/reconcile"
+
+  - name: rag-cost
+    rules:
+      - alert: LlmSpendPerHourHigh
+        expr: sum(increase(rag_llm_cost_micro_usd_total[1h])) / 1e6 > 25
+        for: 0m
+        labels: { severity: ticket }
+        annotations:
+          summary: "LLM spend above $25/hour - check the cost dashboard before it compounds"
