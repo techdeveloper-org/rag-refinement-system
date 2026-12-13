@@ -1,0 +1,34 @@
+# Env-file loader wiring proof (NOT a model measurement)
+
+Command:
+    python scripts/run_with_env.py --env-file <env file> -- python scripts/provider_smoke.py
+
+The env file used here carried a deliberately invalid token, so the endpoint rejects it.
+What this proves: the env file reaches the shipped adapter (the B1 exit-2 block is gone),
+the provider triple is read from the file, and the endpoint is reachable. Swap in a real
+key and the same command must exit 0.
+
+```
+env: env.dummy loaded into this process
+  LLM_PROVIDER                 set (len 13)
+  OPENAI_COMPAT_BASE_URL       set (len 19)
+  OPENAI_COMPAT_API_KEY        set (len 24)
+  ROUTER_MODEL                 set (len 8)
+  GENERATION_MODEL             set (len 8)
+  FAITHFULNESS_JUDGE           set (len 1)
+  FAITHFULNESS_JUDGE_MODEL     set (len 8)
+  EMBEDDING_PROVIDER           set (len 7)
+  GENERATION_MAX_TOKENS        UNSET (paste it in the env file)
+  ROUTER_MAX_TOKENS            UNSET (paste it in the env file)
+run: python scripts/provider_smoke.py
+FAIL: GET https://api.x.ai/v1/models failed: HTTPStatusError: Client error '400 Bad Request' for url 'https://api.x.ai/v1/models'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400
+provider triple (must be printed at the top of every report)
+  router_model:     grok-4.3
+  generation_model: grok-4.3
+  embedder:         offline
+  base_url:         https://api.x.ai/v1
+
+```
+
+EXIT=1  (invalid token -> rejected; NOT the exit-2 B1 block)

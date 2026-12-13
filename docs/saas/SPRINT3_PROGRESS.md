@@ -39,6 +39,7 @@ generation `<unset>`, embedder `unset`.
 | `evidence/sprint3/01_measurement_gaps/` | Step 1a/1b record + an **offline** mechanism check (not a quality measurement) |
 | `evidence/sprint3/01c_secrets_audit/` | Step 1c audit table, pre/post CI scans, bandit |
 | `evidence/sprint3/COST_LOG.md` | spend log (USD 0.00 spent; no paid call was possible) |
+| `.env.sprint3` + `scripts/run_with_env.py` | local key file (gitignored) and the loader that puts it into the environment; 7 tests in `tests/test_run_with_env.py` |
 
 **Last command run**
 
@@ -56,9 +57,13 @@ in the baseline).
 
 **Next 3 actions (the moment a key exists)**
 
-1. `export OPENAI_COMPAT_BASE_URL=https://api.deepseek.com/v1`, `export
-   OPENAI_COMPAT_API_KEY=...`, then `python scripts/provider_smoke.py` → must exit 0 and
-   print the model ids it will use.
+1. Paste the key into `.env.sprint3` (local, gitignored by `.env.*`) on the
+   `OPENAI_COMPAT_API_KEY=` line, then
+   `python scripts/run_with_env.py --check` → exit 0, and
+   `python scripts/run_with_env.py -- python scripts/provider_smoke.py` → must exit 0 and
+   print the model ids it will use. The loader exists because the adapters read
+   `os.environ`, which pydantic's `.env` does not populate
+   (`evidence/sprint3/00_gate_check/env_loader_wiring_proof.txt`).
 2. Step 2 — `python -m benchmark.runner --split dev` with the real provider; check the
    provider triple at the top of `report.md` names the real router/generator, and diff it
    against the offline dev run in one table. Re-budget the judge against the USD 15 cap
