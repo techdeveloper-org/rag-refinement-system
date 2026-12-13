@@ -334,3 +334,60 @@ tests need; exclude `tests/` from the scan — rejected, that is a gate change a
 real leaks in tests forever.
 Evidence: `docs/saas/evidence/sprint3/01c_secrets_audit/`
 Date: 2026-02-13 / Accepted
+
+## ADR-0019 — The measurement provider is chosen by availability; the gate is unchanged
+
+ARCHITECTURE DECISION: which provider produces the Sprint-3 real-model numbers?
+Chosen: whatever key the owner can supply, wired through `OPENAI_COMPAT_*` in a
+gitignored env file (`scripts/run_with_env.py`). The first attempt used **Groq**
+(a `gsk_` key — not xAI) with router `openai/gpt-oss-20b`, generation
+`openai/gpt-oss-120b`, judge `qwen/qwen3.8-27b`. That run was blocked by the free tier's
+8,000-token-per-minute request ceiling (BLOCKERS B5), so the provider will be switched to
+whichever option the owner enables (Groq Dev Tier, DeepSeek, or paid xAI). Every report
+prints the per-role triple, so a reader always knows which model produced a number.
+Why: the sprint brief names DeepSeek as a preference, not a requirement; the binding
+constraint is a credential, and a gate number from a real hosted model on any of these
+endpoints is more useful than no number. Thresholds and gates are untouched.
+Alternatives Considered: wait for a DeepSeek key and produce nothing — rejected; run
+local Ollama — rejected on measured hardware (Intel Arc iGPU, 15 GB RAM: ~2-3 tok/s for a
+20B model, i.e. days for one split).
+Evidence: `docs/saas/evidence/sprint3/02_real_baseline_dev/`
+Date: 2026-02-13 / Accepted
+
+## ADR-0020 — Answer correctness is scored with stemming, and a paraphrase is not a wrong answer
+
+ARCHITECTURE DECISION: how should `answer_correctness` be measured for a hosted model?
+Chosen: the expected-keyword check compares **stems as whole tokens**
+(`benchmark.stages.stem`), so "the models were *trained*" satisfies the keyword
+"training", and "rain" no longer matches inside "training" (it used to, as a substring).
+The 0.70 coverage threshold and the 0.80 gate are unchanged. Applied identically to every
+provider, so offline and hosted runs are comparable.
+Why: the pilot scored a substantively correct answer as wrong (`keyword_coverage=0.29`)
+because the rule was written for the offline extractive answerer, which quotes the
+document verbatim. Reporting that as an answer-quality failure would have produced a
+false NO-GO — the exact error class this sprint exists to remove.
+Alternatives Considered: a model judge for correctness — deferred (it doubles spend and
+needs its own agreement study against the keyword rule); lowering the threshold —
+rejected, that is a gate change.
+Evidence: `tests/test_benchmark_measurement_fixes.py`,
+`docs/saas/evidence/sprint3/02_real_baseline_dev/dev_pilot_real/`
+Date: 2026-02-13 / Accepted
+
+## ADR-0021 — A citation to a section the router never sent is counted separately
+
+ARCHITECTURE DECISION: how should a hosted answer that cites a section outside the routed
+scope be scored?
+Chosen: `citations_unrouted` counts those citations separately from "uncited" claims, and
+the report lists the count. Such a claim is scored against the union of the routed context
+(so it still has to be supported somewhere), and it cannot contribute to citation
+precision.
+Why: the pilot showed the model citing "Hardware and Schedule" while the router had sent
+three other sections — the answer looked grounded and cited, but the citation pointed at
+text the model never received. Folding that into "uncited" hid a distinct failure mode; a
+memory-citing model is worse than one that does not cite.
+Alternatives Considered: count it as a citation error in citation precision — rejected,
+that would conflate "cited the wrong routed section" with "cited a section that was never
+sent"; fail the whole answer — rejected, the claim itself may still be supported.
+Evidence: `tests/test_benchmark_measurement_fixes.py`,
+`docs/saas/evidence/sprint3/02_real_baseline_dev/dev_pilot_real/`
+Date: 2026-02-13 / Accepted

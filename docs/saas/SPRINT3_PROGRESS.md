@@ -28,7 +28,17 @@ generation `<unset>`, embedder `unset`.
       `GATES` at 0.90, `not measured` on an empty denominator). 36 tests.
 - [x] Step 1c — B2 closed: 19 findings audited as test fixtures, baseline 38 → 57,
       CI-equivalent secrets check green, bandit green. ADR-0018.
-- [ ] Steps 2–8 — BLOCKED on `OPENAI_COMPAT_API_KEY`.
+- [~] Step 2 — attempts so far, none of them the baseline:
+      * real **pilot** on Groq (n=2 cases) — harness proven end to end, not a baseline
+        (`evidence/sprint3/02_real_baseline_dev/dev_pilot_real/`)
+      * full dev run on Groq free tier — **blocked**, HTTP 413 at an 8,000 token/minute
+        request ceiling (BLOCKERS B5)
+      * offline dev re-run after the metric fixes (n=729) for comparison:
+        recall@3 0.750, recall@1 0.623, correctness 0.786, refusal 0.955,
+        faithfulness 0.999 (2742/2744)
+- [x] Enablers built while blocked: pacing/backoff, per-role endpoints
+      (router/generation/judge on different free tiers), `--modes evidence`
+- [ ] Steps 3–8 — need a paid/keyed endpoint (BLOCKERS B5)
 
 **Evidence**
 

@@ -156,3 +156,63 @@ real provider key, which is what makes the result meaningful.
   at the same time (they had never been measured). ADR-0016, ADR-0017.
 * **B4 — unchanged.** The live adversarial suite still needs an ingested corpus, a
   raised quota window and a real key; not attempted in Sprint 3 (Steps 2–8 are blocked).
+
+---
+
+## B5 — Groq's free tier cannot carry the dev split (measured, 2026-02-13)
+
+**Attempted**: real-model dev baseline on `https://api.groq.com/openai/v1` with a key that
+is available (`gsk_` prefix — a *Groq* key, not xAI). Smoke test passed (exit 0, real
+router JSON, real cited answer). The full dev run then died on `RateLimitError`.
+
+**Exact error** (`evidence/sprint3/02_real_baseline_dev/groq_free_tier_limit_probe.txt`):
+
+```
+HTTP 413
+x-ratelimit-limit-tokens: 8000
+{"error":{"message":"Request too large for model `openai/gpt-oss-20b` ...
+ "tokens per minute (TPM): Limit 8000, Requested 8829 ... Upgrade to Dev Tier"}}
+```
+
+**Why it is not fixable by pacing** (measured, `router_prompt_sizes.txt`,
+`budget_math.txt`):
+
+* 90 dev documents have a usable TOC; the router prompt is median 2,306 tokens and
+  max **427,641** (`book-postgresql16`, 3,948 sections). Seven documents exceed the 8k
+  per-request ceiling outright, so no amount of retrying sends them.
+* One evidence-mode dev pass = **729 router + 729 generation requests**, 7.2M router
+  tokens + 4.4M generation tokens ≈ **11.6M tokens**.
+* Groq free: 8k tokens/min per model, ~200,000 tokens/day → a dev split is ~58x the
+  daily token allowance and ~0.7x the daily request allowance (729 of 1,000 per model,
+  but both roles on one key).
+
+**What was done instead**
+
+* The infrastructure the failure exposed was fixed and tested: pacing + exponential
+  backoff for 429s (`benchmark/rate_limit.py`), per-role endpoints so several free keys
+  can share one run (`benchmark/provider_pool.py`), `--modes evidence` to halve the
+  request count, and role-wise provider triples in the report.
+* A **labelled pilot** ran on the real model (n=2 cases) to prove the harness end to end;
+  it is recorded as a pilot, never as the Step-2 baseline.
+* Groq list prices were added to `config/model_prices.yaml` so the cost log stops using
+  the conservative $15/$75 fallback.
+
+**Fix for the owner** (pick one):
+
+1. **Groq Dev Tier** on the existing key (console.groq.com/settings/billing) — smallest
+   change, ~USD 1 for the whole sprint at its list prices.
+2. A **DeepSeek** key (~USD 0.4/dev run, the sprint brief's original endpoint).
+3. A **paid xAI/OpenAI** key (~USD 3/dev run).
+
+`scripts/run_with_env.py --env-file .env.sprint3` already reads whichever is chosen; no
+code change is needed.
+
+---
+
+## B6 — One corpus document cannot be routed by any 128k-context model
+
+`book-postgresql16` has 3,948 TOC sections and a router prompt measured at **427,641
+tokens**. Every hosted model in use has a 128k-131k context, so this document's routing
+call cannot be sent at all. This is a product gap (the TOC digest needs capping or
+chunked routing), not a benchmark bug. Real-model runs exclude it explicitly and the
+exclusion is printed in the report; fixing it needs its own quality measurement.

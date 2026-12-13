@@ -29,7 +29,10 @@ from __future__ import annotations
 import argparse
 import os
 import shlex
-import subprocess
+
+# Used only to run the command given on this repo's own command line (never from
+# the env file), so the 'untrusted input' concern does not apply.
+import subprocess  # nosec B404
 import sys
 from pathlib import Path
 
@@ -215,10 +218,15 @@ def main(argv: list[str] | None = None) -> int:
     if not command:
         print("nothing to run: pass `-- <command>`", file=sys.stderr)
         return 2
+    # `python scripts/foo.py` puts scripts/ (not the repo root) on sys.path, so a bare
+    # `import router` fails even though the package is installed. Prepending the repo
+    # root makes `python scripts/...` and `python -m ...` behave identically.
+    existing = os.environ.get("PYTHONPATH", "")
+    os.environ["PYTHONPATH"] = str(ROOT) + (os.pathsep + existing if existing else "")
     print("run: " + " ".join(shlex.quote(part) for part in command), file=sys.stderr)
     # The command comes from this repo's own documented invocations (or the user's
     # shell), never from the env file, so there is no untrusted input here.
-    return subprocess.call(command, env=os.environ)  # noqa: S603
+    return subprocess.call(command, env=os.environ)  # noqa: S603  # nosec B603
 
 
 if __name__ == "__main__":
