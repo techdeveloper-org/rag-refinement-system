@@ -1,68 +1,59 @@
 # Sprint 4 — progress (resume here after a context reset)
 
-**Current step:** Step 1 (B6 hierarchical routing) implemented and tested; offline
-before/after measurement running. Step 0 complete: **KEYED=true**.
+**Status: sprint ended NO-GO on power.** Steps 0, 1, 4a and 7 are complete and
+committed; Step 2 was attempted four times and blocked by the free tier's daily request
+cap (B7); Steps 3, 4b, 5-fit, 6-run and 8 were not run for the same reason. The decision
+document is `docs/saas/SPRINT4_REPORT.md`.
 
 **Branch:** `sprint4` (from `main` at `22b87bc`).
 
-## Status
+## Commits
+
+| commit | what |
+| --- | --- |
+| `a69d621` | Step 1 — hierarchical routing above the prompt budget (B6) + judge sampling (ADR-0023) |
+| `6ca9e70` | Step 4a — clause-level TOC split, default **off** (ADR-0024) + TOC-aware question cache key |
+| `e2b2ff4` | Step 5 infrastructure (calibration + fit CLI) + Step 7 adversarial suite (real model 4/4) |
+| `HEAD` | Step 2 blocker record (B7), Sprint 4 report, progress, cost log |
+
+## Step state
 
 | Step | State | Evidence |
 | --- | --- | --- |
 | 0 — setup, tests, key check | DONE, KEYED=true | `evidence/sprint4/00_setup/` |
-| 1 — B6 hierarchical routing | code + tests done, measuring | `evidence/sprint4/01_hierarchy/` |
-| 2 — real-model dev baseline | running (Gemini free tier) | `evidence/sprint4/02_real_baseline_dev/` |
-| 3 — natural-language questions | not started | — |
-| 4a — split coarse TOC entries (A2) | not started | — |
-| 4b — re-measure on dev | not started | — |
-| 5 — router confidence calibration (A1) | not started | — |
-| 6 — router prompt search | not started | — |
-| 7 — live adversarial suite | not started | — |
-| 8 — held-out once + report | not started | — |
+| 1 — B6 hierarchical routing | **DONE, kept** (coverage 90/90, 83 fit-documents bit-identical) | `evidence/sprint4/01_hierarchy/REPORT.md` |
+| 2 — real-model dev baseline | **BLOCKED after 4 attempts** (125 and 50 cases before the daily cap) | `evidence/sprint4/02_real_baseline_dev/REPORT.md` |
+| 3 — natural-language questions | NOT RUN (needs ~300 generation calls + its own dev pass) | — |
+| 4a — clause-level TOC split | **DONE, shipped off** (offline dev flat: −0.004, p=0.48) | `evidence/sprint4/04a_toc_split/REPORT.md` |
+| 4b — real re-measure of 4a | NOT RUN (needs a dev pass) | — |
+| 5 — confidence calibration (A1) | INFRA + 12 tests DONE, **not fitted** (needs a dev pass recording route confidence) | `router/calibration.py` |
+| 6 — router prompt search | 24 candidates + harness DONE, **minibatch not run** (480 requests) | `router/prompts_candidates.py` |
+| 7 — adversarial/injection, real model | **DONE, 4/4 passed** | `evidence/sprint4/07_adversarial/REPORT.md` |
+| 8 — held-out once + report | NOT RUN (no quota); report written as NO-GO | `docs/saas/SPRINT4_REPORT.md` |
 
-## Environment facts (verified this sprint)
+## Resume plan (fresh quota day, no code change)
 
-* Two working free-tier credentials, both from a gitignored env file, never printed:
-  * `.env.sprint3` — Groq, `router=openai/gpt-oss-20b`, `generation=openai/gpt-oss-120b`.
-    **Cannot carry the dev split** (BLOCKERS B5: 8k tokens/minute, 413 on big TOCs).
-  * `.env.sprint4.gemini` — Gemini OpenAI-compatible endpoint, roles spread over three
-    `*.flash-lite` models so each role has its own daily request bucket:
-    `router=gemini-3.5-flash-lite`, `generation=gemini-3.1-flash-lite`,
-    `judge=gemini-flash-lite-latest`. Probe: `evidence/sprint4/02_real_baseline_dev/model_probe.txt`
-    (`gemini-2.5-flash-lite` is listed by `/models` but the chat endpoint returns 404 —
-    do not use it.)
-* Full test suite at branch point: exit 0 (`evidence/sprint4/00_setup/full_test_suite.log`).
-* Judge cost control: `FAITHFULNESS_JUDGE_SAMPLE=0.3` (ADR-0023), sample is a SHA-256 of
-  the case id and the report prints `answers judged: N of M`.
+1. `ROUTER_MODEL=gemini-3.5-flash-lite GENERATION_MODEL=gemini-3.1-flash-lite
+   FAITHFULNESS_JUDGE=0 python scripts/run_with_env.py --env-file .env.sprint4.gemini --
+   python -m benchmark.runner --split dev --modes evidence --per-doc 1
+   --out docs/saas/evidence/sprint4/02_real_baseline_dev/dev_real`
+   (271 router + 271 generation requests = one untouched bucket per role.)
+2. `python scripts/fit_router_calibration.py --results <that results.json> --out
+   docs/saas/evidence/sprint4/05_calibration/router_calibration.json`, then re-run dev with
+   `ROUTER_CALIBRATION_FILE` set and compare the fallback rate (A1).
+3. Held-out, exactly once: `python -m benchmark.runner --split heldout --modes evidence
+   --per-doc 8 --out docs/saas/evidence/sprint4/08_heldout` → fill the gate table in
+   `SPRINT4_REPORT.md` with real numbers; GO only when n ≥ 150 and recall@3 CI-low ≥ 0.80,
+   correctness ≥ 0.80, faithfulness ≥ 0.90, refusal ≥ 0.85.
 
-## Checklist
+## Facts worth not rediscovering
 
-- [x] Step 0 — branch `sprint4`, full suite exit 0, `--check` exit 0, Groq+Gemini smoke
-      exit 0 with model ids printed
-- [x] Step 1 — `router/hierarchy.py`, budget `ROUTER_PROMPT_TOKEN_BUDGET` (default 12000),
-      wire-up in `router/graph.py` + `RouterOutput.hierarchy`, 13 tests
-      (`router/tests/test_hierarchy.py`), settings + `.env.example` entry, ADR-0022
-- [x] Step 1 — judge answer sampling (ADR-0023) + `tests/test_judge_sampling.py`
-- [ ] Step 1 — offline before/after measurement (running)
-- [ ] Step 2 … Step 8
-
-## Last command run
-
-```
-$ ROUTER_PROMPT_TOKEN_BUDGET=100000000 python -m benchmark.runner --split dev \
-    --modes evidence --provider offline \
-    --out docs/saas/evidence/sprint4/01_hierarchy/dev_offline_single_call   # then
-$ ROUTER_PROMPT_TOKEN_BUDGET=12000 python -m benchmark.runner --split dev \
-    --modes evidence --provider offline \
-    --out docs/saas/evidence/sprint4/01_hierarchy/dev_offline_hierarchical
-```
-
-## Next 3 actions
-
-1. When both offline runs finish: `python scripts/paired_compare.py` on the two
-   `results.json` (all cases, and again with `--doc` for the documents that fit under
-   the cap). Keep/revert per rule 2; write `evidence/sprint4/01_hierarchy/REPORT.md`.
-2. Step 2 — `python scripts/run_with_env.py --env-file .env.sprint4.gemini -- python -m
-   benchmark.runner --split dev --modes evidence --out
-   docs/saas/evidence/sprint4/02_real_baseline_dev/dev_real` (background, log alongside).
-3. Then Steps 3 → 8 in order; held-out exactly once, in Step 8.
+* Free tier caps are **requests/day per model**: 500 on `*.flash-lite`, 20 on
+  `gemini-3.8-flash`, 0 on 3.7/4-neon/flash-latest; a `-preview` id shares its stable id's
+  bucket. Never run two real-model passes at once (they share the project quota → 429
+  bursts).
+* `gemini-2.5-flash-lite` is listed by `/models` but 404s on chat.
+* Judge cost control: `FAITHFULNESS_JUDGE_SAMPLE` (answer-level SHA-256 sample, ADR-0023);
+  the report prints `answers judged: N of M`.
+* `TOC_SPLIT_COARSE_CLAUSES` defaults to **false** (ADR-0024); `ROUTER_PROMPT_TOKEN_BUDGET`
+  defaults to 12,000; `ROUTER_CALIBRATION_FILE` unset = no calibration.

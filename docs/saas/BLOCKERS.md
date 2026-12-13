@@ -216,3 +216,50 @@ tokens**. Every hosted model in use has a 128k-131k context, so this document's 
 call cannot be sent at all. This is a product gap (the TOC digest needs capping or
 chunked routing), not a benchmark bug. Real-model runs exclude it explicitly and the
 exclusion is printed in the report; fixing it needs its own quality measurement.
+
+---
+
+## B7 — The free tier sets the sprint's wall clock, not its spend (Sprint 4, measured)
+
+**Attempted**: the full dev split (731 cases, `--per-doc 8`) with a real model on the
+Gemini free tier, three roles spread over three `*.flash-lite` models so each role has
+its own request bucket.
+
+**Measured** (evidence `docs/saas/evidence/sprint4/02_real_baseline_dev/`):
+
+* 731 cases = 731 router + 731 generation calls + one judge call per claim on 30% of
+  answers ≈ 2,340 requests; at the tier's rate limit that is **~10 hours** of wall clock
+  for one dev pass.
+* A `--per-doc 3` dev pass (284 cases, judge sampled at 20%) is **~1 hour** and is what
+  Step 2 was measured on. The per-document spread is kept (all 90 documents with a usable
+  TOC are included); only the cases per document are cut, and that is stated with every
+  number.
+* Two concurrent runs against the same project shared the quota and produced a burst of
+  429s (24 retries in 10 minutes), so the steps run strictly one at a time.
+
+**Measured free-tier caps (Gemini, 2026-02-14)** — these are request/day limits per model,
+not token limits, and they are what actually blocked the sprint:
+
+| model | requests/day | evidence |
+|---|---|---|
+| `gemini-3.5-flash-lite` | 500 | `run_dev_real.log` (exhausted at case 50/271) |
+| `gemini-3.1-flash-lite` (and `-preview`, same bucket) | 500 | `run_dev_real_quota_exhausted_125cases.log` |
+| `gemini-3.8-flash` | **20** | `run_dev_real_quota_abort3_3.8flash.log` |
+| `gemini-3.6-flash` | none (HTTP 500 on every probe) | `model_probe.txt` probes |
+| `gemini-3.7-flash`, `gemini-4-neon`, `gemini-flash-latest` | 0 | RateLimitError on the first call |
+
+A 271-case dev pass needs 271 router + 271 generation requests, i.e. one 500-request bucket
+per role **on an untouched day**. Learning the bucketing (three aborted attempts) is what
+consumed the day's allowance, so the dev baseline and the held-out run could not both run.
+
+**Consequence for the sprint**: Steps 3 (natural-language questions), 4b (real-model
+re-measure of the clause split), 5 (fit the confidence calibration) and 6 (full-dev
+confirmation of a prompt winner) each need a *separate* real-model pass. At ~1 h per dev
+pass plus a ~1 h held-out pass, four of them cannot fit in one session. In the event even
+the *dev* pass did not complete: four attempts spent the day's buckets, and the held-out
+run (Step 8) never started, so Sprint 4 ends NO-GO on power rather than on quality. Each
+missing step is implemented (or specified) and runs with one command on a fresh quota day.
+
+**Fix for the owner**: a paid key (DeepSeek ~USD 0.4/dev pass, or Groq Dev Tier) removes
+the rate ceiling and the daily request cap, which is the only thing standing between this
+sprint and a full 731-case dev pass per iteration.
