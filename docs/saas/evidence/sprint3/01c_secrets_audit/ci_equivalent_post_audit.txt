@@ -1,0 +1,2 @@
+detect-secrets: no new secrets (57 acknowledged findings in baseline).
+EXIT=0

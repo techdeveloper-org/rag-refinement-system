@@ -73,7 +73,8 @@ def _query(category: str, max_results: int) -> str:
     request = urllib.request.Request(  # noqa: S310 - fixed https host
         f"{ARXIV_API}?{params}", headers={"User-Agent": USER_AGENT}
     )
-    with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310
+    # `request` is built from the module-level ARXIV_API constant (https only).
+    with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310  # nosec B310
         return response.read().decode("utf-8", errors="replace")
 
 

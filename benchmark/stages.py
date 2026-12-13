@@ -6,10 +6,11 @@ instead of guessed:
     parse → TOC extraction (scenario A/B/C) → section summaries → routing
           → retrieval-within-scope → answer → token accounting
 
-Only the routing stage calls a model. The reader stage is a deterministic
-extractive reader (same idea as the offline generation path) so the retrieval
-claim can be measured independently of generation quality; when a real generation
-provider is configured the runner labels the report accordingly.
+The routing stage calls a model. The reader stage uses whatever generator the
+configured provider uses: the deterministic extractive reader when
+``LLM_PROVIDER=offline`` (so the retrieval claim can be measured independently of
+generation quality), and the shipped hosted generator otherwise, so the answer
+metrics describe the real answer path (BLOCKERS B3).
 """
 
 from __future__ import annotations
@@ -391,6 +392,106 @@ Kept in sync with ``backend/app/adapters/generation.py``; a refusal is the
 *correct* output for an unanswerable question, so it must be detectable.
 """
 
+HOSTED_REFUSAL_MARKERS: tuple[str, ...] = (
+    "does not contain the answer",
+    "does not contain enough information",
+    "does not say",
+    "does not mention",
+    "does not provide",
+    "no information",
+    "not enough information",
+    "insufficient information",
+    "cannot be answered",
+    "cannot answer",
+    "can't answer",
+    "unable to answer",
+    "not answerable",
+)
+"""Phrases a hosted generator uses to decline.
+
+Both shipped generation prompts (``router.prompts.GENERATION_SYSTEM_PROMPT`` and
+``backend/app/adapters/generation.py::_SYSTEM_PROMPT``) tell the model to "say so
+plainly" when the context does not answer the question, which produces these
+phrasings rather than the extractive ``REFUSAL_MARKERS``. Detecting a hosted
+refusal is what makes ``refusal_rate`` measurable with a real model (BLOCKERS B3).
+"""
+
+OFFLINE_PROVIDERS: frozenset[str] = frozenset({"", "offline", "deterministic", "local"})
+"""``LLM_PROVIDER`` values that select the deterministic answerer."""
+
+
+def resolve_llm_provider(provider: str | None = None) -> str:
+    """Return the canonical-ish provider name this run uses.
+
+    Args:
+        provider: Explicit override; when empty, ``$LLM_PROVIDER`` is read and
+            ``offline`` is the fallback (the same default the runner uses).
+
+    Returns:
+        Lower-cased provider name (``offline`` when none is configured).
+    """
+    import os
+
+    chosen = (provider or os.environ.get("LLM_PROVIDER") or "offline").strip().lower()
+    return chosen or "offline"
+
+
+def build_answer_generator(provider: str | None = None) -> tuple[Any, str]:
+    """Build the answerer the shipped API would use for ``provider``.
+
+    The offline path keeps :class:`ExtractiveGenerationLLM` (no key, no network).
+    Every other provider goes through
+    :func:`backend.app.providers.registry.build_generation`, so the benchmark
+    measures the product's generation path instead of an offline reader
+    (BLOCKERS B3).
+
+    Args:
+        provider: ``LLM_PROVIDER`` value or explicit override.
+
+    Returns:
+        ``(generator, human_readable_name)``; the name is what the report's
+        provider triple records, so it must say which generator actually ran.
+
+    Raises:
+        ProviderError: When the provider is hosted and its credentials are missing.
+    """
+    chosen = resolve_llm_provider(provider)
+    if chosen in OFFLINE_PROVIDERS:
+        from backend.app.adapters.generation import ExtractiveGenerationLLM
+
+        return (
+            ExtractiveGenerationLLM(min_query_coverage=answerer_min_query_coverage()),
+            "ExtractiveGenerationLLM (offline, deterministic)",
+        )
+    from backend.app.providers.registry import build_generation
+
+    generator = build_generation(chosen)
+    name = f"{generator.__class__.__name__} via build_generation({chosen})"
+    return generator, name
+
+
+def answer_is_refusal(answer: str, provider: str | None = None) -> bool:
+    """Return True when ``answer`` declines to assert an answer.
+
+    The offline answerer emits its own fixed phrases; a hosted model declines in
+    natural language, so it is matched against
+    :data:`HOSTED_REFUSAL_MARKERS` instead. Both lists are checked for a hosted
+    provider because a hosted model may echo the extractive wording.
+
+    Args:
+        answer: Generated answer text.
+        provider: ``LLM_PROVIDER`` value or explicit override.
+
+    Returns:
+        True for a refusal.
+    """
+    lowered = answer.lower()
+    if any(marker in lowered for marker in REFUSAL_MARKERS):
+        return True
+    if resolve_llm_provider(provider) in OFFLINE_PROVIDERS:
+        return False
+    return any(marker in lowered for marker in HOSTED_REFUSAL_MARKERS)
+
 
 def answerer_min_query_coverage() -> float:
     """Return the answerability threshold the shipped API would use.
@@ -419,22 +520,23 @@ async def generate_answer(
     stage: DocumentStage,
     question: str,
     routed: list[dict[str, Any]],
+    provider: str | None = None,
 ) -> tuple[str, bool]:
-    """Answer a question with the production extractive generator.
+    """Answer a question with the generator the configured provider uses.
 
-    The same ``ExtractiveGenerationLLM`` that serves ``POST /v1/answer`` in
-    offline mode is used here, so the benchmark measures the shipped answer path
-    rather than a benchmark-only reader.
+    ``LLM_PROVIDER=offline`` uses ``ExtractiveGenerationLLM``, the deterministic
+    reader that serves ``POST /v1/answer`` offline; every other provider uses the
+    shipped hosted generator (BLOCKERS B3).
 
     Args:
         stage: Prepared document.
         question: The benchmark question.
         routed: Router output ``routed_sections`` entries (id + confidence).
+        provider: ``LLM_PROVIDER`` value or explicit override.
 
     Returns:
         ``(answer_text, refused)``.
     """
-    from backend.app.adapters.generation import ExtractiveGenerationLLM
     from backend.app.api.interfaces import RoutedSection
 
     by_id = {str(section["section_id"]): section for section in stage.toc}
@@ -455,11 +557,10 @@ async def generate_answer(
                 context=stage.page_range_text(int(record["page_start"]), int(record["page_end"])),
             )
         )
-    generator = ExtractiveGenerationLLM(min_query_coverage=answerer_min_query_coverage())
+    generator, _name = build_answer_generator(provider)
     fragments = [chunk async for chunk in generator.stream_answer(question, sections)]
     text = "".join(fragments).strip()
-    refused = any(marker in text.lower() for marker in REFUSAL_MARKERS)
-    return text, refused
+    return text, answer_is_refusal(text, provider)
 
 
 def score_answer(case: Any, answer: str, refused: bool) -> dict[str, Any]:
@@ -527,6 +628,12 @@ class CaseOutcome:
     scope_tokens: int = 0
     full_tokens: int = 0
     answer: str = ""
+    faith_claims_total: int = 0
+    faith_claims_supported: int = 0
+    faith_claims_uncited: int = 0
+    faith_claims_judged: int = 0
+    citation_total: int = 0
+    citation_precise: int = 0
 
     @property
     def answerable(self) -> bool:
@@ -556,4 +663,12 @@ class CaseOutcome:
             "scope_tokens": self.scope_tokens,
             "full_tokens": self.full_tokens,
             "answer": self.answer[:400],
+            "faithfulness": {
+                "claims_total": self.faith_claims_total,
+                "claims_supported": self.faith_claims_supported,
+                "claims_uncited": self.faith_claims_uncited,
+                "claims_judged": self.faith_claims_judged,
+                "citations_total": self.citation_total,
+                "citations_precise": self.citation_precise,
+            },
         }

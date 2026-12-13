@@ -1,0 +1,20 @@
+baseline findings: 38  scan findings: 32  NEW: 19
+  tests\saas\conftest.py:40 Secret Keyword
+  tests\saas\conftest.py:41 Secret Keyword
+  tests\saas\conftest.py:191 Secret Keyword
+  tests\saas\test_accounts.py:22 Secret Keyword
+  tests\saas\test_accounts.py:35 Secret Keyword
+  tests\saas\test_accounts.py:85 Secret Keyword
+  tests\saas\test_accounts.py:100 Secret Keyword
+  tests\saas\test_accounts.py:104 Secret Keyword
+  tests\saas\test_accounts.py:159 Secret Keyword
+  tests\saas\test_admin_cli.py:33 Secret Keyword
+  tests\saas\test_billing_providers.py:28 Secret Keyword
+  tests\saas\test_billing_providers.py:29 Secret Keyword
+  tests\saas\test_billing_providers.py:30 Secret Keyword
+  tests\saas\test_billing_providers.py:31 Secret Keyword
+  tests\saas\test_billing_providers.py:32 Secret Keyword
+  tests\saas\test_jobs_collections.py:253 Secret Keyword
+  tests\saas\test_jobs_collections.py:340 Basic Auth Credentials
+  tests\saas\test_providers.py:230 Secret Keyword
+  tests\saas\test_quota.py:18 Secret Keyword

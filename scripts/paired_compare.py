@@ -61,7 +61,7 @@ def bootstrap_delta(
     Returns:
         ``(lo, hi)``.
     """
-    rng = random.Random(seed)  # noqa: S311 - statistics, not crypto
+    rng = random.Random(seed)  # noqa: S311  # nosec B311 - statistics, not crypto
     n = len(before)
     if n == 0:
         return (0.0, 0.0)

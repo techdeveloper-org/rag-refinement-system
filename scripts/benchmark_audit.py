@@ -136,7 +136,7 @@ def main(split: str, sample: float, per_doc: int, out: Path, seed: int) -> int:
         all_records.extend(audit_document(entry.id, cache / entry.filename, per_doc))
 
     usable = [record for record in all_records if not record["case_id"].endswith("-*")]
-    rng = random.Random(seed)  # noqa: S311 - reproducible sampling, not crypto
+    rng = random.Random(seed)  # noqa: S311  # nosec B311 - reproducible sampling, not crypto
     count = max(1, int(round(len(usable) * sample)))
     sampled = rng.sample(usable, min(count, len(usable))) if usable else []
 

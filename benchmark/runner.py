@@ -33,16 +33,20 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from benchmark.faithfulness import claim_passages, measure_faithfulness
+from benchmark.judge import build_judge, judge_claims, should_judge
 from benchmark.manifest import CorpusManifest, corpus_cache_dir
 from benchmark.metrics import Estimate, mcnemar, proportion
 from benchmark.questions import QuestionCase, build_cases, foreign_entities_for
 from benchmark.split import assign, documents_in
 from benchmark.stages import (
+    OFFLINE_PROVIDERS,
     CaseOutcome,
     DocumentStage,
     fuse_with_evidence,
     generate_answer,
     prepare_document,
+    resolve_llm_provider,
     route_case,
     score_answer,
     snippet_in_scope,
@@ -58,8 +62,44 @@ GATES: tuple[tuple[str, float, str], ...] = (
     ("fallback_rate", 0.20, "<="),
     ("answer_correctness", 0.80, ">="),
     ("refusal_rate", 0.85, ">="),
+    ("faithfulness", 0.90, ">="),
 )
-"""Section 6 gates this harness can measure offline, with their thresholds."""
+"""Section 6 gates, with their thresholds.
+
+``faithfulness`` is the Sprint-3 addition: the share of an answer's claims that
+the cited section text supports. It defaults to *not measured* when a run yields
+no claims (every answer refused), never to a pass.
+"""
+
+
+def _sections_with_context(
+    stage: DocumentStage, routed: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Return the routed sections with their passage text, for faithfulness scoring.
+
+    Args:
+        stage: Prepared document.
+        routed: Router output entries (``section_id`` + confidence).
+
+    Returns:
+        Dicts with ``section_id``, ``title`` and ``context`` in routing order.
+    """
+    by_id = {str(section["section_id"]): section for section in stage.toc}
+    sections: list[dict[str, Any]] = []
+    for entry in routed:
+        record = by_id.get(str(entry.get("section_id", "")))
+        if record is None:
+            continue
+        sections.append(
+            {
+                "section_id": str(record["section_id"]),
+                "title": str(record["title"]),
+                "context": stage.page_range_text(
+                    int(record["page_start"]), int(record["page_end"])
+                ),
+            }
+        )
+    return sections
 
 
 def _prompt_version() -> str:
@@ -70,6 +110,24 @@ def _prompt_version() -> str:
         return str(PROMPT_VERSION)
     except Exception:  # noqa: BLE001 - older prompt module has no version
         return "unversioned"
+
+
+def _answer_generator_name(provider: str | None) -> str:
+    """Return the name of the answerer this run used, for the provider triple.
+
+    Named without constructing a hosted generator so a report can be written with
+    no credentials; it must match ``benchmark.stages.build_answer_generator``.
+
+    Args:
+        provider: ``LLM_PROVIDER`` value or explicit override.
+
+    Returns:
+        Human-readable generator name.
+    """
+    chosen = resolve_llm_provider(provider)
+    if chosen in OFFLINE_PROVIDERS:
+        return "ExtractiveGenerationLLM (offline, deterministic)"
+    return f"backend.app.providers.registry.build_generation({chosen}) (real model)"
 
 
 def build_router_llm(
@@ -156,6 +214,7 @@ async def _route_all(
     llm: Any,
     config: RunConfig,
     mode: str = "router_only",
+    judge_llm: Any | None = None,
 ) -> list[CaseOutcome]:
     """Route, retrieve and answer every case, returning measured outcomes.
 
@@ -167,6 +226,8 @@ async def _route_all(
         config: Run configuration.
         mode: ``router_only`` (raw router graph) or ``evidence`` (router plus the
             shipped lexical-evidence fusion that ``/v1/route`` applies).
+        judge_llm: Faithfulness judge, or None when no real provider is set (an
+            offline judge would be a string check with a misleading label).
     """
     outcomes: list[CaseOutcome] = []
     for index, case in enumerate(cases, start=1):
@@ -197,10 +258,26 @@ async def _route_all(
             for section in stage.toc
             if str(section["section_id"]) in set(routed_ids)
         )
+        routed_sections = list(route.get("routed_sections", []))
         answer, refused = await generate_answer(
-            stage, case.question, list(route.get("routed_sections", []))
+            stage,
+            case.question,
+            routed_sections,
+            provider=config.llm_provider or None,
         )
         scored = score_answer(case, answer, refused)
+        faith_sections = _sections_with_context(stage, routed_sections)
+        faith = measure_faithfulness(answer, faith_sections)
+        if judge_llm is not None and faith.claims:
+            verdicts = await judge_claims(
+                judge_llm,
+                [check.claim for check in faith.claims],
+                claim_passages(answer, faith_sections),
+            )
+            if verdicts:
+                faith = measure_faithfulness(
+                    answer, faith_sections, judge_verdicts=verdicts
+                )
         expected = set(case.expected_section_ids)
         recall1 = bool(expected) and bool(expected & set(routed_ids[:1]))
         recall3 = bool(expected) and bool(expected & set(routed_ids[:3]))
@@ -229,6 +306,12 @@ async def _route_all(
                 scope_tokens=tokens_in(scope),
                 full_tokens=tokens_in(full_text),
                 answer=answer,
+                faith_claims_total=faith.claims_total,
+                faith_claims_supported=faith.claims_supported,
+                faith_claims_uncited=faith.claims_uncited,
+                faith_claims_judged=sum(1 for check in faith.claims if check.judged),
+                citation_total=faith.citations_total,
+                citation_precise=faith.citations_precise,
             )
         )
         if index % 25 == 0:
@@ -278,6 +361,22 @@ def _summary_block(outcomes: list[CaseOutcome]) -> dict[str, Any]:
         "snippet_hit_rate": _rate(answerable, "snippet_hit").as_dict(),
         "answer_correctness": _rate(answerable, "correct").as_dict(),
         "refusal_rate": _rate(refusal_cases, "correct").as_dict(),
+        "faithfulness": proportion(
+            sum(item.faith_claims_supported for item in outcomes),
+            sum(item.faith_claims_total for item in outcomes),
+        ).as_dict(),
+        "citation_precision": proportion(
+            sum(item.citation_precise for item in outcomes),
+            sum(item.citation_total for item in outcomes),
+        ).as_dict(),
+        "faithfulness_detail": {
+            "claims": sum(item.faith_claims_total for item in outcomes),
+            "uncited_claims": sum(item.faith_claims_uncited for item in outcomes),
+            "judged_claims": sum(item.faith_claims_judged for item in outcomes),
+            "answers_with_no_claim": sum(
+                1 for item in outcomes if item.faith_claims_total == 0
+            ),
+        },
         "route_ms_p50": _percentile(route_ms, 0.50),
         "route_ms_p95": _percentile(route_ms, 0.95),
         "token_reduction": reduction,
@@ -320,6 +419,18 @@ def _fmt(estimate: dict[str, Any]) -> str:
     )
 
 
+def _citation_precision_cell(block: dict[str, Any]) -> str:
+    """Format citation precision, or say it was not measured.
+
+    Args:
+        block: The ``citation_precision`` proportion dict.
+
+    Returns:
+        ``_fmt`` output, or ``not measured (no citations)`` for an empty denominator.
+    """
+    return _fmt(block) if block.get("n") else "not measured (no citations)"
+
+
 def _gate_rows(summary: dict[str, Any]) -> list[tuple[str, str, str, str]]:
     """Return ``(gate, target, measured, verdict)`` rows for the gate table."""
     measured = {
@@ -329,6 +440,7 @@ def _gate_rows(summary: dict[str, Any]) -> list[tuple[str, str, str, str]]:
         "fallback_rate": summary["fallback_rate"],
         "answer_correctness": summary["answer_correctness"],
         "refusal_rate": summary["refusal_rate"],
+        "faithfulness": summary.get("faithfulness", {}),
     }
     rows: list[tuple[str, str, str, str]] = []
     for name, threshold, direction in GATES:
@@ -365,7 +477,9 @@ def _write_report(
     provider_triple = {
         "llm_provider": config.llm_provider or "offline",
         "embedding_provider": config.embedding_provider or "not_used_in_this_run",
-        "answer_generator": "ExtractiveGenerationLLM (offline, deterministic)",
+        "answer_generator": _answer_generator_name(config.llm_provider),
+        "router_model": os.environ.get("ROUTER_MODEL") or "offline heuristic (no model)",
+        "generation_model": os.environ.get("GENERATION_MODEL") or "none (extractive)",
         "router_prompt_version": _prompt_version(),
     }
     lines: list[str] = [
@@ -417,6 +531,13 @@ def _write_report(
         f"| evidence in scope | {_fmt(summary['snippet_hit_rate'])} |",
         f"| answer correctness | {_fmt(summary['answer_correctness'])} |",
         f"| unanswerable correctly refused | {_fmt(summary['refusal_rate'])} |",
+        f"| faithfulness (claims supported by cited text) | "
+        f"{_fmt(summary['faithfulness'])} |",
+        f"| citation precision | "
+        f"{_citation_precision_cell(summary['citation_precision'])} |",
+        f"| claims / uncited / judged | {summary['faithfulness_detail']['claims']} / "
+        f"{summary['faithfulness_detail']['uncited_claims']} / "
+        f"{summary['faithfulness_detail']['judged_claims']} |",
         f"| /v1/route p50 | {summary['route_ms_p50']:.1f} ms |",
         f"| /v1/route p95 | {summary['route_ms_p95']:.1f} ms |",
         f"| median token reduction vs full document | "
@@ -702,10 +823,16 @@ async def run_benchmark(config: RunConfig) -> dict[str, Any]:
     llm = build_router_llm(config.llm_provider or None, config.confidence_mode)
     domains = {entry.id: entry.domain for entry in manifest.entries}
 
+    judge_llm = build_judge() if should_judge(config.llm_provider or None) else None
+    if judge_llm is not None:
+        print("  faithfulness judge: ON (real provider, one call per claim)", flush=True)
+
     per_mode: dict[str, list[CaseOutcome]] = {}
     for mode in config.modes:
         print(f"  mode={mode}", flush=True)
-        per_mode[mode] = await _route_all(stages, cases, domains, llm, config, mode)
+        per_mode[mode] = await _route_all(
+            stages, cases, domains, llm, config, mode, judge_llm
+        )
     primary_mode = "evidence" if "evidence" in per_mode else config.modes[0]
     outcomes = per_mode[primary_mode]
 

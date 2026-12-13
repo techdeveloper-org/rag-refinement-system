@@ -1,0 +1,29 @@
+[
+  {
+    "doc_id": "arxiv-attention",
+    "page_count": 15,
+    "scenario": "A",
+    "sections": 22,
+    "toc_success": true,
+    "parse_ms": 501.0,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-bert",
+    "page_count": 16,
+    "scenario": "B",
+    "sections": 41,
+    "toc_success": true,
+    "parse_ms": 161.7,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-bart",
+    "page_count": 13,
+    "scenario": "A",
+    "sections": 3,
+    "toc_success": true,
+    "parse_ms": 92.8,
+    "error": null
+  }
+]

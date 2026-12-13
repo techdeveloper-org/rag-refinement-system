@@ -1,0 +1,7 @@
+case_id,doc_id,qtype,domain,fallback,recall_at_1,recall_at_3,snippet_hit,correct,refused,reason,question,routed_ids
+arxiv-attention-05,arxiv-attention,factoid,ml,False,False,False,False,False,False,keyword_coverage=0.43,Which section covers encoder-decoder self-attention architectures transduction?,sec_0121a8748f666|sec_003c13648bc23
+arxiv-bert-02,arxiv-bert,factoid,ml,False,False,False,False,False,True,refused_answerable,semantically classifi- determine questions?,sec_037f890c77f0a
+arxiv-bert-06,arxiv-bert,factoid,ml,False,False,False,True,True,False,span,What does the document say about fine-tuning selected learning among?,sec_015f17361baa5|sec_01659232fbd70|sec_019733213c441
+arxiv-bart-01,arxiv-bart,factoid,ml,True,False,False,False,False,True,refused_answerable,Find information about extension vectorial aronsson equation.,
+arxiv-bart-03,arxiv-bart,factoid,ml,False,False,False,True,False,False,keyword_coverage=0.43,Which section covers minimisers absolute coincide minimal?,sec_00205c7af591b
+arxiv-bart-05,arxiv-bart,factoid,ml,True,False,False,False,False,True,refused_answerable,katzourakis appropriate minimisers substitute?,

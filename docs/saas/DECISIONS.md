@@ -258,3 +258,79 @@ but leaves a knowingly wrong measurement in CI; change the product digest instea
 rejected (production's digest is the documented ADR-6 routing signal and works).
 Evidence: `docs/saas/evidence/sprint2/07_fixes/02_router_digest_fidelity/`
 Date: 2026-02-12 / Accepted
+
+## ADR-0016 — The benchmark answers with the provider's real generator (B3)
+
+ARCHITECTURE DECISION: should the benchmark's answer stage follow `LLM_PROVIDER`?
+Chosen: yes. `benchmark/stages.py::build_answer_generator` returns
+`ExtractiveGenerationLLM` (with the production answerability threshold) only for
+`offline|deterministic|local`; every other provider goes through
+`backend.app.providers.registry.build_generation` — the same factory `POST /v1/answer`
+uses. Hosted abstentions are detected separately (`HOSTED_REFUSAL_MARKERS`), because the
+extractive marker list cannot match "the context does not contain the answer", which
+would have reported a hosted run's refusals as answers.
+Why: with the old code a "real provider" run measured a real router against an offline
+reader, so `answer_correctness` / `refusal_rate` could never be measured against a
+hosted model (BLOCKERS B3). A number that describes a product nobody ships is worse than
+no number.
+Consequence: the report's provider triple now names `answer_generator`,
+`router_model` and `generation_model`, so an offline number and a real-model number can
+never be confused. No gate changed.
+Alternatives Considered: keep the reader and label it — rejected, it was already
+labelled and still produced a gate that could not pass; build a second benchmark-only
+generator — rejected, that measures a third code path instead of the product.
+Evidence: `tests/test_benchmark_provider_generation.py`,
+`docs/saas/evidence/sprint3/01_measurement_gaps/README.md`
+Date: 2026-02-13 / Accepted
+
+## ADR-0017 — Faithfulness is a gate; the model judge only runs on a real provider
+
+ARCHITECTURE DECISION: how should "every claim is supported by the cited section" be
+measured, and with what denominator?
+Chosen: two levels. (1) A deterministic string-overlap check always runs: an answer is
+split into claims; a claim is supported when the section it cites contains its content
+tokens and **all** of its numbers (a wrong figure fails even when the words match). (2) A
+model judge (one call per claim, verdict `SUPPORTED`/`UNSUPPORTED`) runs only when
+`LLM_PROVIDER` is not offline and `FAITHFULNESS_JUDGE != 0`. Reported as
+`faithfulness` (supported claims / claims, refusals excluded) and `citation_precision`
+(citations naming a routed section that supports their claim / all citations), both
+with 95 % Wilson CIs. `faithfulness` joins `GATES` at 0.90 — the value the GO/NO-GO rule
+already required. A run with no claims reports "not measured"/N/A, never a pass.
+Why: the Sprint-2 gate "faithfulness NOT MEASURED" made the product's central promise
+(the one the sales kit repeats) untested. An offline judge was rejected outright: it
+would be the same string check with a second label, and reporting it as a judged score
+is exactly the offline-as-real substitution this sprint exists to stop.
+Alternatives Considered: judge everything always — rejected (per-claim cost on every
+offline run, and an offline judge is not a judge); measure citations only — rejected,
+a citation can be correctly formatted and still wrong; reuse a RAGAS-style scalar —
+rejected, it hides the claim-level failures the taxonomy needs.
+Evidence: `benchmark/faithfulness.py`, `benchmark/judge.py`,
+`tests/test_benchmark_faithfulness*.py`, `tests/test_benchmark_judge.py`
+Date: 2026-02-13 / Accepted
+
+## ADR-0018 — The 19 `tests/saas` secret findings are false positives; acknowledge them in the baseline
+
+ARCHITECTURE DECISION: how should the pre-existing red `security` job be resolved
+(BLOCKERS B2)?
+Chosen: audit all 19 findings line by line, record the verdict for each in
+`docs/saas/evidence/sprint3/01c_secrets_audit/AUDIT.md`, and acknowledge them in
+`.secrets.baseline` (38 → 57 entries; nothing dropped). All 19 are test fixtures:
+dummy JWT secret/salt constants, password-policy and negative-login literals, literal
+`*_dummy` billing keys, one `http://user:pass@example.com/hook` URL, `api_key="test-key"`.
+None is a live credential; nothing was removed and no source line was silenced with a
+suppress comment (a suppress comment would also hide future hits on that line).
+Why: the baseline is the mechanism this repo already uses for acknowledged
+false positives, and CI compares against it — so this is the only change that makes the
+gate green *without* hiding a future finding. Inline `# pragma: allowlist secret` was
+rejected for the same reason a suppression is wrong: it is invisible to the audit trail
+whereas a baseline entry carries type, line and hash.
+Also fixed so the job is green end to end (not just the secrets step):
+`bandit` was already failing on `main` with three pre-existing `scripts/` findings, plus
+one new one of mine in `benchmark/judge.py` (restructured). The three are annotated
+`# nosec B311/B310` with the justification already present as `# noqa: S311 - not crypto`.
+Bandit now exits 0.
+Alternatives Considered: delete the test literals — rejected, they are the fixtures the
+tests need; exclude `tests/` from the scan — rejected, that is a gate change and hides
+real leaks in tests forever.
+Evidence: `docs/saas/evidence/sprint3/01c_secrets_audit/`
+Date: 2026-02-13 / Accepted

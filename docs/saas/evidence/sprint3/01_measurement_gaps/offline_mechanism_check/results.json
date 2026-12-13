@@ -1,0 +1,1106 @@
+{
+  "generated_at": "2026-12-13T04:15:31+00:00",
+  "split": "dev",
+  "providers": {
+    "llm_provider": "offline",
+    "embedding_provider": "offline",
+    "answer_generator": "ExtractiveGenerationLLM (offline, deterministic)",
+    "router_model": "offline heuristic (no model)",
+    "generation_model": "none (extractive)",
+    "router_prompt_version": "1.0.0"
+  },
+  "summary": {
+    "cases": 18,
+    "answerable": 18,
+    "refusal_cases": 0,
+    "recall_at_1": {
+      "successes": 10,
+      "n": 18,
+      "p": 0.5556,
+      "ci95_low": 0.3372,
+      "ci95_high": 0.7544
+    },
+    "recall_at_3": {
+      "successes": 12,
+      "n": 18,
+      "p": 0.6667,
+      "ci95_low": 0.4375,
+      "ci95_high": 0.8372
+    },
+    "fallback_rate": {
+      "successes": 2,
+      "n": 18,
+      "p": 0.1111,
+      "ci95_low": 0.031,
+      "ci95_high": 0.328
+    },
+    "snippet_hit_rate": {
+      "successes": 14,
+      "n": 18,
+      "p": 0.7778,
+      "ci95_low": 0.5479,
+      "ci95_high": 0.91
+    },
+    "answer_correctness": {
+      "successes": 13,
+      "n": 18,
+      "p": 0.7222,
+      "ci95_low": 0.4913,
+      "ci95_high": 0.875
+    },
+    "refusal_rate": {
+      "successes": 0,
+      "n": 0,
+      "p": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 1.0
+    },
+    "faithfulness": {
+      "successes": 86,
+      "n": 86,
+      "p": 1.0,
+      "ci95_low": 0.9572,
+      "ci95_high": 1.0
+    },
+    "citation_precision": {
+      "successes": 86,
+      "n": 86,
+      "p": 1.0,
+      "ci95_low": 0.9572,
+      "ci95_high": 1.0
+    },
+    "faithfulness_detail": {
+      "claims": 86,
+      "uncited_claims": 0,
+      "judged_claims": 0,
+      "answers_with_no_claim": 3
+    },
+    "route_ms_p50": 11.34,
+    "route_ms_p95": 17.19,
+    "token_reduction": {
+      "median_reduction": 0.7513185127841102,
+      "p10": 0.6896974151659929,
+      "p90": 0.8240356383517262,
+      "n": 16
+    },
+    "toc_success_rate": {
+      "successes": 3,
+      "n": 3,
+      "p": 1.0,
+      "ci95_low": 0.4385,
+      "ci95_high": 1.0
+    }
+  },
+  "breakdown": {
+    "by_domain": {
+      "ml": {
+        "cases": 18,
+        "answerable": 18,
+        "refusal_cases": 0,
+        "recall_at_1": {
+          "successes": 10,
+          "n": 18,
+          "p": 0.5556,
+          "ci95_low": 0.3372,
+          "ci95_high": 0.7544
+        },
+        "recall_at_3": {
+          "successes": 12,
+          "n": 18,
+          "p": 0.6667,
+          "ci95_low": 0.4375,
+          "ci95_high": 0.8372
+        },
+        "fallback_rate": {
+          "successes": 2,
+          "n": 18,
+          "p": 0.1111,
+          "ci95_low": 0.031,
+          "ci95_high": 0.328
+        },
+        "snippet_hit_rate": {
+          "successes": 14,
+          "n": 18,
+          "p": 0.7778,
+          "ci95_low": 0.5479,
+          "ci95_high": 0.91
+        },
+        "answer_correctness": {
+          "successes": 13,
+          "n": 18,
+          "p": 0.7222,
+          "ci95_low": 0.4913,
+          "ci95_high": 0.875
+        },
+        "refusal_rate": {
+          "successes": 0,
+          "n": 0,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 1.0
+        },
+        "faithfulness": {
+          "successes": 86,
+          "n": 86,
+          "p": 1.0,
+          "ci95_low": 0.9572,
+          "ci95_high": 1.0
+        },
+        "citation_precision": {
+          "successes": 86,
+          "n": 86,
+          "p": 1.0,
+          "ci95_low": 0.9572,
+          "ci95_high": 1.0
+        },
+        "faithfulness_detail": {
+          "claims": 86,
+          "uncited_claims": 0,
+          "judged_claims": 0,
+          "answers_with_no_claim": 3
+        },
+        "route_ms_p50": 11.34,
+        "route_ms_p95": 17.19,
+        "token_reduction": {
+          "median_reduction": 0.7513185127841102,
+          "p10": 0.6896974151659929,
+          "p90": 0.8240356383517262,
+          "n": 16
+        }
+      }
+    },
+    "by_qtype": {
+      "definition": {
+        "cases": 1,
+        "answerable": 1,
+        "refusal_cases": 0,
+        "recall_at_1": {
+          "successes": 1,
+          "n": 1,
+          "p": 1.0,
+          "ci95_low": 0.2065,
+          "ci95_high": 1.0
+        },
+        "recall_at_3": {
+          "successes": 1,
+          "n": 1,
+          "p": 1.0,
+          "ci95_low": 0.2065,
+          "ci95_high": 1.0
+        },
+        "fallback_rate": {
+          "successes": 0,
+          "n": 1,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.7935
+        },
+        "snippet_hit_rate": {
+          "successes": 1,
+          "n": 1,
+          "p": 1.0,
+          "ci95_low": 0.2065,
+          "ci95_high": 1.0
+        },
+        "answer_correctness": {
+          "successes": 1,
+          "n": 1,
+          "p": 1.0,
+          "ci95_low": 0.2065,
+          "ci95_high": 1.0
+        },
+        "refusal_rate": {
+          "successes": 0,
+          "n": 0,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 1.0
+        },
+        "faithfulness": {
+          "successes": 5,
+          "n": 5,
+          "p": 1.0,
+          "ci95_low": 0.5655,
+          "ci95_high": 1.0
+        },
+        "citation_precision": {
+          "successes": 5,
+          "n": 5,
+          "p": 1.0,
+          "ci95_low": 0.5655,
+          "ci95_high": 1.0
+        },
+        "faithfulness_detail": {
+          "claims": 5,
+          "uncited_claims": 0,
+          "judged_claims": 0,
+          "answers_with_no_claim": 0
+        },
+        "route_ms_p50": 10.61,
+        "route_ms_p95": 10.61,
+        "token_reduction": {
+          "median_reduction": 0.8240356383517262,
+          "p10": 0.8240356383517262,
+          "p90": 0.8240356383517262,
+          "n": 1
+        }
+      },
+      "factoid": {
+        "cases": 17,
+        "answerable": 17,
+        "refusal_cases": 0,
+        "recall_at_1": {
+          "successes": 9,
+          "n": 17,
+          "p": 0.5294,
+          "ci95_low": 0.3096,
+          "ci95_high": 0.7383
+        },
+        "recall_at_3": {
+          "successes": 11,
+          "n": 17,
+          "p": 0.6471,
+          "ci95_low": 0.413,
+          "ci95_high": 0.8269
+        },
+        "fallback_rate": {
+          "successes": 2,
+          "n": 17,
+          "p": 0.1176,
+          "ci95_low": 0.0329,
+          "ci95_high": 0.3434
+        },
+        "snippet_hit_rate": {
+          "successes": 13,
+          "n": 17,
+          "p": 0.7647,
+          "ci95_low": 0.5274,
+          "ci95_high": 0.9044
+        },
+        "answer_correctness": {
+          "successes": 12,
+          "n": 17,
+          "p": 0.7059,
+          "ci95_low": 0.4687,
+          "ci95_high": 0.8672
+        },
+        "refusal_rate": {
+          "successes": 0,
+          "n": 0,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 1.0
+        },
+        "faithfulness": {
+          "successes": 81,
+          "n": 81,
+          "p": 1.0,
+          "ci95_low": 0.9547,
+          "ci95_high": 1.0
+        },
+        "citation_precision": {
+          "successes": 81,
+          "n": 81,
+          "p": 1.0,
+          "ci95_low": 0.9547,
+          "ci95_high": 1.0
+        },
+        "faithfulness_detail": {
+          "claims": 81,
+          "uncited_claims": 0,
+          "judged_claims": 0,
+          "answers_with_no_claim": 3
+        },
+        "route_ms_p50": 11.73,
+        "route_ms_p95": 17.19,
+        "token_reduction": {
+          "median_reduction": 0.7477979143464615,
+          "p10": 0.6896974151659929,
+          "p90": 0.8200037343623576,
+          "n": 15
+        }
+      }
+    },
+    "by_mode": {
+      "router_only": {
+        "cases": 18,
+        "answerable": 18,
+        "refusal_cases": 0,
+        "recall_at_1": {
+          "successes": 4,
+          "n": 18,
+          "p": 0.2222,
+          "ci95_low": 0.09,
+          "ci95_high": 0.4521
+        },
+        "recall_at_3": {
+          "successes": 4,
+          "n": 18,
+          "p": 0.2222,
+          "ci95_low": 0.09,
+          "ci95_high": 0.4521
+        },
+        "fallback_rate": {
+          "successes": 10,
+          "n": 18,
+          "p": 0.5556,
+          "ci95_low": 0.3372,
+          "ci95_high": 0.7544
+        },
+        "snippet_hit_rate": {
+          "successes": 4,
+          "n": 18,
+          "p": 0.2222,
+          "ci95_low": 0.09,
+          "ci95_high": 0.4521
+        },
+        "answer_correctness": {
+          "successes": 4,
+          "n": 18,
+          "p": 0.2222,
+          "ci95_low": 0.09,
+          "ci95_high": 0.4521
+        },
+        "refusal_rate": {
+          "successes": 0,
+          "n": 0,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 1.0
+        },
+        "faithfulness": {
+          "successes": 40,
+          "n": 40,
+          "p": 1.0,
+          "ci95_low": 0.9124,
+          "ci95_high": 1.0
+        },
+        "citation_precision": {
+          "successes": 40,
+          "n": 40,
+          "p": 1.0,
+          "ci95_low": 0.9124,
+          "ci95_high": 1.0
+        },
+        "faithfulness_detail": {
+          "claims": 40,
+          "uncited_claims": 0,
+          "judged_claims": 0,
+          "answers_with_no_claim": 11
+        },
+        "route_ms_p50": 13.29,
+        "route_ms_p95": 17.33,
+        "token_reduction": {
+          "median_reduction": 0.9139921028652425,
+          "p10": 0.8602726084521068,
+          "p90": 0.936519185987648,
+          "n": 8
+        }
+      },
+      "evidence": {
+        "cases": 18,
+        "answerable": 18,
+        "refusal_cases": 0,
+        "recall_at_1": {
+          "successes": 10,
+          "n": 18,
+          "p": 0.5556,
+          "ci95_low": 0.3372,
+          "ci95_high": 0.7544
+        },
+        "recall_at_3": {
+          "successes": 12,
+          "n": 18,
+          "p": 0.6667,
+          "ci95_low": 0.4375,
+          "ci95_high": 0.8372
+        },
+        "fallback_rate": {
+          "successes": 2,
+          "n": 18,
+          "p": 0.1111,
+          "ci95_low": 0.031,
+          "ci95_high": 0.328
+        },
+        "snippet_hit_rate": {
+          "successes": 14,
+          "n": 18,
+          "p": 0.7778,
+          "ci95_low": 0.5479,
+          "ci95_high": 0.91
+        },
+        "answer_correctness": {
+          "successes": 13,
+          "n": 18,
+          "p": 0.7222,
+          "ci95_low": 0.4913,
+          "ci95_high": 0.875
+        },
+        "refusal_rate": {
+          "successes": 0,
+          "n": 0,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 1.0
+        },
+        "faithfulness": {
+          "successes": 86,
+          "n": 86,
+          "p": 1.0,
+          "ci95_low": 0.9572,
+          "ci95_high": 1.0
+        },
+        "citation_precision": {
+          "successes": 86,
+          "n": 86,
+          "p": 1.0,
+          "ci95_low": 0.9572,
+          "ci95_high": 1.0
+        },
+        "faithfulness_detail": {
+          "claims": 86,
+          "uncited_claims": 0,
+          "judged_claims": 0,
+          "answers_with_no_claim": 3
+        },
+        "route_ms_p50": 11.34,
+        "route_ms_p95": 17.19,
+        "token_reduction": {
+          "median_reduction": 0.7513185127841102,
+          "p10": 0.6896974151659929,
+          "p90": 0.8240356383517262,
+          "n": 16
+        }
+      }
+    },
+    "mode_comparison": {
+      "baseline": "router_only",
+      "candidate": "evidence",
+      "n": 18,
+      "recall_at_1": {
+        "baseline": 0.2222,
+        "candidate": 0.5556,
+        "mcnemar": {
+          "a_only": 0,
+          "b_only": 6,
+          "chi2": 4.1667,
+          "p_value": 0.041227
+        }
+      },
+      "recall_at_3": {
+        "baseline": 0.2222,
+        "candidate": 0.6667,
+        "mcnemar": {
+          "a_only": 0,
+          "b_only": 8,
+          "chi2": 6.125,
+          "p_value": 0.013328
+        }
+      },
+      "correct": {
+        "baseline": 0.2222,
+        "candidate": 0.7222,
+        "mcnemar": {
+          "a_only": 0,
+          "b_only": 9,
+          "chi2": 7.1111,
+          "p_value": 0.007661
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "case_id": "arxiv-attention-01",
+      "doc_id": "arxiv-attention",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "Which section covers hardware schedule trained machine?",
+      "fallback": false,
+      "routed_ids": [
+        "sec_015d1ddacd8fa",
+        "sec_0134852eae69d",
+        "sec_016cbcb090d78"
+      ],
+      "recall_at_1": true,
+      "recall_at_3": true,
+      "coverage": 0.6,
+      "snippet_hit": true,
+      "correct": true,
+      "refused": false,
+      "reason": "keyword_coverage=1.00",
+      "route_ms": 13.75,
+      "scope_tokens": 2491,
+      "full_tokens": 9877,
+      "answer": "Based on the routed sections, the document states: \"5.2 Hardware and Schedule We trained our models on one machine with 8 NVIDIA P100 GPUs.\" [Hardware and Schedule, pp. 7-7] \"5 Training This section describes the training regime for our models.\" [Hardware and Schedule, pp. 7-7] \"length n is smaller than the representation dimensionality d, which is most often the case with sentence representations",
+      "faithfulness": {
+        "claims_total": 6,
+        "claims_supported": 6,
+        "claims_uncited": 0,
+        "claims_judged": 0,
+        "citations_total": 6,
+        "citations_precise": 6
+      }
+    },
+    {
+      "case_id": "arxiv-attention-02",
+      "doc_id": "arxiv-attention",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "Find information about dot-product attention identical algorithm.",
+      "fallback": false,
+      "routed_ids": [
+        "sec_006a473d83647",
+        "sec_0073cbdc98ad1",
+        "sec_0107c10f59cf5"
+      ],
+      "recall_at_1": true,
+      "recall_at_3": true,
+      "coverage": 1.0,
+      "snippet_hit": true,
+      "correct": true,
+      "refused": false,
+      "reason": "span",
+      "route_ms": 11.73,
+      "scope_tokens": 2054,
+      "full_tokens": 9877,
+      "answer": "Based on the routed sections, the document states: \"Dot-product attention is identical to our algorithm, except for the scaling factor of 1 \u221adk .\" [Scaled Dot-Product Attention, pp. 4-4] \"3.2.1 Scaled Dot-Product Attention We call our particular attention \"Scaled Dot-Product Attention\" (Figure 2).\" [Scaled Dot-Product Attention, pp. 4-4] \"Scaled Dot-Product Attention Multi-Head Attention Figure 2:",
+      "faithfulness": {
+        "claims_total": 6,
+        "claims_supported": 6,
+        "claims_uncited": 0,
+        "claims_judged": 0,
+        "citations_total": 6,
+        "citations_precise": 6
+      }
+    },
+    {
+      "case_id": "arxiv-attention-03",
+      "doc_id": "arxiv-attention",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "What does the document say about described seconds models bottom?",
+      "fallback": false,
+      "routed_ids": [
+        "sec_0134852eae69d",
+        "sec_016cbcb090d78",
+        "sec_01729034086bd"
+      ],
+      "recall_at_1": true,
+      "recall_at_3": true,
+      "coverage": 0.6,
+      "snippet_hit": true,
+      "correct": true,
+      "refused": false,
+      "reason": "keyword_coverage=1.00",
+      "route_ms": 11.34,
+      "scope_tokens": 2491,
+      "full_tokens": 9877,
+      "answer": "Based on the routed sections, the document states: \"For our big models,(described on the bottom line of table 3), step time was 1.0 seconds.\" [Training, pp. 7-7] \"For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds.\" [Training, pp. 7-7] \"5.1 Training Data and Batching We trained on the standard WMT 2014 English-German dataset cons",
+      "faithfulness": {
+        "claims_total": 6,
+        "claims_supported": 6,
+        "claims_uncited": 0,
+        "claims_judged": 0,
+        "citations_total": 6,
+        "citations_precise": 6
+      }
+    },
+    {
+      "case_id": "arxiv-attention-04",
+      "doc_id": "arxiv-attention",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "Find information about hyperparameters throughout described training.",
+      "fallback": false,
+      "routed_ids": [
+        "sec_015d1ddacd8fa",
+        "sec_0134852eae69d",
+        "sec_016cbcb090d78"
+      ],
+      "recall_at_1": true,
+      "recall_at_3": true,
+      "coverage": 0.6,
+      "snippet_hit": true,
+      "correct": true,
+      "refused": false,
+      "reason": "span",
+      "route_ms": 12.47,
+      "scope_tokens": 2491,
+      "full_tokens": 9877,
+      "answer": "Based on the routed sections, the document states: \"For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds.\" [Hardware and Schedule, pp. 7-7] \"5.1 Training Data and Batching We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million sentence pairs.\" [Hardware and Schedule, pp. 7-7] \"For our big models,",
+      "faithfulness": {
+        "claims_total": 6,
+        "claims_supported": 6,
+        "claims_uncited": 0,
+        "claims_judged": 0,
+        "citations_total": 6,
+        "citations_precise": 6
+      }
+    },
+    {
+      "case_id": "arxiv-attention-05",
+      "doc_id": "arxiv-attention",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "Which section covers encoder-decoder self-attention architectures transduction?",
+      "fallback": false,
+      "routed_ids": [
+        "sec_0121a8748f666",
+        "sec_003c13648bc23"
+      ],
+      "recall_at_1": false,
+      "recall_at_3": false,
+      "coverage": 0.0,
+      "snippet_hit": false,
+      "correct": false,
+      "refused": false,
+      "reason": "keyword_coverage=0.43",
+      "route_ms": 10.94,
+      "scope_tokens": 1933,
+      "full_tokens": 9877,
+      "answer": "Based on the routed sections, the document states: \"4 Why Self-Attention In this section we compare various aspects of self-attention layers to the recurrent and convolu- tional layers commonly used for mapping one variable-length sequence of symbol representations (x1, ..., xn) to another sequence of equal length (z1, ..., zn), with xi, zi \u2208 Rd, such as a hidden layer in a typical sequence transd",
+      "faithfulness": {
+        "claims_total": 6,
+        "claims_supported": 6,
+        "claims_uncited": 0,
+        "claims_judged": 0,
+        "citations_total": 6,
+        "citations_precise": 6
+      }
+    },
+    {
+      "case_id": "arxiv-attention-06",
+      "doc_id": "arxiv-attention",
+      "qtype": "definition",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "Find information about dependencies affecting backward traverse.",
+      "fallback": false,
+      "routed_ids": [
+        "sec_0121a8748f666",
+        "sec_011a5a4fc6dbf"
+      ],
+      "recall_at_1": true,
+      "recall_at_3": true,
+      "coverage": 1.0,
+      "snippet_hit": true,
+      "correct": true,
+      "refused": false,
+      "reason": "span",
+      "route_ms": 10.61,
+      "scope_tokens": 1738,
+      "full_tokens": 9877,
+      "answer": "Based on the routed sections, the document states: \"One key factor affecting the ability to learn such dependencies is the length of the paths forward and backward signals have to traverse in the network.\" [Why Self-Attention, pp. 6-6] \"Layer Type Complexity per Layer Sequential Maximum Path Length Operations Self-Attention O(n2 \u00b7 d) O(1) O(1) Recurrent O(n \u00b7 d2) O(n) O(n) Convolutional O(k \u00b7 n \u00b7 ",
+      "faithfulness": {
+        "claims_total": 5,
+        "claims_supported": 5,
+        "claims_uncited": 0,
+        "claims_judged": 0,
+        "citations_total": 5,
+        "citations_precise": 5
+      }
+    },
+    {
+      "case_id": "arxiv-bert-01",
+      "doc_id": "arxiv-bert",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "Which section covers experiments pretraing pre-train sequence?",
+      "fallback": false,
+      "routed_ids": [
+        "sec_0138774bfb68b",
+        "sec_026c54a357992",
+        "sec_0271a51ed673b"
+      ],
+      "recall_at_1": false,
+      "recall_at_3": true,
+      "coverage": 0.286,
+      "snippet_hit": true,
+      "correct": true,
+      "refused": false,
+      "reason": "keyword_coverage=0.86",
+      "route_ms": 14.27,
+      "scope_tokens": 3939,
+      "full_tokens": 16067,
+      "answer": "Based on the routed sections, the document states: \"To speed up pretraing in our experiments, we pre-train the model with sequence length of 128 for 90% of the steps.\" [BERT (Ours), pp. 13-13] \"4 Experiments In this section, we present BERT fine-tuning re- sults on 11 NLP tasks.\" [4 Experiments, pp. 5-6] \"To fine-tune on GLUE, we represent the input sequence (for single sentence or sentence pairs)",
+      "faithfulness": {
+        "claims_total": 6,
+        "claims_supported": 6,
+        "claims_uncited": 0,
+        "claims_judged": 0,
+        "citations_total": 6,
+        "citations_precise": 6
+      }
+    },
+    {
+      "case_id": "arxiv-bert-02",
+      "doc_id": "arxiv-bert",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "semantically classifi- determine questions?",
+      "fallback": false,
+      "routed_ids": [
+        "sec_037f890c77f0a"
+      ],
+      "recall_at_1": false,
+      "recall_at_3": false,
+      "coverage": 0.0,
+      "snippet_hit": false,
+      "correct": false,
+      "refused": true,
+      "reason": "refused_answerable",
+      "route_ms": 16.81,
+      "scope_tokens": 593,
+      "full_tokens": 16067,
+      "answer": "The retrieved passages do not cover enough of the question to answer it confidently, so no answer is asserted rather than fabricating one. Try a more specific question about the routed sections.",
+      "faithfulness": {
+        "claims_total": 0,
+        "claims_supported": 0,
+        "claims_uncited": 0,
+        "claims_judged": 0,
+        "citations_total": 0,
+        "citations_precise": 0
+      }
+    },
+    {
+      "case_id": "arxiv-bert-03",
+      "doc_id": "arxiv-bert",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "What does the document say about descriptions leaderboard up-to-date available?",
+      "fallback": false,
+      "routed_ids": [
+        "sec_0138774bfb68b",
+        "sec_01405d236588a",
+        "sec_012768f3bc1ae"
+      ],
+      "recall_at_1": true,
+      "recall_at_3": true,
+      "coverage": 1.0,
+      "snippet_hit": true,
+      "correct": true,
+      "refused": false,
+      "reason": "span",
+      "route_ms": 16.37,
+      "scope_tokens": 6247,
+      "full_tokens": 16067,
+      "answer": "Based on the routed sections, the document states: \"The top results from the SQuAD leaderboard do not have up-to-date public system descriptions available,11 and are allowed to use any public data when training their systems.\" [4 Experiments, pp. 5-6] \"Detailed descriptions of GLUE datasets are included in Appendix B.1.\" [4 Experiments, pp. 5-6] \"Our best performing system outperforms the top lead",
+      "faithfulness": {
+        "claims_total": 4,
+        "claims_supported": 4,
+        "claims_uncited": 0,
+        "claims_judged": 0,
+        "citations_total": 4,
+        "citations_precise": 4
+      }
+    },
+    {
+      "case_id": "arxiv-bert-04",
+      "doc_id": "arxiv-bert",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "pre-training fine-tuning procedures unlabeled?",
+      "fallback": false,
+      "routed_ids": [
+        "sec_008317fe0f98d",
+        "sec_0066ce9c19fdb",
+        "sec_00519cd504cce"
+      ],
+      "recall_at_1": true,
+      "recall_at_3": true,
+      "coverage": 0.4,
+      "snippet_hit": true,
+      "correct": true,
+      "refused": false,
+      "reason": "span",
+      "route_ms": 17.19,
+      "scope_tokens": 2992,
+      "full_tokens": 16067,
+      "answer": "Based on the routed sections, the document states: \"TokM Masked Sentence A Masked Sentence B Pre-training Fine-Tuning NSP Mask LM Mask LM Unlabeled Sentence A and B Pair SQuAD Question Answer Pair NER MNLI Figure 1: Overall pre-training and fine-tuning procedures for BERT.\" [Unlabeled Sentence A and B Pair, pp. 3-3] \"2.2 Unsupervised Fine-tuning Approaches As with the feature-based approaches, the",
+      "faithfulness": {
+        "claims_total": 6,
+        "claims_supported": 6,
+        "claims_uncited": 0,
+        "claims_judged": 0,
+        "citations_total": 6,
+        "citations_precise": 6
+      }
+    },
+    {
+      "case_id": "arxiv-bert-05",
+      "doc_id": "arxiv-bert",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "Which section covers pre-trained importance effective fine-tune?",
+      "fallback": false,
+      "routed_ids": [
+        "sec_01773b4efbe86",
+        "sec_01813b84795e7",
+        "sec_010c1f77fff81"
+      ],
+      "recall_at_1": false,
+      "recall_at_3": true,
+      "coverage": 0.2,
+      "snippet_hit": true,
+      "correct": true,
+      "refused": false,
+      "reason": "keyword_coverage=0.71",
+      "route_ms": 17.78,
+      "scope_tokens": 3174,
+      "full_tokens": 16067,
+      "answer": "Based on the routed sections, the document states: \"Computer vision research has also demon- strated the importance of transfer learning from large pre-trained models, where an effective recipe is to fine-tune models pre-trained with Ima- geNet (Deng et al., 2009; Yosinski et al., 2014).\" [3 BERT, pp. 3-3] \"5.1 Effect of Pre-training Tasks We demonstrate the importance of the deep bidi- rectionali",
+      "faithfulness": {
+        "claims_total": 6,
+        "claims_supported": 6,
+        "claims_uncited": 0,
+        "claims_judged": 0,
+        "citations_total": 6,
+        "citations_precise": 6
+      }
+    },
+    {
+      "case_id": "arxiv-bert-06",
+      "doc_id": "arxiv-bert",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "What does the document say about fine-tuning selected learning among?",
+      "fallback": false,
+      "routed_ids": [
+        "sec_015f17361baa5",
+        "sec_01659232fbd70",
+        "sec_019733213c441"
+      ],
+      "recall_at_1": false,
+      "recall_at_3": false,
+      "coverage": 0.0,
+      "snippet_hit": true,
+      "correct": true,
+      "refused": false,
+      "reason": "span",
+      "route_ms": 16.3,
+      "scope_tokens": 2892,
+      "full_tokens": 16067,
+      "answer": "Based on the routed sections, the document states: \"Given a sen- tence, the task is to choose the most plausible con- tinuation among four choices.\" [4.4 SWAG, pp. 7-7] \"In the input to BERT, we use a case-preserving WordPiece model, and we include the maximal document context provided by the data.\" [5.3 Feature-based Approach with BERT, pp. 9-9] \"We predict a non-null answer when \u02c6 si,j > snull +",
+      "faithfulness": {
+        "claims_total": 6,
+        "claims_supported": 6,
+        "claims_uncited": 0,
+        "claims_judged": 0,
+        "citations_total": 6,
+        "citations_precise": 6
+      }
+    },
+    {
+      "case_id": "arxiv-bart-01",
+      "doc_id": "arxiv-bart",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "Find information about extension vectorial aronsson equation.",
+      "fallback": true,
+      "routed_ids": [],
+      "recall_at_1": false,
+      "recall_at_3": false,
+      "coverage": 0.0,
+      "snippet_hit": false,
+      "correct": false,
+      "refused": true,
+      "reason": "refused_answerable",
+      "route_ms": 9.92,
+      "scope_tokens": 0,
+      "full_tokens": 8163,
+      "answer": "No section met the routing confidence threshold and no passage text was retrieved. Retrieval therefore did not run inside a section scope; use full-document retrieval for this question.",
+      "faithfulness": {
+        "claims_total": 0,
+        "claims_supported": 0,
+        "claims_uncited": 0,
+        "claims_judged": 0,
+        "citations_total": 0,
+        "citations_precise": 0
+      }
+    },
+    {
+      "case_id": "arxiv-bart-02",
+      "doc_id": "arxiv-bart",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "Find information about introduction katzourakis mathematics plications.",
+      "fallback": false,
+      "routed_ids": [
+        "sec_00323ec7e2f94"
+      ],
+      "recall_at_1": true,
+      "recall_at_3": true,
+      "coverage": 1.0,
+      "snippet_hit": true,
+      "correct": true,
+      "refused": false,
+      "reason": "keyword_coverage=1.00",
+      "route_ms": 8.97,
+      "scope_tokens": 2198,
+      "full_tokens": 8163,
+      "answer": "Based on the routed sections, the document states: \"Katzourakis, An Introduction to Viscosity Solutions for Fully Nonlinear PDE with Ap- plications to Calculus of Variations in L\u221e, Springer Briefs in Mathematics, 2015, DOI 10.1007/978-3-319-12829-0.\" [References, pp. 11-13] \"would like to thank Roger Moser, Giles Shaw and Tristan Pryer for their inspiring scientific discussion about L\u221e variational",
+      "faithfulness": {
+        "claims_total": 6,
+        "claims_supported": 6,
+        "claims_uncited": 0,
+        "claims_judged": 0,
+        "citations_total": 6,
+        "citations_precise": 6
+      }
+    },
+    {
+      "case_id": "arxiv-bart-03",
+      "doc_id": "arxiv-bart",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "Which section covers minimisers absolute coincide minimal?",
+      "fallback": false,
+      "routed_ids": [
+        "sec_00205c7af591b"
+      ],
+      "recall_at_1": false,
+      "recall_at_3": false,
+      "coverage": 0.0,
+      "snippet_hit": true,
+      "correct": false,
+      "refused": false,
+      "reason": "keyword_coverage=0.43",
+      "route_ms": 9.76,
+      "scope_tokens": 2533,
+      "full_tokens": 8163,
+      "answer": "Based on the routed sections, the document states: \"(I) Suppose first that u is a rank-one absolute minimiser on \u03a9.\" [2. Proofs and a maximum-minimum principle for H(,u,Du), pp. 6-10] \"Proofs and a maximum-minimum principle for H(\u00b7, u, Du) In this section we prove our main results Theorems 4-5.\" [2. Proofs and a maximum-minimum principle for H(,u,Du), pp. 6-10] \"Since O(u) \u2286O, Remark 8 yields that",
+      "faithfulness": {
+        "claims_total": 5,
+        "claims_supported": 5,
+        "claims_uncited": 0,
+        "claims_judged": 0,
+        "citations_total": 5,
+        "citations_precise": 5
+      }
+    },
+    {
+      "case_id": "arxiv-bart-04",
+      "doc_id": "arxiv-bart",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "Which section covers estimate theorem value diam?",
+      "fallback": false,
+      "routed_ids": [
+        "sec_00205c7af591b"
+      ],
+      "recall_at_1": true,
+      "recall_at_3": true,
+      "coverage": 1.0,
+      "snippet_hit": true,
+      "correct": true,
+      "refused": false,
+      "reason": "span",
+      "route_ms": 10.15,
+      "scope_tokens": 2533,
+      "full_tokens": 8163,
+      "answer": "Based on the routed sections, the document states: \"To this end, we estimate \u2225Du\u2225L\u221e(O)diam(O) \u2265\u2225Du\u2225L\u221e(O) \u03b3(t) \u2212 \u03b3(0) \u2265 d dt \u02c6t \u03be\u22a4u(\u03b3(t)) t, for some \u02c6t \u2208 (0, t), by the mean value theorem.\" [2. Proofs and a maximum-minimum principle for H(,u,Du), pp. 6-10] \"Proofs and a maximum-minimum principle for H(\u00b7, u, Du) In this section we prove our main results Theorems 4-5.\" [2. Proofs and a maximum-minim",
+      "faithfulness": {
+        "claims_total": 6,
+        "claims_supported": 6,
+        "claims_uncited": 0,
+        "claims_judged": 0,
+        "citations_total": 6,
+        "citations_precise": 6
+      }
+    },
+    {
+      "case_id": "arxiv-bart-05",
+      "doc_id": "arxiv-bart",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "katzourakis appropriate minimisers substitute?",
+      "fallback": true,
+      "routed_ids": [],
+      "recall_at_1": false,
+      "recall_at_3": false,
+      "coverage": 0.0,
+      "snippet_hit": false,
+      "correct": false,
+      "refused": true,
+      "reason": "refused_answerable",
+      "route_ms": 8.86,
+      "scope_tokens": 0,
+      "full_tokens": 8163,
+      "answer": "No section met the routing confidence threshold and no passage text was retrieved. Retrieval therefore did not run inside a section scope; use full-document retrieval for this question.",
+      "faithfulness": {
+        "claims_total": 0,
+        "claims_supported": 0,
+        "claims_uncited": 0,
+        "claims_judged": 0,
+        "citations_total": 0,
+        "citations_precise": 0
+      }
+    },
+    {
+      "case_id": "arxiv-bart-06",
+      "doc_id": "arxiv-bart",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "Which section covers minimised further convex lemma?",
+      "fallback": false,
+      "routed_ids": [
+        "sec_00205c7af591b"
+      ],
+      "recall_at_1": true,
+      "recall_at_3": true,
+      "coverage": 1.0,
+      "snippet_hit": true,
+      "correct": true,
+      "refused": false,
+      "reason": "keyword_coverage=1.00",
+      "route_ms": 7.34,
+      "scope_tokens": 2533,
+      "full_tokens": 8163,
+      "answer": "Based on the routed sections, the document states: \"If further H(x, \u00b7, \u00b7) is convex for all x \u2208 \u03a9, then by Lemma 9 given right after the proof, t 7\u2192 E\u221e(u + t\u03c6, O) is minimised at t = 0 and (2.13) holds true.\" [2. Proofs and a maximum-minimum principle for H(,u,Du), pp. 6-10] \"Further, since u solves (1.8), by (2.4) of Lemma 7 it follows that H(\u00b7, u, Du) is constant along the trajectory.\" [2. Proof",
+      "faithfulness": {
+        "claims_total": 6,
+        "claims_supported": 6,
+        "claims_uncited": 0,
+        "claims_judged": 0,
+        "citations_total": 6,
+        "citations_precise": 6
+      }
+    }
+  ]
+}
