@@ -1,41 +1,67 @@
 # BLOCKED: no API key
 
-`python scripts/provider_smoke.py` exits **2** (see
-`evidence/sprint3/00_gate_check/smoke.txt`): `OPENAI_COMPAT_API_KEY` is unset.
-Per the sprint-3 rules nothing may be measured against a model, so Steps 2, 3 (model half),
-4, 5, 6, 7 and 8 are **not run**, and **no offline number is produced or reported as real**.
-Only Step 1 (code fixes that need no model) was done this sprint.
+`python scripts/provider_smoke.py` exits **2** (`evidence/sprint3/00_gate_check/smoke.txt`):
+`OPENAI_COMPAT_API_KEY` is unset in the shell, there is no `*_API_KEY` entry in the
+checked-in `.env`, and the environment has no `GEMINI_API_KEY` / `ANTHROPIC_API_KEY` /
+`DEEPSEEK_API_KEY` either (names checked against `backend/app/settings.py`).
 
-Provider triple for the blocked run: router `<unset>`, generation `<unset>`, embedder `unset`.
+Per the sprint-3 rules, Steps 2, 3 (model half), 4, 5, 6, 7 and 8 were **not run**, and
+**no offline number was produced or reported as a real one**. Only Step 1 (code fixes
+that need no model) was done. Provider triple for the blocked run: router `<unset>`,
+generation `<unset>`, embedder `unset`.
 
 ---
 
 # Sprint 3 — progress
 
-**Current step:** 1 (done) → hard stop at the gate.
+**Current step:** Step 1 complete → stopped at the gate (Step 0 rule).
 
 **Checklist**
 
 - [x] Step 0 — gate check: BLOCKED (exit 2, no key) — `evidence/sprint3/00_gate_check/`
-- [x] Step 1a — B3 fixed: `benchmark/stages.py` builds the real generator when
-      `LLM_PROVIDER != offline` — tests first, then implementation
-- [x] Step 1b — faithulness + citation-precision metrics with 95% CI added to the harness,
-      with unit tests; report fields present and mechanically validated **offline only**
-- [x] Step 1c — B2 closed: `detect-secrets audit` decision recorded, baseline refreshed,
-      `security` scan green
-- [ ] Steps 2–8 — BLOCKED on `OPENAI_COMPAT_API_KEY`
+- [x] Step 1a — B3 fixed: `benchmark/stages.py::build_answer_generator` builds the real
+      generator via `backend.app.providers.registry.build_generation` for any non-offline
+      `LLM_PROVIDER`; hosted refusals detected; provider triple reports the generator,
+      router model and generation model. Tests written first (10).
+- [x] Step 1b — faithfulness + citation precision with 95 % CIs
+      (`benchmark/faithfulness.py`, judge in `benchmark/judge.py`, `faithfulness` in
+      `GATES` at 0.90, `not measured` on an empty denominator). 36 tests.
+- [x] Step 1c — B2 closed: 19 findings audited as test fixtures, baseline 38 → 57,
+      CI-equivalent secrets check green, bandit green. ADR-0018.
+- [ ] Steps 2–8 — BLOCKED on `OPENAI_COMPAT_API_KEY`.
+
+**Evidence**
+
+| Path | What it is |
+|---|---|
+| `evidence/sprint3/00_gate_check/smoke.txt` | the blocked gate check (exit 2) |
+| `evidence/sprint3/00_gate_check/full_test_suite.log` | whole `tests/` suite, exit 0 |
+| `evidence/sprint3/01_measurement_gaps/` | Step 1a/1b record + an **offline** mechanism check (not a quality measurement) |
+| `evidence/sprint3/01c_secrets_audit/` | Step 1c audit table, pre/post CI scans, bandit |
+| `evidence/sprint3/COST_LOG.md` | spend log (USD 0.00 spent; no paid call was possible) |
 
 **Last command run**
 
 ```
-$ python scripts/provider_smoke.py        # EXIT=2  (BLOCKED: no API key)
+$ python -m pytest tests/ -q        # exit 0
+$ python scripts/provider_smoke.py  # EXIT=2  (BLOCKED: no API key)
 ```
 
-**Next 3 actions (when a key exists)**
+Commit: `6bdb92a fix(bench): real generator when a provider is set, and measure faithfulness (Sprint 3 Step 1)`.
 
-1. `export OPENAI_COMPAT_BASE_URL=https://api.deepseek.com/v1` and
-   `export OPENAI_COMPAT_API_KEY=...`, then `python scripts/provider_smoke.py` → must exit 0.
-2. Step 2 — `python -m benchmark.runner --split dev` (real model), keep the provider triple
-   at the top of the report, diff against the offline dev run in one table.
-3. Step 3 — natural-language question generation (`style=natural`, model ≠ router model),
-   then Steps 4–8 in order.
+**Decisions recorded** (`docs/saas/DECISIONS.md`): ADR-0016 (benchmark answers with the
+provider's real generator), ADR-0017 (faithfulness is a gate; the judge runs only on a
+real provider), ADR-0018 (the 19 `tests/saas` findings are false positives, acknowledged
+in the baseline).
+
+**Next 3 actions (the moment a key exists)**
+
+1. `export OPENAI_COMPAT_BASE_URL=https://api.deepseek.com/v1`, `export
+   OPENAI_COMPAT_API_KEY=...`, then `python scripts/provider_smoke.py` → must exit 0 and
+   print the model ids it will use.
+2. Step 2 — `python -m benchmark.runner --split dev` with the real provider; check the
+   provider triple at the top of `report.md` names the real router/generator, and diff it
+   against the offline dev run in one table. Re-budget the judge against the USD 15 cap
+   first (one call per claim, ~1.2k input tokens each).
+3. Step 3 — natural-language questions (`style=natural`, a model/prompt different from
+   the router's), then Steps 4–8 in order, held-out exactly once.

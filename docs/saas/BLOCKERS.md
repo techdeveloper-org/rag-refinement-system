@@ -137,3 +137,22 @@ than pursued further.
 **Fix for the owner**: run the suite against a stack with a corpus already ingested
 (`python e2e/prodtest/ingest_corpus.py` with the quota/limiter window raised), and with a
 real provider key, which is what makes the result meaningful.
+
+---
+
+## STATUS UPDATE — Sprint 3 (2026-02-13)
+
+* **B1 — still blocking.** `python scripts/provider_smoke.py` exits 2
+  (`OPENAI_COMPAT_API_KEY` unset). Sprint 3 therefore stopped after Step 0 + Step 1 and
+  produced **no** real-model number. See `docs/saas/SPRINT3_PROGRESS.md`.
+* **B2 — CLOSED.** All 19 `tests/saas/*` findings were audited line by line as test
+  fixtures and acknowledged in `.secrets.baseline` (38 → 57 entries, nothing dropped);
+  the CI-equivalent secrets check and `bandit` both exit 0. Record:
+  `docs/saas/evidence/sprint3/01c_secrets_audit/AUDIT.md`, ADR-0018.
+* **B3 — CLOSED.** `benchmark/stages.build_answer_generator` now uses
+  `backend.app.providers.registry.build_generation` for every non-offline
+  `LLM_PROVIDER`, detects hosted abstentions, and the report names the generator,
+  `ROUTER_MODEL` and `GENERATION_MODEL`. Faithfulness and citation precision were added
+  at the same time (they had never been measured). ADR-0016, ADR-0017.
+* **B4 — unchanged.** The live adversarial suite still needs an ingested corpus, a
+  raised quota window and a real key; not attempted in Sprint 3 (Steps 2–8 are blocked).
