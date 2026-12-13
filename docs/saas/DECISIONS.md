@@ -430,3 +430,25 @@ Alternatives Considered: judging only the failing cases — rejected, that biase
 downwards; dropping the judge — rejected, faithfulness is a gate (ADR-0017).
 Evidence: `benchmark/judge.py`, `tests/test_judge_sampling.py`
 Date: 2026-02-14 / Accepted
+
+## ADR-0024 — The clause-level TOC split ships behind a switch that defaults to OFF
+
+ARCHITECTURE DECISION: `TOC_SPLIT_COARSE_CLAUSES` (split a coarse chapter entry at the
+numbered clauses printed inside it) — on or off by default?
+Chosen: **off by default**, with the implementation, the tests and the switch shipped.
+Why: the paired offline dev measurement is flat-to-negative (recall@3 0.751 → 0.748,
+2 regressions / 0 improvements, McNemar p = 0.48; only 5 of 90 documents changed TOC).
+Rule 2 says keep a change only when it improves dev with statistical support, and the
+offline router is a poor instrument for this hypothesis: it scores by term overlap, so
+finer sections mostly add near-duplicate distractors, while the failure it targets (A2,
+wrong section) is a *semantic* mistake a real model makes. So the change is not disabled
+because it is bad — it is disabled because the only measurement we could afford does not
+support it, and shipping an unmeasured granularity change would move every citation in
+the product without evidence.
+Alternatives Considered: ship it on and let the held-out run decide — rejected, the
+held-out split is measured once and must describe shipped behaviour, not an experiment;
+delete it — rejected, it is the only code that addresses A2's structural cause and the
+real-model measurement is a single re-run away.
+Evidence: `ingestion/tests/test_toc_split.py`,
+`docs/saas/evidence/sprint4/04a_toc_split/REPORT.md`
+Date: 2026-02-14 / Accepted

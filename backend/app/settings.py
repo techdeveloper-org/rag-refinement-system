@@ -206,13 +206,14 @@ class Settings(BaseSettings):
         default=16000, alias="GENERATION_MAX_TOKENS"
     )
     toc_split_coarse_clauses: bool = Field(
-        default=True,
+        default=False,
         alias="TOC_SPLIT_COARSE_CLAUSES",
         description=(
             "Split a coarse chapter-level TOC entry at the numbered clause headings "
             "printed inside it (4.2.1, Article 12, Section 3(b)) so routing and "
-            "citations reach clause granularity. Set false to roll back to the raw "
-            "bookmark/section entries."
+            "citations reach clause granularity. Default false: the offline dev "
+            "measurement was flat, so it stays off until a real-model dev run "
+            "supports it (Sprint 4 Step 4b)."
         ),
     )
     router_prompt_token_budget: int = Field(

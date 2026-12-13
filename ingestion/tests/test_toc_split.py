@@ -23,6 +23,12 @@ from ingestion.toc_extractor import (
 )
 
 
+@pytest.fixture(autouse=True)
+def _enable_split(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Enable the (default-off) split for these tests; they test the mechanism."""
+    monkeypatch.setenv("TOC_SPLIT_COARSE_CLAUSES", "1")
+
+
 def _doc(pages: list[str], native_toc: tuple[tuple[int, str, int], ...]) -> ParsedDocument:
     """Build a parsed document from page texts plus a bookmark TOC."""
     return ParsedDocument(
@@ -179,11 +185,13 @@ def test_clause_order_parses_the_numbering_schemes(
     assert _clause_order(labelled, decimal) == expected
 
 
-def test_switch_turns_the_split_off(monkeypatch: pytest.MonkeyPatch) -> None:
-    """`TOC_SPLIT_COARSE_CLAUSES=0` returns the raw entries (rollback handle)."""
+def test_switch_defaults_off_and_can_be_turned_on(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The split is off unless enabled: the offline dev measurement was flat."""
     pages = _statute_pages({5: "4.1 Scope", 8: "4.2 Limits", 11: "4.3 Reporting"}, total=14)
     entries = (TocEntry(level=1, title="Chapter 4", page_start=1, page_end=14),)
-    monkeypatch.setenv("TOC_SPLIT_COARSE_CLAUSES", "0")
+    monkeypatch.delenv("TOC_SPLIT_COARSE_CLAUSES", raising=False)
     assert split_coarse_entries(entries, pages) == entries
     monkeypatch.setenv("TOC_SPLIT_COARSE_CLAUSES", "1")
     assert len(split_coarse_entries(entries, pages)) > 1
+    monkeypatch.setenv("TOC_SPLIT_COARSE_CLAUSES", "false")
+    assert split_coarse_entries(entries, pages) == entries

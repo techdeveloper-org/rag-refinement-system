@@ -807,7 +807,7 @@ def _detect_numbered_clauses(
 
 
 TOC_SPLIT_ENV = "TOC_SPLIT_COARSE_CLAUSES"
-"""Env var that enables splitting coarse TOC entries at numbered clauses (default on).
+"""Env var that enables splitting coarse TOC entries at numbered clauses (default off).
 
 The switch exists so the change can be measured paired - the same split, the same
 code, the split off and on - instead of being assumed to help. It is also the
@@ -979,9 +979,16 @@ def toc_split_enabled() -> bool:
     """Return whether coarse TOC entries should be split at numbered clauses.
 
     Returns:
-        False only when ``TOC_SPLIT_COARSE_CLAUSES`` is explicitly off.
+        True only when ``TOC_SPLIT_COARSE_CLAUSES`` is explicitly enabled.
+
+    The default is **off** because the offline dev measurement of the change was
+    flat (-0.004 recall@3, 2 regressions / 0 improvements, McNemar p=0.48): the
+    offline router scores by term overlap, where finer sections mostly add similar
+    distractors. The change targets a real-model failure mode (wrong section), so
+    it ships implemented and switchable and is enabled only once a real-model dev
+    measurement supports it (Sprint 4 Step 4b).
     """
-    return os.environ.get(TOC_SPLIT_ENV, "1").strip().lower() not in {"0", "false", "no", "off"}
+    return os.environ.get(TOC_SPLIT_ENV, "0").strip().lower() in {"1", "true", "yes", "on"}
 
 
 def split_coarse_entries(
