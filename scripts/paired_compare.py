@@ -76,8 +76,20 @@ def bootstrap_delta(
     return (lo, hi)
 
 
-def _subset(outcomes: list[dict[str, Any]], only: str | None) -> list[dict[str, Any]]:
-    """Filter outcomes by question type (``unanswerable`` / ``answerable``)."""
+def _subset(
+    outcomes: list[dict[str, Any]],
+    only: str | None,
+    docs: list[str] | None = None,
+) -> list[dict[str, Any]]:
+    """Filter outcomes by question type (and optionally by document id).
+
+    The document filter exists so a change that only affects documents above the
+    router prompt budget can be measured on the documents *below* it, which proves
+    the change did not regress them.
+    """
+    if docs:
+        selected = set(docs)
+        outcomes = [o for o in outcomes if o.get("doc_id") in selected]
     if only == "unanswerable":
         return [o for o in outcomes if o.get("qtype") == "unanswerable"]
     if only == "answerable":
@@ -86,7 +98,11 @@ def _subset(outcomes: list[dict[str, Any]], only: str | None) -> list[dict[str, 
 
 
 def compare(
-    before_path: Path, after_path: Path, metrics: list[str], only: str | None = None
+    before_path: Path,
+    after_path: Path,
+    metrics: list[str],
+    only: str | None = None,
+    docs: list[str] | None = None,
 ) -> dict[str, Any]:
     """Compare two runs on the requested metrics.
 
@@ -95,6 +111,7 @@ def compare(
         after_path: Candidate ``results.json``.
         metrics: Metric names from :data:`METRICS`.
         only: Optional question-type filter.
+        docs: Optional document-id filter (``None`` keeps every document).
 
     Returns:
         A JSON-serialisable summary.
@@ -112,7 +129,7 @@ def compare(
         winner = "evidence" if "evidence" in modes else max(modes, key=lambda key: modes[key])
         return {
             str(outcome["case_id"]): outcome
-            for outcome in _subset(outcomes, only)
+            for outcome in _subset(outcomes, only, docs)
             if outcome.get("mode") == winner
         }
 
@@ -194,10 +211,18 @@ if __name__ == "__main__":
     parser.add_argument("--after", type=Path, required=True)
     parser.add_argument("--metric", action="append", choices=METRICS)
     parser.add_argument("--only", choices=("answerable", "unanswerable"), default=None)
+    parser.add_argument(
+        "--doc",
+        action="append",
+        default=None,
+        help="only compare cases from this document id (repeatable)",
+    )
     parser.add_argument("--out", type=Path)
     parser.add_argument("--title", default="Paired comparison")
     args = parser.parse_args()
-    summary = compare(args.before, args.after, args.metric or list(METRICS), args.only)
+    summary = compare(
+        args.before, args.after, args.metric or list(METRICS), args.only, args.doc
+    )
     markdown = to_markdown(summary, args.title)
     print(markdown)
     if args.out:

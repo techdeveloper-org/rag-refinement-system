@@ -1,0 +1,53 @@
+{
+  "before": "docs\\saas\\evidence\\sprint4\\01_hierarchy\\dev_offline_single_call\\results.json",
+  "after": "docs\\saas\\evidence\\sprint4\\01_hierarchy\\dev_offline_hierarchical\\results.json",
+  "providers_before": {
+    "llm_provider": "offline",
+    "embedding_provider": "offline",
+    "answer_generator": "ExtractiveGenerationLLM (offline, deterministic)",
+    "router_model": "offline heuristic (no model)",
+    "generation_model": "none (extractive)",
+    "router_prompt_version": "1.0.0"
+  },
+  "providers_after": {
+    "llm_provider": "offline",
+    "embedding_provider": "offline",
+    "answer_generator": "ExtractiveGenerationLLM (offline, deterministic)",
+    "router_model": "offline heuristic (no model)",
+    "generation_model": "none (extractive)",
+    "router_prompt_version": "1.0.0"
+  },
+  "cases_before": 553,
+  "cases_after": 553,
+  "cases_paired": 553,
+  "metrics": {
+    "recall_at_3": {
+      "before": 0.7505,
+      "after": 0.7486,
+      "delta": -0.0018,
+      "delta_ci95": [
+        -0.0108,
+        0.0072
+      ],
+      "regressions": 4,
+      "improvements": 3,
+      "p_value": 1.0,
+      "significant": false,
+      "n": 553
+    },
+    "recall_at_1": {
+      "before": 0.6239,
+      "after": 0.6184,
+      "delta": -0.0054,
+      "delta_ci95": [
+        -0.0181,
+        0.0054
+      ],
+      "regressions": 7,
+      "improvements": 4,
+      "p_value": 0.546494,
+      "significant": false,
+      "n": 553
+    }
+  }
+}

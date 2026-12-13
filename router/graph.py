@@ -35,6 +35,7 @@ from collections import OrderedDict
 from collections.abc import Mapping, Sequence
 from typing import Any, TypedDict
 
+from router.hierarchy import HierarchyRouter, prompt_token_budget as configured_budget
 from router.llm import RouterLLM
 from router.prompts import _coerce_toc_for_prompt, build_router_messages
 from router.schema import RankedSection, RouterOutput, parse_router_llm_json
@@ -62,6 +63,10 @@ class RouterState(TypedDict, total=False):
         ranked: Parsed, TOC-validated ranked sections from the LLM.
         rationale: Rationale text (from the LLM or the fallback).
         fallback: Whether the deterministic fallback path was taken.
+        prompt_token_budget: Router prompt budget in tokens. A TOC whose prompt
+            would exceed it is routed hierarchically (``router.hierarchy``)
+            instead of being sent whole. ``None`` uses the configured default.
+        hierarchy: Diagnostics of the hierarchical path (stages, prompt sizes).
         selected: Final selected ranked sections (post-threshold).
         started_at: Monotonic start time for latency measurement.
         output: The assembled RouterOutput.
@@ -78,6 +83,8 @@ class RouterState(TypedDict, total=False):
     ranked: list[RankedSection]
     rationale: str
     fallback: bool
+    prompt_token_budget: int | None
+    hierarchy: dict[str, Any]
     selected: list[RankedSection]
     started_at: float
     output: RouterOutput
@@ -179,6 +186,46 @@ async def _node_route(state: RouterState, llm: RouterLLM) -> RouterState:
     """
     if state.get("fallback"):
         return state
+    hierarchy_router = HierarchyRouter(llm, budget=state.get("prompt_token_budget"))
+    fits, full_tokens = hierarchy_router.fits(state["query"], state["toc"])
+    if not fits:
+        # The whole-TOC prompt is over budget: route over the chapter hierarchy so
+        # the document is still routed instead of being dropped or truncated.
+        state["hierarchy"] = hierarchy_router.diagnostics.as_dict()
+        state["hierarchy"]["used"] = True
+        state["hierarchy"]["reason"] = (
+            f"toc prompt {full_tokens} tokens > budget {hierarchy_router.budget}"
+        )
+        logging.getLogger(__name__).info(
+            "hierarchical routing for doc %s: %s",
+            state.get("doc_id"),
+            state["hierarchy"]["reason"],
+        )
+        try:
+            result = await hierarchy_router.route(state["query"], state["toc"])
+        except Exception:  # noqa: BLE001 - same contract as a failed single call
+            logging.getLogger(__name__).warning(
+                "hierarchical routing failed for doc %s; using fallback",
+                state.get("doc_id"),
+                exc_info=True,
+            )
+            state["ranked"] = []
+            state["rationale"] = (
+                "Routing could not be validated; falling back to full-document search."
+            )
+            state["fallback"] = True
+            return state
+        state["hierarchy"] = result.diagnostics.as_dict()
+        state["hierarchy"]["used"] = True
+        state["hierarchy"]["reason"] = (
+            f"toc prompt {full_tokens} tokens > budget {hierarchy_router.budget}"
+        )
+        state["ranked"] = list(result.ranked)
+        state["rationale"] = result.rationale
+        state["fallback"] = not result.ranked
+        return state
+
+    state["hierarchy"] = hierarchy_router.diagnostics.as_dict()
     allowed_ids = list(state["toc_by_id"].keys())
     system, messages = build_router_messages(
         query=state["query"],
@@ -314,6 +361,7 @@ def _node_build_output(state: RouterState) -> RouterState:
         fallback=state["fallback"],
         routing_time_ms=elapsed_ms,
         rationale=rationale,
+        hierarchy=state.get("hierarchy") or None,
     )
     return state
 
@@ -385,6 +433,7 @@ class RouterGraph:
         self._llm = llm
         self._app = _build_langgraph(llm)
         self.backend = "langgraph" if self._app is not None else "async-pipeline"
+        self.last_hierarchy: dict[str, Any] = {}
         _active_router_backend = self.backend
 
     async def run(
@@ -395,6 +444,7 @@ class RouterGraph:
         tenant_id: str,
         confidence_threshold: float,
         max_sections: int,
+        prompt_token_budget: int | None = None,
     ) -> RouterOutput:
         """Execute the router pipeline for one query.
 
@@ -405,6 +455,8 @@ class RouterGraph:
             tenant_id: Tenant scope for isolation/tracing.
             confidence_threshold: High-confidence inclusion threshold.
             max_sections: Maximum number of sections to select.
+            prompt_token_budget: Router prompt budget; a TOC over it is routed
+                hierarchically. ``None`` uses ``ROUTER_PROMPT_TOKEN_BUDGET``.
 
         Returns:
             The validated ``RouterOutput``.
@@ -416,9 +468,13 @@ class RouterGraph:
             "tenant_id": tenant_id,
             "confidence_threshold": confidence_threshold,
             "max_sections": max_sections,
+            "prompt_token_budget": prompt_token_budget
+            if prompt_token_budget is not None
+            else configured_budget(),
         }
         if self._app is not None:
             final: RouterState = await self._app.ainvoke(initial)  # type: ignore[attr-defined]
+            self.last_hierarchy = final.get("hierarchy", {}) or {}
             output = final.get("output")
             if output is None:
                 logging.getLogger(__name__).error(
@@ -438,6 +494,7 @@ class RouterGraph:
         else:
             final = await _run_pipeline_fallback(initial, self._llm)
             output = final["output"]
+            self.last_hierarchy = final.get("hierarchy", {}) or {}
         return output
 
 

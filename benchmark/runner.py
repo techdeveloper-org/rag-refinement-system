@@ -34,7 +34,7 @@ from pathlib import Path
 from typing import Any
 
 from benchmark.faithfulness import claim_passages, measure_faithfulness
-from benchmark.judge import judge_claims, should_judge
+from benchmark.judge import in_judge_sample, judge_claims, judge_sample_fraction, should_judge
 from benchmark.manifest import CorpusManifest, corpus_cache_dir
 from benchmark.metrics import Estimate, mcnemar, proportion
 from benchmark.provider_pool import build_role_llm, role_config, triple_from_env
@@ -254,6 +254,7 @@ async def _route_all(
     mode: str = "router_only",
     judge_llm: Any | None = None,
     generator: Any | None = None,
+    judge_fraction: float = 1.0,
 ) -> list[CaseOutcome]:
     """Route, retrieve and answer every case, returning measured outcomes.
 
@@ -269,6 +270,8 @@ async def _route_all(
             offline judge would be a string check with a misleading label).
         generator: Pre-built (already paced) answer generator, shared across cases
             so one pacing budget covers the whole run.
+        judge_fraction: Fraction of answers whose claims go to the judge
+            (``FAITHFULNESS_JUDGE_SAMPLE``); 1.0 judges every answer.
     """
     outcomes: list[CaseOutcome] = []
     for index, case in enumerate(cases, start=1):
@@ -310,7 +313,7 @@ async def _route_all(
         scored = score_answer(case, answer, refused)
         faith_sections = _sections_with_context(stage, routed_sections)
         faith = measure_faithfulness(answer, faith_sections)
-        if judge_llm is not None and faith.claims:
+        if judge_llm is not None and faith.claims and in_judge_sample(case.case_id, judge_fraction):
             verdicts = await judge_claims(
                 judge_llm,
                 [check.claim for check in faith.claims],
@@ -320,6 +323,8 @@ async def _route_all(
                 faith = measure_faithfulness(
                     answer, faith_sections, judge_verdicts=verdicts
                 )
+        hierarchy = route.get("hierarchy") or {}
+        hierarchical = bool(hierarchy.get("used"))
         expected = set(case.expected_section_ids)
         recall1 = bool(expected) and bool(expected & set(routed_ids[:1]))
         recall3 = bool(expected) and bool(expected & set(routed_ids[:3]))
@@ -355,6 +360,8 @@ async def _route_all(
                 citation_total=faith.citations_total,
                 citation_precise=faith.citations_precise,
                 citation_unrouted=faith.citations_unrouted,
+                hierarchical=hierarchical,
+                hierarchy_stages=int(hierarchy.get("stages") or 0),
             )
         )
         if index % 25 == 0:
@@ -421,6 +428,9 @@ def _summary_block(outcomes: list[CaseOutcome]) -> dict[str, Any]:
                 1 for item in outcomes if item.faith_claims_total == 0
             ),
         },
+        "hierarchical_cases": sum(1 for item in outcomes if item.hierarchical),
+        "judged_answers": sum(1 for item in outcomes if item.faith_claims_judged > 0),
+        "hierarchy_stage_calls": sum(item.hierarchy_stages for item in outcomes),
         "route_ms_p50": _percentile(route_ms, 0.50),
         "route_ms_p95": _percentile(route_ms, 0.95),
         "token_reduction": reduction,
@@ -585,6 +595,9 @@ def _write_report(
         f"| claims / uncited / judged | {summary['faithfulness_detail']['claims']} / "
         f"{summary['faithfulness_detail']['uncited_claims']} / "
         f"{summary['faithfulness_detail']['judged_claims']} |",
+        f"| answers judged | {summary['judged_answers']} of {summary['cases']} |",
+        f"| hierarchical routing | {summary['hierarchical_cases']} cases used the "
+        f"two-stage path ({summary['hierarchy_stage_calls']} extra calls) |",
         f"| citations naming a section that was never routed | "
         f"{summary['faithfulness_detail']['unrouted_citations']} |",
         f"| /v1/route p50 | {summary['route_ms_p50']:.1f} ms |",
@@ -738,6 +751,47 @@ def _write_report(
             )
 
 
+def _questions_fingerprint(
+    stages: dict[str, DocumentStage], manifest: CorpusManifest
+) -> str:
+    """Return the cache key for the question set on this document split.
+
+    The key must cover the TOC as well as the manifest: a TOC change (a new
+    extractor version, a coarse entry that now splits at its numbered clauses) gives
+    every section a new id, so cached questions would carry ground-truth section ids
+    that no longer exist and every recall metric would silently collapse. The TOC is
+    hashed by (section_id, page_start, page_end), which is exactly what the ground
+    truth is anchored on.
+
+    Args:
+        stages: Prepared documents for this split.
+        manifest: The corpus manifest the documents came from.
+
+    Returns:
+        A short hex digest.
+    """
+    import hashlib
+
+    toc_shapes = {}
+    for doc_id in sorted(stages):
+        toc_shapes[doc_id] = [
+            [str(section.get("section_id")), int(section.get("page_start") or 0),
+             int(section.get("page_end") or 0)]
+            for section in stages[doc_id].toc
+        ]
+    fingerprint = json.dumps(
+        {
+            "manifest": [
+                {"id": entry.id, "sha256": entry.sha256} for entry in manifest.entries
+            ],
+            "documents": sorted(stages),
+            "toc": toc_shapes,
+        },
+        sort_keys=True,
+    )
+    return hashlib.sha256(fingerprint.encode()).hexdigest()[:12]
+
+
 def _load_or_build_cases(
     stages: dict[str, DocumentStage],
     manifest: CorpusManifest,
@@ -749,18 +803,7 @@ def _load_or_build_cases(
     # cache is filled from ``stages`` (one split), so a manifest-only key let a dev run
     # hand its cached questions to a held-out run, which then filtered them to nothing
     # and reported a zero-case "measurement".
-    fingerprint = json.dumps(
-        {
-            "manifest": [
-                {"id": entry.id, "sha256": entry.sha256} for entry in manifest.entries
-            ],
-            "documents": sorted(stages),
-        },
-        sort_keys=True,
-    )
-    import hashlib
-
-    digest = hashlib.sha256(fingerprint.encode()).hexdigest()[:12]
+    digest = _questions_fingerprint(stages, manifest)
     cache_file = (
         cache_dir.parent / "benchmark" / f"questions-v2-{digest}-{per_doc}.json"
     )
@@ -898,19 +941,25 @@ async def run_benchmark(config: RunConfig) -> dict[str, Any]:
         judge_llm = None
     domains = {entry.id: entry.domain for entry in manifest.entries}
     print(f"  answer generator: {generator_name}", flush=True)
+    judge_fraction = judge_sample_fraction()
     if judge_llm is not None:
-        print("  faithfulness judge: ON (real provider, one call per claim)", flush=True)
+        print(
+            f"  faithfulness judge: ON (real provider, one call per claim; "
+            f"{judge_fraction:.0%} of answers sampled)",
+            flush=True,
+        )
 
     per_mode: dict[str, list[CaseOutcome]] = {}
     for mode in config.modes:
         print(f"  mode={mode}", flush=True)
         per_mode[mode] = await _route_all(
-            stages, cases, domains, llm, config, mode, judge_llm, generator
+            stages, cases, domains, llm, config, mode, judge_llm, generator, judge_fraction
         )
     primary_mode = "evidence" if "evidence" in per_mode else config.modes[0]
     outcomes = per_mode[primary_mode]
 
     summary = _summary_block(outcomes)
+    summary["judge_sample_fraction"] = judge_fraction
     toc_ok = sum(1 for row in stage_table if row["toc_success"])
     summary["toc_success_rate"] = proportion(toc_ok, len(stage_table)).as_dict()
     by_domain = {

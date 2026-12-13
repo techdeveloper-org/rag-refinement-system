@@ -34,6 +34,7 @@ are structural metadata (titles + page numbers), never PII.
 from __future__ import annotations
 
 import logging
+import os
 import re
 from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
@@ -805,6 +806,256 @@ def _detect_numbered_clauses(
     return tuple(entries)
 
 
+TOC_SPLIT_ENV = "TOC_SPLIT_COARSE_CLAUSES"
+"""Env var that enables splitting coarse TOC entries at numbered clauses (default on).
+
+The switch exists so the change can be measured paired - the same split, the same
+code, the split off and on - instead of being assumed to help. It is also the
+rollback handle if a customer document turns out to have false clause headings.
+"""
+
+_MIN_SPLIT_SPAN_PAGES = 8
+"""A coarse entry must span at least this many pages before it is split.
+
+Splitting a 2-page chapter into its one numbered clause makes routing *worse*
+(section ids churn, page ranges get thinner) without adding granularity.
+"""
+
+_MIN_SPLIT_CLAUSES = 3
+"""Numbered clause headings one coarse entry must contain before it is split."""
+
+_CLAUSE_HEADING_RE: re.Pattern[str] = re.compile(
+    r"^\s*(?:"
+    r"(?P<decimal>\d{1,2}(?:\.\d{1,2}){1,3})"
+    r"|(?P<label>Article|ARTICLE|Section|SECTION|Rule|RULE|Regulation|Clause|CLAUSE)\s+"
+    r"(?P<labelled>\d{1,3}(?:\.\d{1,3}){0,3}|[IVXLC]{1,6})"
+    r"(?:\((?P<sub>[0-9a-z]{1,3})\))?"
+    r")[\s.:\u2014\u2013-]+"
+    r"(?P<title>[^\n]{2,90})\s*$"
+)
+"""A numbered clause heading at the start of a line: ``4.2.1 Exposure limits``,
+``Article 12 Records``, ``Section 3(b) Review``."""
+
+_SPLIT_MAX_LINE_CHARS = 120
+"""Longer lines are body text, not headings."""
+
+_ROMAN_VALUES = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100}
+
+
+@dataclass(frozen=True)
+class _ClauseHeading:
+    """One numbered clause heading found inside a coarse TOC entry.
+
+    Attributes:
+        order: Numeric ordering key (e.g. ``(4, 2, 1)`` or ``(12,)``).
+        title: The clause title as printed, number included.
+        page: One-based page the heading starts on.
+    """
+
+    order: tuple[int, ...]
+    title: str
+    page: int
+
+
+def _clause_order(
+    labelled: str | None, decimal: str | None
+) -> tuple[int, ...]:
+    """Return a numeric ordering key for a clause heading.
+
+    Args:
+        labelled: The number that followed an ``Article``/``Section`` keyword.
+        decimal: A dotted decimal number (``4.2.1``), when the heading used one.
+
+    Returns:
+        A tuple of integers; empty when the number is not usable.
+    """
+    if decimal:
+        try:
+            return tuple(int(part) for part in decimal.split("."))
+        except ValueError:
+            return ()
+    if labelled:
+        if labelled.isdigit():
+            return (int(labelled),)
+        values = [_ROMAN_VALUES.get(char.upper(), 0) for char in labelled]
+        return tuple(values) if values and all(values) else ()
+    return ()
+
+
+def _clause_headings_on_page(
+    text: str, page_no: int, previous: _ClauseHeading | None
+) -> list[_ClauseHeading]:
+    """Return the numbered clause headings found on one page, in reading order.
+
+    Args:
+        text: The page's text.
+        page_no: One-based page number.
+        previous: The last heading accepted before this page (for ordering).
+
+    Returns:
+        Accepted headings. Only strictly increasing numbers are accepted, so a
+        running header or a cross-reference cannot masquerade as a new clause.
+    """
+    found: list[_ClauseHeading] = []
+    for raw_line in text.splitlines():
+        line = " ".join(raw_line.split())
+        if not line or len(line) > _SPLIT_MAX_LINE_CHARS:
+            continue
+        match = _CLAUSE_HEADING_RE.match(line)
+        if match is None:
+            continue
+        order = _clause_order(match.group("labelled"), match.group("decimal"))
+        if not order:
+            continue
+        title = line
+        if not _starts_heading_word(match.group("title")[0]):
+            continue
+        candidate = _ClauseHeading(order=order, title=title, page=page_no)
+        if previous is not None and candidate.order <= previous.order:
+            continue
+        found.append(candidate)
+        break
+    return found
+
+
+def _split_one_entry(
+    entry: TocEntry, headings: list[_ClauseHeading]
+) -> list[TocEntry] | None:
+    """Tile one coarse entry with its clause headings.
+
+    The parent's page span is covered exactly: an optional intro entry holds the
+    pages before the first clause, then each clause runs to the page before the
+    next one starts. Nothing is dropped, no range overlaps, and no range is empty.
+
+    Args:
+        entry: The coarse TOC entry being split.
+        headings: Accepted headings inside the entry, ascending, one per page.
+
+    Returns:
+        The replacement entries, or None when the split cannot preserve the
+        coverage invariants (the caller then keeps the original entry).
+    """
+    first_page = headings[0].page
+    parts: list[TocEntry] = []
+    if first_page > entry.page_start:
+        parts.append(
+            TocEntry(
+                level=entry.level,
+                title=entry.title,
+                page_start=entry.page_start,
+                page_end=first_page - 1,
+            )
+        )
+    seen_titles = {part.title for part in parts}
+    for index, heading in enumerate(headings):
+        page_end = (
+            headings[index + 1].page - 1 if index + 1 < len(headings) else entry.page_end
+        )
+        title = heading.title
+        if title in seen_titles:
+            title = f"{title} (p. {heading.page})"
+        seen_titles.add(title)
+        parts.append(
+            TocEntry(
+                level=entry.level + 1,
+                title=title,
+                page_start=heading.page,
+                page_end=max(heading.page, page_end),
+            )
+        )
+    if not parts or parts[0].page_start != entry.page_start:
+        return None
+    if parts[-1].page_end != entry.page_end:
+        return None
+    for current, following in zip(parts, parts[1:], strict=False):
+        if current.page_end != following.page_start - 1:
+            return None
+        if current.page_start > current.page_end:
+            return None
+    return parts
+
+
+def toc_split_enabled() -> bool:
+    """Return whether coarse TOC entries should be split at numbered clauses.
+
+    Returns:
+        False only when ``TOC_SPLIT_COARSE_CLAUSES`` is explicitly off.
+    """
+    return os.environ.get(TOC_SPLIT_ENV, "1").strip().lower() not in {"0", "false", "no", "off"}
+
+
+def split_coarse_entries(
+    entries: tuple[TocEntry, ...],
+    pages: tuple[str, ...] | list[str],
+    *,
+    min_span_pages: int = _MIN_SPLIT_SPAN_PAGES,
+    min_clauses: int = _MIN_SPLIT_CLAUSES,
+) -> tuple[TocEntry, ...]:
+    """Split coarse chapter-level TOC entries at the numbered clauses inside them.
+
+    A bookmark TOC often stops at chapter level ("Chapter 4", pages 40-95) while the
+    body is a statute or a standard that numbers every clause inside it. The router
+    then has only one candidate for 55 pages, so it can pick the right *chapter* and
+    still cite the wrong *section* - the dominant failure mode in the Sprint-2
+    failure taxonomy (A2, 44% of failures).
+
+    This splits such an entry at the clause headings printed in its page text
+    (``4.2.1``, ``Article 12``, ``Section 3(b)``), keeping the page ranges
+    contiguous, disjoint and exactly covering the original span. It is deliberately
+    conservative: an entry that already has children, is short, or contains fewer
+    than ``min_clauses`` headings is returned untouched, and if any invariant would
+    break, the original entries are returned unchanged.
+
+    Args:
+        entries: Resolved TOC entries (Scenario A or B).
+        pages: Page text, index 0 is page 1.
+        min_span_pages: Minimum span before an entry may be split.
+        min_clauses: Minimum number of clause headings required.
+
+    Returns:
+        The entries, with coarse ones split.
+    """
+    if not entries or not pages or not toc_split_enabled():
+        return entries
+    has_child: set[int] = set()
+    for index, entry in enumerate(entries):
+        for later in entries[index + 1 :]:
+            if entry.page_start < later.page_start <= entry.page_end:
+                has_child.add(index)
+                break
+    page_count = len(pages)
+    out: list[TocEntry] = []
+    changed = False
+    for index, entry in enumerate(entries):
+        span = entry.page_end - entry.page_start + 1
+        if index in has_child or span < min_span_pages:
+            out.append(entry)
+            continue
+        headings: list[_ClauseHeading] = []
+        for page_no in range(max(1, entry.page_start), min(entry.page_end, page_count) + 1):
+            found = _clause_headings_on_page(
+                pages[page_no - 1], page_no, headings[-1] if headings else None
+            )
+            headings.extend(found)
+        if len(headings) < min_clauses:
+            out.append(entry)
+            continue
+        parts = _split_one_entry(entry, headings)
+        if parts is None:
+            out.append(entry)
+            continue
+        logger.info(
+            "splitting coarse TOC entry %r (pp. %d-%d) into %d clause sections",
+            entry.title,
+            entry.page_start,
+            entry.page_end,
+            len(parts),
+        )
+        out.extend(parts)
+        changed = True
+    return tuple(out) if changed else entries
+
+
 def extract_toc(
     doc: ParsedDocument, llm_refiner: LlmRefiner | None = None
 ) -> TocResult:
@@ -823,9 +1074,14 @@ def extract_toc(
     Returns:
         A TocResult with resolved entries and the chosen scenario.
     """
+    page_texts = [page.text for page in doc.pages]
     native = _extract_native(doc)
     if native:
-        return TocResult(entries=native, scenario="A", fallback_only=False)
+        return TocResult(
+            entries=split_coarse_entries(native, page_texts),
+            scenario="A",
+            fallback_only=False,
+        )
 
     heuristic = _detect_headers(doc)
     if len(heuristic) < _MIN_TYPOGRAPHIC_SECTIONS:
@@ -845,6 +1101,10 @@ def extract_toc(
             raw = [(e.level, e.title, e.page_start) for e in refined]
             heuristic = _derive_page_ranges(raw, doc.page_count)
         if heuristic:
-            return TocResult(entries=heuristic, scenario="B", fallback_only=False)
+            return TocResult(
+                entries=split_coarse_entries(heuristic, page_texts),
+                scenario="B",
+                fallback_only=False,
+            )
 
     return TocResult(entries=(), scenario="C", fallback_only=True)

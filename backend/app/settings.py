@@ -205,6 +205,28 @@ class Settings(BaseSettings):
     generation_max_tokens: int = Field(
         default=16000, alias="GENERATION_MAX_TOKENS"
     )
+    toc_split_coarse_clauses: bool = Field(
+        default=True,
+        alias="TOC_SPLIT_COARSE_CLAUSES",
+        description=(
+            "Split a coarse chapter-level TOC entry at the numbered clause headings "
+            "printed inside it (4.2.1, Article 12, Section 3(b)) so routing and "
+            "citations reach clause granularity. Set false to roll back to the raw "
+            "bookmark/section entries."
+        ),
+    )
+    router_prompt_token_budget: int = Field(
+        default=12000,
+        alias="ROUTER_PROMPT_TOKEN_BUDGET",
+        ge=1000,
+        description=(
+            "Router prompt budget in tokens. A document whose whole-TOC digest "
+            "would exceed it is routed hierarchically over its chapter tree "
+            "(router/hierarchy.py) instead of being sent in one call, so a manual "
+            "or statute with thousands of TOC rows can still be routed. Read by "
+            "the router from the environment."
+        ),
+    )
     # PRODUCTION SECURITY: default ["*"] allows all origins. Set CORS_ALLOWED_ORIGINS
     # to your known front-end origins (e.g. ["https://app.example.com"]) before deploying.
     cors_allowed_origins: list[str] = Field(

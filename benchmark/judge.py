@@ -18,20 +18,33 @@ whatever it has already read.
 
 from __future__ import annotations
 
+import hashlib
 import os
 from typing import Any
 
 __all__ = [
     "JUDGE_MODEL_ENV",
     "JUDGE_PROMPT_VERSION",
+    "JUDGE_SAMPLE_ENV",
     "build_judge",
+    "in_judge_sample",
     "judge_claims",
+    "judge_sample_fraction",
     "parse_judge_reply",
     "should_judge",
 ]
 
 JUDGE_MODEL_ENV = "FAITHFULNESS_JUDGE_MODEL"
 """Env var naming the judge model; defaults to ``GENERATION_MODEL``."""
+
+JUDGE_SAMPLE_ENV = "FAITHFULNESS_JUDGE_SAMPLE"
+"""Env var: fraction of ANSWERS whose claims go to the judge (default 1.0).
+
+The judge costs one call per claim, so on a capped plan a full dev pass would need
+thousands of calls. Sampling at the *answer* level keeps the estimate unbiased and
+its denominator known; it is recorded in the report so a judged faithfulness number
+is never presented as if every answer had been judged.
+"""
 
 JUDGE_PROMPT_VERSION = "judge-v1"
 """Version of the judge prompt below; recorded with any judged number."""
@@ -67,6 +80,46 @@ def should_judge(provider: str | None = None) -> bool:
     if chosen in {"", "offline", "deterministic", "local"}:
         return False
     return os.environ.get("FAITHFULNESS_JUDGE", "1").strip() not in {"0", "false", "no"}
+
+
+def judge_sample_fraction() -> float:
+    """Return the fraction of answers whose claims should be judged.
+
+    Returns:
+        A value in ``[0.0, 1.0]``; 1.0 (judge everything) when unset or invalid.
+    """
+    raw = os.environ.get(JUDGE_SAMPLE_ENV, "").strip()
+    if not raw:
+        return 1.0
+    try:
+        value = float(raw)
+    except ValueError:
+        return 1.0
+    if value != value:  # NaN
+        return 1.0
+    return min(1.0, max(0.0, value))
+
+
+def in_judge_sample(case_id: str, fraction: float) -> bool:
+    """Return True when this case's answer is inside the judging sample.
+
+    Uses a SHA-256 of the case id, so the sample is reproducible across runs and
+    independent of case order (a prefix sample would correlate with document
+    order and domain).
+
+    Args:
+        case_id: The benchmark case identifier.
+        fraction: Fraction of answers to judge (``>= 1`` judges all).
+
+    Returns:
+        True when the case should be judged.
+    """
+    if fraction >= 1.0:
+        return True
+    if fraction <= 0.0:
+        return False
+    digest = hashlib.sha256(f"judge:{case_id}".encode()).hexdigest()
+    return int(digest[:8], 16) / 0xFFFFFFFF < fraction
 
 
 def build_judge() -> Any:

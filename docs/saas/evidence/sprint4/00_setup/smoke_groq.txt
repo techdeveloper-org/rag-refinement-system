@@ -1,0 +1,37 @@
+env: .env.sprint3 loaded into this process
+  LLM_PROVIDER                 set (len 13)
+  OPENAI_COMPAT_BASE_URL       set (len 30)
+  OPENAI_COMPAT_API_KEY        set (len 56)
+  ROUTER_MODEL                 set (len 18)
+  GENERATION_MODEL             set (len 19)
+  FAITHFULNESS_JUDGE           set (len 1)
+  FAITHFULNESS_JUDGE_MODEL     set (len 16)
+  EMBEDDING_PROVIDER           set (len 7)
+  GENERATION_MAX_TOKENS        UNSET (paste it in the env file)
+  ROUTER_MAX_TOKENS            UNSET (paste it in the env file)
+run: python scripts/provider_smoke.py
+provider triple (must be printed at the top of every report)
+  router_model:     openai/gpt-oss-20b
+  generation_model: openai/gpt-oss-120b
+  embedder:         offline
+  base_url:         https://api.groq.com/openai/v1
+
+https://api.groq.com/openai/v1/models → ['allam-2-7b', 'canopylabs/orpheus-arabic-saudi', 'canopylabs/orpheus-v1-english', 'meta-llama/llama-prompt-guard-2-22m', 'meta-llama/llama-prompt-guard-2-86m', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'openai/gpt-oss-safeguard-20b', 'qwen/qwen3.8-27b', 'whisper-large-v3', 'whisper-large-v3-turbo']
+embeddings: False (HTTP 400) via model allam-2-7b
+
+routing call
+  latency: 1859.6 ms
+  tokens:  in=973 out=166
+  cost:    USD 0.000225
+  reply:   '{"ranked_sections": [{"section_id": "002", "confidence": 0.97}], "rationale": "Section 002 covers interest rate risk limits and the cadence of reporting, directly answering the question."}'
+
+generation call
+  latency: 1041.8 ms
+  tokens:  in=217 out=195
+  cost:    USD 0.000210
+  answer:  'The bank’s policy requires that interest‑rate‑risk limits be expressed **as a share of net interest income**.  These limits are **reviewed each month**, and any breaches are **reported by the risk committee to the board on a quarterly basis**【2.3 Interest Rate Risk pp. 2‑3】.'
+
+total wall time: 11366 ms
+
+cost log: docs\saas\evidence\sprint3\02_real_baseline_dev\provider_smoke_cost_rows.md (cumulative USD 0.026105 of 15.00)
+EXIT=0

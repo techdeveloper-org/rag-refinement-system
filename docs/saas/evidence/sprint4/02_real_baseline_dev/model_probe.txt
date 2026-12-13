@@ -1,0 +1,53 @@
+env: .env.sprint4.gemini loaded into this process
+  LLM_PROVIDER                 set (len 13)
+  OPENAI_COMPAT_BASE_URL       set (len 55)
+  OPENAI_COMPAT_API_KEY        set (len 53)
+  ROUTER_MODEL                 set (len 21)
+  GENERATION_MODEL             set (len 21)
+  FAITHFULNESS_JUDGE           set (len 1)
+  FAITHFULNESS_JUDGE_MODEL     set (len 24)
+  EMBEDDING_PROVIDER           set (len 7)
+  GENERATION_MAX_TOKENS        UNSET (paste it in the env file)
+  ROUTER_MAX_TOKENS            UNSET (paste it in the env file)
+run: python C:/Users/techd/AppData/Local/Temp/model_probe.py
+[
+  {
+    "model": "gemini-3.5-flash-lite",
+    "route_ms": 2077,
+    "route_in": 888,
+    "route_out": 41,
+    "route_chars": 157,
+    "route_head": "{\"ranked_sections\": [{\"section_id\": \"sec_b\", \"confidence\": 1.0}], \"rationale\": \"The warranty terms section directly addresses the duration of the warranty.\"}",
+    "gen_ms": 1450,
+    "gen_in": 120,
+    "gen_out": 19,
+    "gen_chars": 68,
+    "gen_head": "The warranty lasts 24 months from purchase (Warranty Terms pp. 5-9)."
+  },
+  {
+    "model": "gemini-3.1-flash-lite",
+    "route_ms": 3072,
+    "route_in": 888,
+    "route_out": 46,
+    "route_chars": 199,
+    "route_head": "{\"ranked_sections\": [{\"section_id\": \"sec_b\", \"confidence\": 1.0}], \"rationale\": \"The warranty section explicitly mentions that it contains information regarding the duration of the ",
+    "gen_ms": 1229,
+    "gen_in": 120,
+    "gen_out": 20,
+    "gen_chars": 69,
+    "gen_head": "The warranty lasts 24 months from purchase (Warranty Terms, pp. 5-9)."
+  },
+  {
+    "model": "gemini-flash-lite-latest",
+    "route_ms": 795,
+    "route_in": 888,
+    "route_out": 43,
+    "route_chars": 176,
+    "route_head": "{\"ranked_sections\": [{\"section_id\": \"sec_b\", \"confidence\": 1.0}], \"rationale\": \"The Warranty Terms section explicitly contains details regarding the duration of the warranty.\"}",
+    "gen_ms": 1150,
+    "gen_in": 120,
+    "gen_out": 25,
+    "gen_chars": 99,
+    "gen_head": "Based on the provided context, the warranty lasts 24 months from purchase (Warranty Terms pp. 5-9)."
+  }
+]

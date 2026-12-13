@@ -96,6 +96,10 @@ class RouterOutput(BaseModel):
         routing_time_ms: Wall-clock router latency in milliseconds.
         rationale: Interpretable "why did you look here?" explanation
             (FR-012, NFR-011).
+        hierarchy: Diagnostics of the hierarchical routing path, or None when the
+            document's TOC fit the router prompt budget. Records whether the
+            two-stage path ran, how many calls it took, and each prompt's size, so
+            a large document's routing cost is visible instead of implicit.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -106,6 +110,7 @@ class RouterOutput(BaseModel):
     fallback: bool = False
     routing_time_ms: int = Field(ge=0)
     rationale: str = ""
+    hierarchy: dict[str, Any] | None = None
 
 
 def _extract_json_object(text: str) -> str:

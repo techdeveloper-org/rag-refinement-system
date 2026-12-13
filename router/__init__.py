@@ -36,6 +36,7 @@ async def route(
     llm: RouterLLM | None = None,
     confidence_threshold: float = 0.7,
     max_sections: int = 3,
+    prompt_token_budget: int | None = None,
 ) -> dict[str, Any]:
     """Route a query to the most relevant document sections.
 
@@ -65,11 +66,16 @@ async def route(
         confidence_threshold: Sections scoring below this are treated as
             low-confidence (default 0.7).
         max_sections: Maximum number of sections to return (default 3).
+        prompt_token_budget: Router prompt budget in tokens. A document whose
+            whole-TOC prompt would exceed it is routed hierarchically
+            (``router.hierarchy``) instead of being sent in one call. ``None``
+            uses ``ROUTER_PROMPT_TOKEN_BUDGET`` (default 12,000).
 
     Returns:
         A ``RouterOutput`` serialized to a dict with keys ``relevant_sections``,
         ``page_ranges``, ``confidence``, ``fallback``, ``routing_time_ms``, and
-        ``rationale``.
+        ``rationale`` - plus ``hierarchy``, the diagnostics of the hierarchical
+        path (``used``, ``stages``, ``prompt_tokens``, ``budget``).
     """
     global _default_graph
     if llm is None:
@@ -91,5 +97,6 @@ async def route(
         tenant_id=tenant_id,
         confidence_threshold=confidence_threshold,
         max_sections=max_sections,
+        prompt_token_budget=prompt_token_budget,
     )
     return output.model_dump()

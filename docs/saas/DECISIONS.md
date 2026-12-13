@@ -391,3 +391,42 @@ sent"; fail the whole answer — rejected, the claim itself may still be support
 Evidence: `tests/test_benchmark_measurement_fixes.py`,
 `docs/saas/evidence/sprint3/02_real_baseline_dev/dev_pilot_real/`
 Date: 2026-02-13 / Accepted
+
+## ADR-0022 — A TOC too large for the router's context is routed hierarchically, never truncated or dropped
+
+ARCHITECTURE DECISION: what should routing do when a document's Table of Contents does not
+fit the router's prompt budget (B6: `book-postgresql16`, 3,948 sections, 427,641 tokens)?
+Chosen: route over the chapter hierarchy (`router/hierarchy.py`). If the whole-TOC prompt is
+over `ROUTER_PROMPT_TOKEN_BUDGET` (default 12,000 tokens), the router first scores the
+top-level chapters, keeps the best three, then scores *only their* children, recursing until
+the surviving subtree fits; a level that is still too large is split into contiguous
+page blocks with a keyword+title label. The final call always uses real TOC section ids, and
+every prompt is measured before it is sent — an over-budget prompt raises instead of being
+sent, and no title or page range is ever cut.
+Why: the alternatives were "reject the document" (unacceptable for manuals, codes and
+statutes, which are the documents this product is for) and "truncate the TOC" (a silent
+quality cliff: the answer would look routed but be unreachable). The hierarchy costs more
+calls only for documents that need it — a TOC that fits keeps the shipped single call, so
+the measured dev split is unchanged for 83 of 90 documents.
+Alternatives Considered: a semantic/embedding index over section titles — deferred, it needs
+embeddings the benchmark does not run; a map-reduce over fixed page chunks — rejected, it
+loses the chapter structure the router is scored on; raising the budget — rejected, the limit
+is the model's context, not ours.
+Evidence: `router/tests/test_hierarchy.py`, `docs/saas/evidence/sprint4/01_hierarchy/`
+Date: 2026-02-14 / Accepted
+
+## ADR-0023 — The faithfulness judge samples answers, and the sample size is printed
+
+ARCHITECTURE DECISION: the judge costs one model call per claim, so a full dev pass would be
+thousands of calls. How should it be bounded?
+Chosen: `FAITHFULNESS_JUDGE_SAMPLE` (default 1.0) selects a fraction of *answers* by a
+SHA-256 of the case id — reproducible, order-independent, and reported in the run summary
+(`answers judged: N of M`). A run that judges a sample never reports the number as if every
+answer had been judged.
+Why: the pinned budget is USD 10 and the only working credentials are free tiers with a daily
+request cap. Sampling at the answer level keeps the estimator unbiased and its denominator
+known; a prefix ("first 30% of cases") would correlate with document order and domain.
+Alternatives Considered: judging only the failing cases — rejected, that biases faithfulness
+downwards; dropping the judge — rejected, faithfulness is a gate (ADR-0017).
+Evidence: `benchmark/judge.py`, `tests/test_judge_sampling.py`
+Date: 2026-02-14 / Accepted

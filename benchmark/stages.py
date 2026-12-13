@@ -699,6 +699,8 @@ class CaseOutcome:
     citation_total: int = 0
     citation_precise: int = 0
     citation_unrouted: int = 0
+    hierarchical: bool = False
+    hierarchy_stages: int = 0
 
     @property
     def answerable(self) -> bool:
@@ -728,6 +730,8 @@ class CaseOutcome:
             "scope_tokens": self.scope_tokens,
             "full_tokens": self.full_tokens,
             "answer": self.answer[:400],
+            "hierarchical": self.hierarchical,
+            "hierarchy_stages": self.hierarchy_stages,
             "faithfulness": {
                 "claims_total": self.faith_claims_total,
                 "claims_supported": self.faith_claims_supported,

@@ -81,18 +81,18 @@
     "detail": "HTTP 200, dimension=3072"
   },
   "routing": {
-    "latency_ms": 2167.3,
+    "latency_ms": 1905.8,
     "input_tokens": 975,
-    "output_tokens": 44,
-    "cost_usd": 0.017925,
-    "reply_head": "{\"ranked_sections\": [{\"section_id\": \"002\", \"confidence\": 1.0}], \"rationale\": \"Section 002 explicitly addresses interest rate risk limits and reporting cadence.\"}"
+    "output_tokens": 47,
+    "cost_usd": 0.01815,
+    "reply_head": "{\"ranked_sections\": [{\"section_id\": \"002\", \"confidence\": 1.0}], \"rationale\": \"Section 002 explicitly addresses interest rate risk limits, measurement, and reporting cadence.\"}"
   },
   "generation": {
-    "latency_ms": 3055.9,
+    "latency_ms": 1208.6,
     "input_tokens": 153,
-    "output_tokens": 67,
-    "cost_usd": 0.00732,
-    "answer": "Based on the provided text, the bank shall set interest rate risk limits as a share of net interest income and review them monthly. The risk committee reports breaches of these limits to the board quarterly.\n\n**Citation:** [2.3 Interest Rate Risk pp. 2-3]"
+    "output_tokens": 52,
+    "cost_usd": 0.006195,
+    "answer": "Based on the provided text, the bank shall set interest rate risk limits as a share of net interest income and review them monthly. The risk committee reports breaches to these limits to the board quarterly (Section 2.3 Interest Rate Risk, pp. 2-3)."
   },
-  "wall_ms": 12365.8
+  "wall_ms": 11761.9
 }

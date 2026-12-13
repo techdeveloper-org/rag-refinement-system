@@ -1,0 +1,13 @@
+env: .env.sprint3 loaded into this process
+  LLM_PROVIDER                 set (len 13)
+  OPENAI_COMPAT_BASE_URL       set (len 30)
+  OPENAI_COMPAT_API_KEY        set (len 56)
+  ROUTER_MODEL                 set (len 18)
+  GENERATION_MODEL             set (len 19)
+  FAITHFULNESS_JUDGE           set (len 1)
+  FAITHFULNESS_JUDGE_MODEL     set (len 16)
+  EMBEDDING_PROVIDER           set (len 7)
+  GENERATION_MAX_TOKENS        UNSET (paste it in the env file)
+  ROUTER_MAX_TOKENS            UNSET (paste it in the env file)
+env: configuration complete
+EXIT=0
