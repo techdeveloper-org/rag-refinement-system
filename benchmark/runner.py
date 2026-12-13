@@ -362,6 +362,9 @@ async def _route_all(
                 citation_unrouted=faith.citations_unrouted,
                 hierarchical=hierarchical,
                 hierarchy_stages=int(hierarchy.get("stages") or 0),
+                route_confidence=float(
+                    (route.get("confidence") or [0.0])[0] if route.get("confidence") else 0.0
+                ),
             )
         )
         if index % 25 == 0:

@@ -29,12 +29,14 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import threading
 import time
 from collections import OrderedDict
 from collections.abc import Mapping, Sequence
 from typing import Any, TypedDict
 
+from router.calibration import CALIBRATION_FILE_ENV, CalibrationParams, apply_calibration, load_calibration
 from router.hierarchy import HierarchyRouter, prompt_token_budget as configured_budget
 from router.llm import RouterLLM
 from router.prompts import _coerce_toc_for_prompt, build_router_messages
@@ -67,6 +69,7 @@ class RouterState(TypedDict, total=False):
             would exceed it is routed hierarchically (``router.hierarchy``)
             instead of being sent whole. ``None`` uses the configured default.
         hierarchy: Diagnostics of the hierarchical path (stages, prompt sizes).
+        calibration: The fitted confidence map to apply, or None (identity).
         selected: Final selected ranked sections (post-threshold).
         started_at: Monotonic start time for latency measurement.
         output: The assembled RouterOutput.
@@ -85,6 +88,7 @@ class RouterState(TypedDict, total=False):
     fallback: bool
     prompt_token_budget: int | None
     hierarchy: dict[str, Any]
+    calibration: CalibrationParams | None
     selected: list[RankedSection]
     started_at: float
     output: RouterOutput
@@ -220,7 +224,7 @@ async def _node_route(state: RouterState, llm: RouterLLM) -> RouterState:
         state["hierarchy"]["reason"] = (
             f"toc prompt {full_tokens} tokens > budget {hierarchy_router.budget}"
         )
-        state["ranked"] = list(result.ranked)
+        state["ranked"] = _calibrate(result.ranked, state.get("calibration"))
         state["rationale"] = result.rationale
         state["fallback"] = not result.ranked
         return state
@@ -254,10 +258,36 @@ async def _node_route(state: RouterState, llm: RouterLLM) -> RouterState:
     validated: list[RankedSection] = [
         item for item in parsed.ranked_sections if item.section_id in toc_by_id
     ]
-    state["ranked"] = validated
+    state["ranked"] = _calibrate(validated, state.get("calibration"))
     state["rationale"] = parsed.rationale
     state["fallback"] = False
     return state
+
+
+def _calibrate(
+    ranked: Sequence[RankedSection], params: CalibrationParams | None
+) -> list[RankedSection]:
+    """Apply the fitted confidence calibration to a ranking (A1).
+
+    The map is monotone, so it cannot reorder sections; it only moves the confidence
+    cut point that decides whether the router falls back to a whole-document search.
+
+    Args:
+        ranked: TOC-validated ranked sections.
+        params: Fitted calibration, or None for the identity mapping.
+
+    Returns:
+        The ranking with calibrated confidences (a new list).
+    """
+    if params is None:
+        return list(ranked)
+    return [
+        RankedSection(
+            section_id=item.section_id,
+            confidence=min(1.0, max(0.0, apply_calibration(params, item.confidence))),
+        )
+        for item in ranked
+    ]
 
 
 def _apply_threshold(
@@ -434,6 +464,7 @@ class RouterGraph:
         self._app = _build_langgraph(llm)
         self.backend = "langgraph" if self._app is not None else "async-pipeline"
         self.last_hierarchy: dict[str, Any] = {}
+        self.calibration = load_calibration(os.environ.get(CALIBRATION_FILE_ENV))
         _active_router_backend = self.backend
 
     async def run(
@@ -471,6 +502,7 @@ class RouterGraph:
             "prompt_token_budget": prompt_token_budget
             if prompt_token_budget is not None
             else configured_budget(),
+            "calibration": self.calibration,
         }
         if self._app is not None:
             final: RouterState = await self._app.ainvoke(initial)  # type: ignore[attr-defined]

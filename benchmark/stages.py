@@ -701,6 +701,7 @@ class CaseOutcome:
     citation_unrouted: int = 0
     hierarchical: bool = False
     hierarchy_stages: int = 0
+    route_confidence: float = 0.0
 
     @property
     def answerable(self) -> bool:
@@ -732,6 +733,7 @@ class CaseOutcome:
             "answer": self.answer[:400],
             "hierarchical": self.hierarchical,
             "hierarchy_stages": self.hierarchy_stages,
+            "route_confidence": round(self.route_confidence, 4),
             "faithfulness": {
                 "claims_total": self.faith_claims_total,
                 "claims_supported": self.faith_claims_supported,
