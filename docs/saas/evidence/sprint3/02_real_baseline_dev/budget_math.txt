@@ -1,0 +1,14 @@
+dev cases in the offline run: 729  (modes: ['evidence'])
+docs with a measured router prompt size: 90
+
+mode            cases router calls  router tokens  generation tokens  total tokens
+evidence          729          729      7,248,604          4,391,532    11,640,136
+
+BOTH modes (current default) : 729 requests, 11,640,136 tokens
+EVIDENCE only (shipped path) : 729 requests, 11,640,136 tokens
+
+free-tier budgets (published allowances):
+  Groq free      :    8,000 tokens/minute per model, 1,000 requests/day, ~200,000 tokens/day
+  Gemini free    : limits shown per project in AI Studio; TPM is large, requests/day is the binding constraint
+  -> evidence-only mode on Gemini needs 729 router + 729 generation requests
+  -> a Groq-free generation pass would need 4,391,532 tokens = 22.0x its daily token cap

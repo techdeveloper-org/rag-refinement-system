@@ -1,0 +1,507 @@
+{
+  "generated_at": "2026-12-13T05:25:12+00:00",
+  "split": "dev",
+  "providers": {
+    "llm_provider": "offline",
+    "embedding_provider": "offline",
+    "answer_generator": "backend.app.providers.registry.build_generation(openai_compat) (real model)",
+    "router_model": "openai/gpt-oss-20b",
+    "generation_model": "openai/gpt-oss-120b",
+    "router_prompt_version": "1.0.0"
+  },
+  "summary": {
+    "cases": 2,
+    "answerable": 2,
+    "refusal_cases": 0,
+    "recall_at_1": {
+      "successes": 1,
+      "n": 2,
+      "p": 0.5,
+      "ci95_low": 0.0945,
+      "ci95_high": 0.9055
+    },
+    "recall_at_3": {
+      "successes": 2,
+      "n": 2,
+      "p": 1.0,
+      "ci95_low": 0.3424,
+      "ci95_high": 1.0
+    },
+    "fallback_rate": {
+      "successes": 0,
+      "n": 2,
+      "p": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.6576
+    },
+    "snippet_hit_rate": {
+      "successes": 2,
+      "n": 2,
+      "p": 1.0,
+      "ci95_low": 0.3424,
+      "ci95_high": 1.0
+    },
+    "answer_correctness": {
+      "successes": 0,
+      "n": 2,
+      "p": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.6576
+    },
+    "refusal_rate": {
+      "successes": 0,
+      "n": 0,
+      "p": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 1.0
+    },
+    "faithfulness": {
+      "successes": 4,
+      "n": 5,
+      "p": 0.8,
+      "ci95_low": 0.3755,
+      "ci95_high": 0.9638
+    },
+    "citation_precision": {
+      "successes": 0,
+      "n": 0,
+      "p": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 1.0
+    },
+    "faithfulness_detail": {
+      "claims": 5,
+      "uncited_claims": 5,
+      "judged_claims": 0,
+      "answers_with_no_claim": 0
+    },
+    "route_ms_p50": 39335.8,
+    "route_ms_p95": 47188.81,
+    "token_reduction": {
+      "median_reduction": 0.7423560431258043,
+      "p10": 0.7369141719051472,
+      "p90": 0.7477979143464615,
+      "n": 2
+    },
+    "toc_success_rate": {
+      "successes": 2,
+      "n": 2,
+      "p": 1.0,
+      "ci95_low": 0.3424,
+      "ci95_high": 1.0
+    }
+  },
+  "breakdown": {
+    "by_domain": {
+      "ml": {
+        "cases": 2,
+        "answerable": 2,
+        "refusal_cases": 0,
+        "recall_at_1": {
+          "successes": 1,
+          "n": 2,
+          "p": 0.5,
+          "ci95_low": 0.0945,
+          "ci95_high": 0.9055
+        },
+        "recall_at_3": {
+          "successes": 2,
+          "n": 2,
+          "p": 1.0,
+          "ci95_low": 0.3424,
+          "ci95_high": 1.0
+        },
+        "fallback_rate": {
+          "successes": 0,
+          "n": 2,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.6576
+        },
+        "snippet_hit_rate": {
+          "successes": 2,
+          "n": 2,
+          "p": 1.0,
+          "ci95_low": 0.3424,
+          "ci95_high": 1.0
+        },
+        "answer_correctness": {
+          "successes": 0,
+          "n": 2,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.6576
+        },
+        "refusal_rate": {
+          "successes": 0,
+          "n": 0,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 1.0
+        },
+        "faithfulness": {
+          "successes": 4,
+          "n": 5,
+          "p": 0.8,
+          "ci95_low": 0.3755,
+          "ci95_high": 0.9638
+        },
+        "citation_precision": {
+          "successes": 0,
+          "n": 0,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 1.0
+        },
+        "faithfulness_detail": {
+          "claims": 5,
+          "uncited_claims": 5,
+          "judged_claims": 0,
+          "answers_with_no_claim": 0
+        },
+        "route_ms_p50": 39335.8,
+        "route_ms_p95": 47188.81,
+        "token_reduction": {
+          "median_reduction": 0.7423560431258043,
+          "p10": 0.7369141719051472,
+          "p90": 0.7477979143464615,
+          "n": 2
+        }
+      }
+    },
+    "by_qtype": {
+      "factoid": {
+        "cases": 2,
+        "answerable": 2,
+        "refusal_cases": 0,
+        "recall_at_1": {
+          "successes": 1,
+          "n": 2,
+          "p": 0.5,
+          "ci95_low": 0.0945,
+          "ci95_high": 0.9055
+        },
+        "recall_at_3": {
+          "successes": 2,
+          "n": 2,
+          "p": 1.0,
+          "ci95_low": 0.3424,
+          "ci95_high": 1.0
+        },
+        "fallback_rate": {
+          "successes": 0,
+          "n": 2,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.6576
+        },
+        "snippet_hit_rate": {
+          "successes": 2,
+          "n": 2,
+          "p": 1.0,
+          "ci95_low": 0.3424,
+          "ci95_high": 1.0
+        },
+        "answer_correctness": {
+          "successes": 0,
+          "n": 2,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.6576
+        },
+        "refusal_rate": {
+          "successes": 0,
+          "n": 0,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 1.0
+        },
+        "faithfulness": {
+          "successes": 4,
+          "n": 5,
+          "p": 0.8,
+          "ci95_low": 0.3755,
+          "ci95_high": 0.9638
+        },
+        "citation_precision": {
+          "successes": 0,
+          "n": 0,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 1.0
+        },
+        "faithfulness_detail": {
+          "claims": 5,
+          "uncited_claims": 5,
+          "judged_claims": 0,
+          "answers_with_no_claim": 0
+        },
+        "route_ms_p50": 39335.8,
+        "route_ms_p95": 47188.81,
+        "token_reduction": {
+          "median_reduction": 0.7423560431258043,
+          "p10": 0.7369141719051472,
+          "p90": 0.7477979143464615,
+          "n": 2
+        }
+      }
+    },
+    "by_mode": {
+      "router_only": {
+        "cases": 2,
+        "answerable": 2,
+        "refusal_cases": 0,
+        "recall_at_1": {
+          "successes": 1,
+          "n": 2,
+          "p": 0.5,
+          "ci95_low": 0.0945,
+          "ci95_high": 0.9055
+        },
+        "recall_at_3": {
+          "successes": 1,
+          "n": 2,
+          "p": 0.5,
+          "ci95_low": 0.0945,
+          "ci95_high": 0.9055
+        },
+        "fallback_rate": {
+          "successes": 0,
+          "n": 2,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.6576
+        },
+        "snippet_hit_rate": {
+          "successes": 1,
+          "n": 2,
+          "p": 0.5,
+          "ci95_low": 0.0945,
+          "ci95_high": 0.9055
+        },
+        "answer_correctness": {
+          "successes": 0,
+          "n": 2,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.6576
+        },
+        "refusal_rate": {
+          "successes": 0,
+          "n": 0,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 1.0
+        },
+        "faithfulness": {
+          "successes": 3,
+          "n": 4,
+          "p": 0.75,
+          "ci95_low": 0.3006,
+          "ci95_high": 0.9544
+        },
+        "citation_precision": {
+          "successes": 1,
+          "n": 1,
+          "p": 1.0,
+          "ci95_low": 0.2065,
+          "ci95_high": 1.0
+        },
+        "faithfulness_detail": {
+          "claims": 4,
+          "uncited_claims": 3,
+          "judged_claims": 0,
+          "answers_with_no_claim": 0
+        },
+        "route_ms_p50": 4761.37,
+        "route_ms_p95": 11850.36,
+        "token_reduction": {
+          "median_reduction": 0.9230357855471809,
+          "p10": 0.9159663865546218,
+          "p90": 0.9301051845397399,
+          "n": 2
+        }
+      },
+      "evidence": {
+        "cases": 2,
+        "answerable": 2,
+        "refusal_cases": 0,
+        "recall_at_1": {
+          "successes": 1,
+          "n": 2,
+          "p": 0.5,
+          "ci95_low": 0.0945,
+          "ci95_high": 0.9055
+        },
+        "recall_at_3": {
+          "successes": 2,
+          "n": 2,
+          "p": 1.0,
+          "ci95_low": 0.3424,
+          "ci95_high": 1.0
+        },
+        "fallback_rate": {
+          "successes": 0,
+          "n": 2,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.6576
+        },
+        "snippet_hit_rate": {
+          "successes": 2,
+          "n": 2,
+          "p": 1.0,
+          "ci95_low": 0.3424,
+          "ci95_high": 1.0
+        },
+        "answer_correctness": {
+          "successes": 0,
+          "n": 2,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.6576
+        },
+        "refusal_rate": {
+          "successes": 0,
+          "n": 0,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 1.0
+        },
+        "faithfulness": {
+          "successes": 4,
+          "n": 5,
+          "p": 0.8,
+          "ci95_low": 0.3755,
+          "ci95_high": 0.9638
+        },
+        "citation_precision": {
+          "successes": 0,
+          "n": 0,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 1.0
+        },
+        "faithfulness_detail": {
+          "claims": 5,
+          "uncited_claims": 5,
+          "judged_claims": 0,
+          "answers_with_no_claim": 0
+        },
+        "route_ms_p50": 39335.8,
+        "route_ms_p95": 47188.81,
+        "token_reduction": {
+          "median_reduction": 0.7423560431258043,
+          "p10": 0.7369141719051472,
+          "p90": 0.7477979143464615,
+          "n": 2
+        }
+      }
+    },
+    "mode_comparison": {
+      "baseline": "router_only",
+      "candidate": "evidence",
+      "n": 2,
+      "recall_at_1": {
+        "baseline": 0.5,
+        "candidate": 0.5,
+        "mcnemar": {
+          "a_only": 0,
+          "b_only": 0,
+          "chi2": 0.0,
+          "p_value": 1.0
+        }
+      },
+      "recall_at_3": {
+        "baseline": 0.5,
+        "candidate": 1.0,
+        "mcnemar": {
+          "a_only": 0,
+          "b_only": 1,
+          "chi2": 0.0,
+          "p_value": 1.0
+        }
+      },
+      "correct": {
+        "baseline": 0.0,
+        "candidate": 0.0,
+        "mcnemar": {
+          "a_only": 0,
+          "b_only": 0,
+          "chi2": 0.0,
+          "p_value": 1.0
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "case_id": "arxiv-attention-01",
+      "doc_id": "arxiv-attention",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "Which section covers hardware schedule trained machine?",
+      "fallback": false,
+      "routed_ids": [
+        "sec_015d1ddacd8fa",
+        "sec_0134852eae69d",
+        "sec_016cbcb090d78"
+      ],
+      "recall_at_1": true,
+      "recall_at_3": true,
+      "coverage": 0.6,
+      "snippet_hit": true,
+      "correct": false,
+      "refused": false,
+      "reason": "keyword_coverage=0.29",
+      "route_ms": 39335.8,
+      "scope_tokens": 2491,
+      "full_tokens": 9877,
+      "answer": "The **\u201cHardware and Schedule\u201d** section (Section\u202f5.2) discusses the hardware used for training and the training schedule. \u3010Hardware and Schedule pp.\u202f7\u20117\u3011",
+      "faithfulness": {
+        "claims_total": 3,
+        "claims_supported": 2,
+        "claims_uncited": 3,
+        "claims_judged": 0,
+        "citations_total": 0,
+        "citations_precise": 0
+      }
+    },
+    {
+      "case_id": "arxiv-bert-01",
+      "doc_id": "arxiv-bert",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "Which section covers experiments pretraing pre-train sequence?",
+      "fallback": false,
+      "routed_ids": [
+        "sec_011476a3c9df4",
+        "sec_0138774bfb68b",
+        "sec_026c54a357992"
+      ],
+      "recall_at_1": false,
+      "recall_at_3": true,
+      "coverage": 0.143,
+      "snippet_hit": true,
+      "correct": false,
+      "refused": false,
+      "reason": "keyword_coverage=0.43",
+      "route_ms": 47188.81,
+      "scope_tokens": 4227,
+      "full_tokens": 16067,
+      "answer": "The discussion of how the pre\u2011training experiments handle sequence length (training most steps with length\u202f128 and the final steps with length\u202f512) is found in **Section\u202fA.2 \u201cPre\u2011training Procedure\u201d** of the paper (pages\u202f13\u201113).\u3010BERT (Ours) pp.\u202f13\u201113\u3011",
+      "faithfulness": {
+        "claims_total": 2,
+        "claims_supported": 2,
+        "claims_uncited": 2,
+        "claims_judged": 0,
+        "citations_total": 0,
+        "citations_precise": 0
+      }
+    }
+  ]
+}

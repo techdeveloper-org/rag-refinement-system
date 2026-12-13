@@ -34,15 +34,18 @@ from pathlib import Path
 from typing import Any
 
 from benchmark.faithfulness import claim_passages, measure_faithfulness
-from benchmark.judge import build_judge, judge_claims, should_judge
+from benchmark.judge import judge_claims, should_judge
 from benchmark.manifest import CorpusManifest, corpus_cache_dir
 from benchmark.metrics import Estimate, mcnemar, proportion
+from benchmark.provider_pool import build_role_llm, role_config, triple_from_env
 from benchmark.questions import QuestionCase, build_cases, foreign_entities_for
+from benchmark.rate_limit import paced_from_env
 from benchmark.split import assign, documents_in
 from benchmark.stages import (
     OFFLINE_PROVIDERS,
     CaseOutcome,
     DocumentStage,
+    build_answer_generator,
     fuse_with_evidence,
     generate_answer,
     prepare_document,
@@ -162,6 +165,41 @@ def build_router_llm(
     raise ValueError(f"unknown LLM provider: {chosen!r}")
 
 
+DEFAULT_MODES: tuple[str, ...] = ("router_only", "evidence")
+"""Routing modes to measure. ``router_only`` is the raw router graph (a diagnostic) and
+``evidence`` adds the shipped lexical-evidence fusion.
+
+A real-model run may select ``evidence`` only: it halves the request count, which is
+what makes a measurement fit inside a free tier's daily quota. The mode comparison is
+then reported as not measured rather than silently dropped.
+"""
+
+
+def parse_modes(raw: str | None) -> tuple[str, ...]:
+    """Parse a comma-separated ``--modes`` value.
+
+    Args:
+        raw: e.g. ``"evidence"`` or ``"router_only,evidence"``; None keeps the default.
+
+    Returns:
+        A tuple of known mode names, de-duplicated, in the given order.
+
+    Raises:
+        ValueError: When a requested mode is unknown.
+    """
+    if not raw:
+        return DEFAULT_MODES
+    wanted = tuple(part.strip() for part in raw.split(",") if part.strip())
+    unknown = [mode for mode in wanted if mode not in DEFAULT_MODES]
+    if unknown:
+        raise ValueError(f"unknown mode(s): {', '.join(unknown)}")
+    ordered: list[str] = []
+    for mode in wanted:
+        if mode not in ordered:
+            ordered.append(mode)
+    return tuple(ordered) or DEFAULT_MODES
+
+
 @dataclass
 class RunConfig:
     """Configuration for one benchmark run."""
@@ -173,7 +211,7 @@ class RunConfig:
     limit: int | None = None
     per_doc: int = 8
     max_sections: int = 3
-    modes: tuple[str, ...] = ("router_only", "evidence")
+    modes: tuple[str, ...] = DEFAULT_MODES
     confidence_mode: str = "relative"
 
 
@@ -215,6 +253,7 @@ async def _route_all(
     config: RunConfig,
     mode: str = "router_only",
     judge_llm: Any | None = None,
+    generator: Any | None = None,
 ) -> list[CaseOutcome]:
     """Route, retrieve and answer every case, returning measured outcomes.
 
@@ -228,6 +267,8 @@ async def _route_all(
             shipped lexical-evidence fusion that ``/v1/route`` applies).
         judge_llm: Faithfulness judge, or None when no real provider is set (an
             offline judge would be a string check with a misleading label).
+        generator: Pre-built (already paced) answer generator, shared across cases
+            so one pacing budget covers the whole run.
     """
     outcomes: list[CaseOutcome] = []
     for index, case in enumerate(cases, start=1):
@@ -264,6 +305,7 @@ async def _route_all(
             case.question,
             routed_sections,
             provider=config.llm_provider or None,
+            generator=generator,
         )
         scored = score_answer(case, answer, refused)
         faith_sections = _sections_with_context(stage, routed_sections)
@@ -312,6 +354,7 @@ async def _route_all(
                 faith_claims_judged=sum(1 for check in faith.claims if check.judged),
                 citation_total=faith.citations_total,
                 citation_precise=faith.citations_precise,
+                citation_unrouted=faith.citations_unrouted,
             )
         )
         if index % 25 == 0:
@@ -373,6 +416,7 @@ def _summary_block(outcomes: list[CaseOutcome]) -> dict[str, Any]:
             "claims": sum(item.faith_claims_total for item in outcomes),
             "uncited_claims": sum(item.faith_claims_uncited for item in outcomes),
             "judged_claims": sum(item.faith_claims_judged for item in outcomes),
+            "unrouted_citations": sum(item.citation_unrouted for item in outcomes),
             "answers_with_no_claim": sum(
                 1 for item in outcomes if item.faith_claims_total == 0
             ),
@@ -474,8 +518,11 @@ def _write_report(
 ) -> None:
     """Write ``report.md``, ``results.json``, ``failures.csv`` and ``stages.json``."""
     out.mkdir(parents=True, exist_ok=True)
+    resolved_provider = resolve_llm_provider(config.llm_provider or None)
+    pool = triple_from_env() if resolved_provider not in OFFLINE_PROVIDERS else None
     provider_triple = {
-        "llm_provider": config.llm_provider or "offline",
+        "llm_provider": resolved_provider,
+        **({"pooled_roles": pool} if pool else {}),
         "embedding_provider": config.embedding_provider or "not_used_in_this_run",
         "answer_generator": _answer_generator_name(config.llm_provider),
         "router_model": os.environ.get("ROUTER_MODEL") or "offline heuristic (no model)",
@@ -499,7 +546,7 @@ def _write_report(
         "```",
         "",
     ]
-    if (config.llm_provider or "offline") == "offline":
+    if resolved_provider in OFFLINE_PROVIDERS:
         lines += [
             "> **These are OFFLINE, deterministic-provider numbers.** They are a floor on",
             "> pipeline wiring, not a real-model quality measurement. Rerun with",
@@ -538,6 +585,8 @@ def _write_report(
         f"| claims / uncited / judged | {summary['faithfulness_detail']['claims']} / "
         f"{summary['faithfulness_detail']['uncited_claims']} / "
         f"{summary['faithfulness_detail']['judged_claims']} |",
+        f"| citations naming a section that was never routed | "
+        f"{summary['faithfulness_detail']['unrouted_citations']} |",
         f"| /v1/route p50 | {summary['route_ms_p50']:.1f} ms |",
         f"| /v1/route p95 | {summary['route_ms_p95']:.1f} ms |",
         f"| median token reduction vs full document | "
@@ -820,10 +869,31 @@ async def run_benchmark(config: RunConfig) -> dict[str, Any]:
     cases = [case for case in cases if case.doc_id in case_by_doc]
     print(f"running {len(cases)} case(s) …", flush=True)
 
-    llm = build_router_llm(config.llm_provider or None, config.confidence_mode)
+    resolved_provider = resolve_llm_provider(config.llm_provider or None)
+    hosted = resolved_provider not in OFFLINE_PROVIDERS
+    if hosted:
+        # Each role may point at a different endpoint/key (benchmark/provider_pool.py),
+        # so a router that carries a 25k-token TOC digest and a generator with smaller
+        # prompts can live on different free tiers. Every hosted call is paced and
+        # retried with real backoff: a 190-section digest blows through an 8k
+        # tokens/minute free tier (Sprint 3, first real-model attempt).
+        llm = paced_from_env(build_role_llm("router"))
+        generator = paced_from_env(build_role_llm("generation"))
+        generator_name = (
+            "provider_pool generation "
+            f"({role_config('generation').model} @ {role_config('generation').base_url})"
+        )
+        judge_llm = (
+            paced_from_env(build_role_llm("judge"))
+            if should_judge(config.llm_provider or None)
+            else None
+        )
+    else:
+        llm = build_router_llm(config.llm_provider or None, config.confidence_mode)
+        generator, generator_name = build_answer_generator(config.llm_provider or None)
+        judge_llm = None
     domains = {entry.id: entry.domain for entry in manifest.entries}
-
-    judge_llm = build_judge() if should_judge(config.llm_provider or None) else None
+    print(f"  answer generator: {generator_name}", flush=True)
     if judge_llm is not None:
         print("  faithfulness judge: ON (real provider, one call per claim)", flush=True)
 
@@ -831,7 +901,7 @@ async def run_benchmark(config: RunConfig) -> dict[str, Any]:
     for mode in config.modes:
         print(f"  mode={mode}", flush=True)
         per_mode[mode] = await _route_all(
-            stages, cases, domains, llm, config, mode, judge_llm
+            stages, cases, domains, llm, config, mode, judge_llm, generator
         )
     primary_mode = "evidence" if "evidence" in per_mode else config.modes[0]
     outcomes = per_mode[primary_mode]
@@ -898,6 +968,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--per-doc", type=int, default=8)
     parser.add_argument("--provider", default="", help="offline|anthropic|openai_compat")
     parser.add_argument(
+        "--modes",
+        default=None,
+        help=(
+            "comma-separated routing modes to measure (default router_only,evidence). "
+            "Use 'evidence' for a real-model run: it halves the request count so the "
+            "run fits inside a free tier's daily quota."
+        ),
+    )
+    parser.add_argument(
         "--confidence-mode",
         default="relative",
         choices=["relative", "absolute"],
@@ -907,9 +986,15 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     stamp = datetime.now(UTC).strftime("%Y-%m-%d")
     out = args.out or Path("docs/saas/evidence/benchmark") / stamp
+    try:
+        modes = parse_modes(args.modes)
+    except ValueError as exc:
+        print(f"invalid --modes: {exc}", file=sys.stderr)
+        return 2
     config = RunConfig(
         split=args.split,
         out=out,
+        modes=modes,
         llm_provider=args.provider,
         embedding_provider=os.environ.get("EMBEDDING_PROVIDER", "offline"),
         limit=args.limit,

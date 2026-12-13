@@ -1,0 +1,16 @@
+probe: one chat completion carrying a 190-section TOC digest (like gov-nist-sp800-57)
+HTTP 413
+retry-after: 8
+x-ratelimit-limit-tokens: 8000
+x-ratelimit-remaining-tokens: 7829
+x-ratelimit-limit-requests: 1000
+body: {"error":{"message":"Request too large for model `openai/gpt-oss-20b` in organization `org_01m27cxdwzey7813mvchkeyx0t` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8829, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing","type":"tokens","code":"rate_limit_exceeded"}}
+
+
+Arithmetic for this benchmark (measured counts, not estimates where possible):
+  dev split router calls        = 249 cases x 2 modes = 498
+  observed router prompt size   = ~6k-25k tokens/request (TOC digest grows with sections)
+  free-tier request ceiling     = 8000 TPM  -> a 190-section digest cannot be sent at all (HTTP 413)
+  free-tier daily allowance     = 200,000 tokens/day per model (published)
+  tokens needed for one dev run = ~3,000,000+ (498 routing + 498 generation prompts)
+  => one dev split is ~15x the free daily allowance, before retries.

@@ -1,0 +1,106 @@
+MuPDF error: unsupported error: cannot create appearance stream for Screen annotations
+
+MuPDF error: unsupported error: cannot create appearance stream for Screen annotations
+
+MuPDF error: unsupported error: cannot create appearance stream for Screen annotations
+
+MuPDF error: unsupported error: cannot create appearance stream for Screen annotations
+
+dev documents with a usable TOC: 90
+router prompt tokens per doc: min 789  median 2306  max 427641
+docs whose router prompt fits the 8000-token free-tier request cap (<=7000): 83/90
+total router prompt tokens for ONE pass over these docs: 778,549
+plus one generation prompt per doc (~2-4k tokens): ~1,048,549 tokens
+x2 benchmark modes: ~2,097,098 tokens (free daily allowance: 200,000)
+
+doc                                    sections router prompt tokens
+book-postgresql16                          3948              427,641
+gov-nist-sp800-53                           357               41,300
+rfc-9110                                    311               34,896
+gov-cfr-title21                             211               25,344
+gov-nist-sp800-57                           190               22,094
+gov-nist-sp800-63b                          120               14,058
+irs-p17                                     122               13,316
+arxiv-2012-13190v2                           47                5,703
+arxiv-minilm                                 44                5,381
+arxiv-bert                                   41                5,069
+arxiv-1904-12068v3                           39                4,881
+arxiv-1905-02845v1                           37                4,813
+arxiv-llama2                                 38                4,756
+arxiv-chainofthought                         35                4,462
+arxiv-2012-11066v2                           33                4,395
+gov-nist-ai-rmf                              30                4,053
+arxiv-1905-02810v1                           30                4,008
+arxiv-vit                                    30                3,898
+arxiv-rag                                    29                3,823
+arxiv-2006-04658v1                           29                3,713
+gov-nist-csf                                 26                3,675
+arxiv-lora                                   27                3,636
+arxiv-2012-12056v1                           26                3,558
+gov-nist-fips140                             26                3,546
+arxiv-1905-02898v1                           26                3,515
+arxiv-videopoet                              24                3,302
+arxiv-2012-10056v1                           23                3,166
+arxiv-flan                                   23                3,103
+arxiv-2006-05134v1                           22                3,020
+arxiv-attention                              22                3,003
+arxiv-2012-13115v1                           21                2,994
+arxiv-2012-10040v1                           21                2,976
+arxiv-treeofthoughts                         14                2,833
+arxiv-2012-11378v1                           19                2,817
+arxiv-ddpm                                   18                2,721
+arxiv-2007-04962v1                           17                2,689
+arxiv-2012-12142v1                           18                2,570
+arxiv-2012-13756v1                           16                2,464
+arxiv-1904-07998v2                           16                2,453
+arxiv-2007-11388v1                           14                2,444
+arxiv-2012-12139v1                           16                2,390
+arxiv-2012-10049v1                           16                2,365
+arxiv-1904-07973v1                           15                2,356
+arxiv-1904-12059v1                           15                2,315
+arxiv-evm                                    15                2,306
+arxiv-1905-03519v1                           15                2,268
+arxiv-2012-13028v1                           14                2,267
+arxiv-2012-14111v1                           14                2,221
+arxiv-2008-02581v1                           14                2,207
+arxiv-1904-07969v1                           14                2,195
+arxiv-1905-03421v3                           14                2,179
+arxiv-2012-11541v1                           13                2,151
+arxiv-electra                                13                2,078
+arxiv-1904-07956v3                           13                2,048
+arxiv-1904-08010v1                           12                2,041
+arxiv-2005-14442v1                           12                1,964
+arxiv-2008-07504v1                           11                1,923
+arxiv-2008-06265v1                           11                1,898
+arxiv-2012-12097v1                           10                1,805
+arxiv-2012-11400v2                           11                1,781
+arxiv-1904-07962v1                           10                1,780
+arxiv-2012-12308v1                           10                1,765
+arxiv-mixtral                                10                1,743
+arxiv-llama3                                  9                1,672
+arxiv-1905-02872v4                            9                1,606
+arxiv-2008-04850v5                            8                1,593
+arxiv-1905-03273v1                            8                1,588
+arxiv-longformer                              8                1,580
+arxiv-2012-12089v1                            8                1,557
+arxiv-1905-02178v1                            8                1,555
+arxiv-2012-13146v1                            7                1,446
+arxiv-2012-13718v1                            6                1,375
+arxiv-2012-12123v1                            6                1,366
+arxiv-2012-13552v1                            6                1,348
+arxiv-2012-11327v1                            6                1,324
+arxiv-2012-12951v1                            5                1,266
+arxiv-2012-11333v1                            5                1,229
+arxiv-2012-11638v1                            5                1,224
+arxiv-1904-08034v2                            4                1,129
+arxiv-bart                                    3                1,051
+eu-gdpr-fr                                    1                  924
+arxiv-gpt4tech                                2                  918
+arxiv-2006-07938v1                            2                  917
+arxiv-2012-11922v1                            1                  835
+arxiv-2012-14234v1                            1                  829
+arxiv-2012-13779v1                            1                  827
+arxiv-1905-02828v1                            1                  826
+arxiv-2008-04045v1                            1                  821
+arxiv-1904-07963v1                            1                  819
+gov-rbi-prudential                            1                  789

@@ -23,6 +23,10 @@ Definitions, fixed here so the report cannot redefine them later:
   excluded: a refusal asserts nothing).
 * ``citation_precision`` = citations that name a routed section whose text
   supports the claim they are attached to / all citations.
+* ``citations_unrouted`` = citation brackets that name no section the router
+  actually sent. A model citing a section it was never given is citing from memory,
+  which is a different (and worse) failure than not citing, so the two are counted
+  separately.
 
 Usage::
 
@@ -63,9 +67,16 @@ merge into one claim carrying two citations, and citation precision then demands
 that BOTH cited sections support the merged text.
 """
 _NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)*")
-_CITATION_RE = re.compile(r"\[([^\[\]]{2,160})\]")
-_BRACKET_RE = re.compile(r"\[[^\[\]]{0,200}\]")
-_CITATION_ONLY_RE = re.compile(r"^(?:\s*\[[^\[\]]{2,160}\])+\s*$")
+# A hosted model may cite with ASCII brackets or full-width ones; the Sprint-3
+# Groq run produced 「pp. 2-3」-style citations in U+3010/U+3011, which must count
+# as citations or every hosted answer would look uncited.
+_CITATION_RE = re.compile(r"(?:\[|【)([^\[\]【】]{2,160})(?:\]|】)")
+_CITATION_ONLY_RE = re.compile(
+    r"^(?:\s*(?:\[[^\[\]【】]{2,160}\]|【[^\[\]【】]{2,160}】))+\s*$"
+)
+_BRACKET_RE = re.compile(
+    r"\[[^\[\]【】]{0,200}\]|【[^\[\]【】]{0,200}】"
+)
 _NBSP = "\u0001"
 """Non-whitespace placeholder for the spaces inside a citation bracket.
 
@@ -232,8 +243,16 @@ def parse_citations(claim: str, sections: list[dict[str, Any]]) -> list[str]:
     ]
     for candidate in candidates:
         lowered = " ".join(candidate.lower().split())
+        # A bare number from "Section 5.2" must never be matched against a title: the
+        # one-character candidate "5" is a substring of "5 Training", which made a
+        # citation to a section the router never sent look like a valid citation.
+        title_match_allowed = not lowered.replace(" ", "").isdigit()
         for title, section_id in by_title.items():
-            if title and (title in lowered or lowered in title):
+            if not title or not title_match_allowed:
+                continue
+            # A short candidate may only match a title it contains; a long candidate
+            # (>= 8 chars) may also be a fragment of a longer title.
+            if title in lowered or (len(lowered) >= 8 and lowered in title):
                 if section_id not in found:
                     found.append(section_id)
                 break
@@ -317,6 +336,7 @@ class FaithfulnessResult:
     claims: list[ClaimCheck] = field(default_factory=list)
     citations_total: int = 0
     citations_precise: int = 0
+    citations_unrouted: int = 0
 
     @property
     def claims_total(self) -> int:
@@ -346,6 +366,7 @@ class FaithfulnessResult:
             "claims_uncited": self.claims_uncited,
             "citations_total": self.citations_total,
             "citations_precise": self.citations_precise,
+            "citations_unrouted": self.citations_unrouted,
             "refused": self.refused,
             "claims": [check.to_dict() for check in self.claims],
         }
@@ -409,6 +430,9 @@ def measure_faithfulness(
 
     for claim in split_claims(answer):
         cites = parse_citations(claim, routed_sections)
+        brackets = _CITATION_RE.findall(claim)
+        if len(brackets) > len(cites):
+            result.citations_unrouted += len(brackets) - len(cites)
         text = (
             "\n".join(context_by_id.get(section_id, "") for section_id in cites)
             if cites

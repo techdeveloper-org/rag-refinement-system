@@ -521,6 +521,7 @@ async def generate_answer(
     question: str,
     routed: list[dict[str, Any]],
     provider: str | None = None,
+    generator: Any | None = None,
 ) -> tuple[str, bool]:
     """Answer a question with the generator the configured provider uses.
 
@@ -533,6 +534,9 @@ async def generate_answer(
         question: The benchmark question.
         routed: Router output ``routed_sections`` entries (id + confidence).
         provider: ``LLM_PROVIDER`` value or explicit override.
+        generator: Pre-built generator to reuse (the runner builds it once so one
+            instance, and its pacing, is shared across every case). When omitted a
+            generator is built for ``provider``.
 
     Returns:
         ``(answer_text, refused)``.
@@ -557,10 +561,68 @@ async def generate_answer(
                 context=stage.page_range_text(int(record["page_start"]), int(record["page_end"])),
             )
         )
-    generator, _name = build_answer_generator(provider)
+    if generator is None:
+        generator, _name = build_answer_generator(provider)
     fragments = [chunk async for chunk in generator.stream_answer(question, sections)]
     text = "".join(fragments).strip()
     return text, answer_is_refusal(text, provider)
+
+
+_STEM_SUFFIXES: tuple[str, ...] = (
+    "ingly",
+    "edly",
+    "ings",
+    "ing",
+    "ions",
+    "ion",
+    "ness",
+    "ed",
+    "es",
+    "ly",
+    "s",
+)
+"""Suffixes stripped by :func:`stem` for keyword matching.
+
+The correctness check was written against the offline extractive answerer, which
+quotes the document verbatim, so a literal keyword had to appear. A hosted model
+paraphrases ("the models were trained" for the keyword "training"), and scoring that
+as wrong is a measurement error, not a quality signal: it would have reported a
+false answer-correctness failure for a correct answer. Stemming is applied to BOTH
+sides, for every provider, and the 0.70 threshold is unchanged (ADR-0020).
+"""
+
+
+def stem(token: str) -> str:
+    """Strip one common English suffix so inflections compare equal.
+
+    Args:
+        token: A lower-case alphanumeric token.
+
+    Returns:
+        The stemmed token (unchanged when no suffix applies).
+    """
+    for suffix in _STEM_SUFFIXES:
+        if len(token) > len(suffix) + 2 and token.endswith(suffix):
+            return token[: -len(suffix)]
+    return token
+
+
+def keyword_covered(keyword: str, answer_norm: str) -> bool:
+    """Return True when ``keyword`` is present in the answer, allowing inflection.
+
+    Args:
+        keyword: An expected keyword from the case ground truth.
+        answer_norm: The normalised answer text (``benchmark.questions.normalize``).
+
+    A whole token match is required (not a substring): "rain" must not match inside
+    "training". The stem comparison is what lets "training"/"trained"/"trains" all
+    satisfy the keyword "training".
+
+    Returns:
+        True when the keyword's stem appears as a whole token in the answer.
+    """
+    target = stem(keyword)
+    return any(stem(token) == target for token in answer_norm.split())
 
 
 def score_answer(case: Any, answer: str, refused: bool) -> dict[str, Any]:
@@ -583,7 +645,9 @@ def score_answer(case: Any, answer: str, refused: bool) -> dict[str, Any]:
     if refused:
         return {"correct": False, "refused": True, "reason": "refused_answerable"}
     answer_norm = normalize(answer)
-    missing = [kw for kw in case.expected_keywords if kw not in answer_norm]
+    missing = [
+        kw for kw in case.expected_keywords if not keyword_covered(kw, answer_norm)
+    ]
     covered = 1 - len(missing) / max(1, len(case.expected_keywords))
     answer_span = str(case.meta.get("answer_span", ""))
     span_hit = bool(answer_span) and normalize(answer_span) in answer_norm
@@ -634,6 +698,7 @@ class CaseOutcome:
     faith_claims_judged: int = 0
     citation_total: int = 0
     citation_precise: int = 0
+    citation_unrouted: int = 0
 
     @property
     def answerable(self) -> bool:
@@ -670,5 +735,6 @@ class CaseOutcome:
                 "claims_judged": self.faith_claims_judged,
                 "citations_total": self.citation_total,
                 "citations_precise": self.citation_precise,
+                "citations_unrouted": self.citation_unrouted,
             },
         }

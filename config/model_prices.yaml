@@ -50,6 +50,18 @@ models:
     input: 0.30
     output: 2.50
     notes: "Q&A dataset generator (STORY-039)"
+  openai/gpt-oss-20b:
+    input: 0.17
+    output: 0.36
+    notes: "Groq router model (Sprint 3 measurement triple); list price from console.groq.com/docs/models, read 2026-02-13"
+  openai/gpt-oss-120b:
+    input: 0.33
+    output: 0.71
+    notes: "Groq generation model (Sprint 3 measurement triple); list price, read 2026-02-13"
+  qwen/qwen3.8-27b:
+    input: 0.80
+    output: 4.00
+    notes: "Groq faithfulness-judge model (kept off the router/generation families); list price, read 2026-02-13"
 
 fallbacks:
   _default_input: 15.00

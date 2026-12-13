@@ -1,0 +1,3 @@
+case_id,doc_id,qtype,domain,fallback,recall_at_1,recall_at_3,snippet_hit,correct,refused,reason,question,routed_ids
+arxiv-attention-01,arxiv-attention,factoid,ml,False,True,True,True,False,False,keyword_coverage=0.29,Which section covers hardware schedule trained machine?,sec_015d1ddacd8fa|sec_0134852eae69d|sec_016cbcb090d78
+arxiv-bert-01,arxiv-bert,factoid,ml,False,False,True,True,False,False,keyword_coverage=0.43,Which section covers experiments pretraing pre-train sequence?,sec_011476a3c9df4|sec_0138774bfb68b|sec_026c54a357992

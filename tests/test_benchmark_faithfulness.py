@@ -79,6 +79,17 @@ def test_citation_title_resolves_to_the_routed_section_id() -> None:
     assert parse_citations(claim, SECTIONS) == ["001"]
 
 
+def test_full_width_citation_brackets_resolve() -> None:
+    """A hosted model cited with U+3010/U+3011 brackets; that is still a citation.
+
+    Observed in the Sprint-3 Groq run: gpt-oss-120b wrapped citations in full-width
+    square brackets (【2.3 Interest Rate Risk pp. 2-3】). Without this the hosted
+    answers would all look uncited and citation precision would be "not measured".
+    """
+    claim = "Limits are reviewed monthly 【2.3 Interest Rate Risk pp. 2-3】."
+    assert parse_citations(claim, SECTIONS) == ["001"]
+
+
 def test_bare_section_id_citation_resolves() -> None:
     """A hosted model may cite the allow-list id directly."""
     assert parse_citations("Filed within 90 days [002].", SECTIONS) == ["002"]
