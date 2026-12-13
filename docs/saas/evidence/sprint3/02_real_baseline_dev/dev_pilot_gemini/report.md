@@ -1,9 +1,9 @@
 # Benchmark report
 
-- Generated: 2026-12-13T06:24:31+00:00
+- Generated: 2026-12-13T06:32:14+00:00
 - Split: **dev** (frozen by document, see `benchmark/split.py`)
 - Corpus entries in manifest: 132; used in this run: 5; missing from cache: 9
-- Wall time: 398.7s
+- Wall time: 564.3s
 - Python: 3.13.17 on Windows
 
 ## Provider triple (what produced these numbers)
@@ -52,7 +52,7 @@
 | `fallback_rate` | <= 0.20 | 0.000 (0/20) [0.000, 0.161] | **PASS** |
 | `answer_correctness` | >= 0.80 | 0.550 (11/20) [0.342, 0.742] | **FAIL** |
 | `refusal_rate` | >= 0.85 | not measured | **N/A** |
-| `faithfulness` | >= 0.90 | 0.569 (33/58) [0.441, 0.688] | **FAIL** |
+| `faithfulness` | >= 0.90 | 0.590 (36/61) [0.465, 0.705] | **FAIL** |
 
 ## Headline metrics
 
@@ -65,13 +65,13 @@
 | evidence in scope | 0.900 (18/20) [0.699, 0.972] |
 | answer correctness | 0.550 (11/20) [0.342, 0.742] |
 | unanswerable correctly refused | 0.000 (0/0) [0.000, 1.000] |
-| faithfulness (claims supported by cited text) | 0.569 (33/58) [0.441, 0.688] |
-| citation precision | 0.308 (4/13) [0.127, 0.576] |
-| claims / uncited / judged | 58 / 49 / 58 |
-| citations naming a section that was never routed | 11 |
-| /v1/route p50 | 1952.4 ms |
-| /v1/route p95 | 9932.3 ms |
-| median token reduction vs full document | 74.1% (p10 32.2%, p90 79.2%, n=20) |
+| faithfulness (claims supported by cited text) | 0.590 (36/61) [0.465, 0.705] |
+| citation precision | 0.000 (0/11) [0.000, 0.259] |
+| claims / uncited / judged | 61 / 54 / 61 |
+| citations naming a section that was never routed | 2 |
+| /v1/route p50 | 5385.3 ms |
+| /v1/route p95 | 6829.2 ms |
+| median token reduction vs full document | 74.1% (p10 31.0%, p90 79.2%, n=20) |
 
 ## Routing modes (paired comparison)
 
@@ -100,11 +100,11 @@ lexical-evidence fusion that `POST /v1/route` applies
 
 | Document | pages | scenario | sections | parse+TOC ms |
 |---|---|---|---|---|
-| arxiv-attention | 15 | A | 22 | 3680 |
-| arxiv-bart | 13 | A | 3 | 464 |
-| arxiv-bert | 16 | B | 41 | 916 |
-| arxiv-electra | 16 | A | 13 | 4900 |
-| arxiv-longformer | 5 | A | 8 | 438 |
+| arxiv-attention | 15 | A | 22 | 623 |
+| arxiv-bart | 13 | A | 3 | 541 |
+| arxiv-bert | 16 | B | 41 | 485 |
+| arxiv-electra | 16 | A | 13 | 1808 |
+| arxiv-longformer | 5 | A | 8 | 143 |
 
 ## Not in cache (download with `make corpus`)
 

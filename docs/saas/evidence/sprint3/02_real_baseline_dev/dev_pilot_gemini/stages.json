@@ -5,7 +5,7 @@
     "scenario": "A",
     "sections": 22,
     "toc_success": true,
-    "parse_ms": 3680.3,
+    "parse_ms": 622.6,
     "error": null
   },
   {
@@ -14,7 +14,7 @@
     "scenario": "B",
     "sections": 41,
     "toc_success": true,
-    "parse_ms": 916.1,
+    "parse_ms": 485.1,
     "error": null
   },
   {
@@ -23,7 +23,7 @@
     "scenario": "A",
     "sections": 3,
     "toc_success": true,
-    "parse_ms": 464.5,
+    "parse_ms": 540.8,
     "error": null
   },
   {
@@ -32,7 +32,7 @@
     "scenario": "A",
     "sections": 13,
     "toc_success": true,
-    "parse_ms": 4900.2,
+    "parse_ms": 1807.5,
     "error": null
   },
   {
@@ -41,7 +41,7 @@
     "scenario": "A",
     "sections": 8,
     "toc_success": true,
-    "parse_ms": 437.9,
+    "parse_ms": 142.7,
     "error": null
   }
 ]

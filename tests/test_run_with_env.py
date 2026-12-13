@@ -121,6 +121,26 @@ def test_runs_the_command_with_the_loaded_environment(
     assert code == 0
 
 
+def test_child_gets_the_repo_root_on_pythonpath(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`python scripts/x.py` must still be able to `import router`/`benchmark`."""
+    for name in run_with_env.REQUIRED:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("PYTHONPATH", "/some/other/path")
+    env_file = tmp_path / ".env.pp"
+    env_file.write_text(_env_file_text(TEST_VALUE), encoding="utf-8")
+    root = str(run_with_env.ROOT)
+    probe = (
+        "import os,sys; pp=os.environ.get('PYTHONPATH','').split(os.pathsep); "
+        f"sys.exit(0 if {root!r} in pp else 1)"
+    )
+    code = run_with_env.main(
+        ["--env-file", str(env_file), "--", "python", "-c", probe]
+    )
+    assert code == 0
+
+
 def test_missing_file_is_a_clear_misconfiguration() -> None:
     """A missing env file exits 2 with an actionable message, not a traceback."""
     assert run_with_env.main(["--env-file", "does-not-exist.env", "--check"]) == 2

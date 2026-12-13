@@ -32,8 +32,11 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-COST_LOG = ROOT / "docs/saas/evidence/sprint2/COST_LOG.md"
-EVIDENCE = ROOT / "docs/saas/evidence/sprint2/03_provider_smoke"
+# The smoke test writes its own machine log, so a run in any sprint lands in that
+# sprint's evidence folder instead of appending rows to a previous sprint's
+# hand-written log.
+COST_LOG = ROOT / "docs/saas/evidence/sprint3/02_real_baseline_dev/provider_smoke_cost_rows.md"
+EVIDENCE = ROOT / "docs/saas/evidence/sprint3/02_real_baseline_dev"
 
 #: The environment variable names this script reads. They are the names declared in
 #: ``backend/app/settings.py`` and documented in ``.env.example``.
@@ -275,9 +278,11 @@ def _append_cost_log(rows: list[dict[str, Any]], triple: dict[str, str]) -> None
     COST_LOG.parent.mkdir(parents=True, exist_ok=True)
     if not COST_LOG.exists():
         COST_LOG.write_text(
-            "# Sprint 2 — paid-API cost log\n\n"
-            "Spend cap: USD 15.00 total. Every paid call made by this sprint is\n"
-            "recorded here; `--dry-run` runs and blocked runs cost nothing.\n\n"
+            "# Provider smoke — machine cost log\n\n"
+            "One row per provider call made by `scripts/provider_smoke.py`. The\n"
+            "authoritative spend record is `docs/saas/evidence/sprint3/COST_LOG.md`;\n"
+            "prices come from `config/model_prices.yaml`, so a model missing from\n"
+            "that table shows the conservative default (today: Gemini free tier).\n\n"
             "| step | run | router model | generation model | embedder | calls | "
             "input tok | output tok | cost USD | cumulative USD |\n"
             "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n",

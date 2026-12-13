@@ -35,7 +35,7 @@ generation `<unset>`, embedder `unset`.
         request ceiling (BLOCKERS B5)
       * real **pilot on Gemini** (n=20, evidence mode, judge ON) — harness proven with a
         hosted model end to end: recall@3 0.850, recall@1 0.700, correctness 0.550,
-        faithfulness 0.569 judged. n=20 gives CI ±0.2 and the model was a free-tier
+        faithfulness 0.590 judged. n=20 gives CI ±0.2 and the model was a free-tier
         `gemini-3.5-flash-lite`, so this is a wiring pilot, not the baseline
         (`evidence/sprint3/02_real_baseline_dev/dev_pilot_gemini/`)
       * offline dev re-run after the metric fixes (n=729) for comparison:

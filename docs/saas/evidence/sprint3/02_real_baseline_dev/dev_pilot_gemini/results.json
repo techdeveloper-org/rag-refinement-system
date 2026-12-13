@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T06:24:31+00:00",
+  "generated_at": "2026-12-13T06:32:14+00:00",
   "split": "dev",
   "providers": {
     "llm_provider": "openai_compat",
@@ -79,31 +79,31 @@
       "ci95_high": 1.0
     },
     "faithfulness": {
-      "successes": 33,
-      "n": 58,
-      "p": 0.569,
-      "ci95_low": 0.4412,
-      "ci95_high": 0.6882
+      "successes": 36,
+      "n": 61,
+      "p": 0.5902,
+      "ci95_low": 0.465,
+      "ci95_high": 0.7046
     },
     "citation_precision": {
-      "successes": 4,
-      "n": 13,
-      "p": 0.3077,
-      "ci95_low": 0.1268,
-      "ci95_high": 0.5763
+      "successes": 0,
+      "n": 11,
+      "p": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.2588
     },
     "faithfulness_detail": {
-      "claims": 58,
-      "uncited_claims": 49,
-      "judged_claims": 58,
-      "unrouted_citations": 11,
+      "claims": 61,
+      "uncited_claims": 54,
+      "judged_claims": 61,
+      "unrouted_citations": 2,
       "answers_with_no_claim": 0
     },
-    "route_ms_p50": 1952.4,
-    "route_ms_p95": 9932.29,
+    "route_ms_p50": 5385.3,
+    "route_ms_p95": 6829.23,
     "token_reduction": {
       "median_reduction": 0.7409245375553805,
-      "p10": 0.3219133807369101,
+      "p10": 0.3103025848340071,
       "p90": 0.7920421180520401,
       "n": 20
     },
@@ -164,31 +164,31 @@
           "ci95_high": 1.0
         },
         "faithfulness": {
-          "successes": 33,
-          "n": 58,
-          "p": 0.569,
-          "ci95_low": 0.4412,
-          "ci95_high": 0.6882
+          "successes": 36,
+          "n": 61,
+          "p": 0.5902,
+          "ci95_low": 0.465,
+          "ci95_high": 0.7046
         },
         "citation_precision": {
-          "successes": 4,
-          "n": 13,
-          "p": 0.3077,
-          "ci95_low": 0.1268,
-          "ci95_high": 0.5763
+          "successes": 0,
+          "n": 11,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.2588
         },
         "faithfulness_detail": {
-          "claims": 58,
-          "uncited_claims": 49,
-          "judged_claims": 58,
-          "unrouted_citations": 11,
+          "claims": 61,
+          "uncited_claims": 54,
+          "judged_claims": 61,
+          "unrouted_citations": 2,
           "answers_with_no_claim": 0
         },
-        "route_ms_p50": 1952.4,
-        "route_ms_p95": 9932.29,
+        "route_ms_p50": 5385.3,
+        "route_ms_p95": 6829.23,
         "token_reduction": {
           "median_reduction": 0.7409245375553805,
-          "p10": 0.3219133807369101,
+          "p10": 0.3103025848340071,
           "p90": 0.7920421180520401,
           "n": 20
         }
@@ -242,18 +242,18 @@
           "ci95_high": 1.0
         },
         "faithfulness": {
-          "successes": 3,
+          "successes": 2,
           "n": 3,
-          "p": 1.0,
-          "ci95_low": 0.4385,
-          "ci95_high": 1.0
+          "p": 0.6667,
+          "ci95_low": 0.2077,
+          "ci95_high": 0.9385
         },
         "citation_precision": {
           "successes": 0,
-          "n": 1,
+          "n": 2,
           "p": 0.0,
           "ci95_low": 0.0,
-          "ci95_high": 0.7935
+          "ci95_high": 0.6576
         },
         "faithfulness_detail": {
           "claims": 3,
@@ -262,8 +262,8 @@
           "unrouted_citations": 1,
           "answers_with_no_claim": 0
         },
-        "route_ms_p50": 2258.71,
-        "route_ms_p95": 5323.85,
+        "route_ms_p50": 4283.37,
+        "route_ms_p95": 5385.3,
         "token_reduction": {
           "median_reduction": 0.6113383965462909,
           "p10": 0.5266106442577031,
@@ -318,31 +318,31 @@
           "ci95_high": 1.0
         },
         "faithfulness": {
-          "successes": 30,
-          "n": 55,
-          "p": 0.5455,
-          "ci95_low": 0.4152,
-          "ci95_high": 0.6697
+          "successes": 34,
+          "n": 58,
+          "p": 0.5862,
+          "ci95_low": 0.458,
+          "ci95_high": 0.7037
         },
         "citation_precision": {
-          "successes": 4,
-          "n": 12,
-          "p": 0.3333,
-          "ci95_low": 0.1381,
-          "ci95_high": 0.6094
+          "successes": 0,
+          "n": 9,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.2991
         },
         "faithfulness_detail": {
-          "claims": 55,
-          "uncited_claims": 47,
-          "judged_claims": 55,
-          "unrouted_citations": 10,
+          "claims": 58,
+          "uncited_claims": 52,
+          "judged_claims": 58,
+          "unrouted_citations": 1,
           "answers_with_no_claim": 0
         },
-        "route_ms_p50": 1751.17,
-        "route_ms_p95": 9932.29,
+        "route_ms_p50": 5309.78,
+        "route_ms_p95": 6829.23,
         "token_reduction": {
           "median_reduction": 0.7477979143464615,
-          "p10": 0.3219133807369101,
+          "p10": 0.3103025848340071,
           "p90": 0.7920421180520401,
           "n": 18
         }
@@ -396,31 +396,31 @@
           "ci95_high": 1.0
         },
         "faithfulness": {
-          "successes": 33,
-          "n": 58,
-          "p": 0.569,
-          "ci95_low": 0.4412,
-          "ci95_high": 0.6882
+          "successes": 36,
+          "n": 61,
+          "p": 0.5902,
+          "ci95_low": 0.465,
+          "ci95_high": 0.7046
         },
         "citation_precision": {
-          "successes": 4,
-          "n": 13,
-          "p": 0.3077,
-          "ci95_low": 0.1268,
-          "ci95_high": 0.5763
+          "successes": 0,
+          "n": 11,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.2588
         },
         "faithfulness_detail": {
-          "claims": 58,
-          "uncited_claims": 49,
-          "judged_claims": 58,
-          "unrouted_citations": 11,
+          "claims": 61,
+          "uncited_claims": 54,
+          "judged_claims": 61,
+          "unrouted_citations": 2,
           "answers_with_no_claim": 0
         },
-        "route_ms_p50": 1952.4,
-        "route_ms_p95": 9932.29,
+        "route_ms_p50": 5385.3,
+        "route_ms_p95": 6829.23,
         "token_reduction": {
           "median_reduction": 0.7409245375553805,
-          "p10": 0.3219133807369101,
+          "p10": 0.3103025848340071,
           "p90": 0.7920421180520401,
           "n": 20
         }
@@ -450,15 +450,15 @@
       "correct": false,
       "refused": false,
       "reason": "keyword_coverage=0.57",
-      "route_ms": 11359.96,
+      "route_ms": 22471.17,
       "scope_tokens": 2491,
       "full_tokens": 9877,
-      "answer": "Based on the provided context, the section that covers hardware and the schedule for training models is titled **Hardware and Schedule** (found on page 7).",
+      "answer": "The section that covers the hardware and schedule for training the models is **Hardware and Schedule** (pp. 7-7).",
       "faithfulness": {
-        "claims_total": 1,
-        "claims_supported": 1,
-        "claims_uncited": 1,
-        "claims_judged": 1,
+        "claims_total": 2,
+        "claims_supported": 0,
+        "claims_uncited": 2,
+        "claims_judged": 2,
         "citations_total": 0,
         "citations_precise": 0,
         "citations_unrouted": 0
@@ -485,13 +485,13 @@
       "correct": true,
       "refused": false,
       "reason": "span",
-      "route_ms": 2561.18,
+      "route_ms": 3395.84,
       "scope_tokens": 2054,
       "full_tokens": 9877,
-      "answer": "Based on the provided text, dot-product attention is identical to the Scaled Dot-Product Attention algorithm, except for the scaling factor of $\\frac{1}{\\sqrt{d_k}}$.\n\n**Source:**\n* Section: *Scaled Dot-Product Attention* (pp. 4\u20134)",
+      "answer": "Based on the provided text, dot-product (multi-plicative) attention is identical to the Scaled Dot-Product Attention algorithm, except for the scaling factor of $\\frac{1}{\\sqrt{d_k}}$. \n\n*(Source: Scaled Dot-Product Attention, pp. 4\u20134)*",
       "faithfulness": {
         "claims_total": 3,
-        "claims_supported": 2,
+        "claims_supported": 1,
         "claims_uncited": 3,
         "claims_judged": 3,
         "citations_total": 0,
@@ -520,15 +520,15 @@
       "correct": true,
       "refused": false,
       "reason": "keyword_coverage=1.00",
-      "route_ms": 1291.93,
+      "route_ms": 5594.52,
       "scope_tokens": 2491,
       "full_tokens": 9877,
-      "answer": "Based on the provided context, the document states that for the \"big models\" (described on the bottom line of table 3), the step time was 1.0 seconds. \n\n*Citation:* Training (Hardware and Schedule), Page 7.",
+      "answer": "Based on the provided context, the document states the following regarding the big models (which are described on the bottom line of table 3):\n* Each training step took 1.0 seconds.\n* They were trained for 300,000 steps (3.5 days).\n\n*(Source: Training, Section 5.2 Hardware and Schedule, Page 7)*",
       "faithfulness": {
-        "claims_total": 2,
+        "claims_total": 3,
         "claims_supported": 2,
-        "claims_uncited": 2,
-        "claims_judged": 2,
+        "claims_uncited": 3,
+        "claims_judged": 3,
         "citations_total": 0,
         "citations_precise": 0,
         "citations_unrouted": 0
@@ -552,18 +552,18 @@
       "recall_at_3": true,
       "coverage": 0.6,
       "snippet_hit": true,
-      "correct": false,
+      "correct": true,
       "refused": false,
-      "reason": "keyword_coverage=0.29",
-      "route_ms": 1751.17,
+      "reason": "span",
+      "route_ms": 5737.59,
       "scope_tokens": 2491,
       "full_tokens": 9877,
-      "answer": "Based on the provided context, the hyperparameters mentioned during training include:\n\n* **Optimizer parameters:** The Adam optimizer was used with $\\beta_1 = 0.9$, $\\beta_2 = 0.98$, and $\\varepsilon = 10^{-9}$ (Section 5.3 Optimizer, pp. 7-7).\n* **Warmup steps:** The learning rate formula used `warmup_steps = 4000` (Section 5.3 Optimizer, pp. 7-7).",
+      "answer": "Based on the provided text, the hyperparameters and training details mentioned are:\n\n* **Hardware:** One machine with 8 NVIDIA P100 GPUs (Section 5.2 Hardware and Schedule, pp. 7-7).\n* **Base Model Training Schedule:** Trained for 100,000 steps (about 12 hours), with each training step taking about 0.4 seconds (Section 5.2 Hardware and Schedule, pp. 7-7).\n* **Big Model Training Schedule:** Trained",
       "faithfulness": {
-        "claims_total": 4,
-        "claims_supported": 2,
-        "claims_uncited": 4,
-        "claims_judged": 4,
+        "claims_total": 16,
+        "claims_supported": 8,
+        "claims_uncited": 16,
+        "claims_judged": 16,
         "citations_total": 0,
         "citations_precise": 0,
         "citations_unrouted": 0
@@ -589,14 +589,14 @@
       "snippet_hit": false,
       "correct": false,
       "refused": false,
-      "reason": "keyword_coverage=0.29",
-      "route_ms": 1952.4,
+      "reason": "keyword_coverage=0.43",
+      "route_ms": 5256.32,
       "scope_tokens": 4273,
       "full_tokens": 16067,
-      "answer": "Based on the provided context, the section that covers experiments is **Section 4 Experiments**, located on **pages 5\u20136**. \n\n*(Note: The provided text passages do not contain a specific section titled \"pretrain pre-train sequence\", but experiments and their results are detailed in Section 4).*",
+      "answer": "Based on the provided context, the section that covers experiments is **Section 4 Experiments**, located on **pages 5\u20136**. \n\n*(Note: The context does not contain a specific section titled \"experiments pretraing pre-train sequence\", but Section 4 covers \"Experiments\".)*",
       "faithfulness": {
         "claims_total": 2,
-        "claims_supported": 0,
+        "claims_supported": 1,
         "claims_uncited": 2,
         "claims_judged": 2,
         "citations_total": 0,
@@ -615,7 +615,6 @@
       "fallback": false,
       "routed_ids": [
         "sec_034877c06168f",
-        "sec_019733213c441",
         "sec_035e32f9fa899"
       ],
       "recall_at_1": false,
@@ -623,20 +622,20 @@
       "coverage": 0.0,
       "snippet_hit": false,
       "correct": false,
-      "refused": false,
-      "reason": "keyword_coverage=0.43",
-      "route_ms": 1830.32,
-      "scope_tokens": 2218,
+      "refused": true,
+      "reason": "refused_answerable",
+      "route_ms": 6829.23,
+      "scope_tokens": 1186,
       "full_tokens": 16067,
-      "answer": "Based on the provided context, there is no mention of determining questions for semantic classification. The context describes various tasks such as STS-B (Semantic Textual Similarity Benchmark), which uses scores from 1 to 5 to denote how similar two sentences are in terms of semantic meaning ([Class Label / Start/End Span pp. 15-15]), and MRPC (Microsoft Research Paraphrase Corpus), which determ",
+      "answer": "Based on the provided context, there is no mention of \"semantically classifi- determine questions\". Therefore, the context does not contain the answer.",
       "faithfulness": {
         "claims_total": 2,
-        "claims_supported": 0,
-        "claims_uncited": 1,
+        "claims_supported": 1,
+        "claims_uncited": 2,
         "claims_judged": 2,
-        "citations_total": 1,
+        "citations_total": 0,
         "citations_precise": 0,
-        "citations_unrouted": 1
+        "citations_unrouted": 0
       }
     },
     {
@@ -649,8 +648,8 @@
       "question": "What does the document say about descriptions leaderboard up-to-date available?",
       "fallback": false,
       "routed_ids": [
-        "sec_015f17361baa5",
         "sec_033d1173786a4",
+        "sec_015f17361baa5",
         "sec_0138774bfb68b"
       ],
       "recall_at_1": false,
@@ -660,16 +659,16 @@
       "correct": true,
       "refused": false,
       "reason": "keyword_coverage=0.71",
-      "route_ms": 2836.5,
+      "route_ms": 3466.38,
       "scope_tokens": 4034,
       "full_tokens": 16067,
-      "answer": "Based on the provided context, the document states that the top results from the SQuAD leaderboard do not have up-to-date public system descriptions available (Section 4.2 SQuAD v1.1, pp. 5\u20136).",
+      "answer": "Based on the provided document, it states that \"The top results from the SQuAD leaderboard do not have up-to-date public system descriptions available\" (Section [4 Experiments], pp. 5\u20136).",
       "faithfulness": {
         "claims_total": 2,
         "claims_supported": 0,
-        "claims_uncited": 2,
+        "claims_uncited": 1,
         "claims_judged": 2,
-        "citations_total": 0,
+        "citations_total": 1,
         "citations_precise": 0,
         "citations_unrouted": 0
       }
@@ -695,18 +694,18 @@
       "correct": false,
       "refused": false,
       "reason": "keyword_coverage=0.29",
-      "route_ms": 3067.1,
+      "route_ms": 5857.51,
       "scope_tokens": 2786,
       "full_tokens": 16067,
-      "answer": "Yes, during pre-training, the model is trained on unlabeled data over different pre-training tasks. \n\n*(Source: NSP Mask LM Mask LM [pp. 3-3] / Unlabeled Sentence A and B Pair [pp. 3-3] / Masked Sentence A Masked Sentence B [pp. 3-3], Section \"3 BERT\")*",
+      "answer": "Based on the provided context, during the pre-training phase, the model is trained on unlabeled data over different pre-training tasks. \n\n**Source:** [NSP Mask LM Mask LM pp. 3-3] (also found in [Unlabeled Sentence A and B Pair pp. 3-3] and [Masked Sentence A Masked Sentence B pp. 3-3]), Section 3 \"BERT\".",
       "faithfulness": {
         "claims_total": 2,
-        "claims_supported": 2,
-        "claims_uncited": 2,
+        "claims_supported": 1,
+        "claims_uncited": 1,
         "claims_judged": 2,
-        "citations_total": 0,
+        "citations_total": 3,
         "citations_precise": 0,
-        "citations_unrouted": 3
+        "citations_unrouted": 0
       }
     },
     {
@@ -719,7 +718,8 @@
       "question": "Find information about extension vectorial aronsson equation.",
       "fallback": false,
       "routed_ids": [
-        "sec_001d1793c2cea"
+        "sec_001d1793c2cea",
+        "sec_00205c7af591b"
       ],
       "recall_at_1": true,
       "recall_at_3": true,
@@ -728,18 +728,18 @@
       "correct": true,
       "refused": false,
       "reason": "span",
-      "route_ms": 9932.29,
-      "scope_tokens": 3432,
+      "route_ms": 4311.21,
+      "scope_tokens": 5965,
       "full_tokens": 8163,
-      "answer": "Based on the provided text, the extension of the Aronsson equation to the vectorial case is discussed in Section 1 (pp. 1-5). Specifically, the text states:\n\n* The extension of Aronsson\u2019s equation to the vectorial case reads:\n  $$HP (\\cdot, u, Du) D \\left(H(\\cdot, u, Du)\\right) + H(\\cdot, u, Du) [HP (\\cdot, u, Du)]^\\bot \\operatorname{Div} \\left(HP (\\cdot, u, Du)\\right) - H_\\eta(\\cdot, u, Du) = 0$$",
+      "answer": "Based on the provided text, the extension of Aronsson's equation to the vectorial case reads:\n\n$$HP(\\cdot, u, Du) D \\Big( H(\\cdot, u, Du) \\Big) + H(\\cdot, u, Du) [HP(\\cdot, u, Du)]^\\perp \\operatorname{Div} \\Big( HP(\\cdot, u, Du) \\Big) - H_\\eta(\\cdot, u, Du) = 0$$\n\n(Section 1. Introduction, pp. 1\u20135).",
       "faithfulness": {
-        "claims_total": 10,
+        "claims_total": 3,
         "claims_supported": 1,
-        "claims_uncited": 10,
-        "claims_judged": 10,
+        "claims_uncited": 3,
+        "claims_judged": 3,
         "citations_total": 0,
         "citations_precise": 0,
-        "citations_unrouted": 4
+        "citations_unrouted": 1
       }
     },
     {
@@ -753,28 +753,27 @@
       "fallback": false,
       "routed_ids": [
         "sec_001d1793c2cea",
-        "sec_00205c7af591b",
         "sec_00323ec7e2f94"
       ],
       "recall_at_1": false,
       "recall_at_3": true,
       "coverage": 1.0,
       "snippet_hit": true,
-      "correct": true,
+      "correct": false,
       "refused": false,
-      "reason": "keyword_coverage=0.86",
-      "route_ms": 1998.4,
-      "scope_tokens": 8163,
+      "reason": "keyword_coverage=0.43",
+      "route_ms": 6044.53,
+      "scope_tokens": 5630,
       "full_tokens": 8163,
-      "answer": "Based on the provided text, information regarding Katzourakis, mathematics, and applications appears in the following sections and page ranges:\n\n* **Section 1. Introduction** (pp. 1\u20135): Discusses Nikos Katzourakis's introduction of the concept of $\\infty$-minimal maps, his derivation of the Aronsson system, and mentions his other works on viscosity solutions for fully nonlinear PDE with applicatio",
+      "answer": "Based on the provided context, the information related to your query is found in the following sections:\n\n* **Section Title:** [1. Introduction pp. 1-5] VECTORIAL VARIATIONAL PRINCIPLES IN L\u221e AND THEIR CHARACTERISATION THROUGH PDE SYSTEMS\n* **Page Range:** Pages 1\u20135\n\nAccording to the introduction, the paper discusses two distinct minimality principles for general supremal first-order functionals f",
       "faithfulness": {
-        "claims_total": 5,
-        "claims_supported": 1,
-        "claims_uncited": 5,
-        "claims_judged": 5,
-        "citations_total": 0,
+        "claims_total": 3,
+        "claims_supported": 3,
+        "claims_uncited": 1,
+        "claims_judged": 3,
+        "citations_total": 2,
         "citations_precise": 0,
-        "citations_unrouted": 2
+        "citations_unrouted": 0
       }
     },
     {
@@ -797,16 +796,16 @@
       "correct": true,
       "refused": false,
       "reason": "keyword_coverage=0.71",
-      "route_ms": 1246.86,
+      "route_ms": 5309.78,
       "scope_tokens": 5965,
       "full_tokens": 8163,
-      "answer": "Based on the provided text, the concept of absolute minimisers and \u221e-minimal maps (referred to in the question as \"minimisers absolute coincide minimal\") is discussed in **Section 1. Introduction** (specifically on pages 1\u20133, where Definitions 1 and 2 and the surrounding text are introduced). \n\n*[Section: 1. Introduction, pp. 1-3]*",
+      "answer": "Based on the provided context, the statement \"absolute minimisers and \u221e-minimal maps coincide\" in the scalar case is discussed in **Section 1. Introduction** (pages 1\u20133).",
       "faithfulness": {
-        "claims_total": 3,
-        "claims_supported": 3,
+        "claims_total": 2,
+        "claims_supported": 2,
         "claims_uncited": 2,
-        "claims_judged": 3,
-        "citations_total": 1,
+        "claims_judged": 2,
+        "citations_total": 0,
         "citations_precise": 0,
         "citations_unrouted": 0
       }
@@ -830,15 +829,15 @@
       "correct": false,
       "refused": true,
       "reason": "refused_answerable",
-      "route_ms": 919.23,
+      "route_ms": 5113.48,
       "scope_tokens": 2533,
       "full_tokens": 8163,
-      "answer": "Based on the provided context, there is no mention of an \"estimate theorem value diam\". The text mentions \"diam(O)\" within the proof of Proposition 6 (found in section \"2. Proofs and a maximum-minimum principle for H(\\cdot, u, Du)\" on pages 6-7), but it does not cover an \"estimate theorem value diam\". Therefore, the provided context does not contain the answer.",
+      "answer": "Based on the provided context, there is no mention of an \"estimate theorem value diam.\" The context covers Section 2 (\"Proofs and a maximum-minimum principle for H(\u00b7, u, Du)\") across pages 6\u201310, but it does not contain the answer to your question.",
       "faithfulness": {
-        "claims_total": 4,
-        "claims_supported": 4,
-        "claims_uncited": 4,
-        "claims_judged": 4,
+        "claims_total": 2,
+        "claims_supported": 1,
+        "claims_uncited": 2,
+        "claims_judged": 2,
         "citations_total": 0,
         "citations_precise": 0,
         "citations_unrouted": 0
@@ -864,10 +863,10 @@
       "correct": false,
       "refused": false,
       "reason": "keyword_coverage=0.57",
-      "route_ms": 5323.85,
+      "route_ms": 4283.37,
       "scope_tokens": 3639,
       "full_tokens": 11973,
-      "answer": "Based on the provided context, the discussion regarding the Frobenius norm of the matrices whose columns are the points in $P$ and $Q$ is found in section **3.4 Computing quasi-lower bounds** (pages 6\u20137).",
+      "answer": "Based on the provided context, the section that covers Frobenius norms of matrices whose columns are points in $P$ and $Q$ is **3.4 Computing quasi-lower bounds** (pages 6\u20137), specifically under the subsection **Rigid bijective quasi-lower bounds** and **Theorem 3**.",
       "faithfulness": {
         "claims_total": 1,
         "claims_supported": 1,
@@ -899,10 +898,10 @@
       "correct": false,
       "refused": false,
       "reason": "keyword_coverage=0.50",
-      "route_ms": 2360.21,
+      "route_ms": 5768.58,
       "scope_tokens": 2965,
       "full_tokens": 11973,
-      "answer": "Based on the provided context, a D-quasi-optimizable problem satisfies the following three conditions:\n\n1. **Existence of a minimizer:** There exists a minimizer $(x^*, y^*)$ of $E$ such that $x^* \\in C_0$.\n2. **D-tractability:** For fixed $x$, minimizing $E(x, \\cdot)$ over $Y$ can be performed in polynomial time.\n3. **Conditional smoothness:** For fixed $y \\in Y$, the function $E(\\cdot, y)$ is sm",
+      "answer": "Based on the provided context, an optimization problem is $D$-quasi-optimizable in a cube $C_0 = C_{h_0}(x_0)$ if it satisfies the following three conditions:\n\n1. **Existence of a minimizer:** There exists a minimizer $(x^*, y^*)$ of $E$ such that $x^* \\in C_0$.\n2. **$D$-tractability:** For fixed $x$, minimizing $E(x, \\cdot)$ over $Y$ can be performed in polynomial time.\n3. **Conditional smoothnes",
       "faithfulness": {
         "claims_total": 5,
         "claims_supported": 3,
@@ -933,10 +932,10 @@
       "correct": false,
       "refused": false,
       "reason": "keyword_coverage=0.29",
-      "route_ms": 1218.71,
+      "route_ms": 5804.23,
       "scope_tokens": 2525,
       "full_tokens": 11973,
-      "answer": "Based on the provided context, the number of function evaluations in the algorithms is denoted by $n_{\\text{qBnB}}$ and $n_{\\text{BnB}}$, which is covered in section **3.3 Complexity** (page 5).",
+      "answer": "Based on the provided context, the number of function evaluations in the algorithms is denoted by $n_{\\text{qBnB}}$ and $n_{\\text{BnB}}$, which is covered in the section titled **3.3 Complexity** (page 5).",
       "faithfulness": {
         "claims_total": 1,
         "claims_supported": 1,
@@ -968,10 +967,10 @@
       "correct": true,
       "refused": false,
       "reason": "keyword_coverage=0.86",
-      "route_ms": 1053.23,
+      "route_ms": 4010.1,
       "scope_tokens": 2723,
       "full_tokens": 11973,
-      "answer": "Based on the provided text, Figure 5 shows the alignment computed between the first tooth and all remaining teeth in its top row, along with all pairwise distances computed for the teeth in the matrix on the right. \n\n**Source:** [5 Future work and conclusions pp. 8-8]",
+      "answer": "Based on the provided text, Figure 5 shows the alignment computed between the first tooth and all remaining teeth in its top row. \n\n**Source:**\n* Section: *5 Future work and conclusions*, Page 8 ([5 Future work and conclusions pp. 8-8])",
       "faithfulness": {
         "claims_total": 2,
         "claims_supported": 1,
@@ -993,8 +992,7 @@
       "fallback": false,
       "routed_ids": [
         "sec_0045808f35f53",
-        "sec_00515fbae966d",
-        "sec_0017fd1a40a2a"
+        "sec_00515fbae966d"
       ],
       "recall_at_1": true,
       "recall_at_3": true,
@@ -1003,16 +1001,16 @@
       "correct": true,
       "refused": false,
       "reason": "keyword_coverage=1.00",
-      "route_ms": 1028.02,
-      "scope_tokens": 2371,
+      "route_ms": 5106.89,
+      "scope_tokens": 1719,
       "full_tokens": 4641,
-      "answer": "Based on the provided document, DistilBERT compares \"surprisingly well to BERT, retaining 97% of the performance with 40% fewer parameters.\" \n\n*Source:* Section **4 Experiments** (page 3).",
+      "answer": "Based on the provided document, DistilBERT \"compares surprisingly well to BERT, retaining 97% of the performance with 40% fewer parameters.\" \n\n*Source: Section [4 Experiments] (or [4.1 Downstream task benchmark]), page 3.*",
       "faithfulness": {
         "claims_total": 2,
         "claims_supported": 2,
-        "claims_uncited": 2,
+        "claims_uncited": 1,
         "claims_judged": 2,
-        "citations_total": 0,
+        "citations_total": 2,
         "citations_precise": 0,
         "citations_unrouted": 0
       }
@@ -1028,8 +1026,7 @@
       "fallback": false,
       "routed_ids": [
         "sec_0029089ed6113",
-        "sec_003cfbb404ed4",
-        "sec_007452a150f35"
+        "sec_003cfbb404ed4"
       ],
       "recall_at_1": true,
       "recall_at_3": true,
@@ -1038,17 +1035,17 @@
       "correct": true,
       "refused": false,
       "reason": "keyword_coverage=0.86",
-      "route_ms": 1664.53,
-      "scope_tokens": 3147,
+      "route_ms": 3941.85,
+      "scope_tokens": 2197,
       "full_tokens": 4641,
-      "answer": "Based on the provided context, knowledge distillation is a compression technique in which a compact model (the \"student\") is trained to reproduce the behavior of a larger model (the \"teacher\") or an ensemble of models ([2 Knowledge distillation pp. 2-2], [3 DistilBERT: a distilled version of BERT pp. 2-2]). \n\nKey details regarding the distillation process include:\n* **Training Loss:** The student ",
+      "answer": "Based on the provided context, knowledge distillation is a compression technique where a compact model (called the student) is trained to reproduce the behavior of a larger model or an ensemble of models (called the teacher). \n\nKey details about the technique from the text include:\n* **Training Loss:** The student is trained using a distillation loss over the soft target probabilities of the teach",
       "faithfulness": {
-        "claims_total": 4,
-        "claims_supported": 4,
-        "claims_uncited": 0,
-        "claims_judged": 4,
-        "citations_total": 8,
-        "citations_precise": 4,
+        "claims_total": 5,
+        "claims_supported": 5,
+        "claims_uncited": 5,
+        "claims_judged": 5,
+        "citations_total": 0,
+        "citations_precise": 0,
         "citations_unrouted": 0
       }
     },
@@ -1072,16 +1069,16 @@
       "correct": true,
       "refused": false,
       "reason": "span",
-      "route_ms": 2258.71,
+      "route_ms": 5385.3,
       "scope_tokens": 2197,
       "full_tokens": 4641,
-      "answer": "Based on the provided text, BERT-base's predictions for the masked token in the sentence \"I think this is the beginning of a beautiful [MASK]\" comprise two high-probability tokens (`day` and `life`) and a long tail of valid predictions (`future`, `story`, `world`, etc.).\n\n**Citation:** \n[2 Knowledge distillation / 3 DistilBERT: a distilled version of BERT, Page 2]",
+      "answer": "Based on the provided context, BERT-base's predictions for the masked token in \"I think this is the beginning of a beautiful [MASK]\" comprise two high probability tokens (**day** and **life**) and a long tail of valid predictions (**future**, **story**, **world**, etc.).\n\n**Citation:** \n*Section:* Knowledge distillation [2 Knowledge distillation pp. 2-2] / DistilBERT: a distilled version of BERT [",
       "faithfulness": {
         "claims_total": 2,
-        "claims_supported": 2,
+        "claims_supported": 1,
         "claims_uncited": 1,
         "claims_judged": 2,
-        "citations_total": 1,
+        "citations_total": 2,
         "citations_precise": 0,
         "citations_unrouted": 1
       }
@@ -1106,16 +1103,16 @@
       "correct": true,
       "refused": false,
       "reason": "span",
-      "route_ms": 1189.26,
+      "route_ms": 6593.8,
       "scope_tokens": 2197,
       "full_tokens": 4641,
-      "answer": "Based on the provided context, the section that covers the student architecture is **\"3 DistilBERT: a distilled version of BERT\"** (specifically under the subsection \"Student architecture\"), found on page 2 (Section title and page range: *[3 DistilBERT: a distilled version of BERT pp. 2-2]*).",
+      "answer": "Based on the provided context, the section that covers the student architecture is **3 DistilBERT: a distilled version of BERT** (found on page 2).",
       "faithfulness": {
         "claims_total": 1,
         "claims_supported": 1,
-        "claims_uncited": 0,
+        "claims_uncited": 1,
         "claims_judged": 1,
-        "citations_total": 1,
+        "citations_total": 0,
         "citations_precise": 0,
         "citations_unrouted": 0
       }
