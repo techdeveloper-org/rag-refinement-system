@@ -33,6 +33,11 @@ generation `<unset>`, embedder `unset`.
         (`evidence/sprint3/02_real_baseline_dev/dev_pilot_real/`)
       * full dev run on Groq free tier — **blocked**, HTTP 413 at an 8,000 token/minute
         request ceiling (BLOCKERS B5)
+      * real **pilot on Gemini** (n=20, evidence mode, judge ON) — harness proven with a
+        hosted model end to end: recall@3 0.850, recall@1 0.700, correctness 0.550,
+        faithfulness 0.569 judged. n=20 gives CI ±0.2 and the model was a free-tier
+        `gemini-3.5-flash-lite`, so this is a wiring pilot, not the baseline
+        (`evidence/sprint3/02_real_baseline_dev/dev_pilot_gemini/`)
       * offline dev re-run after the metric fixes (n=729) for comparison:
         recall@3 0.750, recall@1 0.623, correctness 0.786, refusal 0.955,
         faithfulness 0.999 (2742/2744)
@@ -65,8 +70,11 @@ provider's real generator), ADR-0017 (faithfulness is a gate; the judge runs onl
 real provider), ADR-0018 (the 19 `tests/saas` findings are false positives, acknowledged
 in the baseline).
 
-**Next 3 actions (the moment a key exists)**
+**Next 3 actions (both free keys are now wired and proven)**
 
+0. Free tiers work for pilots (`python scripts/run_with_env.py --env-file
+   .env.sprint3.gemini -- ...`), but a full dev split is 729 requests / 11.6M tokens and
+   needs a paid endpoint (BLOCKERS B5): Groq Dev Tier ~USD 1, DeepSeek ~USD 0.8.
 1. Paste the key into `.env.sprint3` (local, gitignored by `.env.*`) on the
    `OPENAI_COMPAT_API_KEY=` line, then
    `python scripts/run_with_env.py --check` → exit 0, and

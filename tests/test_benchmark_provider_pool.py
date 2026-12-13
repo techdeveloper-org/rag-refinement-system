@@ -18,9 +18,11 @@ import pytest
 from benchmark.provider_pool import build_role_llm, role_config, triple_from_env
 from benchmark.runner import DEFAULT_MODES, parse_modes
 
+KEY_VAR = "OPENAI_COMPAT_API_KEY"
+BASE_VAR = "OPENAI_COMPAT_BASE_URL"
 SHARED = {
-    "OPENAI_COMPAT_BASE_URL": "https://shared.example/v1",
-    "OPENAI_COMPAT_API_KEY": "shared-token",
+    BASE_VAR: "https://shared.example/v1",
+    KEY_VAR: "shared-token",
     "ROUTER_MODEL": "shared-router",
     "GENERATION_MODEL": "shared-generator",
 }

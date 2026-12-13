@@ -39,7 +39,7 @@ from benchmark.manifest import CorpusManifest, corpus_cache_dir
 from benchmark.metrics import Estimate, mcnemar, proportion
 from benchmark.provider_pool import build_role_llm, role_config, triple_from_env
 from benchmark.questions import QuestionCase, build_cases, foreign_entities_for
-from benchmark.rate_limit import paced_from_env
+from benchmark.rate_limit import paced_from_env, shared_budget_from_env
 from benchmark.split import assign, documents_in
 from benchmark.stages import (
     OFFLINE_PROVIDERS,
@@ -877,14 +877,18 @@ async def run_benchmark(config: RunConfig) -> dict[str, Any]:
         # prompts can live on different free tiers. Every hosted call is paced and
         # retried with real backoff: a 190-section digest blows through an 8k
         # tokens/minute free tier (Sprint 3, first real-model attempt).
-        llm = paced_from_env(build_role_llm("router"))
-        generator = paced_from_env(build_role_llm("generation"))
+        # One budget for every hosted role: on a free tier the router, the generator
+        # and the judge share the same requests-per-minute ceiling, so pacing them
+        # separately (three intervals) is what produced a burst of 429s.
+        budget = shared_budget_from_env()
+        llm = paced_from_env(build_role_llm("router"), budget=budget)
+        generator = paced_from_env(build_role_llm("generation"), budget=budget)
         generator_name = (
             "provider_pool generation "
             f"({role_config('generation').model} @ {role_config('generation').base_url})"
         )
         judge_llm = (
-            paced_from_env(build_role_llm("judge"))
+            paced_from_env(build_role_llm("judge"), budget=budget)
             if should_judge(config.llm_provider or None)
             else None
         )

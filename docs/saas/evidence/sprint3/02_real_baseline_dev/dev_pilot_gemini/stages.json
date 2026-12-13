@@ -1,0 +1,47 @@
+[
+  {
+    "doc_id": "arxiv-attention",
+    "page_count": 15,
+    "scenario": "A",
+    "sections": 22,
+    "toc_success": true,
+    "parse_ms": 3680.3,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-bert",
+    "page_count": 16,
+    "scenario": "B",
+    "sections": 41,
+    "toc_success": true,
+    "parse_ms": 916.1,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-bart",
+    "page_count": 13,
+    "scenario": "A",
+    "sections": 3,
+    "toc_success": true,
+    "parse_ms": 464.5,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-electra",
+    "page_count": 16,
+    "scenario": "A",
+    "sections": 13,
+    "toc_success": true,
+    "parse_ms": 4900.2,
+    "error": null
+  },
+  {
+    "doc_id": "arxiv-longformer",
+    "page_count": 5,
+    "scenario": "A",
+    "sections": 8,
+    "toc_success": true,
+    "parse_ms": 437.9,
+    "error": null
+  }
+]

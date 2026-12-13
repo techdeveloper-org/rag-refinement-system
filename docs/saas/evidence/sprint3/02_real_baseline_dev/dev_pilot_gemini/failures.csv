@@ -1,0 +1,10 @@
+case_id,doc_id,qtype,domain,fallback,recall_at_1,recall_at_3,snippet_hit,correct,refused,reason,question,routed_ids
+arxiv-attention-01,arxiv-attention,factoid,ml,False,True,True,True,False,False,keyword_coverage=0.57,Which section covers hardware schedule trained machine?,sec_015d1ddacd8fa|sec_0134852eae69d|sec_016cbcb090d78
+arxiv-attention-04,arxiv-attention,factoid,ml,False,True,True,True,False,False,keyword_coverage=0.29,Find information about hyperparameters throughout described training.,sec_0134852eae69d|sec_016cbcb090d78|sec_01729034086bd
+arxiv-bert-01,arxiv-bert,factoid,ml,False,False,False,False,False,False,keyword_coverage=0.29,Which section covers experiments pretraing pre-train sequence?,sec_0138774bfb68b|sec_011476a3c9df4|sec_0256598a6b5af
+arxiv-bert-02,arxiv-bert,factoid,ml,False,False,False,False,False,False,keyword_coverage=0.43,semantically classifi- determine questions?,sec_034877c06168f|sec_019733213c441|sec_035e32f9fa899
+arxiv-bert-04,arxiv-bert,factoid,ml,False,True,True,True,False,False,keyword_coverage=0.29,pre-training fine-tuning procedures unlabeled?,sec_0066ce9c19fdb|sec_008317fe0f98d|sec_0079e1272e75b
+arxiv-bart-04,arxiv-bart,factoid,ml,False,True,True,True,False,True,refused_answerable,Which section covers estimate theorem value diam?,sec_00205c7af591b
+arxiv-electra-01,arxiv-electra,definition,ml,False,True,True,True,False,False,keyword_coverage=0.57,Which section covers frobenius matrices columns respec-?,sec_0085d17880655|sec_00728b9961cbe
+arxiv-electra-02,arxiv-electra,factoid,ml,False,True,True,True,False,False,keyword_coverage=0.50,d-quasi-optimizable respectively satisfies condition?,sec_0052ae3421c47|sec_003786d2a8eff|sec_0046a3ecfbc6f
+arxiv-electra-03,arxiv-electra,factoid,ml,False,False,False,True,False,False,keyword_coverage=0.29,Which section covers f-evaluations algorithm denote number?,sec_006deeb868d07|sec_00728b9961cbe

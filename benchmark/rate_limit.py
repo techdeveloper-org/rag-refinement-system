@@ -30,6 +30,7 @@ __all__ = [
     "MIN_INTERVAL_ENV",
     "MAX_RETRIES_ENV",
     "PacedLLM",
+    "RateBudget",
     "is_retryable",
     "paced_from_env",
 ]
@@ -76,6 +77,46 @@ def is_retryable(exc: BaseException) -> bool:
     return "rate limit" in message or "too many requests" in message
 
 
+class RateBudget:
+    """A request budget shared by several wrappers (per endpoint/key).
+
+    Pacing per wrapper is not enough when the router, the generator and the judge all
+    talk to the same free tier: three independent budgets let three calls leave in the
+    same second and blow the requests-per-minute ceiling. One budget object is shared by
+    every wrapper on that endpoint, so the interval applies to their combined traffic.
+    """
+
+    def __init__(self, min_interval_s: float) -> None:
+        """Initialize the budget.
+
+        Args:
+            min_interval_s: Minimum seconds between any two calls sharing the budget.
+        """
+        self.min_interval_s = max(0.0, min_interval_s)
+        self.interval = self.min_interval_s
+        self._next_allowed = 0.0
+        self._lock: Any = None
+
+    async def pace(self, clock: Any, sleep: Any) -> None:
+        """Wait for this budget's next slot and reserve the one after it.
+
+        Args:
+            clock: Monotonic clock.
+            sleep: Async sleep function.
+        """
+        if self.min_interval_s <= 0:
+            return
+        if self._lock is None:
+            self._lock = asyncio.Lock()
+        async with self._lock:
+            now = clock()
+            wait = self._next_allowed - now
+            if wait > 0:
+                await sleep(wait)
+                now = clock()
+            self._next_allowed = max(now, self._next_allowed) + self.min_interval_s
+
+
 class PacedLLM:
     """Wrap a router/generator with pacing and retry-with-backoff.
 
@@ -94,6 +135,7 @@ class PacedLLM:
         sleep: Any = asyncio.sleep,
         clock: Any = time.monotonic,
         jitter: Any = random.random,
+        budget: RateBudget | None = None,
     ) -> None:
         """Initialize the wrapper.
 
@@ -106,6 +148,8 @@ class PacedLLM:
             sleep: Async sleep function (injectable for tests).
             clock: Monotonic clock (injectable for tests).
             jitter: 0..1 random source (injectable for tests).
+            budget: Shared :class:`RateBudget` (one endpoint, several roles). When
+                given, it replaces this wrapper's private pacing slot.
         """
         self.inner = inner
         self.min_interval_s = max(0.0, min_interval_s)
@@ -117,11 +161,15 @@ class PacedLLM:
         self._jitter = jitter
         self._next_allowed = 0.0
         self._lock = asyncio.Lock()
+        self._budget = budget
         self.calls = 0
         self.retries = 0
 
     async def _pace(self) -> None:
         """Wait until the next call is allowed, then reserve the following slot."""
+        if self._budget is not None:
+            await self._budget.pace(self._clock, self._sleep)
+            return
         if self.min_interval_s <= 0:
             return
         async with self._lock:
@@ -212,3 +260,12 @@ def paced_from_env(inner: Any, **overrides: Any) -> PacedLLM:
     }
     options.update(overrides)
     return PacedLLM(inner, **options)
+
+
+def shared_budget_from_env() -> RateBudget:
+    """Build one budget for every role that talks to the same endpoint.
+
+    Returns:
+        A :class:`RateBudget` using ``BENCHMARK_MIN_INTERVAL_S``.
+    """
+    return RateBudget(_env_float(MIN_INTERVAL_ENV, 0.0))

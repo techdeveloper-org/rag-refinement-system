@@ -11,7 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from benchmark.rate_limit import PacedLLM, is_retryable, paced_from_env
+from benchmark.rate_limit import PacedLLM, RateBudget, is_retryable, paced_from_env
 
 
 class _Flaky:
@@ -32,7 +32,7 @@ class _Flaky:
         return self.reply
 
 
-class _RateLimit(Exception):
+class _RateLimitError(Exception):
     """A 429-shaped error, as the provider adapter raises it."""
 
     status = 429
@@ -65,7 +65,7 @@ async def test_retries_a_rate_limit_then_succeeds() -> None:
     """A transient 429 must not abort the run."""
     clock = _Clock()
     wrapper = PacedLLM(
-        _Flaky(2, _RateLimit("429")),
+        _Flaky(2, _RateLimitError("429")),
         max_attempts=5,
         base_delay_s=2.0,
         sleep=clock.sleep,
@@ -82,14 +82,14 @@ async def test_gives_up_after_max_attempts() -> None:
     """Persistent throttling raises instead of recording a fake answer."""
     clock = _Clock()
     wrapper = PacedLLM(
-        _Flaky(99, _RateLimit("429")),
+        _Flaky(99, _RateLimitError("429")),
         max_attempts=3,
         base_delay_s=1.0,
         sleep=clock.sleep,
         clock=clock,
         jitter=lambda: 0.0,
     )
-    with pytest.raises(_RateLimit):
+    with pytest.raises(_RateLimitError):
         await wrapper.complete("sys", [{"role": "user", "content": "q"}])
     assert wrapper.calls == 3
 
@@ -113,7 +113,7 @@ async def test_auth_errors_are_not_retried() -> None:
 async def test_pacing_spaces_calls_by_the_minimum_interval() -> None:
     """Two back-to-back calls are separated by the configured interval."""
     clock = _Clock()
-    inner = _Flaky(0, _RateLimit("never"))
+    inner = _Flaky(0, _RateLimitError("never"))
     wrapper = PacedLLM(inner, min_interval_s=7.0, sleep=clock.sleep, clock=clock)
     await wrapper.complete("sys", [{"role": "user", "content": "a"}])
     first = clock.now
@@ -132,7 +132,7 @@ async def test_backoff_grows_exponentially_and_is_capped() -> None:
         await clock.sleep(seconds)
 
     wrapper = PacedLLM(
-        _Flaky(99, _RateLimit("429")),
+        _Flaky(99, _RateLimitError("429")),
         max_attempts=5,
         base_delay_s=2.0,
         max_delay_s=5.0,
@@ -140,7 +140,7 @@ async def test_backoff_grows_exponentially_and_is_capped() -> None:
         clock=clock,
         jitter=lambda: 1.0,
     )
-    with pytest.raises(_RateLimit):
+    with pytest.raises(_RateLimitError):
         await wrapper.complete("sys", [{"role": "user", "content": "q"}])
     assert delays == [2.0, 4.0, 5.0, 5.0]
 
@@ -156,7 +156,7 @@ async def test_stream_answer_retries_the_whole_answer() -> None:
         async def stream_answer(self, query: str, sections: list[Any]) -> Any:
             self.attempts += 1
             if self.attempts == 1:
-                raise _RateLimit("429")
+                raise _RateLimitError("429")
             for fragment in ("he", "llo"):
                 yield fragment
 
@@ -169,15 +169,36 @@ async def test_stream_answer_retries_the_whole_answer() -> None:
 
 def test_retryable_classification() -> None:
     """Only throttling/transient failures are retried."""
-    assert is_retryable(_RateLimit("429")) is True
+    assert is_retryable(_RateLimitError("429")) is True
     assert is_retryable(_AuthError("401")) is False
     assert is_retryable(Exception("rate limit exceeded")) is True
+
+
+@pytest.mark.asyncio
+async def test_a_shared_budget_paces_several_roles_together() -> None:
+    """Router, generator and judge on one key must share one interval.
+
+    Pacing each wrapper separately let three calls leave in the same second, which is
+    what tripped the free tier's requests-per-minute limit during the Gemini pilot.
+    """
+    clock = _Clock()
+    budget = RateBudget(4.0)
+    router = PacedLLM(
+        _Flaky(0, _RateLimitError("never")), budget=budget, sleep=clock.sleep, clock=clock
+    )
+    generator = PacedLLM(
+        _Flaky(0, _RateLimitError("never")), budget=budget, sleep=clock.sleep, clock=clock
+    )
+    await router.complete("sys", [{"role": "user", "content": "a"}])
+    first = clock.now
+    await generator.complete("sys", [{"role": "user", "content": "b"}])
+    assert clock.now - first >= 4.0
 
 
 def test_paced_from_env_reads_the_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     """Pacing and retry budget come from the environment file."""
     monkeypatch.setenv("BENCHMARK_MIN_INTERVAL_S", "8")
     monkeypatch.setenv("BENCHMARK_MAX_RETRIES", "4")
-    wrapper = paced_from_env(_Flaky(0, _RateLimit("x")))
+    wrapper = paced_from_env(_Flaky(0, _RateLimitError("x")))
     assert wrapper.min_interval_s == 8.0
     assert wrapper.max_attempts == 4

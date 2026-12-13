@@ -78,6 +78,26 @@ SMOKE_PASSAGE = (
 )
 
 
+def normalize_model_id(model: str) -> str:
+    """Return a model id that can be compared across provider naming conventions.
+
+    Gemini's OpenAI-compatible endpoint lists ids as ``models/gemini-2.5-flash`` but
+    rejects that exact string in a chat request (404); it expects ``gemini-2.5-flash``.
+    Comparing the ids without the ``models/`` prefix accepts either form while still
+    refusing a model the endpoint never listed.
+
+    Args:
+        model: A model id from the environment or from ``GET /models``.
+
+    Returns:
+        The id without a leading ``models/`` prefix, lower-cased and stripped.
+    """
+    cleaned = model.strip()
+    if cleaned.lower().startswith("models/"):
+        cleaned = cleaned[len("models/") :]
+    return cleaned.lower()
+
+
 def _require(name: str) -> str:
     """Return an environment variable or exit BLOCKED (exit code 2).
 
@@ -338,11 +358,12 @@ async def main(dry_run: bool = False) -> int:
 
     ids = await _list_models(base_url, api_key)
     print(f"{base_url}/models → {ids}")
+    normalized_ids = {normalize_model_id(model_id) for model_id in ids}
     for label, model in (("ROUTER_MODEL", router_model), ("GENERATION_MODEL", generation_model)):
         if not model:
             print(f"SWITCH IT: set {label} to one of {ids}", file=sys.stderr)
             return 1
-        if model not in ids:
+        if normalize_model_id(model) not in normalized_ids:
             print(
                 f"SWITCH IT: {label}={model} is not listed by the endpoint {ids}",
                 file=sys.stderr,
