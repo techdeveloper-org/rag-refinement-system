@@ -11,7 +11,10 @@ file this time; it is not there. No pass was started (rule 7), so **no Sprint-5 
 exists** and **no gate is decided**. Details: `evidence/sprint5/00_preflight/REPORT.md`,
 `BLOCKERS.md` B8.
 
-**Branch:** `main` (Sprint 4 ended at `9887f13`).
+**Branch:** `main` (Sprint 4 ended at `9887f13`; this sprint's commit is `9178360`).
+
+The decision document for this sprint is `docs/saas/SPRINT5_REPORT.md` (no gate number
+exists, because no pass ran).
 
 ## Step state
 
