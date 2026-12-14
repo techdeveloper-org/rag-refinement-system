@@ -263,3 +263,61 @@ missing step is implemented (or specified) and runs with one command on a fresh 
 **Fix for the owner**: a paid key (DeepSeek ~USD 0.4/dev pass, or Groq Dev Tier) removes
 the rate ceiling and the daily request cap, which is the only thing standing between this
 sprint and a full 731-case dev pass per iteration.
+
+---
+
+## B8 — Sprint 5 Step 0: the env key is still free tier, so no real dev pass could run
+
+**Attempted**
+
+1. Read the variable names from the source (`backend/app/settings.py`, `.env.example`):
+   `OPENAI_COMPAT_API_KEY`, `OPENAI_COMPAT_BASE_URL`, `ROUTER_MODEL`, `GENERATION_MODEL`,
+   `FAITHFULNESS_JUDGE*`, `EMBEDDING_PROVIDER`.
+2. Checked every env file present (`.env`, `.env.sprint3`, `.env.sprint3.gemini`,
+   `.env.sprint4.gemini`) with `python scripts/run_with_env.py --env-file <f> --check`:
+   all four required names are set in the three sprint files; the shell environment has
+   none of them. The two `.gemini` files carry the **same** key hash as Sprint 4.
+3. Ran the smoke test against both endpoints (one Gemini key, one Groq key).
+
+**Exact output**
+
+```
+$ python scripts/run_with_env.py --env-file .env.sprint4.gemini -- python scripts/provider_smoke.py
+openai.RateLimitError: Error code: 429 … Quota exceeded for metric:
+generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500,
+model: gemini-3.5-flash-lite … Generate content requests per day limit exceeded on Free Tier.
+EXIT=1
+
+$ python scripts/run_with_env.py --env-file .env.sprint3 -- python scripts/provider_smoke.py
+routing call    → {"ranked_sections": [{"section_id": "002", …}]}
+generation call → "The bank's policy requires that interest-rate-risk limits …"
+EXIT=0
+```
+
+**Why that is still blocked** (measured in `docs/saas/evidence/sprint5/00_preflight/`)
+
+* A dev pass needs **794 router + 729 generation + 334 judge** requests and
+  2,147,179 + 5,053,054 input tokens (`pass_budget.txt`).
+* Gemini free tier: **500 requests/day/model** (`endpoint_limits.txt`), and the
+  `gemini-3.5-flash-lite` bucket was already exhausted when this sprint started.
+* Groq free tier: **1,000 requests/day and 8,000 tokens/minute** (response headers). The
+  requests fit, the token ceiling does not: ≥ 15 hours of continuous pacing per pass.
+
+**What was done instead**
+
+* Step 0 evidence, the preflight table and the cost log are written; **no pass was
+  started**, per rule 7.
+* The two code changes that make the next attempt survivable are implemented and tested
+  (ADR-0025): a per-case JSONL journal with `--resume`, and `--max-requests`, which
+  refuses to start a pass whose request count exceeds the cap. Verified end to end with
+  the real CLI on offline cases (resumed 1 of 2 cases, journal kept `route_confidence`).
+* `scripts/pass_budget.py` turns the preflight into one command, so the request/token
+  count is a measurement rather than an estimate typed into a doc.
+
+**Fix for the owner**: paste a paid key into `.env.sprint5` (`.gitignored`) —
+`OPENAI_COMPAT_BASE_URL`, `OPENAI_COMPAT_API_KEY`, `ROUTER_MODEL`, `GENERATION_MODEL`,
+`FAITHFULNESS_JUDGE_MODEL`, plus `FAITHFULNESS_JUDGE_SAMPLE=0.3`. A paid Gemini key
+removes the daily cap; Groq Dev Tier removes the token ceiling. Then:
+`python scripts/run_with_env.py --env-file .env.sprint5 -- python -m benchmark.runner
+--split dev --modes evidence --out docs/saas/evidence/sprint5/02_real_baseline_dev`.
+No further code change is needed.

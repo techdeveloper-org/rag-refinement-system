@@ -1,0 +1,68 @@
+env: .env.sprint4.gemini loaded into this process
+  LLM_PROVIDER                 set (len 13)
+  OPENAI_COMPAT_BASE_URL       set (len 55)
+  OPENAI_COMPAT_API_KEY        set (len 53)
+  ROUTER_MODEL                 set (len 21)
+  GENERATION_MODEL             set (len 24)
+  FAITHFULNESS_JUDGE           set (len 1)
+  FAITHFULNESS_JUDGE_MODEL     set (len 24)
+  EMBEDDING_PROVIDER           set (len 7)
+  GENERATION_MAX_TOKENS        UNSET (paste it in the env file)
+  ROUTER_MAX_TOKENS            UNSET (paste it in the env file)
+run: python scripts/provider_smoke.py
+openai-compatible call failed (RateLimitError), retrying in 0.57s
+openai-compatible call failed (RateLimitError), retrying in 0.98s
+provider triple (must be printed at the top of every report)
+  router_model:     gemini-3.5-flash-lite
+  generation_model: gemini-flash-lite-latest
+  embedder:         offline
+  base_url:         https://generativelanguage.googleapis.com/v1beta/openai
+
+https://generativelanguage.googleapis.com/v1beta/openai/models → ['models/antigravity-preview-05-2026', 'models/antigravity-preview-09-2026', 'models/antigravity-preview-latest', 'models/aqa', 'models/deep-research-max-preview-04-2026', 'models/deep-research-preview-04-2026', 'models/gemini-2.5-computer-use-preview-10-2025', 'models/gemini-2.5-flash', 'models/gemini-2.5-flash-image', 'models/gemini-2.5-flash-lite', 'models/gemini-2.5-flash-native-audio-latest', 'models/gemini-2.5-flash-native-audio-preview-09-2025', 'models/gemini-2.5-flash-native-audio-preview-12-2025', 'models/gemini-2.5-flash-preview-tts', 'models/gemini-2.5-pro', 'models/gemini-2.5-pro-preview-tts', 'models/gemini-3-flash-preview', 'models/gemini-3-pro-image', 'models/gemini-3-pro-image-preview', 'models/gemini-3.1-flash-image', 'models/gemini-3.1-flash-image-preview', 'models/gemini-3.1-flash-lite', 'models/gemini-3.1-flash-lite-image', 'models/gemini-3.1-flash-lite-preview', 'models/gemini-3.1-flash-live-preview', 'models/gemini-3.1-flash-tts-preview', 'models/gemini-3.1-pro-preview', 'models/gemini-3.1-pro-preview-customtools', 'models/gemini-3.5-flash', 'models/gemini-3.5-flash-lite', 'models/gemini-3.5-live-translate-preview', 'models/gemini-3.5-transcribe', 'models/gemini-3.5-transcribe-live', 'models/gemini-3.6-flash', 'models/gemini-3.7-flash', 'models/gemini-3.8-flash', 'models/gemini-3.8-flash-lite-tts', 'models/gemini-3.8-flash-tts', 'models/gemini-3.8-live', 'models/gemini-3.8-live-extended-thinking', 'models/gemini-4-argon', 'models/gemini-4-carbon', 'models/gemini-4-hydrogen', 'models/gemini-4-live', 'models/gemini-4-live-translate', 'models/gemini-4-neon', 'models/gemini-decision-1', 'models/gemini-embedding-001', 'models/gemini-embedding-2', 'models/gemini-embedding-2-preview', 'models/gemini-flash-latest', 'models/gemini-flash-lite-latest', 'models/gemini-nano-banana-2.1', 'models/gemini-nano-banana-3', 'models/gemini-omni-1.1-flash', 'models/gemini-omni-1.2-flash', 'models/gemini-omni-flash-preview', 'models/gemini-pro-latest', 'models/gemini-robotics-er-2-preview', 'models/gemini-robotics-er-2-streaming-preview', 'models/gemini-transcribe-1', 'models/gemini-transcribe-live-1', 'models/gemma-4-26b-a4b-it', 'models/gemma-4-31b-it', 'models/genie-4', 'models/lyria-3-clip-preview', 'models/lyria-3-pro-preview', 'models/lyria-3.5', 'models/lyria-realtime-exp', 'models/nano-banana-pro-preview']
+embeddings: True (HTTP 200, dimension=3072) via model models/gemini-embedding-001
+Traceback (most recent call last):
+  File "C:\Users\techd\Documents\workspace-spring-tool-suite-4-4.27.0-new\rag-refinement-system\backend\app\providers\openai_compat.py", line 165, in complete_with_usage
+    response = await client.chat.completions.create(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "C:\Lib\site-packages\openai\resources\chat\completions\completions.py", line 2585, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+    ...<48 lines>...
+    )
+    ^
+  File "C:\Lib\site-packages\openai\_base_client.py", line 1794, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Lib\site-packages\openai\_base_client.py", line 1594, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.RateLimitError: Error code: 429 - [{'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 3h5m54.482285814s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.5-flash-lite', 'location': 'global'}, 'quotaValue': '500'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '11154s'}]}}]
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\techd\Documents\workspace-spring-tool-suite-4-4.27.0-new\rag-refinement-system\scripts\provider_smoke.py", line 429, in <module>
+    raise SystemExit(asyncio.run(main(args.dry_run)))
+                     ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\asyncio\runners.py", line 196, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "C:\Python313\Lib\asyncio\runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Python313\Lib\asyncio\base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\techd\Documents\workspace-spring-tool-suite-4-4.27.0-new\rag-refinement-system\scripts\provider_smoke.py", line 385, in main
+    routing = await _routing_call(router_model, base_url, api_key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\techd\Documents\workspace-spring-tool-suite-4-4.27.0-new\rag-refinement-system\scripts\provider_smoke.py", line 226, in _routing_call
+    reply = await llm.complete_with_usage(system, messages)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\techd\Documents\workspace-spring-tool-suite-4-4.27.0-new\rag-refinement-system\backend\app\providers\openai_compat.py", line 198, in complete_with_usage
+    raise ProviderError(
+    ...<4 lines>...
+    ) from exc
+backend.app.providers.base.ProviderError: openai-compatible provider call failed: RateLimitError

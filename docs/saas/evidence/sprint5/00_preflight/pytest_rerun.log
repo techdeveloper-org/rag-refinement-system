@@ -1,0 +1,39 @@
+.............F.......................................................... [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 22%]
+........................................................................ [ 30%]
+........................................................................ [ 37%]
+........................................................................ [ 45%]
+........................................................................ [ 53%]
+........................................................................ [ 60%]
+........................................................................ [ 68%]
+........................................................................ [ 75%]
+................................................s....................... [ 83%]
+........................................................................ [ 91%]
+........................................................................ [ 98%]
+.............                                                            [100%]
+================================== FAILURES ===================================
+_______________ TestApiKeys.test_plaintext_key_is_never_listed ________________
+
+self = <test_accounts.TestApiKeys object at 0x0000011265255810>
+client = <starlette.testclient.TestClient object at 0x00000112680B2BE0>
+auth_headers = {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c3JfZTE0NjAzZDczZDRmNGVlMmJhZDMiLCJ0ZW5hbnR...Jpc3MiOiJodHRwczovL2lzc3Vlci50ZXN0IiwiYXVkIjoicmFnLXJlZmluZW1lbnQtYXBpIn0.tvJPurptlfAA-dQ8RH5GGWn8pGbzIBbNUzJzGyqsBnk'}
+
+    def test_plaintext_key_is_never_listed(
+        self, client: TestClient, auth_headers: dict[str, str]
+    ) -> None:
+        created = client.post(
+            "/v1/api-keys", json={"name": "once"}, headers=auth_headers
+        ).json()
+        listed = client.get("/v1/api-keys", headers=auth_headers).text
+>       assert created["api_key"].split("_")[-1] not in listed
+E       assert 'w' not in '[{"key_id":...d_at":null}]'
+E         
+E         'w' is contained here:
+E           oute","answer","documents"],"active":true,"created_at":"2026-12-14T04:47:32","last_used_at":null,"revoked_at":null}]
+E         ?           +
+
+tests\saas\test_accounts.py:218: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/saas/test_accounts.py::TestApiKeys::test_plaintext_key_is_never_listed
+EXIT=1

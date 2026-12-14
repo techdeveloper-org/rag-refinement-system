@@ -1,0 +1,4 @@
+preparing 1 document(s) for split=dev …
+  arxiv-attention: 15p scenario=A sections=22 
+running 1 case(s) in mode(s) evidence — at least 2 model request(s)
+refusing to start: 2 model request(s) needed but --max-requests is 1. A pass that cannot finish wastes quota (rule 7); resume it in a second attempt or raise the cap deliberately.

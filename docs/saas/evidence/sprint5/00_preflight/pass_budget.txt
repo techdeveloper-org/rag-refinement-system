@@ -1,0 +1,16 @@
+pass budget — split=dev
+
+  documents / cases           729 cases (551 answerable, 178 unanswerable)
+  hierarchy stages used by     65 case(s)
+  router requests (minimum)    794
+  generation requests          729
+  judge requests (sampled)     334 (219 answers x 1.53 claims)
+  router input tokens          2,147,179
+  generation input tokens      5,053,054 (avg scope 6,931 tokens/case)
+
+  role          requests   vs the endpoint's limit
+  router             794   CANNOT FINISH (794 > 500/day)
+  generation         729   CANNOT FINISH (729 > 500/day)
+  judge              334   fits (500/day, one model)
+
+  verdict: CANNOT FINISH

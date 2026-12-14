@@ -34,6 +34,12 @@ from pathlib import Path
 from typing import Any
 
 from benchmark.faithfulness import claim_passages, measure_faithfulness
+from benchmark.journal import (
+    JOURNAL_NAME,
+    append_journal,
+    journal_key,
+    load_journal,
+)
 from benchmark.judge import in_judge_sample, judge_claims, judge_sample_fraction, should_judge
 from benchmark.manifest import CorpusManifest, corpus_cache_dir
 from benchmark.metrics import Estimate, mcnemar, proportion
@@ -213,6 +219,41 @@ class RunConfig:
     max_sections: int = 3
     modes: tuple[str, ...] = DEFAULT_MODES
     confidence_mode: str = "relative"
+    resume: bool = False
+    """Continue a run from ``<out>/cases.jsonl`` instead of starting over."""
+    max_requests: int | None = None
+    """Refuse to start when the pass needs more model requests than this (rule 7)."""
+
+
+def estimate_requests(
+    cases: list[QuestionCase],
+    modes: tuple[str, ...],
+    done: dict[str, dict[str, Any]] | None = None,
+) -> int:
+    """Return the minimum model requests a pass will spend (rule 7).
+
+    One routing call and one generation call per case per mode. Hierarchy stages add
+    router calls on documents larger than the prompt budget, and the faithfulness judge
+    adds one call per judged claim; both are reported separately by
+    ``scripts/pass_budget.py``, which measures them from the corpus. The minimum is the
+    right number for a hard guard: it must never let a pass start that cannot finish.
+
+    Args:
+        cases: The question set for this run.
+        modes: Routing modes being measured.
+        done: Previously journaled ``key -> record``, skipped by ``--resume``.
+
+    Returns:
+        Minimum request count.
+    """
+    finished = done or {}
+    pending = sum(
+        1
+        for case in cases
+        for mode in modes
+        if journal_key(case.case_id, mode) not in finished
+    )
+    return pending * 2
 
 
 def _resolve_documents(
@@ -255,6 +296,8 @@ async def _route_all(
     judge_llm: Any | None = None,
     generator: Any | None = None,
     judge_fraction: float = 1.0,
+    journal_path: Path | None = None,
+    done: dict[str, dict[str, Any]] | None = None,
 ) -> list[CaseOutcome]:
     """Route, retrieve and answer every case, returning measured outcomes.
 
@@ -272,9 +315,20 @@ async def _route_all(
             so one pacing budget covers the whole run.
         judge_fraction: Fraction of answers whose claims go to the judge
             (``FAITHFULNESS_JUDGE_SAMPLE``); 1.0 judges every answer.
+        journal_path: When set, every finished case is appended here immediately, so a
+            run killed by a quota cap keeps the cases it already paid for.
+        done: ``journal key -> record`` for cases an earlier attempt finished; those
+            are restored from disk instead of being requested again.
     """
+    done_records = done or {}
+    recovered = 0
     outcomes: list[CaseOutcome] = []
     for index, case in enumerate(cases, start=1):
+        previous = done_records.get(journal_key(case.case_id, mode))
+        if previous is not None:
+            outcomes.append(CaseOutcome.from_dict(previous))
+            recovered += 1
+            continue
         stage = stages[case.doc_id]
         if not stage.toc:
             continue
@@ -367,8 +421,16 @@ async def _route_all(
                 ),
             )
         )
+        if journal_path is not None:
+            record = outcomes[-1].to_dict()
+            # The report truncates stored answers; the journal must not, or a resumed
+            # run would publish a truncated answer as if it were the model's output.
+            record["answer"] = outcomes[-1].answer
+            append_journal(journal_path, record)
         if index % 25 == 0:
             print(f"  … {index}/{len(cases)} cases", flush=True)
+    if recovered:
+        print(f"  resumed: {recovered}/{len(cases)} case(s) restored from journal", flush=True)
     return outcomes
 
 
@@ -913,7 +975,46 @@ async def run_benchmark(config: RunConfig) -> dict[str, Any]:
     cases = _load_or_build_cases(stages, manifest, cache_dir, config.per_doc)
     case_by_doc = {doc_id for doc_id, _ in selected}
     cases = [case for case in cases if case.doc_id in case_by_doc]
-    print(f"running {len(cases)} case(s) …", flush=True)
+
+    # Journal: every finished case reaches disk before the next request, so an
+    # interruption (a free tier's daily cap is the usual one) never loses paid work.
+    config.out.mkdir(parents=True, exist_ok=True)
+    journal_path = config.out / JOURNAL_NAME
+    done: dict[str, dict[str, Any]] = {}
+    if config.resume:
+        done, bad_lines = load_journal(journal_path)
+        if not done:
+            raise SystemExit(
+                f"--resume: {journal_path} holds no finished case; run without "
+                "--resume to start a fresh pass"
+            )
+        print(
+            f"resume: {len(done)} finished case(s) in {journal_path.name}"
+            + (f" ({bad_lines} unreadable line(s) skipped)" if bad_lines else ""),
+            flush=True,
+        )
+    elif journal_path.exists():
+        # Appending a second pass onto the first would silently mix two code versions
+        # (and two providers) into one report, so a fresh pass archives the old journal
+        # instead of overwriting it: a paid attempt is never destroyed by a rerun.
+        archived = journal_path.with_name(
+            f"{JOURNAL_NAME}.{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}.bak"
+        )
+        journal_path.replace(archived)
+        print(f"fresh pass: earlier journal archived to {archived.name}", flush=True)
+
+    planned = estimate_requests(cases, config.modes, done)
+    print(
+        f"running {len(cases)} case(s) in mode(s) {','.join(config.modes)} "
+        f"— at least {planned} model request(s)",
+        flush=True,
+    )
+    if config.max_requests is not None and planned > config.max_requests:
+        raise SystemExit(
+            f"refusing to start: {planned} model request(s) needed but --max-requests "
+            f"is {config.max_requests}. A pass that cannot finish wastes quota "
+            "(rule 7); resume it in a second attempt or raise the cap deliberately."
+        )
 
     resolved_provider = resolve_llm_provider(config.llm_provider or None)
     hosted = resolved_provider not in OFFLINE_PROVIDERS
@@ -956,7 +1057,17 @@ async def run_benchmark(config: RunConfig) -> dict[str, Any]:
     for mode in config.modes:
         print(f"  mode={mode}", flush=True)
         per_mode[mode] = await _route_all(
-            stages, cases, domains, llm, config, mode, judge_llm, generator, judge_fraction
+            stages,
+            cases,
+            domains,
+            llm,
+            config,
+            mode,
+            judge_llm,
+            generator,
+            judge_fraction,
+            journal_path=journal_path,
+            done=done,
         )
     primary_mode = "evidence" if "evidence" in per_mode else config.modes[0]
     outcomes = per_mode[primary_mode]
@@ -1039,6 +1150,23 @@ def main(argv: list[str] | None = None) -> int:
         help="offline router calibration (A/B switch)",
     )
     parser.add_argument("--strict", action="store_true", help="exit 1 when a gate fails")
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help=(
+            "continue the pass in --out from its cases.jsonl, skipping every case that "
+            "already finished (an interrupted run keeps its paid work)"
+        ),
+    )
+    parser.add_argument(
+        "--max-requests",
+        type=int,
+        default=None,
+        help=(
+            "refuse to start when the pass needs more model requests than this; "
+            "see scripts/pass_budget.py for the measured count (rule 7)"
+        ),
+    )
     args = parser.parse_args(argv)
     stamp = datetime.now(UTC).strftime("%Y-%m-%d")
     out = args.out or Path("docs/saas/evidence/benchmark") / stamp
@@ -1056,6 +1184,8 @@ def main(argv: list[str] | None = None) -> int:
         limit=args.limit,
         per_doc=args.per_doc,
         confidence_mode=args.confidence_mode,
+        resume=args.resume,
+        max_requests=args.max_requests,
     )
     result = asyncio.run(run_benchmark(config))
     failed = [gate for gate in result["gates"] if gate["verdict"] == "FAIL"]

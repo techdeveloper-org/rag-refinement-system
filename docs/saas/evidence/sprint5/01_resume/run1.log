@@ -1,0 +1,16 @@
+preparing 1 document(s) for split=dev …
+  arxiv-attention: 15p scenario=A sections=22 
+running 1 case(s) in mode(s) evidence — at least 2 model request(s)
+  answer generator: ExtractiveGenerationLLM (offline, deterministic)
+  mode=evidence
+
+=== gates ===
+  toc_success            >= 0.95    1.000 (1/1) [0.206, 1.000]         PASS
+  recall_at_3            >= 0.85    1.000 (1/1) [0.206, 1.000]         PASS
+  recall_at_1            >= 0.65    1.000 (1/1) [0.206, 1.000]         PASS
+  fallback_rate          <= 0.20    0.000 (0/1) [0.000, 0.793]         PASS
+  answer_correctness     >= 0.80    1.000 (1/1) [0.206, 1.000]         PASS
+  refusal_rate           >= 0.85    not measured                       N/A
+  faithfulness           >= 0.90    1.000 (6/6) [0.610, 1.000]         PASS
+
+report: C:\Users\techd\AppData\Local\Temp\s5resume\report.md

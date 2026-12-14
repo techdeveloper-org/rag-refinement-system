@@ -452,3 +452,53 @@ real-model measurement is a single re-run away.
 Evidence: `ingestion/tests/test_toc_split.py`,
 `docs/saas/evidence/sprint4/04a_toc_split/REPORT.md`
 Date: 2026-02-14 / Accepted
+
+---
+
+## ADR-0025 — A correlated benchmark case is journaled, and a pass that cannot finish refuses to start
+
+ARCHITECTURE DECISION: real-model benchmark execution
+Chosen: every finished case is appended to `<out>/cases.jsonl` and fsynced *before* the
+next request; `--resume <out>` restores those cases from disk instead of re-requesting
+them; the run computes its minimum request count up front and refuses to start when
+`--max-requests` is lower than that count.
+Why: quota, not code, is what ended Sprint 4 — four dev passes died on a 500-request/day
+free tier and each one discarded the cases it had already paid for, which is why the
+sprint produced a NO-GO instead of a measurement. A case is a non-replayable asset:
+resuming it costs nothing, recomputing it costs a request that the next attempt needs.
+The guard is the other half of the same rule: a pass whose request count exceeds the
+endpoint's daily cap cannot finish, so starting it converts quota into no evidence.
+Alternatives Considered: write results only at the end — rejected, it is the failure that
+already happened four times; retry the whole run on a fresh day — rejected after the
+first two attempts, because it cannot survive a mid-run cap either; store partial state in
+SQLite — rejected as a new dependency for one file of append-only JSON; size the pass only
+in documentation — rejected, prose does not stop a command, an exit code does.
+Evidence: `benchmark/journal.py`, `tests/test_benchmark_resume.py`,
+`scripts/pass_budget.py`, `tests/test_pass_budget.py`,
+`docs/saas/evidence/sprint5/00_preflight/pass_budget.txt`
+Date: 2026-12-14 / Accepted
+
+## ADR-0026 — Sprint 5 stops at Step 0: the env key is still on a free tier
+
+ARCHITECTURE DECISION: sprint scope
+Chosen: do not start a real-model dev pass this sprint; write `BLOCKED: no key with enough
+quota`, keep the two code changes that make the next attempt survivable (ADR-0025), and
+leave Steps 2–8 unrun.
+Why: `pass_budget.txt` measures 794 router + 729 generation requests against a measured
+cap of 500/day/model on both Gemini keys; the Groq key has 1,000 requests/day but 8,000
+tokens/minute, and the pass needs 2.15 M + 5.05 M input tokens (≥ 15 h of pacing). Rule 7
+says never start a pass that cannot finish, and a partial pass is not a baseline. The
+owner's expectation that a paid key would be present is the plan's assumption, not a
+measurement; the files contain the same free-tier keys as Sprint 4.
+Alternatives Considered: run a reduced pass (e.g. 200 cases) and label it — rejected, it
+would be a second pilot with a ±0.07 CI and could not decide any gate, which is exactly
+what wasted quota in Sprints 3 and 4; pool roles across sibling Gemini ids — rejected,
+their combined cap (~1,020/day over three ids, two of them already exhausted) is still
+below the router count, and a pooled-model triple is a different product; run the pass
+across days on Groq — rejected for now: 15 h/pass × ~6 passes is not a sprint, and an
+unknown daily token cap could end it mid-way (it is the plan we hand the owner instead).
+Evidence: `docs/saas/evidence/sprint5/00_preflight/REPORT.md`,
+`docs/saas/evidence/sprint5/00_preflight/endpoint_limits.txt`,
+`docs/saas/evidence/sprint5/00_preflight/pass_budget.txt`,
+`docs/saas/evidence/sprint5/COST_LOG.md`
+Date: 2026-12-14 / Accepted

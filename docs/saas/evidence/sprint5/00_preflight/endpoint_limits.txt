@@ -1,0 +1,57 @@
+# Measured endpoint limits (Sprint 5, Step 0)
+
+Every number below was produced by a command run in this session; nothing is copied
+from documentation or memory. Keys are never printed (only the masked length).
+
+## Gemini — `https://generativelanguage.googleapis.com/v1beta/openai`
+
+Source: the 429 body returned by `scripts/provider_smoke.py`
+(`provider_smoke_gemini.log`), and an earlier Sprint-4 capture for the same project.
+
+```
+quotaMetric: generativelanguage.googleapis.com/generate_content_free_tier_requests
+quotaId:    GenerateRequestsPerDayPerProjectPerModel-FreeTier
+quotaValue: 500            model: gemini-3.5-flash-lite
+message:    "Generate content requests per day limit exceeded on Free Tier."
+```
+
+* Tier: **free** (`generate_content_free_tier_requests`). A billing-enabled project does
+  not report that metric, so the key in `.env.sprint4.gemini` is not on a paid plan.
+* `gemini-3.5-flash-lite` bucket on 2026-12-14: **already exhausted** before this sprint
+  started (first call of the day → 429, `retryDelay 11154s`).
+* Sprint-4 measurements of sibling ids on the same project: `gemini-3.1-flash-lite` 500/day
+  (shared with its `-preview` alias), `gemini-3.8-flash` 20/day, `gemini-3.7-flash`
+  and `gemini-4-neon` 0/day.
+* `/models` lists 66 ids and embeddings answer (HTTP 200, dimension 3072), so the key
+  itself is valid: only the generation quota is the blocker.
+
+## Groq — `https://api.groq.com/openai/v1`
+
+Source: response rate-limit headers on one 5-token call per model
+(`checkout` in this session; values reproduced below).
+
+```
+openai/gpt-oss-20b   x-ratelimit-limit-requests = 1000   x-ratelimit-limit-tokens = 8000
+openai/gpt-oss-120b  x-ratelimit-limit-requests = 1000   x-ratelimit-limit-tokens = 8000
+```
+
+The tokens limit resets (`x-ratelimit-reset-tokens: 585ms`) on a per-minute window, so
+this is **1,000 requests/day and 8,000 tokens/minute per model**. The smoke test passes on
+this key (one routing call, one generation call, both non-empty), so it is a working
+credential — it is a *rate* blocker, not an auth blocker.
+
+## What a dev pass needs (measured, `pass_budget.txt`)
+
+| role | requests | input tokens |
+| --- | --- | --- |
+| router (729 cases + 65 hierarchy followers) | 794 | 2,147,179 |
+| generation (729 cases, avg 6,931 scope tokens) | 729 | 5,053,054 |
+| faithfulness judge (30 % sample, 1.53 claims/answer) | 334 | not measured |
+
+Derived pacing at Groq's ceiling (arithmetic on the measured tokens, not a measurement):
+
+* router: 2,147,179 / 8,000 = **268 min**
+* generation: 5,053,054 / 8,000 = **632 min**
+
+i.e. **≥ 15 hours** of continuous pacing for one dev pass, before the judge — and each
+of the ~6 passes this sprint schedules would need that again.

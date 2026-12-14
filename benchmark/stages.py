@@ -744,3 +744,65 @@ class CaseOutcome:
                 "citations_unrouted": self.citation_unrouted,
             },
         }
+
+    @classmethod
+    def from_dict(cls, payload: dict[str, Any]) -> CaseOutcome:
+        """Rebuild an outcome from :meth:`to_dict` output (journal resume).
+
+        The journal is written as each case finishes, so a resumed run has to be able
+        to reconstruct the metric inputs exactly. Anything missing falls back to the
+        dataclass default, which keeps an older journal readable instead of aborting a
+        pass that has already been paid for.
+
+        Args:
+            payload: One journal record.
+
+        Returns:
+            The outcome it describes.
+        """
+        faith = payload.get("faithfulness") or {}
+
+        def _number(key: str, default: float = 0.0) -> float:
+            try:
+                return float(payload.get(key, default))
+            except (TypeError, ValueError):
+                return default
+
+        def _count(key: str) -> int:
+            try:
+                return int(faith.get(key, 0) or 0)
+            except (TypeError, ValueError):
+                return 0
+
+        return cls(
+            case_id=str(payload.get("case_id", "")),
+            doc_id=str(payload.get("doc_id", "")),
+            qtype=str(payload.get("qtype", "")),
+            mode=str(payload.get("mode", "")),
+            domain=str(payload.get("domain", "unknown")),
+            language=str(payload.get("language", "en")),
+            question=str(payload.get("question", "")),
+            fallback=bool(payload.get("fallback", False)),
+            routed_ids=[str(item) for item in payload.get("routed_ids") or []],
+            recall_at_1=bool(payload.get("recall_at_1", False)),
+            recall_at_3=bool(payload.get("recall_at_3", False)),
+            coverage=_number("coverage"),
+            snippet_hit=bool(payload.get("snippet_hit", False)),
+            correct=bool(payload.get("correct", False)),
+            refused=bool(payload.get("refused", False)),
+            reason=str(payload.get("reason", "")),
+            route_ms=_number("route_ms"),
+            scope_tokens=int(_number("scope_tokens")),
+            full_tokens=int(_number("full_tokens")),
+            answer=str(payload.get("answer", "")),
+            faith_claims_total=_count("claims_total"),
+            faith_claims_supported=_count("claims_supported"),
+            faith_claims_uncited=_count("claims_uncited"),
+            faith_claims_judged=_count("claims_judged"),
+            citation_total=_count("citations_total"),
+            citation_precise=_count("citations_precise"),
+            citation_unrouted=_count("citations_unrouted"),
+            hierarchical=bool(payload.get("hierarchical", False)),
+            hierarchy_stages=int(_number("hierarchy_stages")),
+            route_confidence=_number("route_confidence"),
+        )

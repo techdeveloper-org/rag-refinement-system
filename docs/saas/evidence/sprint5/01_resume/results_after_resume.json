@@ -1,0 +1,423 @@
+{
+  "generated_at": "2026-12-14T04:58:49+00:00",
+  "split": "dev",
+  "providers": {
+    "llm_provider": "offline",
+    "embedding_provider": "offline",
+    "answer_generator": "ExtractiveGenerationLLM (offline, deterministic)",
+    "router_model": "offline heuristic (no model)",
+    "generation_model": "none (extractive)",
+    "router_prompt_version": "1.0.0"
+  },
+  "summary": {
+    "cases": 2,
+    "answerable": 2,
+    "refusal_cases": 0,
+    "recall_at_1": {
+      "successes": 2,
+      "n": 2,
+      "p": 1.0,
+      "ci95_low": 0.3424,
+      "ci95_high": 1.0
+    },
+    "recall_at_3": {
+      "successes": 2,
+      "n": 2,
+      "p": 1.0,
+      "ci95_low": 0.3424,
+      "ci95_high": 1.0
+    },
+    "fallback_rate": {
+      "successes": 0,
+      "n": 2,
+      "p": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.6576
+    },
+    "snippet_hit_rate": {
+      "successes": 2,
+      "n": 2,
+      "p": 1.0,
+      "ci95_low": 0.3424,
+      "ci95_high": 1.0
+    },
+    "answer_correctness": {
+      "successes": 2,
+      "n": 2,
+      "p": 1.0,
+      "ci95_low": 0.3424,
+      "ci95_high": 1.0
+    },
+    "refusal_rate": {
+      "successes": 0,
+      "n": 0,
+      "p": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 1.0
+    },
+    "faithfulness": {
+      "successes": 12,
+      "n": 12,
+      "p": 1.0,
+      "ci95_low": 0.7575,
+      "ci95_high": 1.0
+    },
+    "citation_precision": {
+      "successes": 12,
+      "n": 12,
+      "p": 1.0,
+      "ci95_low": 0.7575,
+      "ci95_high": 1.0
+    },
+    "faithfulness_detail": {
+      "claims": 12,
+      "uncited_claims": 0,
+      "judged_claims": 0,
+      "unrouted_citations": 2,
+      "answers_with_no_claim": 0
+    },
+    "hierarchical_cases": 0,
+    "judged_answers": 0,
+    "hierarchy_stage_calls": 0,
+    "route_ms_p50": 3130.72,
+    "route_ms_p95": 9172.58,
+    "token_reduction": {
+      "median_reduction": 0.7699200161992508,
+      "p10": 0.7477979143464615,
+      "p90": 0.7920421180520401,
+      "n": 2
+    },
+    "judge_sample_fraction": 1.0,
+    "toc_success_rate": {
+      "successes": 1,
+      "n": 1,
+      "p": 1.0,
+      "ci95_low": 0.2065,
+      "ci95_high": 1.0
+    }
+  },
+  "breakdown": {
+    "by_domain": {
+      "ml": {
+        "cases": 2,
+        "answerable": 2,
+        "refusal_cases": 0,
+        "recall_at_1": {
+          "successes": 2,
+          "n": 2,
+          "p": 1.0,
+          "ci95_low": 0.3424,
+          "ci95_high": 1.0
+        },
+        "recall_at_3": {
+          "successes": 2,
+          "n": 2,
+          "p": 1.0,
+          "ci95_low": 0.3424,
+          "ci95_high": 1.0
+        },
+        "fallback_rate": {
+          "successes": 0,
+          "n": 2,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.6576
+        },
+        "snippet_hit_rate": {
+          "successes": 2,
+          "n": 2,
+          "p": 1.0,
+          "ci95_low": 0.3424,
+          "ci95_high": 1.0
+        },
+        "answer_correctness": {
+          "successes": 2,
+          "n": 2,
+          "p": 1.0,
+          "ci95_low": 0.3424,
+          "ci95_high": 1.0
+        },
+        "refusal_rate": {
+          "successes": 0,
+          "n": 0,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 1.0
+        },
+        "faithfulness": {
+          "successes": 12,
+          "n": 12,
+          "p": 1.0,
+          "ci95_low": 0.7575,
+          "ci95_high": 1.0
+        },
+        "citation_precision": {
+          "successes": 12,
+          "n": 12,
+          "p": 1.0,
+          "ci95_low": 0.7575,
+          "ci95_high": 1.0
+        },
+        "faithfulness_detail": {
+          "claims": 12,
+          "uncited_claims": 0,
+          "judged_claims": 0,
+          "unrouted_citations": 2,
+          "answers_with_no_claim": 0
+        },
+        "hierarchical_cases": 0,
+        "judged_answers": 0,
+        "hierarchy_stage_calls": 0,
+        "route_ms_p50": 3130.72,
+        "route_ms_p95": 9172.58,
+        "token_reduction": {
+          "median_reduction": 0.7699200161992508,
+          "p10": 0.7477979143464615,
+          "p90": 0.7920421180520401,
+          "n": 2
+        }
+      }
+    },
+    "by_qtype": {
+      "factoid": {
+        "cases": 2,
+        "answerable": 2,
+        "refusal_cases": 0,
+        "recall_at_1": {
+          "successes": 2,
+          "n": 2,
+          "p": 1.0,
+          "ci95_low": 0.3424,
+          "ci95_high": 1.0
+        },
+        "recall_at_3": {
+          "successes": 2,
+          "n": 2,
+          "p": 1.0,
+          "ci95_low": 0.3424,
+          "ci95_high": 1.0
+        },
+        "fallback_rate": {
+          "successes": 0,
+          "n": 2,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.6576
+        },
+        "snippet_hit_rate": {
+          "successes": 2,
+          "n": 2,
+          "p": 1.0,
+          "ci95_low": 0.3424,
+          "ci95_high": 1.0
+        },
+        "answer_correctness": {
+          "successes": 2,
+          "n": 2,
+          "p": 1.0,
+          "ci95_low": 0.3424,
+          "ci95_high": 1.0
+        },
+        "refusal_rate": {
+          "successes": 0,
+          "n": 0,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 1.0
+        },
+        "faithfulness": {
+          "successes": 12,
+          "n": 12,
+          "p": 1.0,
+          "ci95_low": 0.7575,
+          "ci95_high": 1.0
+        },
+        "citation_precision": {
+          "successes": 12,
+          "n": 12,
+          "p": 1.0,
+          "ci95_low": 0.7575,
+          "ci95_high": 1.0
+        },
+        "faithfulness_detail": {
+          "claims": 12,
+          "uncited_claims": 0,
+          "judged_claims": 0,
+          "unrouted_citations": 2,
+          "answers_with_no_claim": 0
+        },
+        "hierarchical_cases": 0,
+        "judged_answers": 0,
+        "hierarchy_stage_calls": 0,
+        "route_ms_p50": 3130.72,
+        "route_ms_p95": 9172.58,
+        "token_reduction": {
+          "median_reduction": 0.7699200161992508,
+          "p10": 0.7477979143464615,
+          "p90": 0.7920421180520401,
+          "n": 2
+        }
+      }
+    },
+    "by_mode": {
+      "evidence": {
+        "cases": 2,
+        "answerable": 2,
+        "refusal_cases": 0,
+        "recall_at_1": {
+          "successes": 2,
+          "n": 2,
+          "p": 1.0,
+          "ci95_low": 0.3424,
+          "ci95_high": 1.0
+        },
+        "recall_at_3": {
+          "successes": 2,
+          "n": 2,
+          "p": 1.0,
+          "ci95_low": 0.3424,
+          "ci95_high": 1.0
+        },
+        "fallback_rate": {
+          "successes": 0,
+          "n": 2,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.6576
+        },
+        "snippet_hit_rate": {
+          "successes": 2,
+          "n": 2,
+          "p": 1.0,
+          "ci95_low": 0.3424,
+          "ci95_high": 1.0
+        },
+        "answer_correctness": {
+          "successes": 2,
+          "n": 2,
+          "p": 1.0,
+          "ci95_low": 0.3424,
+          "ci95_high": 1.0
+        },
+        "refusal_rate": {
+          "successes": 0,
+          "n": 0,
+          "p": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 1.0
+        },
+        "faithfulness": {
+          "successes": 12,
+          "n": 12,
+          "p": 1.0,
+          "ci95_low": 0.7575,
+          "ci95_high": 1.0
+        },
+        "citation_precision": {
+          "successes": 12,
+          "n": 12,
+          "p": 1.0,
+          "ci95_low": 0.7575,
+          "ci95_high": 1.0
+        },
+        "faithfulness_detail": {
+          "claims": 12,
+          "uncited_claims": 0,
+          "judged_claims": 0,
+          "unrouted_citations": 2,
+          "answers_with_no_claim": 0
+        },
+        "hierarchical_cases": 0,
+        "judged_answers": 0,
+        "hierarchy_stage_calls": 0,
+        "route_ms_p50": 3130.72,
+        "route_ms_p95": 9172.58,
+        "token_reduction": {
+          "median_reduction": 0.7699200161992508,
+          "p10": 0.7477979143464615,
+          "p90": 0.7920421180520401,
+          "n": 2
+        }
+      }
+    },
+    "mode_comparison": {}
+  },
+  "outcomes": [
+    {
+      "case_id": "arxiv-attention-01",
+      "doc_id": "arxiv-attention",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "Which section covers hardware schedule trained machine?",
+      "fallback": false,
+      "routed_ids": [
+        "sec_015d1ddacd8fa",
+        "sec_0134852eae69d",
+        "sec_016cbcb090d78"
+      ],
+      "recall_at_1": true,
+      "recall_at_3": true,
+      "coverage": 0.6,
+      "snippet_hit": true,
+      "correct": true,
+      "refused": false,
+      "reason": "keyword_coverage=1.00",
+      "route_ms": 9172.58,
+      "scope_tokens": 2491,
+      "full_tokens": 9877,
+      "answer": "Based on the routed sections, the document states: \"5.2 Hardware and Schedule We trained our models on one machine with 8 NVIDIA P100 GPUs.\" [Hardware and Schedule, pp. 7-7] \"5 Training This section describes the training regime for our models.\" [Hardware and Schedule, pp. 7-7] \"length n is smaller than the representation dimensionality d, which is most often the case with sentence representations",
+      "hierarchical": false,
+      "hierarchy_stages": 0,
+      "route_confidence": 0.9923,
+      "faithfulness": {
+        "claims_total": 6,
+        "claims_supported": 6,
+        "claims_uncited": 0,
+        "claims_judged": 0,
+        "citations_total": 6,
+        "citations_precise": 6,
+        "citations_unrouted": 2
+      }
+    },
+    {
+      "case_id": "arxiv-attention-02",
+      "doc_id": "arxiv-attention",
+      "qtype": "factoid",
+      "mode": "evidence",
+      "domain": "ml",
+      "language": "en",
+      "question": "Find information about dot-product attention identical algorithm.",
+      "fallback": false,
+      "routed_ids": [
+        "sec_006a473d83647",
+        "sec_0073cbdc98ad1",
+        "sec_0107c10f59cf5"
+      ],
+      "recall_at_1": true,
+      "recall_at_3": true,
+      "coverage": 1.0,
+      "snippet_hit": true,
+      "correct": true,
+      "refused": false,
+      "reason": "span",
+      "route_ms": 3130.72,
+      "scope_tokens": 2054,
+      "full_tokens": 9877,
+      "answer": "Based on the routed sections, the document states: \"Dot-product attention is identical to our algorithm, except for the scaling factor of 1 \u221adk .\" [Scaled Dot-Product Attention, pp. 4-4] \"3.2.1 Scaled Dot-Product Attention We call our particular attention \"Scaled Dot-Product Attention\" (Figure 2).\" [Scaled Dot-Product Attention, pp. 4-4] \"Scaled Dot-Product Attention Multi-Head Attention Figure 2:",
+      "hierarchical": false,
+      "hierarchy_stages": 0,
+      "route_confidence": 0.7214,
+      "faithfulness": {
+        "claims_total": 6,
+        "claims_supported": 6,
+        "claims_uncited": 0,
+        "claims_judged": 0,
+        "citations_total": 6,
+        "citations_precise": 6,
+        "citations_unrouted": 0
+      }
+    }
+  ]
+}
