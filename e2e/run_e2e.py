@@ -226,13 +226,15 @@ def run(base_url: str, reset: bool = True) -> int:
         # Provision the harness tenants through the real self-serve flow
         # (signup -> verify -> login -> paid plan); metering refuses
         # never-provisioned tenants, so a hand-minted JWT is not enough.
-        tenant_a, token_a = provision_tenant(client, label="a")
-        tenant_b, token_b = provision_tenant(client, label="b")
-        print(f"  [SETUP] provisioned tenants {tenant_a}, {tenant_b} on starter")
-        ev.facts["tenants"] = [tenant_a, tenant_b]
+        tenant_a = provision_tenant(client, label="a")
+        tenant_b = provision_tenant(client, label="b")
+        token_a = tenant_a.access_token
+        token_b = tenant_b.access_token
+        print(f"  [SETUP] provisioned tenants {tenant_a.tenant_id}, {tenant_b.tenant_id} on starter")
+        ev.facts["tenants"] = [tenant_a.tenant_id, tenant_b.tenant_id]
 
         if reset:
-            removed = reset_state([tenant_a, tenant_b])
+            removed = reset_state([tenant_a.tenant_id, tenant_b.tenant_id])
             print(f"  [SETUP] cleared previous E2E state: {removed}")
             ev.facts["reset"] = removed
         # 1 - probes ---------------------------------------------------------

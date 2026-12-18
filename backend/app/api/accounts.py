@@ -18,7 +18,7 @@ from fastapi import APIRouter, Depends, Header, Request, Response, status
 from pydantic import BaseModel, EmailStr, Field
 
 from backend.app.accounts.service import AccountError, AccountService
-from backend.app.errors import ProblemException, unauthorized
+from backend.app.errors import ProblemException, service_unavailable, unauthorized
 from backend.app.metering.quota import QuotaService, get_quota_service
 from backend.app.security.rate_limit import RateLimiter, get_rate_limiter  # noqa: F401
 
@@ -184,6 +184,29 @@ class UsageResponse(BaseModel):
     usage: dict[str, Any]
     cost_micro_usd: int
     documents_used: int
+
+
+class AccountExport(BaseModel):
+    """Whole-account data export (DPDP right to access / GDPR portability).
+
+    Every section is the caller's own tenant-scoped data. Document TEXT is not
+    embedded here (an account can hold hundreds of pages); the per-document
+    export ``GET /v1/documents/{doc_id}/data`` carries the full derived content,
+    and this export carries the inventory that locates it.
+    """
+
+    generated_at: str
+    tenant_id: str
+    organization: dict[str, Any]
+    profile: dict[str, Any]
+    members: list[dict[str, Any]]
+    api_keys: list[dict[str, Any]]
+    usage: dict[str, Any]
+    subscription: dict[str, Any] | None = None
+    invoices: list[dict[str, Any]]
+    documents: list[dict[str, Any]]
+    documents_total_count: int
+    notes: list[str] = Field(default_factory=list)
 
 
 class PlanResponse(BaseModel):
@@ -554,6 +577,191 @@ def me(claims: Claims) -> MeResponse:
             "country": organization.country,
         },
     )
+
+
+# --------------------------------------------------------------- data export
+def _now_iso() -> str:
+    """Current UTC time as ISO-8601 (compliance timestamps are UTC-stamped)."""
+    import datetime as _dt
+
+    return _dt.datetime.now(_dt.UTC).isoformat()
+
+
+def _iso(value: Any) -> str | None:
+    """Render an optional datetime as ISO-8601 (None passes through)."""
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return value
+    return str(value.isoformat())
+
+
+def _billing_invoices(tenant_id: str) -> list[dict[str, Any]]:
+    """Return the tenant's invoices as export rows (billing is best-effort).
+
+    A billing provider being misconfigured must not block a statutory data
+    access request, so any failure here yields an empty list instead of a 500.
+    """
+    try:
+        from backend.app.billing.service import get_billing_service
+
+        invoices = get_billing_service().list_invoices(tenant_id)
+    except Exception:  # noqa: BLE001 - see docstring: export must not fail on billing
+        _log.warning("account export: invoice lookup failed", exc_info=True)
+        return []
+    return [
+        {
+            "invoice_id": invoice.invoice_id,
+            "number": invoice.number,
+            "period_start": _iso(invoice.period_start),
+            "period_end": _iso(invoice.period_end),
+            "subtotal_minor": invoice.subtotal_minor,
+            "tax_minor": invoice.tax_minor,
+            "total_minor": invoice.total_minor,
+            "currency": invoice.currency,
+            "status": invoice.status,
+            "line_items": list(invoice.line_items or []),
+        }
+        for invoice in invoices
+    ]
+
+
+@router.get(
+    "/account/export",
+    response_model=AccountExport,
+    responses={401: {"model": ProblemDetail}, 503: {"model": ProblemDetail}},
+    summary="Export the whole account's data (DPDP access / GDPR portability)",
+)
+async def export_account(
+    claims: Claims,
+    quota: QuotaService = Depends(get_quota_service),
+) -> AccountExport:
+    """Export every tenant-scoped record the account holds (HANDOFF item 8.2).
+
+    Assembles organization, profile, members, API-key metadata, the usage
+    ledger summary, billing state and the document inventory in one payload so
+    a customer can take their data with them ("no lock-in"). Document text is
+    intentionally not embedded: use the per-document export for full derived
+    content. The access is audited.
+
+    Args:
+        claims: Validated JWT claims.
+        quota: Quota service (usage + plan + period summary).
+
+    Returns:
+        An :class:`AccountExport`.
+
+    Raises:
+        ProblemException: 401 when the account no longer exists; 503 when the
+            structure store is unreachable (the inventory is a core part of
+            the export, so unlike the per-document export this fails closed).
+    """
+    from backend.app.api.dependencies import get_document_store
+    from backend.app.api.interfaces import DependencyUnavailable
+
+    tenant_id = str(claims["tenant_id"])
+    service = get_account_service()
+    store = service._store  # noqa: SLF001 - same package, deliberate reuse
+    user = store.get_user(str(claims["sub"]))
+    organization = store.get_organization(tenant_id)
+    if user is None or organization is None:
+        raise unauthorized("the account no longer exists")
+
+    subscription = store.get_subscription(tenant_id)
+    invoices = _billing_invoices(tenant_id)
+    keys = store.list_api_keys(tenant_id)
+    members = store.list_members(tenant_id)
+    try:
+        records, total = await get_document_store().list_documents(
+            tenant_id, page=1, page_size=200, domain=None
+        )
+    except DependencyUnavailable as exc:
+        raise service_unavailable(
+            str(exc) or "Document store unavailable; the export cannot be assembled."
+        ) from exc
+
+    payload = AccountExport(
+        generated_at=_now_iso(),
+        tenant_id=tenant_id,
+        organization={
+            "tenant_id": organization.tenant_id,
+            "name": organization.name,
+            "slug": organization.slug,
+            "plan_id": organization.plan_id,
+            "status": organization.status,
+            "data_policy": organization.data_policy,
+            "residency_region": organization.residency_region,
+            "country": organization.country,
+            "created_at": _iso(organization.created_at),
+        },
+        profile={
+            "user_id": user.user_id,
+            "email": user.email,
+            "display_name": user.display_name,
+            "role": str(claims.get("role", "member")),
+            "email_verified": user.email_verified_at is not None,
+            "created_at": _iso(user.created_at),
+        },
+        members=[
+            {
+                "user_id": member.user_id,
+                "email": member.email,
+                "role": membership.role,
+                "created_at": _iso(member.created_at),
+            }
+            for member, membership in members
+        ],
+        api_keys=[
+            {
+                "key_id": key.key_id,
+                "name": key.name,
+                "prefix": key.prefix,
+                "scopes": list(key.scopes),
+                "active": key.active,
+                "created_at": _iso(key.created_at),
+                "last_used_at": _iso(key.last_used_at),
+                "revoked_at": _iso(key.revoked_at),
+            }
+            for key in keys
+        ],
+        usage=quota.usage_summary(tenant_id),
+        subscription=(
+            {
+                "plan_id": subscription.plan_id,
+                "provider": subscription.provider,
+                "status": subscription.status,
+                "current_period_start": _iso(subscription.current_period_start),
+                "current_period_end": _iso(subscription.current_period_end),
+                "cancel_at_period_end": bool(subscription.cancel_at_period_end),
+            }
+            if subscription is not None
+            else None
+        ),
+        invoices=invoices,
+        documents=[
+            {
+                "doc_id": record.doc_id,
+                "title": record.title,
+                "domain": record.domain,
+                "total_pages": record.total_pages,
+                "residency_region": record.residency_region,
+                "created_at": record.created_at,
+            }
+            for record in records
+        ],
+        documents_total_count=int(total),
+        notes=[
+            "Document text and derived study content are exported per document "
+            "via GET /v1/documents/{doc_id}/data (DPDP access, STORY-034).",
+        ],
+    )
+    store.audit(
+        action="account.export",
+        tenant_id=tenant_id,
+        actor=str(claims["sub"]),
+        detail={"documents": int(total), "invoices": len(invoices)},
+    )
+    return payload
 
 
 # ------------------------------------------------------------------ api keys

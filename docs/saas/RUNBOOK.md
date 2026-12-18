@@ -141,3 +141,4 @@ select created_at, action, actor, outcome from audit_log
 | `JWT_SECRET` | Rotating logs everyone out (access tokens expire in 15 min, refresh tokens become unusable). Acceptable: rotate quarterly. |
 | Provider keys | Swap in `.env`, `up -d --no-deps api worker`. Zero downtime. |
 | Stripe/Razorpay webhook secret | Create the new endpoint secret in the provider, deploy the new value, then delete the old one. |
+| Audit `ip_hash` pepper | `audit_log.ip_hash` is reserved and currently NEVER populated - no IP address is persisted at all, which is the strongest privacy posture. If IP attribution is ever enabled, hash with a DEDICATED pepper secret (`AUDIT_IP_PEPPER`, never `API_KEY_SALT`): store `sha256(pepper || ip)` only, and rotate by double-write (new pepper computes into new rows; old rows stay verifiable until their retention window lapses) - never a bulk re-hash, which would need the plaintext IPs the design deliberately avoids keeping. |

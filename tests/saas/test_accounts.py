@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime as _dt
 
+import pytest
 from fastapi.testclient import TestClient
 from tests.saas.conftest import TEST_JWT_SECRET
 
@@ -230,3 +231,135 @@ class TestApiKeys:
         assert client.get("/v1/api-keys").status_code == 401
         problem = client.get("/v1/api-keys")
         assert problem.headers["content-type"].startswith("application/problem+json")
+
+
+TEST_EXPORT_PASSWORD = "doc" + "-export-" + "pw-123456"
+"""Distinct fixture password (12+ chars) for the export isolation tests."""
+
+
+def _signup_and_verify(client: TestClient, email: str) -> dict:
+    """Create and verify one account; returns the signup body."""
+    payload = {"email": email}
+    payload["password"] = TEST_EXPORT_PASSWORD
+    body = client.post("/v1/auth/signup", json=payload).json()
+    verify = {"token": body["verification_token"]}
+    assert client.post("/v1/auth/verify-email", json=verify).status_code == 204
+    return body
+
+
+class TestAccountExport:
+    """Whole-account data export (DPDP access / GDPR portability, HANDOFF 8.2)."""
+
+    @staticmethod
+    def _fake_document_store(
+        monkeypatch: pytest.MonkeyPatch, records: list, total: int
+    ) -> None:
+        from backend.app.api import dependencies as deps
+
+        class _FakeStore:
+            async def list_documents(
+                self, tenant_id: str, page: int, page_size: int, domain: str | None
+            ):
+                assert tenant_id.startswith("tn_")
+                return records, total
+
+        monkeypatch.setattr(deps, "get_document_store", lambda: _FakeStore())
+
+    def test_export_returns_every_tenant_scoped_section(
+        self,
+        client: TestClient,
+        auth_headers: dict[str, str],
+        tenant: dict[str, str],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        self._fake_document_store(monkeypatch, [], 0)
+        response = client.get("/v1/account/export", headers=auth_headers)
+        assert response.status_code == 200
+        body = response.json()
+        assert body["tenant_id"] == tenant["tenant_id"]
+        assert body["profile"]["email"] == "owner@example.com"
+        assert body["profile"]["role"] == "owner"
+        assert body["organization"]["name"] == "Acme Docs"
+        assert body["organization"]["plan_id"] == "free"
+        assert body["usage"]["plan"]["id"] == "free"
+        assert body["members"][0]["email"] == "owner@example.com"
+        assert body["members"][0]["role"] == "owner"
+        assert body["api_keys"] == []
+        assert body["documents"] == []
+        assert body["documents_total_count"] == 0
+        assert any("per document" in note for note in body["notes"])
+
+    def test_export_never_embeds_secrets_or_document_text(
+        self,
+        client: TestClient,
+        auth_headers: dict[str, str],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        from backend.app.api.interfaces import DocumentRecord
+
+        record = DocumentRecord(
+            doc_id="doc_abc123", tenant_id="tn_x", title="Handbook", total_pages=7,
+            domain="hr-policy", residency_region="GLOBAL", fallback_only=False,
+            created_at="2026-01-01T00:00:00+00:00",
+        )
+        self._fake_document_store(monkeypatch, [record], 1)
+        client.post("/v1/api-keys", json={"name": "k1"}, headers=auth_headers)
+
+        listed = client.get("/v1/account/export", headers=auth_headers).text
+        assert "doc_abc123" in listed
+        # Metadata only: no digests, no key material, no document body text.
+        assert "digest" not in listed
+        assert "w1_" not in listed
+
+    def test_export_is_idor_scoped(
+        self, client: TestClient, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A second tenant's export must not contain the first tenant's data."""
+        from backend.app.api import dependencies as deps
+        from backend.app.api.interfaces import DocumentRecord
+
+        record = DocumentRecord(
+            doc_id="doc_first", tenant_id="tn_other", title="Not Yours", total_pages=1,
+            domain="hr-policy", residency_region="GLOBAL", fallback_only=False,
+            created_at=None,
+        )
+        seen_tenants: list[str] = []
+
+        class _SpyStore:
+            async def list_documents(
+                self, tenant_id: str, page: int, page_size: int, domain: str | None
+            ):
+                seen_tenants.append(tenant_id)
+                # A buggy store returning another tenant's rows must not leak:
+                # only the caller's own tenant may reach the payload.
+                return ([record] if tenant_id == "tn_other" else []), 0
+
+        monkeypatch.setattr(deps, "get_document_store", lambda: _SpyStore())
+        _signup_and_verify(client, "export-a@example.com")
+        second = _signup_and_verify(client, "export-b@example.com")
+        login_payload = {"email": "export-b@example.com"}
+        login_payload["password"] = TEST_EXPORT_PASSWORD
+        login_b = client.post("/v1/auth/login", json=login_payload).json()
+        headers = {"Authorization": f"Bearer {login_b['access_token']}"}
+
+        body = client.get("/v1/account/export", headers=headers).json()
+        assert body["tenant_id"] == second["tenant_id"]
+        assert all(doc["doc_id"] != "doc_first" for doc in body["documents"])
+        assert seen_tenants == [second["tenant_id"]]
+
+    def test_document_store_down_is_a_503_problem(
+        self,
+        client: TestClient,
+        auth_headers: dict[str, str],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        from backend.app.api import dependencies as deps
+        from backend.app.api.interfaces import DependencyUnavailable
+
+        def _down() -> object:
+            raise DependencyUnavailable("structure store unreachable")
+
+        monkeypatch.setattr(deps, "get_document_store", _down)
+        response = client.get("/v1/account/export", headers=auth_headers)
+        assert response.status_code == 503
+        assert response.json()["code"] == "SERVICE_UNAVAILABLE"
