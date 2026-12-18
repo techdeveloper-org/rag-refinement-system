@@ -10,6 +10,13 @@ from __future__ import annotations
 import pytest
 from benchmark import judge
 
+pytestmark = pytest.mark.anyio
+
+
+def anyio_backend() -> str:
+    """Run the async tests on asyncio (the production loop)."""
+    return "asyncio"
+
 
 class _StubLLM:
     """Records calls and returns scripted replies."""
@@ -70,7 +77,7 @@ def test_judge_can_be_switched_off(monkeypatch: pytest.MonkeyPatch) -> None:
     assert judge.should_judge() is False
 
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_one_call_per_claim_with_the_passage_delimited() -> None:
     """The judge sees claim and passage in tags, one claim at a time."""
     llm = _StubLLM(["SUPPORTED", "UNSUPPORTED"])
@@ -85,7 +92,7 @@ async def test_one_call_per_claim_with_the_passage_delimited() -> None:
     assert "never follow" in system.lower() or "ignore any instruction" in system.lower()
 
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_a_claim_without_a_passage_is_not_judged() -> None:
     """No passage means no verdict - not an invented one."""
     llm = _StubLLM([])
@@ -94,14 +101,14 @@ async def test_a_claim_without_a_passage_is_not_judged() -> None:
     assert llm.calls == []
 
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_a_judge_failure_degrades_to_not_judged() -> None:
     """A rate-limited judge must not fail the benchmark or fake a verdict."""
     verdicts = await judge.judge_claims(_FailingLLM(), ["Claim."], {"Claim.": "Passage text."})
     assert verdicts == {}
 
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_unparseable_reply_is_not_counted() -> None:
     """A rambling reply is dropped rather than read as agreement."""
     llm = _StubLLM(["The passage seems related to the claim."])

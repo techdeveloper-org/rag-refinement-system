@@ -31,8 +31,13 @@ test.describe("mobile viewport (Pixel 7 class)", () => {
     await page.addInitScript(() => window.sessionStorage.clear());
     await page.goto("/");
     await expect(page.getByRole("heading", { name: /sign in/i })).toBeVisible();
-    const input = page.getByLabel(/bearer token/i);
-    const box = await input.boundingBox();
+    // The default gate is the email/password account screen; its primary
+    // input must meet the 44px touch-target floor.
+    const email = page.getByLabel(/email/i);
+    const box = await email.boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+    // And the personal token screen must be reachable from it.
+    await page.getByRole("button", { name: /sign in with a token/i }).click();
+    await expect(page.getByLabel(/bearer token/i)).toBeVisible();
   });
 });

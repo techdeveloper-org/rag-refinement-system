@@ -8,7 +8,6 @@ carry the fraction - otherwise a sampled number would read as a full measurement
 from __future__ import annotations
 
 import pytest
-
 from benchmark.judge import (
     JUDGE_SAMPLE_ENV,
     in_judge_sample,

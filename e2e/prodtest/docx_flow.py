@@ -19,15 +19,19 @@ from __future__ import annotations
 
 import argparse
 import base64
-import hashlib
-import hmac
 import io
 import json
-import time
+import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
+
+_ROOT = Path(__file__).resolve().parents[2]
+if str(_ROOT) not in sys.path:  # allow `python e2e/prodtest/docx_flow.py` from anywhere
+    sys.path.insert(0, str(_ROOT))
+if str(_ROOT / "e2e") not in sys.path:  # the shared harness provisioning helper
+    sys.path.insert(0, str(_ROOT / "e2e"))
 
 _QUIZ_CHOICES = 4
 
@@ -104,34 +108,6 @@ def _b64(payload: dict[str, Any]) -> bytes:
         The unpadded base64url bytes.
     """
     return base64.urlsafe_b64encode(json.dumps(payload).encode()).rstrip(b"=")
-
-
-def mint_token(stack: dict[str, str], tenant_id: str) -> str:
-    """Mint an HS256 JWT for the local stack's configured secret.
-
-    Args:
-        stack: The stack state (``JWT_SECRET``/``JWT_ISSUER``/``JWT_AUDIENCE``).
-        tenant_id: Tenant the token speaks for.
-
-    Returns:
-        The signed token.
-    """
-    now = int(time.time())
-    header = _b64({"alg": "HS256", "typ": "JWT"})
-    claims = _b64(
-        {
-            "sub": "docx-flow",
-            "tenant_id": tenant_id,
-            "iss": stack["JWT_ISSUER"],
-            "aud": stack["JWT_AUDIENCE"],
-            "iat": now,
-            "exp": now + 3600,
-        }
-    )
-    signature = base64.urlsafe_b64encode(
-        hmac.new(stack["JWT_SECRET"].encode(), header + b"." + claims, hashlib.sha256).digest()
-    ).rstrip(b"=")
-    return (header + b"." + claims + b"." + signature).decode()
 
 
 def build_docx() -> bytes:
@@ -415,12 +391,16 @@ def main() -> int:
     parser.add_argument("--tenant-id", default="tenant-prodtest", help="tenant to act as")
     arguments = parser.parse_args()
 
-    stack_path = Path(arguments.stack_json)
-    if not stack_path.is_file():
-        print(f"missing stack state at {stack_path}; start the stack first")
-        return 1
-    stack = json.loads(stack_path.read_text(encoding="utf-8"))
-    token = mint_token(stack, arguments.tenant_id)
+    # Provision the harness tenant through the real self-serve flow: metering
+    # refuses tenants that were never provisioned (ADR-0011), so a hand-minted
+    # JWT is no longer enough to drive the data plane.
+    import httpx
+
+    from provision import provision_tenant
+
+    with httpx.Client(timeout=60.0) as client:
+        tenant = provision_tenant(client, label=arguments.tenant_id, base_url=arguments.base_url)
+    token = tenant.access_token
     return run(arguments.base_url, token)
 
 

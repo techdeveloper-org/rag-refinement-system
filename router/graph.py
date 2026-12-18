@@ -36,8 +36,14 @@ from collections import OrderedDict
 from collections.abc import Mapping, Sequence
 from typing import Any, TypedDict
 
-from router.calibration import CALIBRATION_FILE_ENV, CalibrationParams, apply_calibration, load_calibration
-from router.hierarchy import HierarchyRouter, prompt_token_budget as configured_budget
+from router.calibration import (
+    CALIBRATION_FILE_ENV,
+    CalibrationParams,
+    apply_calibration,
+    load_calibration,
+)
+from router.hierarchy import HierarchyRouter
+from router.hierarchy import prompt_token_budget as configured_budget
 from router.llm import RouterLLM
 from router.prompts import _coerce_toc_for_prompt, build_router_messages
 from router.schema import RankedSection, RouterOutput, parse_router_llm_json

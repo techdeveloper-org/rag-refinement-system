@@ -13,6 +13,13 @@ from typing import Any
 import pytest
 from benchmark.rate_limit import PacedLLM, RateBudget, is_retryable, paced_from_env
 
+pytestmark = pytest.mark.anyio
+
+
+def anyio_backend() -> str:
+    """Run the async tests on asyncio (the production loop)."""
+    return "asyncio"
+
 
 class _Flaky:
     """Fails ``failures`` times with ``error``, then returns a fixed reply."""
@@ -60,7 +67,7 @@ class _Clock:
         self.now += seconds
 
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_retries_a_rate_limit_then_succeeds() -> None:
     """A transient 429 must not abort the run."""
     clock = _Clock()
@@ -77,7 +84,7 @@ async def test_retries_a_rate_limit_then_succeeds() -> None:
     assert wrapper.retries == 2
 
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_gives_up_after_max_attempts() -> None:
     """Persistent throttling raises instead of recording a fake answer."""
     clock = _Clock()
@@ -94,7 +101,7 @@ async def test_gives_up_after_max_attempts() -> None:
     assert wrapper.calls == 3
 
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_auth_errors_are_not_retried() -> None:
     """A bad key must fail immediately, not burn the retry budget."""
     clock = _Clock()
@@ -109,7 +116,7 @@ async def test_auth_errors_are_not_retried() -> None:
     assert wrapper.calls == 1
 
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_pacing_spaces_calls_by_the_minimum_interval() -> None:
     """Two back-to-back calls are separated by the configured interval."""
     clock = _Clock()
@@ -121,7 +128,7 @@ async def test_pacing_spaces_calls_by_the_minimum_interval() -> None:
     assert clock.now - first >= 7.0
 
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_backoff_grows_exponentially_and_is_capped() -> None:
     """Delay doubles per attempt and never exceeds the cap."""
     delays: list[float] = []
@@ -145,7 +152,7 @@ async def test_backoff_grows_exponentially_and_is_capped() -> None:
     assert delays == [2.0, 4.0, 5.0, 5.0]
 
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_stream_answer_retries_the_whole_answer() -> None:
     """A generator that fails mid-collection is retried as a whole, then yielded."""
 
@@ -174,7 +181,7 @@ def test_retryable_classification() -> None:
     assert is_retryable(Exception("rate limit exceeded")) is True
 
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_a_shared_budget_paces_several_roles_together() -> None:
     """Router, generator and judge on one key must share one interval.
 

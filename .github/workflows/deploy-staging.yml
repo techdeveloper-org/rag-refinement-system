@@ -37,7 +37,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The VM and its SSH deploy key are operator-configured environment
+      # secrets. Until they exist the job skips the deploy steps with a visible
+      # notice instead of failing every push with "missing server host" and
+      # masking real failures. HANDOFF.md item 2 documents the exact secrets.
+      - name: Check deploy secrets are configured
+        id: secrets
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER: ${{ secrets.DEPLOY_USER }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          if [ -z "$HOST" ] || [ -z "$USER" ] || [ -z "$KEY" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::DEPLOY_HOST/DEPLOY_USER/DEPLOY_SSH_KEY are not configured for this environment; skipping the SSH deploy (see HANDOFF.md item 2)."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy over SSH
+        if: steps.secrets.outputs.configured == 'true'
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.DEPLOY_HOST }}
@@ -57,12 +76,13 @@ jobs:
             sleep 20
 
       - name: Smoke test the deployed environment
+        if: steps.secrets.outputs.configured == 'true'
         run: |
           pip install httpx
           python e2e/saas/smoke_test.py --base-url "${{ secrets.DEPLOY_BASE_URL }}" --skip-worker
 
       - name: Roll back on failure
-        if: failure()
+        if: failure() && steps.secrets.outputs.configured == 'true'
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.DEPLOY_HOST }}

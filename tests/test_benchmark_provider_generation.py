@@ -26,6 +26,14 @@ import pytest
 
 from backend.app.api.interfaces import RoutedSection
 
+pytestmark = pytest.mark.anyio
+
+
+def anyio_backend() -> str:
+    """Run the async tests on asyncio (the production loop)."""
+    return "asyncio"
+
+
 
 class _RecordingGenerator:
     """A stand-in hosted generator that records the sections it was given."""
@@ -72,7 +80,7 @@ def _stage_with_one_section() -> stages.DocumentStage:
     )
 
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_offline_provider_uses_the_shipped_extractive_answerer(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -83,7 +91,7 @@ async def test_offline_provider_uses_the_shipped_extractive_answerer(
     assert "offline" in name.lower()
 
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_hosted_provider_does_not_use_the_extractive_answerer(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -114,7 +122,7 @@ async def test_hosted_provider_does_not_use_the_extractive_answerer(
     assert "openai_compat" in name
 
 
-@pytest.mark.asyncio
+@pytest.mark.anyio
 async def test_generate_answer_routes_the_hosted_generator_through_the_shipped_factory(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

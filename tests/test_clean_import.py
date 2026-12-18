@@ -57,7 +57,10 @@ def test_accounts_router_is_mounted() -> None:
     """The module that needs ``EmailStr`` is imported by the app itself."""
     main = importlib.import_module("backend.app.main")
     assert "backend.app.api.accounts" in sys.modules
-    paths = {getattr(route, "path", "") for route in main.app.routes}
+    # Read the OpenAPI path table rather than app.routes: fastapi>=0.168 nests
+    # included routers (fastapi.routing._IncludedRouter) whose route objects
+    # expose no .path, so walking app.routes silently sees only the docs pages.
+    paths = set(main.app.openapi()["paths"])
     assert "/v1/auth/signup" in paths, sorted(paths)
 
 

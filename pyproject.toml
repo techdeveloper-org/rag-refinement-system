@@ -99,6 +99,9 @@ dev = [
     # >=1.15 fixes the cache-serialization crash ("Internal error: unresolved
     # placeholder type None", python/mypy#17396) triggered by numpy>=2 stubs.
     "mypy>=1.15,<2.0",
+    # mypy>=1.19 flags `import yaml` as untyped without these stubs (CI regressed
+    # when ruff/mypy floors were re-resolved upward in Sprint 5).
+    "types-PyYAML>=6.0",
     "pytest>=9.0.3,<10.0",
     "pytest-cov>=5.0,<8.0",
     "bandit>=1.7,<2.0",

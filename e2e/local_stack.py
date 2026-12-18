@@ -50,6 +50,12 @@ def configure_env(data_dir: Path) -> dict[str, str]:
         "QDRANT_LOCAL_PATH": (data_dir / "qdrant").as_posix(),
         "LLM_PROVIDER": "offline",
         "EMBEDDING_PROVIDER": "offline",
+        # Pin the Q&A generator too: with the default "auto" a GEMINI_API_KEY
+        # inherited from the operator's shell would silently switch the
+        # self-study dataset to the hosted generator (and, on an exhausted
+        # free-tier key, silently produce zero pairs). The local stack must be
+        # deterministic without credentials.
+        "QA_GENERATOR_PROVIDER": "offline",
         "JWT_SECRET": "local-dev-only-jwt-secret-0123456789abcdef0123456789",
         "JWT_ISSUER": "https://issuer.local-stack.example",
         "JWT_AUDIENCE": "rag-refinement-api",

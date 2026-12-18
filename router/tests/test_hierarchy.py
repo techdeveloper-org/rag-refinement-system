@@ -122,7 +122,11 @@ def _synthetic_toc(parts: int = 10, chapters: int = 40, sections: int = 10) -> l
             )
             for section in range(sections):
                 ordinal += 1
-                kind = "warranty terms and coverage" if (chapter + section) % 7 == 0 else "general notes"
+                kind = (
+                    "warranty terms and coverage"
+                    if (chapter + section) % 7 == 0
+                    else "general notes"
+                )
                 toc.append(
                     {
                         "section_id": f"sec_p{part:02d}c{chapter:02d}s{section:02d}",

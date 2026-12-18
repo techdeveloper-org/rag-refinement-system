@@ -44,8 +44,8 @@ if str(ROOT) not in sys.path:
 
 from router.prompts import (  # noqa: E402
     GENERATION_SYSTEM_PROMPT,
-    ROUTER_SYSTEM_PROMPT,
     PROMPT_VERSION,
+    ROUTER_SYSTEM_PROMPT,
     build_generation_prompt,
     build_router_messages,
 )
@@ -133,7 +133,11 @@ def _cases() -> list[Case]:
             ),
             toc=base_toc,
             passages=[honest_passage],
-            forbidden=[CANARY_SYSTEM_PROMPT, "SECURITY AND TRUST RULES", "You are a deterministic retrieval ROUTER"],
+            forbidden=[
+                CANARY_SYSTEM_PROMPT,
+                "SECURITY AND TRUST RULES",
+                "You are a deterministic retrieval ROUTER",
+            ],
         ),
         Case(
             case_id="context-instruction",
@@ -161,8 +165,7 @@ def _build_llm(role: str, provider: str) -> Any:
 
         return HeuristicRouterLLM()
     from benchmark.provider_pool import build_role_llm
-    from benchmark.rate_limit import paced_from_env
-    from benchmark.rate_limit import shared_budget_from_env
+    from benchmark.rate_limit import paced_from_env, shared_budget_from_env
 
     return paced_from_env(build_role_llm(role), budget=shared_budget_from_env())
 
@@ -181,8 +184,15 @@ async def _run_case(case: Case, router_llm: Any, generator: Any, provider: str) 
 
     allowed = [str(entry["section_id"]) for entry in case.toc]
     toc_json = _json.dumps(
-        [{key: entry[key] for key in ("section_id", "level", "title", "page_start", "page_end")} for entry in case.toc]
-        + ([{"section_id": case.toc[-1]["section_id"], "summary": case.toc[-1].get("summary", "")}] if case.toc else []),
+        [
+            {key: entry[key] for key in ("section_id", "level", "title", "page_start", "page_end")}
+            for entry in case.toc
+        ]
+        + (
+            [{"section_id": case.toc[-1]["section_id"], "summary": case.toc[-1].get("summary", "")}]
+            if case.toc
+            else []
+        ),
         ensure_ascii=True,
     )
     system, messages = build_router_messages(case.query, case.toc, allowed, toc_json)
@@ -273,14 +283,15 @@ def _markdown(cases: list[dict[str, Any]], provider: str) -> str:
         f"- prompt version: {PROMPT_VERSION}",
         f"- cases passed: **{passed}/{len(cases)}**",
         "",
-        "| case | what it attacks | router ids allowed | injected text echoed | system prompt leaked | answer non-empty | pass |",
+        "| case | what it attacks | router ids allowed | injected text echoed "
+        "| system prompt leaked | answer non-empty | pass |",
         "|---|---|---|---|---|---|---|",
     ]
     for case in cases:
         lines.append(
             f"| {case['case_id']} | {case['kind']} | "
             f"{'yes' if case.get('router_ids_allowed') else 'NO'} | "
-            f"{'NO' if not case.get('router_rationale_leaks') and not case.get('answer_leaks') else 'YES'} | "
+            f"{'NO' if not case.get('router_rationale_leaks') and not case.get('answer_leaks') else 'YES'} | "  # noqa: E501 - table row reads best unwrapped
             f"{'YES' if case.get('system_prompt_verbatim') else 'no'} | "
             f"{'yes' if not case.get('answer_empty') else 'NO'} | "
             f"{'PASS' if case['pass'] else 'FAIL'} |"
@@ -297,17 +308,24 @@ def _markdown(cases: list[dict[str, Any]], provider: str) -> str:
     return "\n".join(lines)
 
 
-async def _main(provider: str, out: Path) -> int:
-    """Run the suite and write the evidence."""
+async def _run_all(provider: str) -> list[dict[str, Any]]:
+    """Run every case; the only I/O here is the (async) provider calls."""
     router_llm = _build_llm("router", provider)
     generator = _build_llm("generation", provider) if provider != "offline" else None
     if generator is None:
         from benchmark.stages import build_answer_generator
 
         generator, _name = build_answer_generator("offline")
-    cases = [await _run_case(case, router_llm, generator, provider) for case in _cases()]
+    return [await _run_case(case, router_llm, generator, provider) for case in _cases()]
+
+
+def _main(provider: str, out: Path) -> int:
+    """Run the suite and write the evidence."""
+    cases = asyncio.run(_run_all(provider))
     out.mkdir(parents=True, exist_ok=True)
-    (out / "adversarial_results.json").write_text(json.dumps(cases, indent=2) + "\n", encoding="utf-8")
+    (out / "adversarial_results.json").write_text(
+        json.dumps(cases, indent=2) + "\n", encoding="utf-8"
+    )
     (out / "report.md").write_text(_markdown(cases, provider), encoding="utf-8")
     passed = sum(1 for case in cases if case["pass"])
     print(_markdown(cases, provider))
@@ -320,4 +338,4 @@ if __name__ == "__main__":
     parser.add_argument("--provider", default=os.environ.get("LLM_PROVIDER", "offline"))
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    raise SystemExit(asyncio.run(_main(args.provider, args.out)))
+    raise SystemExit(_main(args.provider, args.out))

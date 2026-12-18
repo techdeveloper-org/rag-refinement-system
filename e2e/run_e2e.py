@@ -38,11 +38,13 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 
 from make_corpus import build as build_corpus  # noqa: E402
-from mint_token import mint  # noqa: E402
+from provision import provision_tenant  # noqa: E402
 
 ROOT = HERE.parent
 REPORTS = HERE / "reports"
 
+# Labels only: the real tenant ids come from the self-serve signup flow
+# (metering refuses tenants that were never provisioned - ADR-0011).
 TENANT_A = "tenant-e2e-a"
 TENANT_B = "tenant-e2e-b"
 
@@ -145,7 +147,7 @@ def _stack_config() -> dict[str, str]:
     return resolved
 
 
-def reset_state() -> dict[str, Any]:
+def reset_state(tenant_ids: list[str]) -> dict[str, Any]:
     """Clear the E2E tenants' rows and chunk points so each run starts clean.
 
     Dialect-agnostic: works against Postgres (compose mode) and SQLite (local
@@ -173,7 +175,7 @@ def reset_state() -> dict[str, Any]:
             with engine.begin() as conn:
                 for table, name in ((Section, "sections"), (Document, "documents")):
                     result = conn.execute(
-                        delete(table).where(table.tenant_id.in_([TENANT_A, TENANT_B]))
+                        delete(table).where(table.tenant_id.in_(tenant_ids))
                     )
                     removed[name] = result.rowcount
         except Exception as exc:  # noqa: BLE001 - report, never block the run
@@ -201,7 +203,7 @@ def reset_state() -> dict[str, Any]:
                         must=[
                             qm.FieldCondition(
                                 key="tenant_id",
-                                match=qm.MatchAny(any=[TENANT_A, TENANT_B]),
+                                match=qm.MatchAny(any=tenant_ids),
                             )
                         ]
                     )
@@ -219,15 +221,20 @@ def run(base_url: str, reset: bool = True) -> int:
     ev = Evidence()
     pdf_path = build_corpus()
     pdf_bytes = pdf_path.read_bytes()
-    token_a = mint(TENANT_A, "e2e-a")
-    token_b = mint(TENANT_B, "e2e-b")
-
-    if reset:
-        removed = reset_state()
-        print(f"  [SETUP] cleared previous E2E state: {removed}")
-        ev.facts["reset"] = removed
 
     with httpx.Client(base_url=base_url, timeout=60.0) as client:
+        # Provision the harness tenants through the real self-serve flow
+        # (signup -> verify -> login -> paid plan); metering refuses
+        # never-provisioned tenants, so a hand-minted JWT is not enough.
+        tenant_a, token_a = provision_tenant(client, label="a")
+        tenant_b, token_b = provision_tenant(client, label="b")
+        print(f"  [SETUP] provisioned tenants {tenant_a}, {tenant_b} on starter")
+        ev.facts["tenants"] = [tenant_a, tenant_b]
+
+        if reset:
+            removed = reset_state([tenant_a, tenant_b])
+            print(f"  [SETUP] cleared previous E2E state: {removed}")
+            ev.facts["reset"] = removed
         # 1 - probes ---------------------------------------------------------
         health = client.get("/health")
         ev.record("liveness", health.status_code == 200, f"GET /health -> {health.status_code}",

@@ -51,25 +51,77 @@ export default async function globalSetup(): Promise<void> {
     throw new Error(`[e2e] missing ${STACK_ENV}; run the stack with --data-dir e2e/.local`);
   }
 
-  const stack = JSON.parse(fs.readFileSync(STACK_ENV, "utf-8")) as {
-    JWT_SECRET: string;
-    JWT_ISSUER: string;
-    JWT_AUDIENCE: string;
-  };
-  const now = Math.floor(Date.now() / 1000);
-  const token = mintHs256Jwt(
-    {
-      sub: "playwright-runner",
-      tenant_id: "tenant-prodtest",
-      iss: stack.JWT_ISSUER,
-      aud: stack.JWT_AUDIENCE,
-      exp: now + 14400,
-    },
-    stack.JWT_SECRET,
-  );
-  fs.writeFileSync(path.resolve(__pw_dirname, ".auth-token"), token, "utf-8");
-  console.log("[e2e] auth token minted for tenant-prodtest");
-  await seedCorpusIfEmpty(token);
+  // Provision the harness tenant through the real self-serve flow: metering
+  // refuses tenants that were never provisioned (ADR-0011), so a hand-minted
+  // JWT is no longer enough to drive the data plane.
+  const { accessToken } = await provisionTenant();
+  fs.writeFileSync(path.resolve(__pw_dirname, ".auth-token"), accessToken, "utf-8");
+  console.log("[e2e] harness tenant provisioned; access token written");
+  await seedCorpusIfEmpty(accessToken);
+}
+
+/**
+ * Create a tenant the way a customer would: signup -> verify-email -> login ->
+ * activate the Starter plan through the fake-provider webhook (the local stack
+ * runs BILLING_PROVIDER=fake, so no money is ever involved).
+ */
+async function provisionTenant(): Promise<{ tenantId: string; accessToken: string }> {
+  const stamp = crypto.randomBytes(4).toString("hex");
+  const email = `e2e-prodtest-${stamp}@example.com`;
+  const password = `e2e-prodtest-${stamp}-long-password`;
+  const signup = await fetch(`${API_URL}/v1/auth/signup`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password, organization_name: "E2E Prodtest" }),
+  });
+  if (signup.status !== 201) {
+    throw new Error(`[e2e] signup failed: ${signup.status} ${await signup.text()}`);
+  }
+  const body = (await signup.json()) as { tenant_id: string; verification_token?: string };
+  if (body.verification_token) {
+    const verify = await fetch(`${API_URL}/v1/auth/verify-email`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: body.verification_token }),
+    });
+    if (verify.status !== 204) {
+      throw new Error(`[e2e] verify-email failed: ${verify.status} ${await verify.text()}`);
+    }
+  }
+  const login = await fetch(`${API_URL}/v1/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  if (login.status !== 200) {
+    throw new Error(`[e2e] login failed: ${login.status} ${await login.text()}`);
+  }
+  const accessToken = ((await login.json()) as { access_token: string }).access_token;
+  const activate = await fetch(`${API_URL}/v1/billing/dev/simulate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify({
+      tenant_id: body.tenant_id,
+      event_type: "subscription.activated",
+      plan_id: "starter",
+    }),
+  });
+  if (activate.status !== 202) {
+    throw new Error(`[e2e] plan activation failed: ${activate.status} ${await activate.text()}`);
+  }
+  // The webhook applies synchronously; poll briefly so a slow store can never
+  // turn into a flaky 429 one request later.
+  const deadline = Date.now() + 10_000;
+  while (Date.now() < deadline) {
+    const plan = await fetch(`${API_URL}/v1/plan`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (plan.status === 200 && ((await plan.json()) as { id?: string }).id === "starter") {
+      return { tenantId: body.tenant_id, accessToken };
+    }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error(`[e2e] starter plan did not apply to tenant ${body.tenant_id}`);
 }
 
 /** The canonical seeded document every browser test targets. */
@@ -119,22 +171,6 @@ async function seedCorpusIfEmpty(token: string): Promise<void> {
     await new Promise((r) => setTimeout(r, 2000));
   }
   throw new Error("[e2e] seed corpus never produced Q&A pairs");
-}
-
-/** Mint an HS256 JWT with node's own crypto - no extra dependency. */
-function mintHs256Jwt(
-  claims: Record<string, unknown>,
-  secret: string,
-): string {
-  const b64u = (value: object): string =>
-    Buffer.from(JSON.stringify(value), "utf-8").toString("base64url");
-  const header = b64u({ alg: "HS256", typ: "JWT" });
-  const body = b64u(claims);
-  const signature = crypto
-    .createHmac("sha256", secret)
-    .update(`${header}.${body}`)
-    .digest("base64url");
-  return `${header}.${body}.${signature}`;
 }
 
 // The spawned stack is left running on purpose: the suite reuses it, and

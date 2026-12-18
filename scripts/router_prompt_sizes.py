@@ -29,11 +29,11 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from benchmark.manifest import CorpusManifest, corpus_cache_dir  # noqa: E402
 from benchmark import split as split_mod  # noqa: E402
+from benchmark.manifest import CorpusManifest, corpus_cache_dir  # noqa: E402
 from benchmark.stages import prepare_document  # noqa: E402
 from router.hierarchy import HierarchyRouter, estimate_tokens  # noqa: E402
-from router.prompts import build_router_messages, _coerce_toc_for_prompt  # noqa: E402
+from router.prompts import _coerce_toc_for_prompt, build_router_messages  # noqa: E402
 
 QUERY = "What are the interest rate risk limits and how often are they reported?"
 """A fixed query: only the TOC changes the prompt size materially."""
@@ -79,8 +79,8 @@ def _whole_toc_tokens(toc: list[dict]) -> int:
     return estimate_tokens(system + "".join(item["content"] for item in messages))
 
 
-async def _main(split: str, out: Path, budget: int) -> int:
-    """Measure every document in the split and write a table."""
+async def _collect_rows(split: str, budget: int) -> list[tuple[str, int, int, int, int]]:
+    """Measure every document in the split; all I/O here is async-safe."""
     manifest = CorpusManifest.load(ROOT / "e2e" / "corpus" / "manifest.json")
     cache = corpus_cache_dir(ROOT)
     assignment = split_mod.assign([entry.id for entry in manifest.entries])
@@ -106,6 +106,12 @@ async def _main(split: str, out: Path, budget: int) -> int:
             largest = max(router.diagnostics.prompt_tokens or [0])
             stages = router.diagnostics.stages
         rows.append((entry.id, len(stage.toc), whole, largest, stages))
+    return rows
+
+
+def _main(split: str, out: Path, budget: int) -> int:
+    """Measure every document in the split and write a table."""
+    rows = asyncio.run(_collect_rows(split, budget))
     rows.sort(key=lambda row: row[2], reverse=True)
     over = [row for row in rows if row[2] > budget]
     lines = [
@@ -135,4 +141,4 @@ if __name__ == "__main__":
     parser.add_argument("--budget", type=int, default=12000)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    raise SystemExit(asyncio.run(_main(args.split, args.out, args.budget)))
+    raise SystemExit(_main(args.split, args.out, args.budget))

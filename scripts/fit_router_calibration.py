@@ -123,8 +123,11 @@ def main(argv: list[str] | None = None) -> int:
     best_loss, best_method, best = min(candidates, key=lambda item: item[0])
     save_calibration(best, args.out)
     print(f"fitted {best_method} on {len(pairs)} dev cases ({len(set(doc_ids))} documents)")
-    for loss, method, params in sorted(candidates, key=lambda item: item[0]):
-        print(f"  {method:9s} dev log-loss {loss:.4f}  (chosen: {'yes' if method == best_method else 'no'})")
+    for loss, method, _params in sorted(candidates, key=lambda item: item[0]):
+        print(
+            f"  {method:9s} dev log-loss {loss:.4f}"
+            f"  (chosen: {'yes' if method == best_method else 'no'})"
+        )
     print(f"  mean raw confidence {sum(p for p, _ in pairs) / len(pairs):.3f} → "
           f"calibrated {sum(apply_calibration(best, p) for p, _ in pairs) / len(pairs):.3f}")
     print(f"wrote {args.out}")

@@ -30,7 +30,6 @@ import time
 from pathlib import Path
 
 import httpx
-import jwt as pyjwt
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -38,26 +37,49 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "e2e"))
 
 from make_corpus import build as build_corpus  # noqa: E402
+from provision import ProvisionError, provision_tenant  # noqa: E402
 
 RESULTS: list[tuple[str, str, str]] = []
 
+# Labels only: real tenant ids come from the self-serve signup flow, because
+# metering refuses tenants that were never provisioned (ADR-0011).
 TENANT_A = "tenant-qa-a"
 TENANT_B = "tenant-qa-b"
 SECOND_TENANT = "tenant-qa-c"  # for the provider-off stack
 
 
-def mint(secret: str, issuer: str, audience: str, tenant: str, **overrides: object) -> str:
-    """Mint a short-lived dev JWT for the given stack settings (local only)."""
-    claims: dict[str, object] = {
-        "sub": "qa-flow-runner",
-        "tenant_id": tenant,
-        "iss": issuer,
-        "exp": int(time.time()) + 600,
-    }
-    if audience:
-        claims["aud"] = audience
-    claims.update(overrides)
-    return pyjwt.encode(claims, secret, algorithm="HS256")
+def _save_harness_tenants(data_dir: Path, tenants: dict[str, dict[str, str]]) -> None:
+    """Persist harness tenant credentials for later runs of the same stack.
+
+    The restart/durability pass is a separate process against a restarted
+    stack; it re-logins with these credentials instead of trusting an access
+    token that may have expired. The data dir is local scratch (gitignored).
+    """
+    (data_dir / "harness_tenants.json").write_text(
+        json.dumps(tenants), encoding="utf-8"
+    )
+
+
+def _login(client: httpx.Client, base_url: str, email: str, password: str) -> str:
+    """Login as a harness tenant and return a fresh access token."""
+    payload = {"email": email}
+    payload["password"] = password
+    response = client.post(f"{base_url}/v1/auth/login", json=payload)
+    if response.status_code != 200:
+        raise ProvisionError(
+            f"login for {email} failed: {response.status_code} {response.text[:200]}"
+        )
+    return str(response.json()["access_token"])
+
+
+def _load_harness_tenants(data_dir: Path) -> dict[str, dict[str, str]]:
+    """Load the credentials persisted by a previous run of this harness."""
+    path = data_dir / "harness_tenants.json"
+    if not path.exists():
+        raise ProvisionError(
+            f"{path} is missing; run the provisioning pass first"
+        )
+    return dict(json.loads(path.read_text(encoding="utf-8")))
 
 
 def check(scenario: str, name: str, ok: bool, detail: str = "") -> None:
@@ -119,9 +141,23 @@ def qa_rows_in_sqlite(db_path: Path, doc_id: str) -> list[tuple]:
 
 
 def run_primary_stack(base_url: str, data_dir: Path) -> None:
-    stack = json.loads((data_dir / "stack.json").read_text(encoding="utf-8"))
-    token_a = mint(stack["JWT_SECRET"], stack["JWT_ISSUER"], stack["JWT_AUDIENCE"], TENANT_A)
-    token_b = mint(stack["JWT_SECRET"], stack["JWT_ISSUER"], stack["JWT_AUDIENCE"], TENANT_B)
+    # Provision through the real self-serve flow: metering refuses tenants
+    # that were never provisioned (ADR-0011). Credentials are persisted so the
+    # separate --verify-durable process can login again after the restart.
+    with httpx.Client(timeout=60.0) as provision_client:
+        tenant_a = provision_tenant(provision_client, label=TENANT_A, base_url=base_url)
+        tenant_b = provision_tenant(provision_client, label=TENANT_B, base_url=base_url)
+    _save_harness_tenants(
+        data_dir,
+        {
+            TENANT_A: {"tenant_id": tenant_a.tenant_id, "email": tenant_a.email,
+                       "password": tenant_a.password},
+            TENANT_B: {"tenant_id": tenant_b.tenant_id, "email": tenant_b.email,
+                       "password": tenant_b.password},
+        },
+    )
+    token_a = tenant_a.access_token
+    token_b = tenant_b.access_token
 
     with httpx.Client() as client:
         # --- 1. Dataset generation on ingest ---------------------------------
@@ -406,8 +442,10 @@ def run_primary_stack(base_url: str, data_dir: Path) -> None:
 
 def run_off_stack(base_url: str, data_dir: Path) -> None:
     """The provider-off stack must ingest cleanly with zero pairs."""
-    stack = json.loads((data_dir / "stack.json").read_text(encoding="utf-8"))
-    token = mint(stack["JWT_SECRET"], stack["JWT_ISSUER"], stack["JWT_AUDIENCE"], SECOND_TENANT)
+    del data_dir  # the off stack has its own scratch dir; nothing is reused
+    with httpx.Client(timeout=60.0) as provision_client:
+        tenant = provision_tenant(provision_client, label=SECOND_TENANT, base_url=base_url)
+    token = tenant.access_token
     with httpx.Client() as client:
         response = upload_pdf(client, base_url, token, build_corpus(), "Employee Handbook")
         ok = response.status_code == 201
@@ -520,8 +558,9 @@ def verify_durable(base_url: str, data_dir: Path) -> None:
     state = json.loads(state_path.read_text(encoding="utf-8"))
     durable_doc = state["doc_id"]
     durable_qa = state["qa"]
-    stack = json.loads((data_dir / "stack.json").read_text(encoding="utf-8"))
-    token = mint(stack["JWT_SECRET"], stack["JWT_ISSUER"], stack["JWT_AUDIENCE"], TENANT_A)
+    saved = _load_harness_tenants(data_dir)[TENANT_A]
+    with httpx.Client(timeout=60.0) as login_client:
+        token = _login(login_client, base_url, saved["email"], saved["password"])
     with httpx.Client() as client:
         doc = client.get(
             f"{base_url}/v1/documents/{durable_doc}",

@@ -22,7 +22,6 @@ import math
 from pathlib import Path
 
 import pytest
-
 from router.calibration import (
     CalibrationParams,
     apply_calibration,

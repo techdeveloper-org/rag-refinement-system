@@ -36,6 +36,8 @@ from typing import Any
 _ROOT = pathlib.Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:  # allow `python e2e/prodtest/word_corpus.py` from the repo root
     sys.path.insert(0, str(_ROOT))
+if str(_ROOT / "e2e") not in sys.path:  # the shared harness provisioning helper
+    sys.path.insert(0, str(_ROOT / "e2e"))
 FIXTURE_DIR = _ROOT / "e2e" / "fixtures" / "word"
 DOWNLOAD_DIR = _ROOT / "e2e" / ".word-corpus"
 
@@ -465,15 +467,17 @@ def main() -> int:
     files = check_offline(report)
 
     if arguments.base_url:
-        from e2e.prodtest.docx_flow import mint_token
+        # Provision through the real self-serve flow: metering refuses tenants
+        # that were never provisioned (ADR-0011).
+        import httpx
 
-        stack_path = pathlib.Path(arguments.stack_json)
-        if not stack_path.is_file():
-            print(f"missing stack state at {stack_path}")
-            return 1
-        token = mint_token(
-            json.loads(stack_path.read_text(encoding="utf-8")), arguments.tenant_id
-        )
+        from provision import provision_tenant
+
+        with httpx.Client(timeout=60.0) as client:
+            harness_tenant = provision_tenant(
+                client, label=arguments.tenant_id, base_url=arguments.base_url
+            )
+        token = harness_tenant.access_token
         check_live(report, arguments.base_url, token, files)
 
     print()

@@ -74,7 +74,7 @@ export function AuthScreen({ onLogin, onSignup, onAuthenticated }: AuthScreenPro
           <label className="flex flex-col gap-1 text-sm text-text-primary">
             Organization
             <input
-              className="rounded border border-border px-3 py-2"
+              className="min-h-[44px] rounded border border-border px-3 py-2"
               value={organization}
               onChange={(event) => setOrganization(event.target.value)}
               required
@@ -86,7 +86,7 @@ export function AuthScreen({ onLogin, onSignup, onAuthenticated }: AuthScreenPro
         <label className="flex flex-col gap-1 text-sm text-text-primary">
           Email
           <input
-            className="rounded border border-border px-3 py-2"
+            className="min-h-[44px] rounded border border-border px-3 py-2"
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
@@ -98,7 +98,7 @@ export function AuthScreen({ onLogin, onSignup, onAuthenticated }: AuthScreenPro
         <label className="flex flex-col gap-1 text-sm text-text-primary">
           Password
           <input
-            className="rounded border border-border px-3 py-2"
+            className="min-h-[44px] rounded border border-border px-3 py-2"
             type="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
@@ -124,7 +124,7 @@ export function AuthScreen({ onLogin, onSignup, onAuthenticated }: AuthScreenPro
 
         <button
           type="submit"
-          className="rounded bg-accent px-4 py-2 font-medium text-white disabled:opacity-50"
+          className="min-h-[44px] rounded bg-accent px-4 py-2 font-medium text-white disabled:opacity-50"
           disabled={busy || passwordTooShort}
         >
           {busy ? "Working…" : mode === "signin" ? "Sign in" : "Create account"}

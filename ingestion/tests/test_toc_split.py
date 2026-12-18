@@ -59,7 +59,12 @@ def _assert_tiles(entries: tuple[TocEntry, ...], start: int, end: int) -> None:
 def test_splits_a_coarse_chapter_at_decimal_clause_headings() -> None:
     """A 14-page chapter with 4 clause headings becomes 4 sections (+ intro)."""
     pages = _statute_pages(
-        {5: "4.1 Scope of the rules", 8: "4.2 Limits on exposure", 11: "4.3 Reporting", 13: "4.4 Review"},
+        {
+            5: "4.1 Scope of the rules",
+            8: "4.2 Limits on exposure",
+            11: "4.3 Reporting",
+            13: "4.4 Review",
+        },
         total=16,
     )
     entries = (
@@ -81,7 +86,9 @@ def test_splits_a_coarse_chapter_at_decimal_clause_headings() -> None:
 
 def test_keeps_an_intro_entry_when_the_first_clause_starts_later() -> None:
     """Pages before the first clause stay with the original chapter title."""
-    pages = _statute_pages({12: "Article 1 Purpose", 15: "Article 2 Scope", 18: "Article 3 Duties"}, total=20)
+    pages = _statute_pages(
+        {12: "Article 1 Purpose", 15: "Article 2 Scope", 18: "Article 3 Duties"}, total=20
+    )
     entries = (TocEntry(level=1, title="Part One", page_start=10, page_end=20),)
     split = split_coarse_entries(entries, pages)
     assert split[0].title == "Part One"
@@ -118,7 +125,9 @@ def test_too_few_clause_headings_means_no_split() -> None:
 
 def test_decreasing_numbers_do_not_split() -> None:
     """A cross-reference run (5.1 then 5.1 again, or a lower number) is not structure."""
-    pages = _statute_pages({2: "5.3 Later", 4: "5.1 Earlier", 6: "5.2 Middle", 8: "5.3 Later"}, total=10)
+    pages = _statute_pages(
+        {2: "5.3 Later", 4: "5.1 Earlier", 6: "5.2 Middle", 8: "5.3 Later"}, total=10
+    )
     entries = (TocEntry(level=1, title="Chapter 5", page_start=1, page_end=10),)
     split = split_coarse_entries(entries, pages)
     # Only the strictly ascending run 5.3 -> (nothing higher) survives, i.e. 1 heading.
@@ -127,7 +136,9 @@ def test_decreasing_numbers_do_not_split() -> None:
 
 def test_section_3b_style_headings_are_recognised() -> None:
     """``Section 3(b)`` style labels split as well as decimals."""
-    pages = _statute_pages({2: "Section 1(a) Fees", 4: "Section 2(b) Records", 6: "Section 3(b) Review"}, total=8)
+    pages = _statute_pages(
+        {2: "Section 1(a) Fees", 4: "Section 2(b) Records", 6: "Section 3(b) Review"}, total=8
+    )
     entries = (TocEntry(level=1, title="Rules", page_start=1, page_end=8),)
     split = split_coarse_entries(entries, pages)
     assert [entry.title for entry in split] == [
@@ -141,7 +152,9 @@ def test_section_3b_style_headings_are_recognised() -> None:
 
 def test_extract_toc_splits_coarse_native_bookmarks() -> None:
     """The split is applied by ``extract_toc`` itself (Scenario A), not only by tests."""
-    pages = _statute_pages({9: "9.1 Registration", 11: "9.2 Inspection", 13: "9.3 Penalties"}, total=15)
+    pages = _statute_pages(
+        {9: "9.1 Registration", 11: "9.2 Inspection", 13: "9.3 Penalties"}, total=15
+    )
     doc = _doc(pages, ((1, "Preliminaries", 1), (1, "Chapter 9 Enforcement", 7)))
     result = extract_toc(doc)
     assert result.scenario == "A"

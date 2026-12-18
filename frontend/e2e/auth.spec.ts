@@ -6,6 +6,16 @@ import { openLibrary } from "./fixtures";
 
 const TOKEN_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".auth-token");
 
+/**
+ * The SPA's default gate is the email/password account screen (SaaS
+ * self-serve); the personal bearer-token screen lives behind the
+ * "Sign in with a token" fallback. Navigate there first.
+ */
+async function openTokenSignIn(page: import("@playwright/test").Page): Promise<void> {
+  await page.goto("/");
+  await page.getByRole("button", { name: /sign in with a token/i }).click();
+}
+
 test.describe("auth: sign-in gate", () => {
   test("an unsigned-in visitor sees the sign-in screen, not the library", async ({ page }) => {
     // No credential injection: this test uses a bare context.
@@ -21,7 +31,7 @@ test.describe("auth: sign-in gate", () => {
     await page.addInitScript(() => {
       window.sessionStorage.clear();
     });
-    await page.goto("/");
+    await openTokenSignIn(page);
     const input = page.getByLabel(/bearer token/i);
     await input.fill("not-a-real-token");
     await page.getByRole("button", { name: /verify & sign in/i }).click();
@@ -32,7 +42,7 @@ test.describe("auth: sign-in gate", () => {
     // NOTE: no init scripts here - a context is already fresh per test, and
     // an init script would re-run on reload and wipe the credential the app
     // just stored (that exact race failed the first CI run).
-    await page.goto("/");
+    await openTokenSignIn(page);
     const input = page.getByLabel(/bearer token/i);
     const token = fs.readFileSync(TOKEN_FILE, "utf-8").trim();
     await input.fill(token);

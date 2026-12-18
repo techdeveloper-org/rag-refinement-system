@@ -48,7 +48,7 @@ _log = logging.getLogger(__name__)
 DEFAULT_PROMPT_TOKEN_BUDGET = 12000
 """Default router prompt budget in tokens (``ROUTER_PROMPT_TOKEN_BUDGET``)."""
 
-PROMPT_TOKEN_BUDGET_ENV = "ROUTER_PROMPT_TOKEN_BUDGET"
+PROMPT_TOKEN_BUDGET_ENV = "ROUTER_PROMPT_TOKEN_BUDGET"  # noqa: S105 - an env-var *name*, not a secret
 """Environment variable that overrides :data:`DEFAULT_PROMPT_TOKEN_BUDGET`."""
 
 MAX_STAGES = 8
@@ -182,7 +182,7 @@ class _Branch:
     """One TOC entry and its direct children (a chapter and its subsections)."""
 
     entry: Mapping[str, Any]
-    children: list["_Branch"] = field(default_factory=list)
+    children: list[_Branch] = field(default_factory=list)
 
     @property
     def section_id(self) -> str:
