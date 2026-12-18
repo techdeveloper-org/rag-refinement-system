@@ -4,23 +4,29 @@
 > Branch: `saas-productization`. Every metric in here came from a command whose
 > output is saved under `docs/saas/evidence/`.
 
-**Current phase:** 7 complete, 8 complete — **paused pending human-only work**
-(`HANDOFF.md` items 1–5). See `docs/saas/FINAL_REPORT.md` for the gate verdict.
-**Last command run:** clean clone: full suite (792 passed, 1 skipped, coverage 80.38 %),
-`npx vitest run` (85 passed),
-`npx tsc --noEmit` + `npx eslint src` clean, `python scripts/build_site.py`.
-**Environment reality:** no `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`,
+**Current phase:** Sprint 6 complete — **conditional GO** (see
+`docs/saas/SPRINT6_REPORT.md`). CI green on every job; offline held-out quality
+gates closed (recall@3 0.884, toc_success 0.960); `GET /v1/account/export`
+shipped. The two remaining NO-GO conditions are external and single-command:
+a hosted-model benchmark pass and the staging deployment (`HANDOFF.md` items
+1–2).
+**Last command run:** full battery on this tree — ruff/mypy clean, full suite
+(962 passed, 1 skipped, coverage 82.3 %), frontend eslint + tsc + vitest 85 +
+build green, Playwright 36 specs green, `run_e2e` 12/12 and `qa_dataset_flow`
+30/30 against fresh stacks, `signup_to_quota` 9/9, `smoke_test` 15/15.
+**Environment reality:** no `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`,
 `DEEPSEEK_API_KEY`, `STRIPE_SECRET_KEY`, `RAZORPAY_KEY_ID` in this machine's
 environment or `.env` (checked by name only, ADR-0004). Local `.env` is set to
 `LLM_PROVIDER=offline`, `EMBEDDING_PROVIDER=offline`.
 
 ## Next 3 actions
-1. **Human:** run the real-provider benchmark (`HANDOFF.md` §1) — three release gates
-   cannot be evaluated without it. Save the run under `evidence/01_quality/<date>-provider/`.
-2. **Human:** apply `deploy/terraform` for staging, let CI deploy, then run the 50-user
-   load test and the Postgres backup drill (`HANDOFF.md` §2). Update `RELIABILITY.md`.
-3. **Then (agent):** implement the ranked retrieval fixes in `NEXT_STEPS.md` against the
-   provider baseline, and batch usage-ledger writes (cause of the 20-user timeouts).
+1. **Human:** run the real-provider benchmark (§5.1 of `SPRINT6_REPORT.md`) — the
+   quality claim stays conditional until it runs. Save under
+   `evidence/sprint6/03_quality_real/`.
+2. **Human:** add the `DEPLOY_*` environment secrets and apply `deploy/terraform`
+   (§5.2), then the 50-user load test and the Postgres backup drill.
+3. **Then (agent):** enforce ADR-0013 per-plan models in code and batch
+   usage-ledger writes before the capacity test (§4 of `SPRINT6_REPORT.md`).
 
 ## Checklist
 
