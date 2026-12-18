@@ -1083,7 +1083,17 @@ def extract_toc(
     """
     page_texts = [page.text for page in doc.pages]
     native = _extract_native(doc)
-    if native:
+    # A native TOC is only trusted when it actually carries structure. A
+    # multi-page paper whose bookmark list holds a single entry (often just the
+    # document title) would otherwise become ONE section spanning every page,
+    # which starves the router of any granularity (measured: 3 of 25 held-out
+    # documents extracted 1 section for 12-88 pages and failed the TOC gate).
+    # Word outlines stay authoritative (``native_toc_is_authoritative``): a short
+    # document legitimately holds few headings and the chunker slices by offset.
+    native_is_structured = len(native) >= _MIN_TYPOGRAPHIC_SECTIONS or getattr(
+        doc, "native_toc_is_authoritative", False
+    )
+    if native and native_is_structured:
         return TocResult(
             entries=split_coarse_entries(native, page_texts),
             scenario="A",
@@ -1113,5 +1123,14 @@ def extract_toc(
                 scenario="B",
                 fallback_only=False,
             )
+
+    if native:
+        # Degenerate bookmarks (a lone title entry) still beat nothing: keep the
+        # single-section structure rather than declaring Scenario C.
+        return TocResult(
+            entries=split_coarse_entries(native, page_texts),
+            scenario="A",
+            fallback_only=False,
+        )
 
     return TocResult(entries=(), scenario="C", fallback_only=True)

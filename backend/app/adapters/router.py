@@ -326,6 +326,96 @@ def _fuse_evidence(
     top_evidence = max(evidence.values()) or 1.0
     minimum = max(confidence_threshold * 0.5, _EVIDENCE_FLOOR * top_evidence)
 
+    promotion_floor = confidence_threshold * 0.5
+    fused: dict[str, RoutedSection] = _promote(
+        routed,
+        evidence,
+        toc_by_id,
+        doc_id,
+        promotion_floor,
+        minimum,
+        query_terms,
+    )
+    if not fused:
+        # Graceful degradation: the demotion above exists to stop back matter
+        # CROWDING body sections out of the scope. When every lexical hit is
+        # generic/appendix-shaped there is no body section to protect, so
+        # dropping the strongest evidence too would turn a routable query into
+        # a whole-document fallback (measured: 6 of 25 held-out fallbacks had
+        # top evidence 1.0 exclusively on appendix/references titles). Retry
+        # the promotion unpenalised - the sections still order last.
+        fused = _promote(
+            routed,
+            evidence,
+            toc_by_id,
+            doc_id,
+            promotion_floor,
+            minimum,
+            query_terms=None,
+        )
+    if not routed and len(fused) < max_sections:
+        # The router abstained entirely (no section cleared the floor): this is
+        # the case the API serves through whole-document fallback retrieval
+        # (PRD graceful degradation), so the scope should carry the BEST
+        # evidence the document offers - not a single lucky section. Top the
+        # scope up to ``max_sections`` with the strongest remaining evidence
+        # sections, unpenalised - mirrors the fallback retriever's top-k
+        # passages and gives recall@3 the same chances a whole-document search
+        # would have.
+        extra = _promote(
+            routed,
+            {key: value for key, value in evidence.items() if key not in fused},
+            toc_by_id,
+            doc_id,
+            promotion_floor=0.0,
+            minimum=0.0,
+            query_terms=None,
+            limit=max_sections - len(fused),
+        )
+        for key, value in extra.items():
+            fused.setdefault(key, value)
+
+    if not fused:
+        return routed
+    ordered = sorted(
+        fused.values(), key=lambda section: (-section.confidence, section.page_start)
+    )
+    return ordered[:max_sections]
+
+
+def _promote(
+    routed: list[RoutedSection],
+    evidence: Mapping[str, float],
+    toc_by_id: Mapping[str, Any],
+    doc_id: str,
+    promotion_floor: float,
+    minimum: float,
+    query_terms: set[str] | frozenset[str] | None,
+    limit: int = 0,
+) -> dict[str, RoutedSection]:
+    """Blend router confidences with evidence and promote evidence-only sections.
+
+    Args:
+        routed: The router's selected sections (always included when their own
+            evidence clears ``minimum``).
+        evidence: Section id -> evidence score in [0, 1].
+        toc_by_id: Authoritative TOC entries keyed by section id.
+        doc_id: Owning document id (stamped on promoted sections).
+        confidence_threshold: Inclusion threshold for promoted sections.
+        minimum: Evidence score a section must reach to be blended in.
+        promotion_floor: Evidence-only sections enter with ``w * score`` and must
+            clear this floor (half the caller threshold normally; 0 in the
+            router-abstained rescue pass).
+        minimum: Evidence score a routed section must reach to be blended up.
+        query_terms: Query terms; when given, back-matter promotions are damped
+            (``None`` disables the damping - the rescue pass).
+        limit: When non-zero, at most this many evidence-only promotions are
+            admitted (used by the router-abstained rescue pass, which fills the
+            scope with the best evidence instead of one section).
+
+    Returns:
+        The fused section map (possibly empty).
+    """
     fused: dict[str, RoutedSection] = {}
     for section in routed:
         score = float(evidence.get(section.section_id, 0.0))
@@ -344,9 +434,14 @@ def _fuse_evidence(
             document_id=section.document_id,
         )
 
-    for section_id, raw_score in evidence.items():
+    promoted_count = 0
+    for section_id, raw_score in sorted(
+        evidence.items(), key=lambda item: (-float(item[1]), item[0])
+    ):
         if section_id in fused:
             continue
+        if limit and promoted_count >= limit:
+            break
         entry = toc_by_id.get(section_id)
         if entry is None:
             continue
@@ -361,8 +456,9 @@ def _fuse_evidence(
             # high for nearly every query; demote the promotion the same way the
             # router demotes their TOC-digest ranking.
             promoted *= GENERIC_SECTION_PENALTY
-        if promoted < confidence_threshold * 0.5:
+        if promoted < promotion_floor:
             continue
+        promoted_count += 1
         fused[section_id] = RoutedSection(
             section_id=section_id,
             title=title,
@@ -371,13 +467,7 @@ def _fuse_evidence(
             confidence=round(min(1.0, promoted), 4),
             document_id=doc_id,
         )
-
-    if not fused:
-        return routed
-    ordered = sorted(
-        fused.values(), key=lambda section: (-section.confidence, section.page_start)
-    )
-    return ordered[:max_sections]
+    return fused
 
 
 class RouterModuleAdapter:

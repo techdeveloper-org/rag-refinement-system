@@ -512,3 +512,100 @@ class TestNumberedClauseDetection:
 
     def test_too_few_clauses_is_not_structure(self) -> None:
         assert _detect_numbered_clauses(self._doc(3)) == ()
+
+
+class TestDegenerateNativeBookmarks:
+    """A lone bookmark on a multi-page document is not structure (held-out gate).
+
+    Measured failure: 3 of 25 held-out documents carried a single native
+    bookmark (usually the paper title), were accepted as Scenario A, and
+    extracted ONE section for 12-88 pages - failing ``toc_success`` (which
+    requires >= 3 sections). ``extract_toc`` now falls through to the
+    heuristic path when the native TOC is too thin to route with.
+    """
+
+    @staticmethod
+    def _page(number: int, blocks: tuple[TextBlock, ...]) -> Page:
+        body = " ".join(f"w{number}_{i}" for i in range(130))
+        text = "\n".join([b.text for b in blocks] + [body])
+        return Page(number=number, text=text, blocks=blocks)
+
+    @classmethod
+    def _doc(
+        cls,
+        native_toc: tuple[tuple[int, str, int], ...],
+        page_count: int,
+    ) -> ParsedDocument:
+        body_size = 10.0
+        head_size = 16.0
+
+        def header(text: str) -> TextBlock:
+            return TextBlock(
+                text=text, font_size=head_size, font_name="Helvetica-Bold",
+                x0=72.0, y0=72.0, is_bold=True,
+            )
+
+        def body(text: str) -> TextBlock:
+            return TextBlock(
+                text=text, font_size=body_size, font_name="Helvetica",
+                x0=72.0, y0=200.0, is_bold=False,
+            )
+
+        pages: list[Page] = []
+        for number in range(1, page_count + 1):
+            blocks: tuple[TextBlock, ...]
+            if number % 2 == 1:
+                blocks = (header(f"Chapter {number} findings"), body("body text"))
+            else:
+                blocks = (body("more body text continues"),)
+            pages.append(cls._page(number, blocks))
+        return ParsedDocument(
+            page_count=page_count, pages=tuple(pages), native_toc=native_toc,
+            content_hash="",
+        )
+
+    def test_lone_bookmark_degrades_to_heuristics(self) -> None:
+        """One bookmark on a 12-page paper must not become one giant section."""
+        doc = self._doc(((1, "Sparseout: Controlling Sparsity", 1),), page_count=12)
+
+        result = extract_toc(doc)
+
+        assert result.scenario == "B"
+        assert len(result.entries) >= 3
+
+    def test_lone_bookmark_with_no_heuristics_stays_scenario_a(self) -> None:
+        """Without header signal the single section still beats Scenario C."""
+        uniform = TextBlock(
+            text="uniform body line", font_size=10.0, font_name="Times",
+            x0=72.0, y0=100.0, is_bold=False,
+        )
+        pages = tuple(
+            Page(
+                number=number,
+                text=" ".join(f"w{number}_{i}" for i in range(120)),
+                blocks=(uniform, uniform),
+            )
+            for number in range(1, 13)
+        )
+        doc = ParsedDocument(
+            page_count=12,
+            pages=pages,
+            native_toc=((1, "Only The Title", 1),),
+            content_hash="",
+        )
+
+        result = extract_toc(doc)
+
+        assert result.scenario == "A"
+        assert result.fallback_only is False
+        assert len(result.entries) == 1
+
+    def test_word_outline_stays_authoritative(self) -> None:
+        """A Word outline with two headings is structure, not degeneracy."""
+        doc = self._doc(((1, "Intro", 1), (1, "Methods", 1)), page_count=4)
+        object.__setattr__(doc, "native_toc_is_authoritative", True)
+
+        result = extract_toc(doc)
+
+        assert result.scenario == "A"
+        assert len(result.entries) == 2
