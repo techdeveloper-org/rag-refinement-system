@@ -48,7 +48,7 @@ _log = logging.getLogger(__name__)
 DEFAULT_PROMPT_TOKEN_BUDGET = 12000
 """Default router prompt budget in tokens (``ROUTER_PROMPT_TOKEN_BUDGET``)."""
 
-PROMPT_TOKEN_BUDGET_ENV = "ROUTER_PROMPT_TOKEN_BUDGET"  # noqa: S105 - an env-var *name*, not a secret
+PROMPT_TOKEN_BUDGET_ENV = "ROUTER_PROMPT_TOKEN_BUDGET"  # noqa: S105 - an env-var *name*, not a secret  # nosec B105
 """Environment variable that overrides :data:`DEFAULT_PROMPT_TOKEN_BUDGET`."""
 
 MAX_STAGES = 8

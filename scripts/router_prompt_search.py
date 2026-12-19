@@ -81,7 +81,7 @@ async def _load_cases(per_candidate: int) -> tuple[list[dict[str, Any]], dict[st
         for row in payload
         if row["doc_id"] in stage_by_doc and row.get("qtype") not in {"unanswerable", "negation"}
     ]
-    rng = random.Random(SEED)  # noqa: S311 - deterministic case selection
+    rng = random.Random(SEED)  # noqa: S311 - deterministic case selection  # nosec B311
     by_doc: dict[str, list[dict[str, Any]]] = {}
     for row in rows:
         by_doc.setdefault(row["doc_id"], []).append(row)
