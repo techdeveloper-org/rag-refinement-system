@@ -1,11 +1,12 @@
 # Sprint 6 report — CI green, offline quality gates closed, portability shipped
 
 **Outcome: conditional GO.** Every gate measurable without external credentials is
-now met and the repo is deployable by a single operator. The remaining NO-GO
-condition is unchanged from Sprint 5 and is external: no completed
-**hosted-model** benchmark pass and no live cloud deployment exist, because this
-build environment has no provider API keys and no cloud account. The exact
-operator commands are listed at the bottom; nothing else is left.
+now met, CI is green end to end on the pushed `main`, and the repo is deployable
+by a single operator. The remaining NO-GO condition is unchanged from Sprint 5
+and is external: no completed **hosted-model** benchmark pass and no live cloud
+deployment exist, because this build environment has no provider API keys and no
+cloud account. The exact operator commands are listed at the bottom; nothing
+else is left.
 
 ## What changed (commits, oldest last)
 
@@ -14,6 +15,15 @@ operator commands are listed at the bottom; nothing else is left.
 | `665697e` | CI green: harness tenant provisioning, FastAPI 0.168 route table, ruff/mypy floors, SaaS auth specs, pytest-asyncio conversion, deploy-workflow guard |
 | `0feddb1` | Retrieval + TOC quality: degenerate-bookmark fallthrough and evidence-fusion graceful degradation, with regression tests |
 | `ab42a23` | `GET /v1/account/export` (DPDP portability), secrets baseline refresh, ip_hash pepper-rotation runbook, deploy-workflow secrets guard |
+| `0cb2da2` | Bandit-clean on the CI scan scope (two reasoned suppressions, mirroring `identity.py`) |
+| `bcd0d61` | Container image builds again (`retrieval` was missing from the COPY list since b099495) and is trivy-clean: OS packages upgraded in both stages, toolchain (setuptools vendored jaraco.context/wheel) replaced cleanly instead of overlaid |
+| `afce3d5` | `.secrets.baseline` keys normalized to POSIX (a Windows-path baseline makes every Linux CI finding look new) |
+
+**CI is green end to end on `afce3d5`** - run 50441508685: lint ✓, clean-install ✓,
+typecheck ✓, test ✓, security ✓ (bandit + pip-audit + trivy fs/image +
+detect-secrets), frontend-test ✓, frontend-security ✓, integration ✓,
+browser-e2e ✓; deploy-staging succeeds (skips cleanly until the operator adds
+the `DEPLOY_*` environment secrets).
 
 ## 1. CI (was red on `51692b9`; all four failing jobs fixed at the root)
 
@@ -88,8 +98,16 @@ below runs.
   when the structure store is down, billing errors degrade to empty invoices,
   access is audited, and tenant scoping is token-derived (IDOR test included).
 * **Secret hygiene**: `.secrets.baseline` refreshed against the exact CI scan
-  scope (one new acknowledged test-fixture literal; line numbers moved);
+  scope (one new acknowledged test-fixture literal; line numbers moved; keys
+  normalized to POSIX so the Linux CI comparison matches);
   `detect_secrets` vs baseline: 0 new findings.
+* **Container image**: `retrieval` added to the Dockerfile COPY lists (the
+  image could not build since b099495); both stages OS-patched; the runtime
+  toolchain replaced cleanly; verified locally exactly as CI runs it:
+  `docker build` OK, trivy image 0 HIGH/CRITICAL (was 13), trivy fs on a
+  fresh git-archive checkout 0 findings, container serves `/health` +
+  `/metrics`. The image build was a *latent* failure: trivy never ran because
+  the build step failed first.
 * **Runbook**: audit `ip_hash` pepper-rotation procedure documented
   (HANDOFF 8.4), including the never-rehash rule.
 * **Verified surfaces** (fresh stack): `/health`, `/ready` (authenticated
